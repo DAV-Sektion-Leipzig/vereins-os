@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 22.12.2026 · Version 0.6 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.1.
+Datum: 22.12.2026 · Version 0.7 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.2.
+Änderungen v0.7: Q-MA31 bis Q-MA33 entschieden, Annahmen zur Ausleihe bestätigt (Product Owner 22.12.2026); Anschaffungspreis je Stück; Sets mit Fragen Q-MA34 bis Q-MA37.
 Änderungen v0.6: Iteration 1 (Anforderungsaufnahme Product Owner 22.12.2026, Q-MA24 bis Q-MA30): Rechte, Abläufe und Zustände der Ausleihe, Daten (Ausleihe, Ausleihende:r), Regeln R19 bis R25, Datenschutz; neue Fragen Q-MA31 bis Q-MA33.
 Änderungen v0.5: Prüfabstand beim Material (Q-MA23); Rechte der Vorlage Materialausleihe präzisiert [ANNAHME] (Product Owner 22.12.2026).
 Änderungen v0.4: Zusatzfelder am Stück (Text, Datum, Zahl), Prüfung mit Prüfabstand (Product Owner 22.12.2026).
@@ -13,10 +14,10 @@ Grundlage: 00-steckbrief.md v1.1.
 
 | Rechtevorlage | Modul MA | Reichweite | Nutzung | Quelle |
 |---|---|---|---|---|
-| Materialausleihe (neu) [ANNAHME] | bearbeiten | alle | ganzen Bestand pflegen (Materialien, Kategorien, Gebühren, Stücke, Zustand, Prüfung, aussondern); ab Iteration 1 Belegungsplan mit Namen sehen, Ausleihen anlegen, ändern, absagen [ANNAHME], ab 1b ausgeben und zurücknehmen | Product Owner 22.12.2026 (Ehrenamtliche pflegen den Bestand; Q-MA27) |
+| Materialausleihe (neu) [ANNAHME] | bearbeiten | alle | ganzen Bestand pflegen (Materialien, Kategorien, Gebühren, Stücke, Zustand, Prüfung, aussondern); ab Iteration 1 Belegungsplan mit Namen sehen, Ausleihen anlegen, ändern, absagen (Product Owner 22.12.2026), ab 1b ausgeben und zurücknehmen | Product Owner 22.12.2026 (Ehrenamtliche pflegen den Bestand; Q-MA27) |
 | Geschäftsstelle | verwalten [ANNAHME] | alle | zusätzlich falsch angelegte Materialien löschen; ab Iteration 1 wie Materialausleihe, ab 1b Kaution und Rücküberweisung | Product Owner 22.12.2026 (Q-MA27) |
 | Admin | verwalten (Startwert) | alle | Rechte vergeben | rollen.md |
-| alle übrigen Vorlagen | lesen [ANNAHME: Startwert] | alle | Bestand ansehen und suchen; Belegungsplan nur frei/belegt ohne Namen [ANNAHME, Q-MA33] | Product Owner 22.12.2026 (Q-MA3) |
+| alle übrigen Vorlagen | lesen [ANNAHME: Startwert] | alle | Bestand ansehen und suchen; Belegungsplan ohne Namen der Ausleihenden (Q-MA33) | Product Owner 22.12.2026 (Q-MA3) |
 | Mitglied (ohne Zugang) | – | – | ab Iteration 2 Ausleihe über die Homepage anfragen | Product Owner 22.12.2026 (Q-MA27) |
 
 Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de (Product Owner 22.12.2026, Q-MA12).
@@ -83,6 +84,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 | Letzte Prüfung | Datum | nein [ANNAHME] | 01.05.2026 | Product Owner 22.12.2026 |
 | Nächste Prüfung | Datum (berechnet: letzte Prüfung + Prüfabstand) | – | 01.05.2027 | Product Owner 22.12.2026 |
 | Zusatzfelder (Wert) | Text, Datum oder Zahl | nein | „SN 48213“ | Product Owner 22.12.2026 (immer am Stück) |
+| Anschaffungspreis | Betrag | nein [ANNAHME] | 40,00 € | Product Owner 22.12.2026 (Iteration 1, Q-MA32) |
 
 **Zustandseintrag (MVP) [ANNAHME]:** Stück, Zustand, Bemerkung, erfasst am, erfasst von.
 
@@ -93,16 +95,19 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 | Feld | Typ | Pflicht | Beispiel | Quelle |
 |---|---|---|---|---|
 | Ausleihende:r | Person (Aktive:r) oder Mitglied (Name, E-Mail) | ja | Mia Fiktiv, mia@example.test | Q-MA27, Q-MA28 |
-| Stücke | Liste bestimmter Stücke (Material, Nummer) | ja, mindestens 1 | LVS-Gerät Test Nr. 3, Lawinenschaufel Test Nr. 1 | Q-MA25 |
+| Stücke | Liste bestimmter Stücke (Material, Nummer), wie ein Warenkorb; auch über ein Set | ja, mindestens 1 | LVS-Gerät Test Nr. 3, Lawinenschaufel Test Nr. 1 | Q-MA25, Product Owner 22.12.2026 |
 | Ausgabedatum | Datum | ja | Mi 13.01.2027 | Q-MA24 |
 | Rückgabedatum | Datum (≥ Ausgabedatum) | ja | Mi 20.01.2027 | Q-MA24 |
 | Zustand der Ausleihe | reserviert, abgesagt (1a); ausgegeben, zurückgegeben … (1b) | ja | reserviert | [ANNAHME] |
+| Set | Verweis auf ein Set, aus dem Stücke übernommen wurden | nein | Lawine | [OFFEN] Q-MA34 bis Q-MA37 |
 | Bemerkung | Text | nein | „Skitour Allgäu“ | [ANNAHME] |
 | angelegt am / von | Zeitstempel, Person | ja | – | [ANNAHME] |
 
-**Ausleihende:r (Iteration 1):** Aktive:r = Verweis auf eine Person im Vereins OS mit Ehrenamtsstatus „aktiv“ (R1); Mitglied = Name und E-Mail-Adresse, ohne Anlage als Person [ANNAHME] (Q-MA28).
+**Ausleihende:r (Iteration 1):** Aktive:r = Verweis auf eine Person im Vereins OS mit Ehrenamtsstatus „aktiv“ (R1); Mitglied = Name und E-Mail-Adresse, ohne Anlage als Person (Q-MA28, Product Owner 22.12.2026).
 
-**Auswertung (Iteration 1, Q-MA29):** je Stück Anzahl der Ausleihen und ausgeliehene Tage; je Material und Kategorie summiert. Für die Wirtschaftlichkeit [OFFEN] Anschaffungspreis je Stück (Q-MA32).
+**Set (Iteration 1, Product Owner 22.12.2026):** übliche Zusammenstellung, die gemeinsam ausgeliehen wird, z. B. LVS-Gerät + Schaufel + Sonde, Klettergurt + Klettersteigset + Helm. Felder [OFFEN] Q-MA34 bis Q-MA37; Vorschlag: Name, Materialien je mit Anzahl.
+
+**Auswertung (Iteration 1, Q-MA29):** je Stück Anzahl der Ausleihen und ausgeliehene Tage; je Material und Kategorie summiert. Für die Wirtschaftlichkeit je Stück Anschaffungspreis gegen Summe der Gebühren (ab 1b); Beispiel Helm 40 €, 10 × 5 € = 10 € Überschuss (Q-MA32).
 
 **Startbestand (Beispiele, Product Owner):** Klettergurte, Steigeisen, Lawinenschaufeln, Lawinensonden, LVS-Geräte, Helme, Klettersteigsets; beliebig erweiterbar. Erfassung von Hand durch die Ehrenamtlichen aus der Excel-Liste, keine Übernahme per Skript (Product Owner 22.12.2026).
 
@@ -117,10 +122,11 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 - R5: Gebühr je Tag und je Woche, für alle Mitglieder gleich (Product Owner 22.12.2026); Berechnung gemischter Zeiträume [OFFEN] (Q-MA20).
 - R19 – Zeitraum: Ausgabedatum und Rückgabedatum sind Pflicht, Rückgabe nicht vor Ausgabe; nicht an den Mittwoch gebunden (Q-MA24). [ANNAHME] Ausgabe nicht in der Vergangenheit beim Anlegen.
 - R20 – Stücke: Eine Ausleihe umfasst ein oder mehrere bestimmte Stücke (Q-MA25); ausgesonderte und defekte Stücke lassen sich nicht wählen.
-- R21 – Keine Überbuchung: Ein Stück kann nicht in zwei Ausleihen mit überschneidendem Zeitraum stecken (abgesagte zählen nicht); die Datenbank lehnt ab (Q-MA30). Ob der Rückgabetag zum belegten Zeitraum gehört bzw. eine Pufferzeit zur Kontrolle folgt: [OFFEN] Q-MA31 [ANNAHME: Rückgabetag belegt, ab Folgetag frei].
+- R21 – Keine Überbuchung: Ein Stück kann nicht in zwei Ausleihen mit überschneidendem Zeitraum stecken (abgesagte zählen nicht); die Datenbank lehnt ab (Q-MA30). Nach der Kontrolle kann ein Stück am Rückgabetag wieder ausgegeben werden: Rückgabetag der einen = Ausgabetag der nächsten Ausleihe ist erlaubt, jede weitere Überschneidung nicht (Q-MA31).
 - R22 – Ausfall: Wird ein Stück mit künftiger Ausleihe defekt oder ausgesondert, markiert der Belegungsplan die Ausleihe als „Stück fällt aus“; Hinweis auf der Startseite für MA bearbeiten (Q-MA30).
+- R26 – Anschaffungspreis: optionaler Betrag ≥ 0 je Stück; beim Anlegen bzw. Erhöhen der Anzahl für alle neuen Stücke vorgebbar [ANNAHME] (Q-MA32).
 - R23 – Ausleihende:r: Jede Ausleihe nennt die ausleihende Person: Aktive:r aus den Personen oder Mitglied mit Name und E-Mail (Q-MA27, Q-MA28).
-- R24 – Löschung: 6 Monate nach dem Rückgabedatum werden Name, E-Mail und Verweis auf die Person entfernt; Stücke und Zeitraum bleiben (Q-MA28) [ANNAHME: täglicher Job wie ma_daily; Absagen ebenso].
+- R24 – Löschung: 6 Monate nach dem Rückgabedatum werden Name, E-Mail und Verweis auf die Person entfernt; Stücke und Zeitraum bleiben (Q-MA28); abgesagte Ausleihen ebenso (Product Owner 22.12.2026) [ANNAHME: täglicher Job wie ma_daily].
 - R25 – Häufigkeit: Je Stück werden Anzahl der Ausleihen und ausgeliehene Tage gezählt, auch nach der Löschung der Personendaten (Q-MA29).
 - [OFFEN] Höchstdauer, Verlust und Schaden (Q-MA9).
 
@@ -136,7 +142,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 ## F. Datenschutz
 
 - MVP: keine Personendaten außer „erfasst von“ am Zustand [ANNAHME].
-- Ab Iteration 1: Ausleihende werden mit der Ausleihe gespeichert: Aktive als Verweis auf die Person, Mitglieder mit Name und E-Mail-Adresse (Product Owner 22.12.2026, Q-MA28). Sichtbar für MA bearbeiten (Ehrenamtliche und Geschäftsstelle, Q-MA27); übrige nur frei/belegt [ANNAHME, Q-MA33]. Löschfrist: 6 Monate nach der Rückgabe unkenntlich (R24).
+- Ab Iteration 1: Ausleihende werden mit der Ausleihe gespeichert: Aktive als Verweis auf die Person, Mitglieder mit Name und E-Mail-Adresse (Product Owner 22.12.2026, Q-MA28). Sichtbar für MA bearbeiten (Ehrenamtliche und Geschäftsstelle, Q-MA27); übrige mit MA lesen sehen den Belegungsplan ohne Namen (Q-MA33). Löschfrist: 6 Monate nach der Rückgabe unkenntlich (R24).
 
 ## G. Nicht-funktional
 
@@ -148,6 +154,6 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
-| Q-MA31 Kontrolle nach Rückgabe; Q-MA32 Anschaffungspreis für die Wirtschaftlichkeit; Q-MA33 Belegungsplan für MA lesen | Product Owner | vor den Stories Iteration 1a |
+| Q-MA34 bis Q-MA37 Sets (Begriff, Aufbau, Gebühr, Teile tauschen) | Product Owner | vor den Stories Iteration 1a |
 | Q-MA20 Gebühr gemischter Zeiträume (zurückgestellt) | Product Owner | vor Iteration 1b |
 | Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später) | Product Owner | – |

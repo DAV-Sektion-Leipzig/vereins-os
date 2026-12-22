@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 22.12.2026 · Version 5.36
+Stand: 22.12.2026 · Version 5.37
+Änderungen v5.37: Materialausleihe Iteration 1 – Q-MA31 bis Q-MA33 entschieden; neue Fragen Q-MA34 bis Q-MA37 zu Sets (Product Owner 22.12.2026).
 Änderungen v5.36: Materialausleihe Iteration 1 – Q-MA24 bis Q-MA30 entschieden, Q-MA20 zurückgestellt; neue Fragen Q-MA31 bis Q-MA33 (Product Owner 22.12.2026).
 Änderungen v5.35: Materialausleihe – Annahmen A8 bis A14 bestätigt, Spec v0.2 Ready (Product Owner 22.12.2026).
 Änderungen v5.34: Materialausleihe – Annahmen A1 bis A7 bestätigt; Spec v0.1 (Entwurf) mit Annahmen A8 bis A14 zur Bestätigung; rollen.md v1.5.
@@ -254,7 +255,8 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 22.12.2026 (Product Owner): Annahmen A1 bis A7 der Stories; rollen.md v1.5 (Rechtevorlage „Materialausleihe“, Spalte MA).
   - Entschieden 22.12.2026 (Product Owner): Annahmen A8 bis A14 der Spec (Schreiben nur über Funktionen, Löschung ausgesonderter Stücke nach 5 Jahren, Fotos, Anzeigename im Verlauf, Größenwechsel, Startseiten-Kachel, Mengengerüst); Spec v0.2 Ready.
   - Entschieden 22.12.2026 (Product Owner, Iteration 1): **Q-MA24** Ausleihen nicht an den Mittwoch gebunden; **Q-MA25** bestimmtes Stück; **Q-MA26** Belegungsplan; **Q-MA27** buchen Geschäftsstelle und Ehrenamtliche, später Mitglieder über die Homepage; **Q-MA28** Aktive aus den Personen, Mitglieder Name und E-Mail, nach 6 Monaten unkenntlich; **Q-MA29** Häufigkeit je Stück für Auswertungen; **Q-MA30** Schnitt 1a/1b, keine Überbuchung. Q-MA20 zurückgestellt.
-  - [OFFEN] Iteration 1a: **Q-MA31** Kontrolle nach Rückgabe (ab wann wieder buchbar?); **Q-MA32** Anschaffungspreis je Stück für die Wirtschaftlichkeit?; **Q-MA33** Belegungsplan für MA lesen (ohne Namen?).
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA31** am Rückgabetag nach Kontrolle wieder ausleihbar; **Q-MA32** Anschaffungspreis je Stück; **Q-MA33** Belegungsplan für MA lesen ohne Namen.
+  - [OFFEN] Iteration 1a, Sets: **Q-MA34** Begriff („Set“ kollidiert mit „Klettersteigset“; Vorschlag „Paket“); **Q-MA35** Vorlage aus Materialien oder feste Stücke; **Q-MA36** eigene Gebühr und Kaution; **Q-MA37** unvollständig ausleihen oder Teile tauschen.
   - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Mollie oder Stripe; Q-MA20 Berechnung gemischter Zeiträume.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
