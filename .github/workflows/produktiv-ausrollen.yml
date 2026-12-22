@@ -1,0 +1,129 @@
+# Produktiv ausrollen: Supabase PROD und Frontend auf https://vereins-os-leipzig.de.
+#
+# Auslöser: Merge eines Pull Requests „main → produktiv“ durch den Product Owner (Freigabe nach
+# Prüfung auf Test/Abnahme, https://vereins-os.sektion-leipzig.workers.dev). Weg der Migrationen
+# nach PROD: O1, entschieden vom Product Owner am 22.12.2026.
+#
+# Reihenfolge: zuerst Datenbank und Edge Functions, dann Frontend. Bricht ein Schritt ab, geht kein
+# neues Frontend live. Migrationen laufen nur vorwärts; ein Fehler wird mit einer neuen Migration behoben.
+#
+# Die GitHub-Umgebung „produktiv“ hält alle Werte für PROD und verlangt die Bestätigung des Product
+# Owners (Einrichtung: supabase/setup/README.md, Abschnitt 4). Claude Code löst diesen Workflow nie aus.
+name: Produktiv ausrollen
+
+on:
+  push:
+    branches: [produktiv]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: produktiv
+  cancel-in-progress: false
+
+jobs:
+  ausrollen:
+    if: github.ref == 'refs/heads/produktiv'
+    runs-on: ubuntu-latest
+    environment:
+      name: produktiv
+      url: https://vereins-os-leipzig.de
+    env:
+      # Nur öffentliche Werte für alle Schritte; Schlüssel bekommt nur der Schritt, der sie braucht.
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      SITE_URL: https://vereins-os-leipzig.de
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Werte der Umgebung prüfen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          fehlt=0
+          for v in SUPABASE_PROJECT_REF SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD VITE_SUPABASE_URL \
+                   VITE_SUPABASE_ANON_KEY CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN; do
+            if [ -z "${!v}" ]; then echo "::error::$v fehlt in der GitHub-Umgebung „produktiv“."; fehlt=1; fi
+          done
+          [ "$fehlt" = 0 ] || exit 1
+          # TEST darf hier nie stehen (Project Ref von vereins-os-test).
+          if [ "$SUPABASE_PROJECT_REF" = "zskpywhanbthaytmiqxe" ] || [[ "$VITE_SUPABASE_URL" == *zskpywhanbthaytmiqxe* ]]; then
+            echo "::error::Die Umgebung „produktiv“ zeigt auf Supabase TEST."; exit 1
+          fi
+          if [ "$VITE_SUPABASE_URL" != "https://${SUPABASE_PROJECT_REF}.supabase.co" ]; then
+            echo "::error::VITE_SUPABASE_URL passt nicht zu SUPABASE_PROJECT_REF."; exit 1
+          fi
+          if [[ "$VITE_SUPABASE_ANON_KEY" != sb_publishable_* ]]; then
+            echo "::error::VITE_SUPABASE_ANON_KEY muss der Publishable Key (sb_publishable_…) sein."; exit 1
+          fi
+
+      # 1. Datenbank und Edge Functions (Supabase PROD)
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.121.0
+
+      - name: Mit Supabase PROD verbinden
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Ausstehende Migrationen anzeigen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --linked --dry-run --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Migrationen einspielen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --linked --yes --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Edge Functions bereitstellen
+        # verify_jwt je Function aus supabase/config.toml (sc-send ohne JWT-Prüfung des Gateways).
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --use-api
+
+      - name: Adresse für Links in Einladungen setzen (SITE_URL)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" SITE_URL="$SITE_URL"
+
+      # 2. Frontend (Cloudflare, Worker „vereins-os-produktiv“)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci --ignore-scripts
+
+      - name: Frontend bauen
+        env:
+          CLOUDFLARE_ENV: produktiv
+        run: npm run build
+
+      - name: Frontend ausrollen
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy
+
+      - name: Zusammenfassung
+        run: |
+          {
+            echo "### Produktiv ausgerollt"
+            echo "- Stand: \`${GITHUB_SHA::7}\`"
+            echo "- Adresse: $SITE_URL"
+            echo "- Zurückrollen des Frontends: Cloudflare → Worker vereins-os-produktiv → Bereitstellungen → Rollback"
+          } >> "$GITHUB_STEP_SUMMARY"
