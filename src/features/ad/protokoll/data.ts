@@ -10,6 +10,7 @@ export type AuditAction =
   | 'template_assigned'
   | 'template_revoked'
   | 'referate_changed'
+  | 'rights_changed'
   | 'locked'
   | 'unlocked'
   | 'emergency_login'
@@ -20,6 +21,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   template_assigned: 'Vorlage zugewiesen',
   template_revoked: 'Vorlage entzogen',
   referate_changed: 'Referate geändert',
+  rights_changed: 'Rechte einer Vorlage geändert',
   locked: 'gesperrt',
   unlocked: 'entsperrt',
   emergency_login: 'Anmeldung Notfall-Admin',
