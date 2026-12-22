@@ -1,7 +1,8 @@
 # Steckbrief: Materialausleihe
 
-Stand: 22.12.2026 · Version 0.4 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: Entwurf · Product Owner: Toni Werner
-Grundlage: vision.md v0.4, modul-landkarte.md v2.28, rollen.md v1.4, glossar.md v1.12, tech-stack.md, vorlagen.md, offene-punkte.md v5.31 (Abschnitt MA); Bezüge aus tk-touren-kurse/00-steckbrief.md v0.8 (Material der Sektion „später, eigenes Modul“), ds-dashboard/00-steckbrief.md v0.13 (Gesamtbudget „Ausleihe/Bibliothek“, ohne Referat), ea-ehrenamt/02-stories.md (Eigenschaftsart „Schlüssel Materiallager“).
+Stand: 22.12.2026 · Version 0.5 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: Entwurf · Product Owner: Toni Werner
+Grundlage: vision.md v0.4, modul-landkarte.md v2.29, rollen.md v1.4, glossar.md v1.12, tech-stack.md, vorlagen.md, offene-punkte.md v5.32 (Abschnitt MA); Bezüge aus tk-touren-kurse/00-steckbrief.md v0.8 (Material der Sektion „später, eigenes Modul“), ds-dashboard/00-steckbrief.md v0.13 (Gesamtbudget „Ausleihe/Bibliothek“, ohne Referat), ea-ehrenamt/02-stories.md (Eigenschaftsart „Schlüssel Materiallager“).
+Änderungen v0.5: Entscheidungen des Product Owners vom 22.12.2026: Zusatzfelder immer am einzelnen Stück, Art Text, Datum oder Zahl (Q-MA21); Prüfung = Datum der letzten Prüfung plus Prüfabstand in Monaten, die nächste Prüfung berechnet das Modul (Q-MA22). Neue Frage Q-MA23 (Bedeutung von „Gegenstand“, Prüfabstand je Stück oder je Material).
 Änderungen v0.4: Entscheidungen des Product Owners vom 22.12.2026: Zustand je Stück (Q-MA14), Kürzel MA (Q-MA11), Ehrenamtliche mit Login-Adresse @dav-leipzig.de (Q-MA12), Prüfdatum und Anschaffungsdatum im MVP (Q-MA10), frei benannte Zusatzfelder je Material wie eine weitere Excel-Spalte, Erfolg = Excel-Liste abgelöst (Q-MA2), Iteration 1 = Ausleihen mit Kalender (Q-MA13). Neue Fragen Q-MA21, Q-MA22.
 Änderungen v0.3: Angaben des Product Owners vom 22.12.2026 eingearbeitet: Aufbau Kategorie → Material → Größe mit Anzahl (z. B. Klettergurt → Kindergurt → Größe S); Gebühr je Tag und je Woche, gleich für alle Mitglieder; Aktive = Personen, die im Ehrenamtsmanagement als aktiv geführt sind; Zustandsstufen bestätigt; keine Übernahme der Excel-Liste per Skript, sondern Erfassung von Hand; alle Nutzer dürfen den Bestand lesen. Q-MA3, Q-MA17, Q-MA18, Q-MA19 entschieden; neue Frage Q-MA20.
 Änderungen v0.2: Angaben des Product Owners vom 22.12.2026 eingearbeitet: Ablauf heute (Excel-Liste mit Kalender, Anfragen per E-Mail, Übergabe mittwochs durch Ehrenamtliche in der Geschäftsstelle, Kaution und Rücküberweisung), Nutzer (Ehrenamtliche pflegen den Bestand; Aktive und Mitglieder leihen, Externe nicht; Aktive ohne Gebühr und Kaution), MVP = Bestand mit Übersicht, Suche, Zustand, Foto, Kategorien, Gebühren; Iteration 2 = Verfügbarkeit und Buchung auf der Homepage; Zahlungsdienstleister (Mollie oder Stripe) denkbar. Neue Fragen Q-MA12 bis Q-MA19.
@@ -12,7 +13,7 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 
 **Ziel / Erfolgsmessung:**
 - **Erfolg = die Excel-Liste ist abgelöst** (Product Owner 22.12.2026, Q-MA2): MVP für den Bestand, Iteration 1 für den Kalender der Ausleihen.
-- MVP: Jede:r Berechtigte sieht und sucht den Bestand an einer Stelle mit Anzahl, Zustand, Prüfdatum, Foto, Kategorie und Gebühren.
+- MVP: Jede:r Berechtigte sieht und sucht den Bestand an einer Stelle mit Anzahl, Zustand, nächster Prüfung, Foto, Kategorie und Gebühren.
 
 **Nutzer & Rechtevorlagen:**
 - **Ehrenamtliche Mitarbeitende der Materialausleihe** – pflegen den Bestand, erfassen den Zustand, geben später aus und nehmen zurück. [ANNAHME] neue Rechtevorlage „Materialausleihe“ mit MA bearbeiten, Reichweite „alle“ (die Ausleihe gehört zu keinem Referat, Finanzplan „ohne Referat“). Sie haben eine Adresse @dav-leipzig.de und erhalten einen Zugang über die Administration (Product Owner 22.12.2026, Q-MA12).
@@ -26,8 +27,9 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - **Kategorie:** frei pflegbare Gruppierung von Material (z. B. „Klettergurt“, „Helm“, „LVS-Gerät“).
 - **Größe:** Ausprägung eines Materials (z. B. S, L); optional; je Größe wird die Anzahl geführt (Product Owner 22.12.2026). Beispiel: Kategorie Klettergurt → Material „Kindergurt“ und „Erwachsenengurt“ → je Größe S und L.
 - **Anzahl:** wie viele gleiche Stücke eines Materials (je Größe) vorhanden sind, z. B. ein Steigeisen 3-mal, ein Helm 5-mal.
-- **Stück:** einzelnes, nummeriertes Exemplar eines Materials (Helm 1 bis 5); entsteht aus der Anzahl; trägt Zustand, Anschaffungsdatum und Prüfdatum (Product Owner 22.12.2026, Q-MA14).
-- **Zusatzfeld:** frei benannte weitere Angabe an einem Material, wie eine zusätzliche Spalte in der Excel-Liste (z. B. „Seriennummer“) (Product Owner 22.12.2026).
+- **Stück:** einzelnes, nummeriertes Exemplar eines Materials (Helm 1 bis 5); entsteht aus der Anzahl; trägt Zustand, Anschaffungsdatum, letzte Prüfung, Prüfabstand und Zusatzfelder (Product Owner 22.12.2026, Q-MA14, Q-MA21, Q-MA22).
+- **Zusatzfeld:** frei benannte weitere Angabe, wie eine zusätzliche Spalte in der Excel-Liste (z. B. „Seriennummer“); Art Text, Datum oder Zahl; der Wert wird immer am einzelnen Stück gepflegt (Product Owner 22.12.2026, Q-MA21).
+- **Prüfung:** Kontrolle eines Stücks (z. B. PSA). Gepflegt werden das Datum der letzten Prüfung und der Prüfabstand in Monaten; die **nächste Prüfung** berechnet das Modul (Product Owner 22.12.2026, Q-MA22). Beispiel: letzte Prüfung 01.05.2026, Prüfabstand 12 Monate → nächste Prüfung 01.05.2027.
 - **Zustand:** Bewertung eines Stücks (je Stück, nicht je Material): neu, gut, gebraucht, defekt, ausgesondert (Product Owner 22.12.2026).
 - **Gebühr:** Ausleihgebühr je Material, je Tag und je Woche; für alle Mitglieder gleich (Product Owner 22.12.2026).
 - **Kaution:** Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird.
@@ -36,8 +38,9 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 
 **Im Scope (MVP) – Bestand (Product Owner 22.12.2026):**
 - Bestand pflegen: Material anlegen, ändern, aussondern; Name, Kategorie, Größen (optional) mit Anzahl je Größe, Foto, Beschreibung [ANNAHME], Gebühr je Tag und je Woche, Kaution.
-- Stücke: aus der Anzahl entstehen nummerierte Stücke; je Stück Zustand, Anschaffungsdatum und Prüfdatum (Product Owner 22.12.2026). [OFFEN] Bedeutung des Prüfdatums und Hinweis bei Fälligkeit (Q-MA22).
-- Zusatzfelder: je Material frei benannte weitere Angaben (Product Owner 22.12.2026). [OFFEN] Wert je Material oder je Stück, Art des Werts (Q-MA21).
+- Stücke: aus der Anzahl entstehen nummerierte Stücke; je Stück Zustand, Anschaffungsdatum, letzte Prüfung und Prüfabstand in Monaten; nächste Prüfung wird berechnet (Product Owner 22.12.2026). [ANNAHME] Überfällige und in den nächsten 30 Tagen fällige Prüfungen werden in der Übersicht hervorgehoben und lassen sich filtern.
+- Zusatzfelder: frei benannte weitere Angaben mit Art Text, Datum oder Zahl; Wert immer am einzelnen Stück (Product Owner 22.12.2026). [ANNAHME] Das Feld wird beim Material angelegt und gilt für alle seine Stücke (so bleibt es eine Spalte, wie in Excel).
+- [ANNAHME] Lebensdauer (Hinweis zur Aussonderung nach x Jahren ab Anschaffung) nicht im MVP; das Anschaffungsdatum ist sichtbar und filterbar.
 - Kategorien frei erweiterbar; neue Arten von Material ohne Code-Änderung.
 - Übersicht mit Suche und Filter (Kategorie, Zustand, verfügbar).
 - Zustand an einem Stück erfassen (mit Datum und wer, Historie [ANNAHME]).
@@ -72,10 +75,10 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - **Zahlungen:** Mollie/Stripe sind neue externe Dienste mit Vertrag, Gebühren, Auftragsverarbeitung und Rückerstattung der Kaution (Q-MA16).
 - **Fotos:** erste Nutzung von Supabase Storage im Projekt (Bucket mit RLS, Größe, Speicherplatz) [ANNAHME].
 - **Datenschutz:** Ausleihen sind personenbezogen; Löschfrist nach Rückgabe [OFFEN] (ab Iteration 1).
-- **Schutzausrüstung (PSA):** Gurte, Helme, Klettersteigsets, LVS-Geräte haben Prüfpflichten und eine begrenzte Lebensdauer; Prüfdatum und Anschaffungsdatum je Stück im MVP (Q-MA10).
+- **Schutzausrüstung (PSA):** Gurte, Helme, Klettersteigsets, LVS-Geräte haben Prüfpflichten und eine begrenzte Lebensdauer; letzte Prüfung, Prüfabstand und Anschaffungsdatum je Stück im MVP (Q-MA10, Q-MA22).
 
 **Offene Fragen:**
-- Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (siehe oben); **Q-MA4** Aktive und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional durch die Geschäftsstelle; **Q-MA5** MVP = Bestand, Iteration 2 = Homepage; **Q-MA3** alle Nutzer lesen den Bestand; **Q-MA17** Bestand von Hand erfassen, keine Übernahme per Skript; **Q-MA18** Gebühr je Tag und je Woche, gleich für alle Mitglieder; **Q-MA19** Zustand neu, gut, gebraucht, defekt, ausgesondert; **Q-MA2** Erfolg = Excel-Liste abgelöst; **Q-MA10** Prüfdatum und Anschaffungsdatum im MVP; **Q-MA11** Kürzel MA, Name „Materialausleihe“; **Q-MA12** Ehrenamtliche mit Login-Adresse @dav-leipzig.de; **Q-MA13** Iteration 1 = Ausleihen mit Kalender; **Q-MA14** Größen je Material mit Anzahl, Zustand je Stück.
+- Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (siehe oben); **Q-MA4** Aktive und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional durch die Geschäftsstelle; **Q-MA5** MVP = Bestand, Iteration 2 = Homepage; **Q-MA3** alle Nutzer lesen den Bestand; **Q-MA17** Bestand von Hand erfassen, keine Übernahme per Skript; **Q-MA18** Gebühr je Tag und je Woche, gleich für alle Mitglieder; **Q-MA19** Zustand neu, gut, gebraucht, defekt, ausgesondert; **Q-MA2** Erfolg = Excel-Liste abgelöst; **Q-MA10** Prüfdatum und Anschaffungsdatum im MVP; **Q-MA11** Kürzel MA, Name „Materialausleihe“; **Q-MA12** Ehrenamtliche mit Login-Adresse @dav-leipzig.de; **Q-MA13** Iteration 1 = Ausleihen mit Kalender; **Q-MA14** Größen je Material mit Anzahl, Zustand je Stück; **Q-MA21** Zusatzfelder am einzelnen Stück, Text, Datum oder Zahl; **Q-MA22** letzte Prüfung plus Prüfabstand in Monaten, nächste Prüfung berechnet.
 - [OFFEN] Q-MA6 Gehört die Bibliothek dazu?
 - [OFFEN] Q-MA7 Reservieren Touren und Kurse (TK) Material?
 - [OFFEN] Q-MA8 Schlüssel Materiallager als Material oder weiter als Eigenschaft in EA?
@@ -83,5 +86,4 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - [OFFEN] Q-MA15 Homepage: welches System (z. B. WordPress, DAV-Portal), und buchen Mitglieder ohne Login?
 - [OFFEN] Q-MA16 Zahlungsdienstleister: Mollie oder Stripe, ab wann, auch Kaution online?
 - [OFFEN] Q-MA20 Berechnung der Gebühr bei gemischten Zeiträumen (z. B. 9 Tage = 1 Woche + 2 Tage oder 2 Wochen?), ab Iteration 1.
-- [OFFEN] Q-MA21 Zusatzfelder: Wird das Feld je Material angelegt und je Stück ausgefüllt (z. B. Seriennummer je LVS-Gerät) oder gilt der Wert für das ganze Material? Nur Text oder auch Datum und Zahl?
-- [OFFEN] Q-MA22 Prüfdatum: Datum der letzten Prüfung oder der nächsten fälligen Prüfung? Soll das Modul fällige Prüfungen hervorheben, und braucht es ein Ende der Lebensdauer (Aussonderung nach x Jahren ab Anschaffung)?
+- [OFFEN] Q-MA23 „Gegenstand“: Gemeint ist das einzelne Stück (Helm Nr. 3), nicht das Material (Helm Modell X mit 5 Stück) [ANNAHME]? Wird der Prüfabstand beim Material einmal für alle Stücke festgelegt [ANNAHME: Vorschlag] oder je Stück?

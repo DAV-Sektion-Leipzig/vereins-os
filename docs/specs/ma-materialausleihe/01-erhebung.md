@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 22.12.2026 · Version 0.3 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v0.4.
+Datum: 22.12.2026 · Version 0.4 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v0.5.
+Änderungen v0.4: Zusatzfelder am Stück (Text, Datum, Zahl), Prüfung mit Prüfabstand (Product Owner 22.12.2026).
 Änderungen v0.3: Zustand je Stück, Anschaffungs- und Prüfdatum, Zusatzfelder, Zugang der Ehrenamtlichen, Iteration 1 (Product Owner 22.12.2026).
 Änderungen v0.2: Aufbau Kategorie → Material → Größe mit Anzahl, Gebühr je Tag und Woche, Zustandsstufen, Aktive, Lesen für alle, Erfassung von Hand (Product Owner 22.12.2026).
 Änderungen v0.1: Ablauf heute, Nutzer und Schnitt MVP / Iteration 2 nach Angaben des Product Owners (22.12.2026); Leitfragen für die offenen Teile.
@@ -51,7 +52,8 @@ Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de
 | Gebühr je Woche | Betrag | ja [ANNAHME] | 12,00 € | Product Owner 22.12.2026 |
 | Kaution | Betrag | nein | 100 € | Product Owner |
 | Beschreibung / Größe | Text | nein | „Größe M“ | [ANNAHME] |
-| Zusatzfelder | frei benannt | nein | „Seriennummer“ | Product Owner 22.12.2026 [OFFEN: Wert je Material oder je Stück, Typ, Q-MA21] |
+| Zusatzfeld (Definition) | Name + Art (Text, Datum, Zahl) | nein | „Seriennummer“, Text | Product Owner 22.12.2026; [ANNAHME] beim Material angelegt |
+| Prüfabstand | Zahl (Monate) | nein | 12 | Product Owner 22.12.2026; [OFFEN] beim Material oder je Stück (Q-MA23) |
 | Lagerort | – | – | – | [OFFEN] |
 
 **Stück (MVP, Product Owner 22.12.2026):**
@@ -62,7 +64,9 @@ Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de
 | Größe | aus dem Material | nein | L | Product Owner |
 | Zustand | Auswahl: neu, gut, gebraucht, defekt, ausgesondert | ja | gut | Product Owner |
 | Anschaffungsdatum | Datum | nein [ANNAHME] | 15.03.2022 | Product Owner |
-| Prüfdatum | Datum | nein [ANNAHME] | 01.10.2026 | Product Owner [OFFEN: letzte oder nächste Prüfung, Q-MA22] |
+| Letzte Prüfung | Datum | nein [ANNAHME] | 01.05.2026 | Product Owner 22.12.2026 |
+| Nächste Prüfung | Datum (berechnet: letzte Prüfung + Prüfabstand) | – | 01.05.2027 | Product Owner 22.12.2026 |
+| Zusatzfelder (Wert) | Text, Datum oder Zahl | nein | „SN 48213“ | Product Owner 22.12.2026 (immer am Stück) |
 
 **Zustandseintrag (MVP) [ANNAHME]:** Stück, Zustand, Bemerkung, erfasst am, erfasst von.
 
@@ -76,6 +80,8 @@ Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de
 - R2: Externe leihen nicht (Product Owner 22.12.2026).
 - R3: Mitgliedschaft prüft die Geschäftsstelle, zunächst optional (Product Owner 22.12.2026).
 - R4: [ANNAHME] Stücke mit Zustand defekt oder ausgesondert zählen nicht als verfügbar.
+- R6: Nächste Prüfung = letzte Prüfung + Prüfabstand in Monaten (Product Owner 22.12.2026). [ANNAHME] Ohne Prüfabstand keine nächste Prüfung; überfällig ab dem Tag nach der nächsten Prüfung; Hinweis 30 Tage vorher.
+- R7: Zusatzfelder werden immer am einzelnen Stück gepflegt; der Wert passt zur Art des Felds (Text, Datum, Zahl), sonst Fehlermeldung (Product Owner 22.12.2026).
 - R5: Gebühr je Tag und je Woche, für alle Mitglieder gleich (Product Owner 22.12.2026); Berechnung gemischter Zeiträume [OFFEN] (Q-MA20).
 - [OFFEN] Höchstdauer, Verlust und Schaden (Q-MA9).
 
@@ -103,4 +109,4 @@ Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
-| Q-MA6 bis Q-MA9, Q-MA15, Q-MA16, Q-MA20 (später); Q-MA21, Q-MA22 (MVP) (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |
+| Q-MA6 bis Q-MA9, Q-MA15, Q-MA16, Q-MA20 (später); Q-MA23 (MVP) (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |
