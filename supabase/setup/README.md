@@ -32,6 +32,8 @@ Die Mailvorlagen enthalten nur einen kurzen Hinweistext und den Link, keine Pers
 
 ## 2. Ersteinrichtung PROD (US-AD-01)
 
+Schritt-für-Schritt-Anleitung mit allen Befehlen, Prüfabfragen und Checkliste: [prod-ersteinrichtung.md](prod-ersteinrichtung.md).
+
 1. **Migrationen und Edge Functions nach PROD bringen.** Wie das geschieht, ist noch offen: [OFFEN] O1 (manuell oder per GitHub Action beim Merge auf `main`, spec.md Abschnitt 11).
 2. **Auth-Einstellungen** nach der Checkliste in Abschnitt 1 für PROD setzen.
 3. **Einrichtungsskript ausführen** (psql, z. B. über `brew install libpq`):
