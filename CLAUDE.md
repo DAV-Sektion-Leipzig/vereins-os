@@ -87,8 +87,9 @@ Antworte immer auf Deutsch.
 
 ### Umgebungen
 
-- **Nie gegen PROD arbeiten.** Lokale Entwicklung und Vorschau-Deployments nutzen ausschließlich Supabase TEST (`vereins-os-test`).
-- Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen `vereins-os-prod`. PROD wird nur über das Deployment von `main` angesprochen.
+- **Nie gegen PROD arbeiten.** Lokale Entwicklung, Vorschau-Deployments und Test/Abnahme nutzen ausschließlich Supabase TEST (`vereins-os-test`).
+- **Stufen** (Product Owner 22.12.2026): Vorschau je Branch und Test/Abnahme (`main`, `https://vereins-os.sektion-leipzig.workers.dev`) gegen TEST; Produktiv (`https://vereins-os-leipzig.de`) gegen PROD.
+- Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen `vereins-os-prod`. PROD wird nur über den Workflow „Produktiv ausrollen“ angesprochen, ausgelöst durch den Merge eines Pull Requests `main → produktiv` und bestätigt vom Product Owner (`supabase/setup/README.md` Abschnitt 4). Claude Code legt diesen Pull Request nur auf Auftrag an, mergt ihn nie und bestätigt keinen Lauf.
 - **Kein `supabase config push` und kein `supabase config diff`**, weder gegen TEST noch gegen PROD. `supabase/config.toml` gilt nur für den lokalen Stack (CI); Auth-Einstellungen in TEST und PROD stellt der Product Owner manuell im Dashboard ein (Checkliste in `supabase/setup/README.md`).
 
 ## Git-Workflow
@@ -109,6 +110,7 @@ Antworte immer auf Deutsch.
   - **Kein Auto-Merge**, sobald der PR die Oberfläche (`src/`), Edge Functions, fachliche
     Dokumente (`docs/` außer Umsetzungsdateien, `PRODUCT.md`), `CLAUDE.md`, die Constitution
     oder `.github/` ändert. Dann mergt der Product Owner nach Prüfung der Vorschau.
+  - **Nie Auto-Merge** für Pull Requests nach `produktiv`; die mergt nur der Product Owner.
   - Ist ein Check rot, nicht erneut anstoßen, sondern Ursache melden.
 
 ## Repo-Struktur
