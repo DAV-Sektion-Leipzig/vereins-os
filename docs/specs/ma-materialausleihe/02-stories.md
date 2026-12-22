@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 22.12.2026 · Version 0.1 · Kürzel: MA · Status: Entwurf
+Stand: 22.12.2026 · Version 0.2 · Kürzel: MA · Status: abgestimmt (Annahmen bestätigt 22.12.2026)
 Quellen: 00-steckbrief.md (v1.0), 01-erhebung.md (v0.5, Regeln R1–R7), rollen.md (v1.4), glossar.md (v1.13, Abschnitt „Materialausleihe“), tech-stack.md.
 Umfang: MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.2: Annahmen A1 bis A7 bestätigt (Product Owner 22.12.2026); Spec v0.1.
 Änderungen v0.1: Erster Entwurf (Auftrag Product Owner 22.12.2026).
 
 Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche: „Materialausleihe“. Testzugänge (fiktiv): **Mia Ausleihe** (Rechtevorlage Materialausleihe), **Gerd Geschäftsstelle** (Geschäftsstelle), **Rita Referentin** (Referent:in, nur lesen).
@@ -231,7 +232,7 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 
 **Nicht Teil dieser Story:** Fotos im Seed (Platzhalter genügt).
 
-## Annahmen zur Bestätigung durch den Product Owner
+## Annahmen (bestätigt vom Product Owner 22.12.2026)
 
 | Nr. | Annahme | Story |
 |---|---|---|
