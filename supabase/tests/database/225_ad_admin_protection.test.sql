@@ -102,9 +102,19 @@ select lives_ok(
 select lives_ok(
   $$ update public.ad_template_rights set level = 'manage' where template_id = pg_temp.template('Vorstand') and module_code = 'AD' $$,
   'Vorstand: AD verwalten');
+-- M-4 (22.12.2026): Herabsetzen der Admin-Vorlage nimmt dem Notfall-Admin AD verwalten → abgelehnt
+select throws_ok(
+  $$ update public.ad_template_rights set level = 'read' where template_id = pg_temp.template('Admin') and module_code = 'AD' $$,
+  'P0001', 'AD_EMERGENCY_PROTECTED', 'Admin-Vorlage nicht herabsetzbar, solange der Notfall-Admin nur über sie AD verwalten kann');
+select is((select r.level::text from public.ad_template_rights r
+            where r.template_id = pg_temp.template('Admin') and r.module_code = 'AD'), 'manage',
+  'Admin-Vorlage nach abgelehnter Änderung unverändert');
+-- Hat der Notfall-Admin AD verwalten auch über eine andere Vorlage, ist das Herabsetzen erlaubt
+insert into public.ad_template_assignments (person_id, template_id)
+values ('a0000000-0000-4000-8000-000000000008', pg_temp.template('Vorstand'));
 select lives_ok(
   $$ update public.ad_template_rights set level = 'read' where template_id = pg_temp.template('Admin') and module_code = 'AD' $$,
-  'Admin-Vorlage herabsetzen, weil Vorstand AD verwalten kann');
+  'Admin-Vorlage herabsetzen, weil Vorstand AD verwalten kann (auch für den Notfall-Admin)');
 select throws_ok(
   $$ update public.ad_template_rights set level = 'none' where template_id = pg_temp.template('Vorstand') and module_code = 'AD' $$,
   'P0001', 'AD_LAST_ADMIN', 'letzte Vorlage mit AD verwalten kann nicht herabgesetzt werden');
