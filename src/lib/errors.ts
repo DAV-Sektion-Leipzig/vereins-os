@@ -8,6 +8,17 @@ export type AppMessage = {
 }
 
 export const MESSAGES = {
+  // Schnittstellen: Bezahldienst (spec.md SC Abschnitt 12)
+  scStripeKeyInvalid: 'Das ist kein geheimer Key von Stripe. Er beginnt mit rk_test_, rk_live_, sk_test_ oder sk_live_.',
+  scModeFixed: 'Test und Livebetrieb sind getrennt. Bitte lege für den anderen Modus eine eigene Anbindung an.',
+  scWebhookMissing: 'Bitte zuerst den Signaturschlüssel für die Meldungen von Stripe hinterlegen.',
+  scWebhookInvalid: 'Der Signaturschlüssel beginnt mit whsec_. Du findest ihn in Stripe beim Webhook.',
+  scPaymentUnavailable: 'Zahlungen sind gerade nicht möglich. Es ist kein Bezahldienst aktiv.',
+  scPaymentState: 'Das geht bei diesem Stand der Zahlung nicht. Bitte lade die Seite neu.',
+  scPaymentConflict: 'Für diesen Vorgang gibt es schon eine Zahlung mit einem anderen Betrag. Bitte storniere sie zuerst.',
+  scAmountInvalid: 'Der Betrag muss zwischen 0,50 € und 1.000 € liegen.',
+  scTestModeOnly: 'Testzahlungen gibt es nur im Testmodus.',
+  scProviderError: 'Stripe hat nicht wie erwartet geantwortet. Bitte versuche es später erneut.',
   // Schnittstellen (spec.md SC v0.2 Abschnitt 5; contracts/error-codes.md)
   scForbidden: 'Dafür fehlt dir das Recht.',
   scNameInvalid: 'Bitte einen Namen und einen Absendernamen mit höchstens 80 Zeichen angeben.',
@@ -20,7 +31,7 @@ export const MESSAGES = {
   scKeyMissing: 'Bitte zuerst einen API-Key hinterlegen.',
   scKeyExpired: 'Der API-Key ist abgelaufen. Bitte hinterlege einen neuen Key.',
   scTestRequired: 'Bitte zuerst einen erfolgreichen Test durchführen.',
-  scAlreadyActive: 'Es ist schon eine E-Mail-Anbindung aktiv.',
+  scAlreadyActive: 'Es ist schon eine Anbindung dieser Art aktiv.',
   scOccasionUnknown: 'Diesen Anlass gibt es nicht.',
   scTextRequired: 'Bitte Betreff und Text angeben.',
   scTooLong: 'Höchstens 150 Zeichen im Betreff und 2.000 im Text.',
@@ -176,6 +187,16 @@ const CODE_MESSAGES: Record<string, string> = {
   SC_OUTBOX_STATE: MESSAGES.scOutboxState,
   SC_MODULE_NOT_ALLOWED: MESSAGES.scModuleNotAllowed,
   SC_NO_EMAIL: MESSAGES.scNoEmail,
+  SC_STRIPE_KEY_INVALID: MESSAGES.scStripeKeyInvalid,
+  SC_MODE_FIXED: MESSAGES.scModeFixed,
+  SC_WEBHOOK_MISSING: MESSAGES.scWebhookMissing,
+  SC_WEBHOOK_INVALID: MESSAGES.scWebhookInvalid,
+  SC_PAYMENT_UNAVAILABLE: MESSAGES.scPaymentUnavailable,
+  SC_PAYMENT_STATE: MESSAGES.scPaymentState,
+  SC_PAYMENT_CONFLICT: MESSAGES.scPaymentConflict,
+  SC_AMOUNT_INVALID: MESSAGES.scAmountInvalid,
+  SC_TEST_MODE_ONLY: MESSAGES.scTestModeOnly,
+  SC_PROVIDER_ERROR: MESSAGES.scProviderError,
   SC_UNAUTHENTICATED: MESSAGES.unexpected,
   SC_BAD_REQUEST: MESSAGES.unexpected,
   SC_UNEXPECTED: MESSAGES.unexpected,

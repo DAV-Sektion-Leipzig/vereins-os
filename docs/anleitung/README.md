@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 22.12.2026 · Version 5.1
+Stand: 22.12.2026 · Version 5.2
+Änderungen v5.2: Schnittstellen: Bezahldienst Stripe einrichten, neuer Reiter „Zahlungen“, Testzahlung (Admin); Hinweis für die Geschäftsstelle.
 Änderungen v5.1: Bilder der Materialausleihe (Übersicht, Handy, Kategorien, Material anlegen, ansehen, bearbeiten, Zusatzfelder, Prüfung eintragen).
 Änderungen v5.0: neues Modul Materialausleihe mit neuem Teil „Anleitung für die Materialausleihe“ (Übersicht, Kategorien, Material anlegen und ändern, Foto, Zusatzfelder, Zustand, Prüfung, aussondern, Hinweis auf der Startseite); Abschnitt für die Geschäftsstelle (zurückholen, löschen), Vorlage „Materialausleihe“ beim Admin, Ablaufbild, neue Wörter.
 Änderungen v4.0: neues Modul Schnittstellen (E-Mail über Brevo): Abschnitte für den Admin (einrichten, Key wechseln, Vorlagen, Postausgang, Protokoll) und die Geschäftsstelle (lesen, Hinweis auf der Startseite), Ablaufbild Postausgang, neue Wörter; Bilder folgen über den Workflow „Anleitung: Bilder erzeugen“, sobald TEST die Migrationen hat.
@@ -50,7 +51,7 @@ Du siehst im Vereins OS nur die Module, für die du Rechte hast.
 | Anwesenheitserfassung | Trainings, Fahrten und andere Einsätze mit Anwesenheit | freigeschaltet |
 | Finanzen | Halbjahresabrechnung der Trainer:innen und Helfer:innen, Auszahlung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Touren und Kurse planen, kalkulieren, freigeben, für Yolawo vorbereiten | freigeschaltet |
-| Schnittstellen | E-Mails aus dem Vereins OS über Brevo: Anbindung, Vorlagen, Postausgang | freigeschaltet |
+| Schnittstellen | E-Mails über Brevo und Zahlungen über Stripe: Anbindungen, Vorlagen, Postausgang, Zahlungen | freigeschaltet |
 | Materialausleihe | Bestand der Materialausleihe: Material, Stücke, Zustand, Prüfung, Gebühren | freigeschaltet |
 
 ## Hilfe
