@@ -1,0 +1,170 @@
+# Tasks: Materialausleihe (MA) – MVP Bestand
+
+Stand: 22.12.2026 · Grundlage: spec.md v0.2 (Ready), 02-stories.md v0.2, [plan.md](plan.md), [data-model.md](data-model.md), [contracts/](contracts/) · Umsetzungsdatei (pflegt Claude Code)
+
+Story-Kürzel: [US1] = US-MA-01 … [US13] = US-MA-13. In Klammern der Spec-Task (T1–T15 aus spec.md Abschnitt 10). Tests sind gefordert (spec.md T6, Constitution Arbeitsablauf 4): pgTAP je Story vor der Funktion.
+
+## Regeln für alle Tasks
+
+- Keine Echtdaten; Testzugänge und Materialien fiktiv. `.env.local` nie lesen, anzeigen oder ändern. Nie gegen PROD.
+- Jede Migration: RLS, `revoke all … from public, anon[, authenticated]`, `grant … to authenticated` ausdrücklich.
+- Funktionen `security definer`, `set search_path = ''`, Fehler `raise exception using errcode = 'P0001', message = 'MA_…'`.
+- UI-Texte deutsch mit „du“, Begriffe nach glossar.md v1.13; mobil ab 375 px.
+- Phase 1–2 und alle Datenbank-Tasks der Stories: Pull Request mit Auto-Merge (nur Migrationen, Tests, Seed, Umsetzungsdateien). Oberfläche (`src/`), Anleitung: eigener Pull Request, Merge durch den Product Owner.
+
+## Phase 1: Setup
+
+- [ ] T001 Feature-Ordner `src/features/ma/` und `scripts/ma/` anlegen (leere `index`-Dateien vermeiden; erste Dateien entstehen in den Tasks); Testskript `"ma:test": "tsx --test \"scripts/ma/*.test.ts\""` in `package.json` ergänzen
+- [ ] T002 [P] Bucket für den lokalen Stack in `supabase/config.toml` eintragen: `[storage.buckets.ma-photos]` mit `public = false`, `file_size_limit = "2MiB"`, `allowed_mime_types = ["image/jpeg", "image/png", "image/webp"]` (plan.md P8, research.md R6)
+- [ ] T003 [P] Platzhalter-Schema `storage` (Tabellen `storage.buckets`, `storage.objects` mit `bucket_id`, `name`, `owner`) für lokale Tests ohne Docker in `supabase/tests/bootstrap/` ergänzen, nur falls dort noch nicht vorhanden (plan.md P10)
+
+## Phase 2: Foundational (blockiert alle Stories)
+
+- [ ] T004 (spec T1) Migration `supabase/migrations/20261223000100_ma_module.sql` nach Muster `20261104000100_ad_tk_module.sql`: Modul `('MA', 'Materialausleihe', <sort_order hinter TK>, false)` idempotent einfügen (folgende `sort_order` verschieben); je Vorlage eine Zeile MA (`on conflict do nothing`); Startwerte nur für Zeilen mit `level = 'none'`, `scope = 'all'`, `not can_approve`: Geschäftsstelle `manage`, alle übrigen vorhandenen Vorlagen `read` (A2); Vorlage „Materialausleihe“ mit Beschreibung „Ehrenamtliche der Materialausleihe: Bestand pflegen, Zustand und Prüfung erfassen.“ und MA `edit`, Reichweite „alle“ (A1)
+- [ ] T005 (spec T2) Migration `supabase/migrations/20261223000200_ma_tables.sql`: Typen `ma_condition` (`new`, `good`, `used`, `defective`, `retired`), `ma_field_type` (`text`, `date`, `number`), `ma_inspection_hint` (`none`, `not_inspected`, `due_soon`, `overdue`); Funktion `ma_today()` (`(now() at time zone 'Europe/Berlin')::date`); Tabellen `ma_categories`, `ma_materials`, `ma_sizes`, `ma_pieces`, `ma_piece_conditions`, `ma_fields`, `ma_field_values` mit Spalten nach spec.md 2.2 und allen Constraints und Indizes aus data-model.md (u. a. `check (char_length(btrim(name)) between 1 and 60)` für Kategorien, `between 1 and 80` für Materialien, `between 1 and 20` für Größen, `between 1 and 40` für Zusatzfelder; `check (inspection_interval_months is null or inspection_interval_months between 1 and 120)`; `check ((condition = 'retired') = (retired_at is not null))`; `check (num_nonnulls(value_text, value_date, value_number) = 1)`; `value_text` ≤ 200, `note` ≤ 500, `description` ≤ 1000 Zeichen); FKs mit `on delete restrict` (Kategorie, Größe am Stück) bzw. `cascade` (übrige)
+- [ ] T006 Trigger in `supabase/migrations/20261223000200_ma_tables.sql`: `ma_pieces_guard` (Größe gehört zum Material; Pflicht bei sichtbaren Größen `sort_order >= 0` für nicht ausgesonderte Stücke → `MA_SIZE_REQUIRED`; ohne Größen null), `ma_field_values_guard` (gleiches Material, Spalte passt zur Art → `MA_VALUE_INVALID`), `ma_fields_type_guard` (Art gesperrt bei Werten → `MA_FIELD_TYPE_LOCKED`), Stempel `updated_at`/`updated_by` (data-model.md „Trigger“)
+- [ ] T007 RLS in `supabase/migrations/20261223000200_ma_tables.sql`: auf allen sieben Tabellen `enable row level security`, `revoke all … from public, anon, authenticated`, `grant select … to authenticated`, Policy `for select to authenticated using (public.ad_has_level('MA', 'read'))`; keine Schreib-Policies (A8)
+- [ ] T008 Views in `supabase/migrations/20261223000200_ma_tables.sql`: `ma_pieces_v` und `ma_materials_v` mit `security_invoker = true` nach data-model.md (nächste Prüfung = `last_inspection_on + make_interval(months => …)`; Hinweis nach R13 mit 30 Tagen; `is_available` = neu, gut, gebraucht; Summen, `sizes` als jsonb nur sichtbarer Größen, `all_retired`); `grant select` an `authenticated`, `revoke` von `public, anon`
+- [ ] T009 [P] pgTAP-Grundgerüst `supabase/tests/database/910_ma_rights.test.sql`: Strukturtests (Tabellen, RLS an, keine Rechte für `anon`, Views `security_invoker`), Modul MA in `ad_modules`, Startwerte je Vorlage (Geschäftsstelle manage, übrige read, Vorlage „Materialausleihe“ edit); Testdaten im Test selbst anlegen (Kategorie, Material, Stücke) und Lesen je Testzugang prüfen (Admin, Geschäftsstelle, Referent:in, Vorstand lesen; Nutzer ohne MA sieht nichts)
+- [ ] T010 [P] Fehlertexte `src/features/ma/errors.ts`: Zuordnung aller Codes aus spec.md 2.3 und `MA_SIZE_REQUIRED` („Bitte wähle eine Größe.“) zu deutschen Texten; `MA_NAME_TAKEN` je Funktion (Material, Kategorie, Zusatzfeld)
+- [ ] T011 [P] Rechte und Datenzugriff `src/features/ma/access.ts` und `src/features/ma/data.ts`: Stufen über `hasLevel`/`requireLevel` aus `src/lib/rights.ts`; Typen der Views; Loader-Grundgerüst; Labels `CONDITION_LABELS` (neu, gut, gebraucht, defekt, ausgesondert), `FIELD_TYPE_LABELS`, `HINT_LABELS` (bald fällig, überfällig, nicht geprüft)
+
+**Checkpoint:** Migrationen laufen in CI durch, `910_ma_rights` grün.
+
+## Phase 3: US-MA-12 Rechte und Startwerte (Must) 🎯 Grundlage
+
+**Ziel:** Modul MA mit Vorlage „Materialausleihe“ und Startwerten. **Unabhängig prüfbar:** Admin sieht die Vorlage; Zugang mit der Vorlage sieht den Menüpunkt.
+
+- [ ] T012 [US12] pgTAP in `supabase/tests/database/910_ma_rights.test.sql`: Migration ist idempotent (zweiter Lauf ändert keine vom Admin geänderte Zeile); neue Vorlage startet mit MA „kein Zugriff“
+- [ ] T013 [US12] Menüpunkt und Route-Rahmen `src/features/ma/MaLayout.tsx`, Routen aus contracts/routes.md in `src/App.tsx` eintragen (`/materialausleihe`, `/neu`, `/:id`, `/:id/bearbeiten`), Mindeststufe je Route
+
+## Phase 4: US-MA-02 Kategorien pflegen (Must)
+
+**Ziel:** Kategorien anlegen, umbenennen, löschen. **Unabhängig prüfbar:** Dialog mit Mia Ausleihe.
+
+- [ ] T014 [US2] pgTAP in `supabase/tests/database/920_ma_functions.test.sql`: `ma_save_category` (anlegen, umbenennen, `MA_NAME_TAKEN` ohne Groß-/Kleinschreibung, `MA_FORBIDDEN` mit lesen), `ma_delete_category` (leer ok, mit Material `MA_CATEGORY_IN_USE`)
+- [ ] T015 [US2] (spec T3) Funktionen `ma_save_category`, `ma_delete_category` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T016 [US2] (spec T9) Dialog `src/features/ma/kategorien/KategorienDialog.tsx`: Liste mit Anzahl Materialien, anlegen, inline umbenennen, löschen mit Bestätigung; nur mit bearbeiten
+
+## Phase 5: US-MA-03 Material anlegen (Must)
+
+**Ziel:** Material mit Größen und Anzahl, Stücke entstehen. **Unabhängig prüfbar:** „Kindergurt“ S 3 / L 5 → 8 Stücke Nr. 1–8.
+
+- [ ] T017 [US3] pgTAP in `920_ma_functions.test.sql`: `ma_save_material` anlegen mit und ohne Größen (Stücke, Nummern, Zustand `new`, Verlaufseintrag); Pflichtfelder, negative Beträge, mehr als zwei Nachkommastellen → `MA_VALUE_INVALID`; Anzahl 0 → `MA_COUNT_REQUIRED`; doppelter Name in Kategorie → `MA_NAME_TAKEN`; lesen → `MA_FORBIDDEN`
+- [ ] T018 [US3] (spec T3) Funktionen `ma_add_pieces` (1–200 Stücke, Zeilensperre auf `next_piece_number`, Verlaufseintrag `new`) und `ma_save_material` (Anlegen inkl. Größen und Stücke) in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T019 [US3] (spec T10) Seite `src/features/ma/bearbeiten/MaterialForm.tsx` (Route `/materialausleihe/neu`): Name, Kategorie (mit „neue Kategorie“), Beschreibung, Gebühr je Tag, je Woche, Kaution (optional), Prüfabstand (optional, Hinweis „leer = keine Prüfung“), Schalter „hat Größen“ mit Liste Größe + Anzahl bzw. eine Anzahl; Beträge mit Komma eingeben (Umwandlung über `src/lib/money.ts`); Fehler am Feld
+
+## Phase 6: US-MA-01 Bestand ansehen und suchen (Must)
+
+**Ziel:** Übersicht mit Suche und Filtern. **Unabhängig prüfbar:** Rita Referentin sieht „verfügbar 7 von 8“ beim Kindergurt.
+
+- [ ] T020 [P] [US1] Reine Filterlogik `src/features/ma/filter.ts` (Suche in Name, Kategorie, Beschreibung ohne Groß-/Kleinschreibung; Kategorien; nur verfügbare; ausgesondertes Material) mit Tests `scripts/ma/filter.test.ts` (`node:test`)
+- [ ] T021 [US1] (spec T8) Übersicht `src/features/ma/liste/UebersichtPage.tsx`: Loader `ma_materials_v` + `ma_categories`; Tabelle (Desktop) bzw. Karten (< 768 px) mit Foto bzw. Platzhalter, Name, Kategorie, „verfügbar x von y“, Größen, Gebühren, Kaution, Badges zur Prüfung (mit Text, nicht nur Farbe); Filter in der URL (`?q=&kategorie=&verfuegbar=1&pruefung=1&ausgesondert=1`); leere Zustände „Es ist noch kein Material angelegt.“ / „Kein Material passt zu deiner Suche.“; Schaltflächen nur mit bearbeiten
+- [ ] T022 [US1] pgTAP in `910_ma_rights.test.sql`: `ma_materials_v` liefert Zählungen je Material und Größe korrekt (defekt zählt im Bestand, nicht verfügbar; ausgesondert in keinem)
+
+## Phase 7: US-MA-04 Material ändern und Anzahl erhöhen (Must)
+
+**Ziel:** Angaben ändern, Größe ergänzen, Anzahl erhöhen. **Unabhängig prüfbar:** Größe L +2 → Stück Nr. 9 und 10.
+
+- [ ] T023 [US4] pgTAP in `920_ma_functions.test.sql`: Bearbeiten mit `add_count`, neue Größe, Größe entfernen mit Stücken → `MA_SIZE_IN_USE`, ohne Stücke im Bestand → ausgeblendet (`sort_order = -1`); Wechsel „ohne“ → „mit Größen“ bei Stücken im Bestand → `MA_SIZES_LOCKED` (A12); Nummern nach Aussondern nicht wiederverwendet
+- [ ] T024 [US4] (spec T3) Bearbeiten-Zweig von `ma_save_material` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T025 [US4] (spec T10) Bearbeiten-Modus in `src/features/ma/bearbeiten/MaterialForm.tsx` (Route `/:id/bearbeiten`): je Größe „im Bestand x“ und „Anzahl erhöhen um“, Hinweis „Weniger Stücke? Sondere das Stück aus.“, Größe entfernen nur ohne Stücke im Bestand, Reihenfolge per Pfeilen
+
+## Phase 8: US-MA-07 Stücke ansehen und Zustand erfassen (Must)
+
+**Ziel:** Detail mit Stücken, Zustand ändern, Verlauf. **Unabhängig prüfbar:** Helm Stück 3 defekt → verfügbar 4 von 5.
+
+- [ ] T026 [US7] pgTAP in `920_ma_functions.test.sql`: `ma_set_condition` für mehrere Stücke; Bemerkung Pflicht bei `defective`/`retired` → `MA_NOTE_REQUIRED`; Stücke anderer Materialien in einem Aufruf abgelehnt; `ma_piece_history` liefert Verlauf mit Anzeigename (neueste zuerst), „unbekannt“ ohne Person
+- [ ] T027 [US7] (spec T3) Funktionen `ma_set_condition` (ohne Zurückholen) und `ma_piece_history` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T028 [US7] (spec T12) Detailseite `src/features/ma/detail/DetailPage.tsx`: Kopf (Foto, Angaben, Kennzahlen); Tabelle der Stücke mit Auswahlkästchen (nur bearbeiten), Nummer, Größe, Zustand, Anschaffung, letzte und nächste Prüfung; Filter Größe, „ausgesonderte Stücke anzeigen“; mobil aufklappbare Liste und feste Aktionsleiste unten
+- [ ] T029 [US7] Dialog „Zustand ändern“ `src/features/ma/detail/ZustandDialog.tsx` und Seitenleiste Verlauf `src/features/ma/detail/VerlaufSheet.tsx`
+
+## Phase 9: US-MA-08 Anschaffung und Prüfung erfassen (Must)
+
+**Ziel:** Daten für mehrere Stücke, nächste Prüfung berechnet. **Unabhängig prüfbar:** letzte Prüfung 01.05.2026, 12 Monate → 01.05.2027.
+
+- [ ] T030 [US8] pgTAP in `920_ma_functions.test.sql`: `ma_set_dates` für mehrere Stücke (ausgesonderte übersprungen); Zukunft → `MA_DATE_FUTURE`; nächste Prüfung in `ma_pieces_v` inkl. Monatsende (31.01. + 1 Monat); Prüfabstand geändert → neu berechnet; Prüfabstand 0 oder 121 → `MA_VALUE_INVALID`
+- [ ] T031 [US8] (spec T3) Funktion `ma_set_dates` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T032 [US8] (spec T12) Dialoge „Prüfung eintragen“ (Standard heute) und „Anschaffung eintragen“ `src/features/ma/detail/DatumDialog.tsx`
+
+## Phase 10: US-MA-09 Fällige Prüfungen finden (Must)
+
+**Ziel:** Hinweise und Filter. **Unabhängig prüfbar:** Filter „Prüfung fällig“ zeigt Kinder- und Erwachsenengurt.
+
+- [ ] T033 [US9] pgTAP in `910_ma_rights.test.sql`: `inspection_hint` mit festem Datum (`ma_today` im Test überschrieben bzw. Daten relativ zu `ma_today()`): `due_soon` bis 30 Tage, `overdue`, `not_inspected`, kein Hinweis bei `retired` oder ohne Prüfabstand
+- [ ] T034 [US9] Filter „Prüfung fällig“ in `src/features/ma/filter.ts` (+ Test in `scripts/ma/filter.test.ts`) und Badges je Hinweis in `src/features/ma/liste/UebersichtPage.tsx` mit Anzahl der Stücke
+
+## Phase 11: US-MA-10 Stück aussondern (Must)
+
+**Ziel:** Aussondern mit Grund, Zurückholen nur Geschäftsstelle. **Unabhängig prüfbar:** ausgesondertes Stück zählt nicht mehr.
+
+- [ ] T035 [US10] pgTAP in `920_ma_functions.test.sql`: `retired` setzt `retired_at`; Zurückholen mit bearbeiten → `MA_RETIRED_LOCKED`, mit verwalten ok (Bemerkung Pflicht, `retired_at` leer); alle Stücke ausgesondert → `all_retired`
+- [ ] T036 [US10] (spec T3) Zurückholen-Zweig in `ma_set_condition` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T037 [US10] (spec T12) Aktion „aussondern“ (Dialog mit Grund) und „zurückholen“ (nur verwalten) in `src/features/ma/detail/ZustandDialog.tsx`; Filter „ausgesondertes Material anzeigen“ in der Übersicht
+
+## Phase 12: US-MA-06 Zusatzfelder (Must)
+
+**Ziel:** Felder am Material, Werte je Stück. **Unabhängig prüfbar:** „Seriennummer“ bei LVS-Gerät Stück 2.
+
+- [ ] T038 [US6] pgTAP in `920_ma_functions.test.sql`: `ma_save_field` (anlegen, umbenennen, `MA_NAME_TAKEN`, Art ändern mit Werten → `MA_FIELD_TYPE_LOCKED`), `ma_delete_field` (Werte weg), `ma_set_field_value` (Text bis 200 Zeichen, Datum `YYYY-MM-DD`, Zahl; falsch → `MA_VALUE_INVALID`; leer löscht; Feld eines anderen Materials abgelehnt)
+- [ ] T039 [US6] (spec T3) Funktionen `ma_save_field`, `ma_delete_field`, `ma_set_field_value` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T040 [US6] (spec T10) Abschnitt Zusatzfelder in `src/features/ma/bearbeiten/ZusatzfelderEditor.tsx` (Name + Art, sortieren, löschen mit Bestätigung „Feld und alle Werte löschen?“)
+- [ ] T041 [US6] (spec T12) Spalten der Zusatzfelder in der Stücktabelle mit Eingabe nach Art (Text, Datumsauswahl, Zahl mit Komma) in `src/features/ma/detail/ZusatzfeldZelle.tsx`
+
+## Phase 13: US-MA-05 Foto hinterlegen (Must)
+
+**Ziel:** Foto hochladen, ersetzen, entfernen. **Unabhängig prüfbar:** Handyfoto 6 MB erscheint verkleinert.
+
+- [ ] T042 [US5] (spec T4) Migration `supabase/migrations/20261223000400_ma_storage.sql`: Bucket `ma-photos` (`public = false`, `file_size_limit = 2097152`, Typen JPG/PNG/WebP, `on conflict (id) do nothing`); Policies auf `storage.objects` für `authenticated`: select mit `bucket_id = 'ma-photos' and public.ad_has_level('MA','read')`, insert/update/delete mit `… 'edit'`
+- [ ] T043 [US5] pgTAP in `910_ma_rights.test.sql`: Storage-Policies (lesen mit read, schreiben nur mit edit, `anon` nichts); `ma_set_photo` (Pfad muss mit `<material_id>/` beginnen, gibt alten Pfad zurück)
+- [ ] T044 [US5] (spec T3) Funktion `ma_set_photo` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T045 [P] [US5] (spec T11) `src/features/ma/photo.ts`: Prüfung Typ und ≤ 10 MB („Bitte lade ein Foto (JPG, PNG oder WebP) bis 10 MB hoch.“), Verkleinern auf ≤ 1600 px WebP 0,8 (bei > 1 MB 0,6), Upload `<material_id>/<uuid>.webp`, `ma_set_photo`, alte Datei entfernen, `createSignedUrls` (1 h); Test der Zielgröße in `scripts/ma/photo.test.ts`
+- [ ] T046 [US5] Foto-Abschnitt in `src/features/ma/bearbeiten/FotoUpload.tsx` (Datei oder Kamera `accept="image/*" capture="environment"`, ersetzen, entfernen) und Anzeige mit Alternativtext = Name in Übersicht und Detail
+
+## Phase 14: US-MA-11 Material löschen (Should)
+
+**Ziel:** Falsch angelegtes Material löschen. **Unabhängig prüfbar:** Geschäftsstelle löscht „Kindergurt 2“ mit Foto.
+
+- [ ] T047 [US11] pgTAP in `920_ma_functions.test.sql`: `ma_delete_material` nur mit verwalten (`MA_FORBIDDEN` mit bearbeiten), löscht Größen, Stücke, Verlauf, Felder, Werte; gibt Foto-Pfad zurück
+- [ ] T048 [US11] (spec T3) Funktion `ma_delete_material` in `supabase/migrations/20261223000300_ma_functions.sql`
+- [ ] T049 [US11] (spec T13) Aktion „löschen“ im Detail (nur verwalten, Bestätigung „Material und alle Stücke endgültig löschen?“, danach Foto entfernen) in `src/features/ma/detail/DetailPage.tsx`
+
+## Phase 15: US-MA-13 Testdaten (Must)
+
+**Ziel:** fiktive Daten in TEST. **Unabhängig prüfbar:** `SEED_WITH_MA=1 supabase/seed.sh` liefert 8 Materialien.
+
+- [ ] T050 [US13] (spec T7) `supabase/seed-ma.sql` nach spec.md Abschnitt 9 (Kategorien inkl. „Bibliothek (Test)“, Materialien 1–8 mit Stücken, Zuständen, Prüfdaten relativ zu `ma_today()`, Zusatzfeldern); Testzugang Mia Ausleihe (Person `a0000000-0000-4000-8000-000000000801`, Auth `b0000000-0000-4000-8000-000000000801`, `test.ausleihe@dav-leipzig.de`, Passwort aus `test_password`, Vorlage „Materialausleihe“); idempotent
+- [ ] T051 [US13] `supabase/seed.sh`: Abschnitt `SEED_WITH_MA=1` (mit `-v test_password`), Kopfkommentar ergänzen
+
+## Phase 16: Polish & Querschnitt
+
+- [ ] T052 (spec T5) Migration `supabase/migrations/20261223000500_ma_daily.sql`: `ma_daily()` (löscht Stücke mit `retired_at < now() - interval '5 years'`, A9), `cron.schedule('ma_daily', '10 3 * * *', …)` idempotent; `update ad_modules set is_available = true where code = 'MA'`; pgTAP für `ma_daily` in `920_ma_functions.test.sql`
+- [ ] T053 [P] Startseiten-Kachel mit „x Stücke überfällig zur Prüfung“ für bearbeiten (A13, plan.md P13) in `src/features/start/` (Muster `src/features/sc/StartHinweise.tsx`)
+- [ ] T054 [P] Fehlercodes `MA_*` in `docs/specs/ad-administration/contracts/error-codes.md` ergänzen (Muster SC)
+- [ ] T055 (spec T14) Anleitung: neuer Teil „Materialausleihe“ in `docs/anleitung/` (einfache Sprache), Bilder in `scripts/anleitung/screenshots.ts` (gegen den lokalen Stack), Ablaufbild `docs/anleitung/diagramme/materialausleihe.mmd`, Tabelle „Welche Module gibt es?“ und neue Hauptversion in `docs/anleitung/README.md`
+- [ ] T056 (spec T15) `docs/specs/ma-materialausleihe/abnahme-test.md` mit den Schritten aus quickstart.md Abschnitt 4 und Spalte „Ergebnis“
+- [ ] T057 Gesamtprüfung: `npm run build`, `npm run lint`, `npm run ma:test`, pgTAP in CI grün; Ansicht bei 375 px prüfen
+
+## Dependencies & Execution Order
+
+- Phase 1 → Phase 2 (T004 vor T005; T005 vor T006–T008) → Stories.
+- US12 (Rahmen, Routen) zuerst; dann US2 (Kategorien) → US3 (Anlegen) → US1 (Übersicht braucht Daten) → US4 → US7 → US8 → US9 → US10 → US6 → US5 → US11; US13 (Seed) nach US6, damit Zusatzfelder im Seed verfügbar sind.
+- Alle Funktionen liegen in einer Migration `…0300`: Tasks T015, T018, T024, T027, T031, T036, T039, T044, T048 nacheinander in derselben Datei (nicht parallel).
+- pgTAP-Tasks je Story vor der Funktion (rot → grün).
+- T052 (`is_available`) erst, wenn die Oberfläche bereit ist (plan.md P14).
+
+## Parallel Opportunities
+
+- Phase 1: T002, T003 parallel.
+- Phase 2: T009, T010, T011 parallel nach T008.
+- Frontend und Datenbank je Story parallel, sobald der Contract steht (z. B. T019 parallel zu T017/T018 gegen contracts/database-api.md).
+- T020, T045 (reine Logik mit Tests) parallel zu allem.
+- Polish: T053, T054 parallel.
+
+Beispiel US7: `T026` (pgTAP) und `T028` (Detailseite) gleichzeitig beginnen; `T027` nach `T026`; `T029` nach `T027`.
+
+## Implementation Strategy
+
+1. **Pull Request 1 – Datenbank (Auto-Merge):** Phase 1–2 und alle Datenbank-Tasks der Stories (T001–T009, T012, T014, T015, T017, T018, T022–T024, T026, T027, T030, T031, T033, T035, T036, T038, T039, T042–T044, T047, T048, T050–T052 ohne `is_available`), Umsetzungsdateien. Nach grünem `db-tests` und Cloudflare-Build automatisch gemergt.
+2. **Pull Request 2 – Oberfläche (Product Owner):** T010, T011, T013, T016, T019–T021, T025, T028, T029, T032, T034, T037, T040, T041, T045, T046, T049, T053, `is_available` (Teil von T052), T055–T057; Abnahme in der Cloudflare-Vorschau gegen TEST.
+3. MVP-Kern zum frühen Zeigen: US12 + US2 + US3 + US1 (Bestand anlegen und ansehen) – damit kann die Erfassung aus der Excel-Liste beginnen; danach Zustand, Prüfung, Zusatzfelder, Foto.
