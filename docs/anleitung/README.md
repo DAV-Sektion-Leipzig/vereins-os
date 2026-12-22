@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 27.10.2026 · Version 4.0
+Stand: 22.12.2026 · Version 5.0
+Änderungen v5.0: neues Modul Materialausleihe mit neuem Teil „Anleitung für die Materialausleihe“ (Übersicht, Kategorien, Material anlegen und ändern, Foto, Zusatzfelder, Zustand, Prüfung, aussondern, Hinweis auf der Startseite); Abschnitt für die Geschäftsstelle (zurückholen, löschen), Vorlage „Materialausleihe“ beim Admin, Ablaufbild, neue Wörter; Bilder folgen über den Workflow „Anleitung: Bilder erzeugen“, sobald TEST die Migrationen und die Testdaten der Materialausleihe hat.
 Änderungen v4.0: neues Modul Schnittstellen (E-Mail über Brevo): Abschnitte für den Admin (einrichten, Key wechseln, Vorlagen, Postausgang, Protokoll) und die Geschäftsstelle (lesen, Hinweis auf der Startseite), Ablaufbild Postausgang, neue Wörter; Bilder folgen über den Workflow „Anleitung: Bilder erzeugen“, sobald TEST die Migrationen hat.
 Änderungen v3.8: Administration: Hinweis zum Schutz vor Aussperren (eigener Zugang, Notfall-Admin und letzter Admin können nicht gesperrt werden bzw. ihre Admin-Rechte nicht verlieren).
 Änderungen v3.7: Gruppen: Das Datum bei Fotoerlaubnis und Einwilligung darf nicht vor dem letzten Eintrag liegen.
@@ -29,6 +30,7 @@ Diese Anleitung ist in einfacher Sprache geschrieben. Die Bilder zeigen nur **er
 | **Admin** | alle Teile, vor allem die [Anleitung für den Admin](04-admin.md) |
 | **Vorstand** | [Erste Schritte](01-erste-schritte.md) und den Abschnitt [Dashboard](02-referentinnen.md#dashboard-budget-meines-referats) |
 | **Budgetpflege** (1. Vorsitzende:r, Schatzmeister:in) | zusätzlich die [Anleitung für die Budgetpflege](05-budgetpflege.md) |
+| **Ehrenamtliche:r der Materialausleihe** | [Erste Schritte](01-erste-schritte.md) und die [Anleitung für die Materialausleihe](06-materialausleihe.md) |
 
 ## So hängen die Module zusammen
 
@@ -48,6 +50,7 @@ Du siehst im Vereins OS nur die Module, für die du Rechte hast.
 | Finanzen | Halbjahresabrechnung der Trainer:innen und Helfer:innen, Auszahlung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Touren und Kurse planen, kalkulieren, freigeben, für Yolawo vorbereiten | freigeschaltet |
 | Schnittstellen | E-Mails aus dem Vereins OS über Brevo: Anbindung, Vorlagen, Postausgang | freigeschaltet |
+| Materialausleihe | Bestand der Materialausleihe: Material, Stücke, Zustand, Prüfung, Gebühren | freigeschaltet |
 
 ## Hilfe
 

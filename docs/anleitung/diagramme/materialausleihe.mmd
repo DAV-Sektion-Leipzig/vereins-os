@@ -1,0 +1,11 @@
+%% Materialausleihe: Stücke, Zustand und Prüfung
+flowchart LR
+  A["Material anlegen<br/><small>Anzahl oder Größen</small>"] --> B["Stücke Nr. 1, 2, 3 …<br/><small>Zustand neu</small>"]
+  B --> C["Prüfung eintragen<br/><small>nächste Prüfung =<br/>Datum + Prüfabstand</small>"]
+  C -- "30 Tage vorher" --> D["bald fällig"]
+  D -- "Datum vorbei" --> E["überfällig<br/><small>Hinweis auf der Startseite</small>"]
+  D -. "prüfen" .-> C
+  E -. "prüfen" .-> C
+  B -. "Zustand ändern<br/><small>defekt = nicht verfügbar</small>" .-> B
+  B -- "kaputt oder zu alt" --> F["ausgesondert<br/><small>mit Grund; nach 5 Jahren gelöscht<br/>Geschäftsstelle kann zurückholen</small>"]
+  F -. "zurückholen" .-> B

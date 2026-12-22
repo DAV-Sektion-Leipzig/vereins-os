@@ -70,7 +70,7 @@ select ok(not has_function_privilege('authenticated', 'public.ma_require(public.
 
 -- Modul und Startwerte (T1, A1, A2)
 select results_eq($$ select name, is_available from public.ad_modules where code = 'MA' $$,
-  $$ values ('Materialausleihe'::text, false) $$, 'Modul MA, noch nicht verfügbar (kommt mit der Oberfläche)');
+  $$ values ('Materialausleihe'::text, true) $$, 'Modul MA verfügbar (Oberfläche, Migration ma_available)');
 select is((select sort_order from public.ad_modules where code = 'MA'),
           (select sort_order + 1 from public.ad_modules where code = 'TK'), 'MA direkt nach TK');
 select results_eq(

@@ -112,10 +112,13 @@ Eine Rechtevorlage legt fest, was jemand in jedem Modul darf. Eine Person kann m
 | Referent:in | Referent:innen und Hüttenwart:innen, mit ihren Referaten |
 | Vorstand | Dashboard lesen (alle Referate) |
 | Budgetpflege | 1. Vorsitzende:r und Schatzmeister:in: Dashboard lesen und Budget pflegen |
+| Materialausleihe | Ehrenamtliche der Materialausleihe: Materialausleihe bearbeiten (Anleitung: [Materialausleihe](06-materialausleihe.md)) |
 
 ![Rechtevorlage „Budgetpflege“: Dashboard lesen mit „Budget pflegen“](bilder/ad-rechtevorlage-budget.png)
 
 Die Rechtevorlage „Referent:in“ hat im Dashboard „lesen“ mit Reichweite „Referat“: Referent:innen sehen das Budget ihrer Referate mit Einzelbuchungen und die Summen aller anderen.
+
+In der **Materialausleihe** haben alle Vorlagen zum Start „lesen“, die Geschäftsstelle „verwalten“ und die Vorlage „Materialausleihe“ „bearbeiten“.
 
 ---
 

@@ -95,6 +95,8 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Ehrenamtsstatus** | aktiv, ruhend oder ausgeschieden. |
 | **Eigenschaft** | Eine Angabe zu einer Person mit Datum, zum Beispiel Funktion, Lizenz oder Kontaktdaten. |
 | **Einsatz** | Ein Training, eine Fahrt, ein Arbeitseinsatz, ein Kurs oder eine Tour. |
+| **Stück** | In der Materialausleihe ein einzelnes Teil eines Materials mit eigener Nummer, zum Beispiel Klettergurt Nr. 3. |
+| **Aussondern** | Ein Stück aus dem Bestand der Materialausleihe nehmen, zum Beispiel weil es kaputt ist. |
 | **Abrechnung** | Die Vergütung einer Person für ein Halbjahr, berechnet aus den Einsätzen. |
 | **Budgetposten** | Eine Zeile im Finanzplan des Vereins, zum Beispiel „Vergütung Aktive“, mit dem geplanten Betrag. |
 | **Gesamtbudget** | Mehrere Budgetposten zusammen, zum Beispiel alle Posten von Kinder und Jugend. |

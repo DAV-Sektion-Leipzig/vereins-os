@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "tsx --test \"scripts/**/*.test.ts\"",
+    "ma:test": "tsx --test \"scripts/ma/*.test.ts\"",
     "preview": "vite preview",
     "ea:migrate": "tsx scripts/ea-migrate/index.ts",
     "ea:migrate:test": "tsx --test \"scripts/ea-migrate/*.test.ts\"",
