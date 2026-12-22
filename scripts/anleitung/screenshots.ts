@@ -146,14 +146,20 @@ const SHOTS: Shot[] = [
     name: 'ma-material',
     zugang: 'ausleihe',
     pfad: '/materialausleihe',
-    schritte: (p) => link(p, 'Erwachsenengurt'),
+    schritte: async (p) => {
+      await link(p, 'Erwachsenengurt')
+      await p.getByRole('heading', { name: 'Erwachsenengurt', level: 1 }).waitFor()
+    },
     hoehe: 1100,
   },
   {
     name: 'ma-zusatzfelder',
     zugang: 'ausleihe',
     pfad: '/materialausleihe',
-    schritte: (p) => link(p, 'LVS-Gerät Test'),
+    schritte: async (p) => {
+      await link(p, 'LVS-Gerät Test')
+      await p.getByRole('heading', { name: 'LVS-Gerät Test', level: 1 }).waitFor()
+    },
   },
   {
     name: 'ma-pruefung',
@@ -161,6 +167,7 @@ const SHOTS: Shot[] = [
     pfad: '/materialausleihe',
     schritte: async (p) => {
       await link(p, 'Erwachsenengurt')
+      await p.getByRole('heading', { name: 'Erwachsenengurt', level: 1 }).waitFor()
       await p.getByRole('checkbox', { name: 'Stück 1 auswählen' }).first().check()
       await klick(p, 'Prüfung eintragen')
     },
@@ -172,7 +179,9 @@ const SHOTS: Shot[] = [
     pfad: '/materialausleihe',
     schritte: async (p) => {
       await link(p, 'Kindergurt')
+      await p.getByRole('heading', { name: 'Kindergurt', level: 1 }).waitFor()
       await p.getByRole('link', { name: 'Bearbeiten' }).first().click()
+      await p.getByRole('heading', { name: 'Kindergurt bearbeiten', level: 1 }).waitFor()
     },
     hoehe: 1400,
   },
