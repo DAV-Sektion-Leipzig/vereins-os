@@ -46,12 +46,12 @@ select results_eq(
       where r.module_code = 'DS' order by t.name $$,
   $$ values ('Admin'::text, 'read'::text, 'all'::text, false), ('Budgetpflege', 'read', 'all', true),
             ('Freigabe Touren und Kurse', 'none', 'all', false),
-            ('Geschäftsstelle', 'read', 'all', false), ('Referent:in', 'read', 'referat', false),
-            ('Vorstand', 'read', 'all', false) $$,
+            ('Geschäftsstelle', 'read', 'all', false), ('Materialausleihe', 'none', 'all', false),
+            ('Referent:in', 'read', 'referat', false), ('Vorstand', 'read', 'all', false) $$,
   'Startwerte DS: Admin, Geschäftsstelle, Vorstand lesen (alle); Referent:in lesen (Referat); Budgetpflege mit Kennzeichen');
 select is((select count(*)::int from public.ad_template_rights r
-            where r.template_id = pg_temp.template('Budgetpflege') and r.level <> 'none'),
-  1, 'Vorlage Budgetpflege: nur DS');
+            where r.template_id = pg_temp.template('Budgetpflege') and r.level <> 'none' and r.module_code <> 'MA'),
+  1, 'Vorlage Budgetpflege: nur DS (außer MA lesen, spec.md MA A2)');
 
 -- Neue Referate (D10)
 select results_eq(

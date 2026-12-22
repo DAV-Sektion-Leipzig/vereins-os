@@ -45,11 +45,12 @@ select results_eq(
       where r.module_code = 'TK' order by t.name $$,
   $$ values ('Admin'::text, 'read'::text, 'all'::text, false), ('Budgetpflege', 'none', 'all', false),
             ('Freigabe Touren und Kurse', 'edit', 'referat', true),
-            ('Geschäftsstelle', 'manage', 'all', false), ('Referent:in', 'edit', 'referat', false),
-            ('Vorstand', 'none', 'all', false) $$,
+            ('Geschäftsstelle', 'manage', 'all', false), ('Materialausleihe', 'none', 'all', false),
+            ('Referent:in', 'edit', 'referat', false), ('Vorstand', 'none', 'all', false) $$,
   'Startwerte TK: Admin lesen, Geschäftsstelle verwalten, Referent:in bearbeiten (Referat), Freigabe bearbeiten + freigeben');
 select is((select count(*)::int from public.ad_template_rights r join public.ad_templates t on t.id = r.template_id
-           where t.name = 'Freigabe Touren und Kurse' and r.level <> 'none'), 1, 'Freigabe-Vorlage: nur TK');
+           where t.name = 'Freigabe Touren und Kurse' and r.level <> 'none' and r.module_code <> 'MA'), 1,
+  'Freigabe-Vorlage: nur TK (außer MA lesen, spec.md MA A2)');
 
 -- Erwartete Ergebnisse v0.9 (spec.md AD Abschnitt 9)
 select pg_temp.as_user(pg_temp.u(1));

@@ -126,6 +126,12 @@ file_size_limit = "50MiB"
 # allowed_mime_types = ["image/png", "image/jpeg"]
 # objects_path = "./images"
 
+# Materialausleihe: Foto je Material (Migration 20261223000400_ma_storage.sql, plan.md MA P8)
+[storage.buckets.ma-photos]
+public = false
+file_size_limit = "2MiB"
+allowed_mime_types = ["image/jpeg", "image/png", "image/webp"]
+
 # Allow connections via S3 compatible clients
 [storage.s3_protocol]
 enabled = true
