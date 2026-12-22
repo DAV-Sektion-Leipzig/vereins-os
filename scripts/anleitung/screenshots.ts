@@ -8,7 +8,7 @@
 //   SEED_TEST_PASSWORD=… npm run anleitung:screenshots -- ez-training  nur Bilder, deren Name den Text enthält
 //   SEED_TEST_PASSWORD=… npm run anleitung:screenshots -- --vorbereiten  vorher die Daten der Finanzen vorbereiten
 //
-// Daten: Seed mit SEED_WITH_EZ=1, SEED_WITH_FI=1, SEED_WITH_DS=1, SEED_WITH_TK=1 und SEED_WITH_SC=1 (scripts/anleitung/lokaler-stack.sh).
+// Daten: Seed mit SEED_WITH_EZ=1, SEED_WITH_FI=1, SEED_WITH_DS=1, SEED_WITH_TK=1, SEED_WITH_SC=1 und SEED_WITH_MA=1 (scripts/anleitung/lokaler-stack.sh).
 // Das Dashboard nutzt die Budgetdaten aus supabase/seed-ds.sql (Vorstand mit Vorlage „Budgetpflege“). „--vorbereiten“ erledigt in
 // der Oberfläche, was die Bilder der Finanzen zeigen: 1. Halbjahr 2026 berechnen, Tina Trainerin und Hans Helfer als
 // Kim Kinderjugend bestätigen, Tina Trainerin abschließen und ihre Abgabe erfassen, eine Auszahlungsrunde anlegen.
@@ -51,6 +51,7 @@ const ZUGANG = {
   kiju: 'test.kiju@dav-leipzig.de',
   vorstand: 'test.vorstand@dav-leipzig.de',
   touren: 'test.touren@dav-leipzig.de',
+  ausleihe: 'test.ausleihe@dav-leipzig.de',
 } as const
 
 // Feste IDs aus supabase/seed.sql und seed-ez.sql
@@ -135,6 +136,46 @@ const SHOTS: Shot[] = [
   },
   { name: 'sc-postausgang', zugang: 'admin', pfad: '/schnittstellen/postausgang' },
   { name: 'sc-protokoll', zugang: 'admin', pfad: '/schnittstellen/protokoll' },
+
+  // Materialausleihe (Seed mit SEED_WITH_MA=1; Mia Ausleihe mit MA bearbeiten)
+  { name: 'ma-uebersicht', zugang: 'ausleihe', pfad: '/materialausleihe' },
+  { name: 'ma-uebersicht-mobil', zugang: 'ausleihe', pfad: '/materialausleihe', mobil: true },
+  { name: 'ma-kategorien', zugang: 'ausleihe', pfad: '/materialausleihe', schritte: (p) => klick(p, 'Kategorien'), dialog: true },
+  { name: 'ma-material-neu', zugang: 'ausleihe', pfad: '/materialausleihe/neu', hoehe: 1400 },
+  {
+    name: 'ma-material',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe',
+    schritte: (p) => link(p, 'Erwachsenengurt'),
+    hoehe: 1100,
+  },
+  {
+    name: 'ma-zusatzfelder',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe',
+    schritte: (p) => link(p, 'LVS-Gerät Test'),
+  },
+  {
+    name: 'ma-pruefung',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe',
+    schritte: async (p) => {
+      await link(p, 'Erwachsenengurt')
+      await p.getByRole('checkbox', { name: 'Stück 1 auswählen' }).first().check()
+      await klick(p, 'Prüfung eintragen')
+    },
+    dialog: true,
+  },
+  {
+    name: 'ma-material-bearbeiten',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe',
+    schritte: async (p) => {
+      await link(p, 'Kindergurt')
+      await p.getByRole('link', { name: 'Bearbeiten' }).first().click()
+    },
+    hoehe: 1400,
+  },
 
   // Ehrenamtsmanagement
   {

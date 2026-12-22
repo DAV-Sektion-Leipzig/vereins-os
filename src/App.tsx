@@ -105,6 +105,12 @@ import { PostausgangPage } from '@/features/sc/PostausgangPage'
 import { ProtokollPage as ScProtokollPage } from '@/features/sc/ProtokollPage'
 import { ScLayout } from '@/features/sc/ScLayout'
 import { VorlagenPage } from '@/features/sc/VorlagenPage'
+import { loadMaAccess } from '@/features/ma/access'
+import { loadDetail as loadMaDetail, loadEditMaterial, loadNewMaterial, loadOverview as loadMaOverview } from '@/features/ma/data'
+import { DetailPage as MaDetailPage } from '@/features/ma/DetailPage'
+import { MaLayout } from '@/features/ma/MaLayout'
+import { MaterialForm } from '@/features/ma/MaterialForm'
+import { UebersichtPage as MaUebersichtPage } from '@/features/ma/UebersichtPage'
 import { loadTkAccess, requireTkEdit } from '@/features/tk/access'
 import { AuswertungPage } from '@/features/tk/auswertung/AuswertungPage'
 import { loadReport as loadTkReport } from '@/features/tk/auswertung/data'
@@ -284,6 +290,21 @@ export const router = createBrowserRouter([
           { path: 'auswertung', loader: loadTkReport, element: <AuswertungPage /> },
           { path: ':id', loader: loadPlan, element: <PlanungPage /> },
           { path: '*', loader: () => redirect('/tk') },
+        ],
+      },
+      {
+        // MA mit MA ≥ lesen; Anlegen und Bearbeiten mit bearbeiten (spec.md MA 3, contracts/routes.md).
+        id: 'ma',
+        path: 'materialausleihe',
+        loader: loadMaAccess,
+        element: <MaLayout />,
+        handle: { moduleName: 'Materialausleihe' } satisfies RouteHandle,
+        children: [
+          { index: true, loader: loadMaOverview, element: <MaUebersichtPage /> },
+          { path: 'neu', loader: loadNewMaterial, element: <MaterialForm /> },
+          { path: ':id', loader: loadMaDetail, element: <MaDetailPage /> },
+          { path: ':id/bearbeiten', loader: loadEditMaterial, element: <MaterialForm key="edit" /> },
+          { path: '*', loader: () => redirect('/materialausleihe') },
         ],
       },
       {

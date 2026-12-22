@@ -31,7 +31,7 @@ select enum_has_labels('public', 'ad_qualification_status', array['current', 'hi
 select is((select count(*)::int from public.ad_modules), 13, 'ad_modules hat 13 Module (v0.8: EZ; Dashboard: DS; v0.9: TK; MA)');
 select results_eq(
   $$ select code from public.ad_modules where is_available order by sort_order $$,
-  $$ values ('DS'::text), ('AD'), ('SC'), ('EA'), ('GR'), ('EZ'), ('TK'), ('FI') $$,
+  $$ values ('DS'::text), ('AD'), ('SC'), ('EA'), ('GR'), ('EZ'), ('TK'), ('MA'), ('FI') $$,
   'verfügbar: AD, EA, GR, EZ, FI (Freigabe 26.10.2026), TK und DS (Freigabe 27.10.2026), SC (Oberfläche Schnittstellen)'
 );
 select results_eq(

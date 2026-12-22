@@ -15,6 +15,7 @@ Du siehst die Daten **deines Referats**. Hast du mehrere Referate, siehst du all
 | Anwesenheitserfassung | Trainings, Fahrten und andere Einsätze deines Referats erfassen | freigeschaltet |
 | Finanzen | Abrechnungen deines Referats als „sachlich richtig“ bestätigen | freigeschaltet (für Kinder und Jugend und Leistungssport) |
 | Planungshilfe Touren und Kurse | Touren und Kurse deines Referats planen, einreichen und freigeben | freigeschaltet (Referate Touren und Ausbildung) |
+| Materialausleihe | nur ansehen: welches Material es gibt, was verfügbar ist, Gebühren und Kaution ([Übersicht](06-materialausleihe.md#die-übersicht)) | freigeschaltet |
 
 ---
 

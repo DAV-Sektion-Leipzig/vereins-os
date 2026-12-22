@@ -8,6 +8,7 @@ import { LEVEL_LABELS, type Me } from '@/lib/rights'
 import { MODULE_PATHS, type loadMyModules, type MyModulesResult } from '@/features/start/modules'
 import { StartDashboard } from '@/features/start/StartDashboard'
 import { StartHinweise } from '@/features/sc/StartHinweise'
+import { StartHinweis as MaStartHinweis } from '@/features/ma/StartHinweis'
 
 // US-AD-05: Willkommensgrafik und Einstiege zu den Modulen, für die Rechte bestehen.
 export function StartPage() {
@@ -26,6 +27,11 @@ export function StartPage() {
       {/* US-SC-13: Hinweis auf Störungen der Schnittstellen für Nutzer mit SC ≥ lesen */}
       <Suspense fallback={null}>
         <Await resolve={result}>{(r: MyModulesResult) => (r.modules.some((m) => m.code === 'SC') ? <StartHinweise /> : null)}</Await>
+      </Suspense>
+
+      {/* A13 Materialausleihe: überfällige Prüfungen für MA ≥ bearbeiten */}
+      <Suspense fallback={null}>
+        <Await resolve={result}>{(r: MyModulesResult) => (r.modules.some((m) => m.code === 'MA') ? <MaStartHinweis /> : null)}</Await>
       </Suspense>
 
       {/* US-DS-20: Dashboard über den Modulen, sobald DS freigegeben ist und Rechte bestehen */}
