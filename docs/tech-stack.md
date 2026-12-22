@@ -1,6 +1,7 @@
 # Tech-Stack: Vereins OS
 
-Stand: 27.10.2026 · Version 0.10 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Stand: 22.12.2026 · Version 0.11 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.11: Bezahldienst Stripe über SC (Auftrag Product Owner 22.12.2026).
 Änderungen v0.10: Brevo-Absender, Tarif und Login-Mails entschieden (Product Owner 27.10.2026).
 Änderungen v0.9: E-Mails aus Abläufen über Brevo (SC) statt Google-Konto (Product Owner 27.10.2026); Login-Mails offen.
 Änderungen v0.8: Metadaten der API-Keys im Modul SC statt AD (Q-SC9, Product Owner 27.10.2026).
@@ -69,6 +70,7 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 | Login-Mails (Einladung, Passwort zurücksetzen) | Google-Konto der Sektion als SMTP in Supabase Auth; keine Umstellung auf Brevo, entfällt mit SSO (Product Owner 27.10.2026) | MVP |
 | Erinnerungen, Mails aus Abläufen | Brevo über SC (Edge Function, API-Key in Vault) (Product Owner 27.10.2026) | ab SC |
 | Versand über Vereinsdomain / Microsoft-Tenant | Microsoft Graph | später; nur nach Abstimmung mit dem Bundesverband |
+| Online-Zahlungen | Stripe über SC: Bezahlseite von Stripe, Edge Functions, Key und Signaturschlüssel in Vault (Product Owner 22.12.2026) | Entwurf; Gebühren je Zahlung [OFFEN] Q-SC12 |
 | Instagram, Umfrage-Dienst | über SC | ab OA |
 | DATEV / Sparkasse | Datei-Export oder Schnittstelle | [OFFEN], Klärung in FI |
 

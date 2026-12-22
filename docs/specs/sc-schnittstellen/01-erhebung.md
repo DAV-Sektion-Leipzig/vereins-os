@@ -1,7 +1,8 @@
 # Erhebung: Schnittstellen-Connector
 
-Datum: 27.10.2026 · Version 0.4 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner)
+Datum: 22.12.2026 · Version 0.5 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner)
 Grundlage: 00-steckbrief.md v0.3, tech-stack.md v0.8 (Abschnitte 1 und 4), querschnitt-administration.md (P8, P9, P10, P16), spec.md AD (Zugänge, Protokoll, Notfall-Admin), spec.md EA (Kontakt-E-Mail, Ablaufwarnung).
+Änderungen v0.5: Bezahldienst Stripe in Abschnitt E, Frage E12 (Auftrag Product Owner 22.12.2026); Regeln R19 bis R27 in spec.md Abschnitt 12.
 Änderungen v0.4: E8 bis E11 entschieden (Product Owner 27.10.2026): Absender `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo eingerichtet; Brevo-Konto angelegt; kostenloser Tarif mit **höchstens 300 E-Mails am Tag** (neue Grenze in R13); Login-Mails nicht im Scope (bleiben bei Supabase Auth, erledigt sich mit SSO).
 Änderungen v0.3: E2 bis E7 entschieden (Product Owner 27.10.2026): Anrede ohne Namen; Anlässe des MVP wie vorgeschlagen; Adresse = Login-Adresse, sonst Kontakt-E-Mail; **Brevo statt Google-Konto** für die transaktionalen E-Mails aus dem Vereins OS; kein Abbestellen im MVP; Zahlen bestätigt. Neue Fragen E8 bis E10 zu Brevo.
 Änderungen v0.2: E1 entschieden (Product Owner 27.10.2026): Die Geschäftsstelle liest Zustand der Schnittstellen, Postausgang und Protokoll (Startwert SC lesen), ohne Inhalt der E-Mails.
@@ -170,6 +171,7 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 | AD | AD → SC | Zugänge (Login-Adresse), Module, Rechte; Anlass „Anmeldung des Notfall-Admins“ | MVP |
 | EA | EA → SC | Kontakt-E-Mail (Eigenschaft); später Anlass „Ablauf einer Qualifikation“ | Adresse MVP, Anlass danach |
 | FI | FI → SC | Anlässe Fristen und „nicht abgerechnet“ | nach dem MVP |
+| Stripe (Bezahlseite, HTTP-API; Meldungen per signiertem Webhook) | SC ↔ Dienst | Zahlungslink, Stand der Zahlung, Erstattung | nach Auftrag 22.12.2026; zuerst MA (Q-MA16) |
 | DATEV | Dienst → SC → FI | Buchungen für den Bereich Budget | Iteration 1 (Q-SC4) |
 | Instagram (Meta) | SC → Dienst | Beiträge der Öffentlichkeitsarbeit | Iteration 2 (Q-SC5) |
 
@@ -204,3 +206,4 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 | E9 | **Entschieden 27.10.2026:** Das Brevo-Konto ist angelegt. Je ein eigener API-Key für TEST und PROD im selben Konto [ANNAHME]. | Product Owner | erledigt |
 | E10 | **Entschieden 27.10.2026:** Kostenloser Tarif; Grenze 300 E-Mails am Tag beachten (R13). | Product Owner | erledigt |
 | E11 | **Entschieden 27.10.2026:** Login-Mails sind nicht im Scope; sie bleiben bei Supabase Auth und entfallen mit SSO. | Product Owner | erledigt |
+| E12 | **Entschieden 22.12.2026:** Bezahldienst ist Stripe. Offen bleiben Q-SC11 bis Q-SC14 (00-steckbrief.md). | Product Owner | vor dem Livebetrieb |

@@ -1,8 +1,9 @@
 # Spec: Schnittstellen-Connector (SC) – MVP E-Mail über Brevo
 
-Version: 0.2 · Status: Ready (freigegeben 27.10.2026) · Stand: 27.10.2026 · Product Owner: Toni Werner
+Version: 0.3 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf · Stand: 22.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/sc-schnittstellen/02-stories.md (US-SC-01 bis US-SC-16, v0.2)
 Grundlage: 00-steckbrief.md v0.6, 01-erhebung.md v0.4 (Regeln R1–R16), 02-stories.md v0.2 (R17, R18), rollen.md v1.4, glossar.md v1.11, tech-stack.md v0.10, spec.md AD (Zugänge, `ad_audit_log`, Notfall-Admin, Muster der Edge Functions `ad-invite`), querschnitt-administration.md (P9, P10, P16).
+Änderungen v0.3: Abschnitt 12 Bezahldienst Stripe mit R19 bis R27 und Annahmen A11 bis A19 (Auftrag Product Owner 22.12.2026).
 Änderungen v0.2: Status Ready (Product Owner 27.10.2026); Annahmen A1 bis A10 in Abschnitt 11 bestätigt; Begriffe im Glossar v1.12.
 Änderungen v0.1: Erster Entwurf.
 
@@ -298,3 +299,41 @@ Annahmen A1 bis A10 – **bestätigt (Product Owner 27.10.2026):**
 - A10 Begriffe **Dienst**, **Anbindung**, **Aufruf**, **Postausgang**, **Anlass** stehen im Glossar (v1.12).
 
 Offene Punkte: keine. Abhängig: Iteration 1 (DATEV, Q-SC4) und Iteration 2 (Instagram, Q-SC5) mit eigener Spec-Erweiterung.
+
+## 12. Bezahldienst Stripe (Entwurf, Auftrag Product Owner 22.12.2026)
+
+**Ziel:** Fachmodule legen Zahlungen über SC an; zuerst die Materialausleihe. Mitglieder zahlen ohne Zugang zum Vereins OS auf der Bezahlseite von Stripe.
+
+**Ablauf:** Modul legt Zahlung an → Zahlungslink bei Stripe → Mitglied zahlt → Stripe meldet den Stand signiert → SC setzt den Zustand → das Modul liest ihn.
+
+### Regeln
+
+- **R19** Neue Art „Bezahldienst (Stripe)“. Angenommen werden nur geheime oder eingeschränkte Keys. Aktivieren setzt Key, erfolgreichen Test (R3) und Signaturschlüssel voraus; höchstens eine Stripe-Anbindung ist aktiv (R4).
+- **R20** Je Modul und Referenz gibt es höchstens eine nicht stornierte Zahlung. Betrag 0,50 € bis 1.000 €, nur Euro [ANNAHME].
+- **R21** Testmodus und Livebetrieb sind getrennte Anbindungen; der erste Key legt den Modus fest. Testzahlungen (1,00 €) gibt es nur im Testmodus.
+- **R22** Meldungen gelten nur mit gültiger Signatur (höchstens 5 Minuten alt). Der Signaturschlüssel liegt in Vault und ist nicht mehr lesbar.
+- **R23** Weichen Betrag, Währung oder Modus einer Meldung ab, wird sie nicht übernommen.
+- **R24** „bezahlt“ setzt nur Stripe (Meldung oder Abfrage), nie eine Person und nie der Rücksprung nach der Zahlung. Ein Link gilt höchstens 24 Stunden und lässt sich erneuern; stornieren geht nur vor der Zahlung.
+- **R25** Referenz und Zweck enthalten keine Personendaten. SC speichert weder Namen noch Kartendaten.
+- **R26** Erstattet wird im Stripe-Konto; SC übernimmt den Stand [ANNAHME].
+- **R27** Zahlungen werden 5 Jahre nach dem letzten Zustandswechsel gelöscht [ANNAHME; Aufbewahrungspflicht für Belege mit Finanzen klären].
+
+### Zustände
+
+angelegt → offen → (in Bearbeitung) → bezahlt → teilweise erstattet / erstattet; offen → fehlgeschlagen oder Link abgelaufen → neuer Link; vor der Zahlung → storniert.
+
+### Rechte
+
+Liste lesen: SC lesen oder „bearbeiten“ im Modul der Zahlung. Zahlungslink, Stand prüfen, stornieren: „bearbeiten“ im Modul oder SC bearbeiten. Anbindung, Key, Signaturschlüssel, Freigaben: SC verwalten.
+
+### Annahmen (vom Product Owner zu bestätigen)
+
+- [ANNAHME] A11 Bezahlseite von Stripe statt eigener Eingabe von Karten im Vereins OS; Zahlarten wählt der Product Owner im Stripe-Konto.
+- [ANNAHME] A12 Bezahlt wird über einen Link, den Mitarbeitende weitergeben; kein Versand an Mitglieder durch das Vereins OS.
+- [ANNAHME] A13 Kaution bleibt außerhalb des Bezahldienstes.
+- [ANNAHME] A14 Kein Kartenterminal.
+- [ANNAHME] A15 Betragsgrenzen 0,50 € und 1.000 €.
+- [ANNAHME] A16 Erstattung nur im Stripe-Konto.
+- [ANNAHME] A17 Löschung nach 5 Jahren.
+- [ANNAHME] A18 Einzige eingehende Schnittstelle sind die Meldungen von Stripe (Q-SC7).
+- [ANNAHME] A19 Rechte wie oben; das Modul braucht „bearbeiten“, nicht SC.

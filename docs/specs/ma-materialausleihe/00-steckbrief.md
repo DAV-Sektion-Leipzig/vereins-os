@@ -1,7 +1,8 @@
 # Steckbrief: Materialausleihe
 
-Stand: 22.12.2026 · Version 1.0 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: abgestimmt für den MVP (Product Owner 22.12.2026) · Product Owner: Toni Werner
+Stand: 22.12.2026 · Version 1.1 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: abgestimmt für den MVP (Product Owner 22.12.2026) · Product Owner: Toni Werner
 Grundlage: vision.md v0.4, modul-landkarte.md v2.30, rollen.md v1.4, glossar.md v1.13, tech-stack.md, vorlagen.md, offene-punkte.md v5.33 (Abschnitt MA); Bezüge aus tk-touren-kurse/00-steckbrief.md v0.8 (Material der Sektion „später, eigenes Modul“), ds-dashboard/00-steckbrief.md v0.13 (Gesamtbudget „Ausleihe/Bibliothek“, ohne Referat), ea-ehrenamt/02-stories.md (Eigenschaftsart „Schlüssel Materiallager“).
+Änderungen v1.1: Q-MA16 teilweise entschieden: Bezahldienst ist Stripe über den Schnittstellen-Connector (Product Owner 22.12.2026).
 Änderungen v1.0: Q-MA23 entschieden (Product Owner 22.12.2026): „Material“ = Modell mit Kategorie, Größen, Foto, Gebühr und Prüfabstand; „Stück“ = einzelnes Exemplar mit Zustand, Anschaffung, letzter Prüfung und Zusatzfeldern; Prüfabstand beim Material für alle Stücke. Alle Fragen zum MVP geklärt; Begriffe ins Glossar (v1.13); Stories v0.1. Rechte im MVP präzisiert [ANNAHME]: Die Rechtevorlage Materialausleihe pflegt den ganzen Bestand inkl. Kategorien und Gebühren; Löschen falsch angelegter Materialien nur mit MA verwalten.
 Änderungen v0.5: Entscheidungen des Product Owners vom 22.12.2026: Zusatzfelder immer am einzelnen Stück, Art Text, Datum oder Zahl (Q-MA21); Prüfung = Datum der letzten Prüfung plus Prüfabstand in Monaten, die nächste Prüfung berechnet das Modul (Q-MA22). Neue Frage Q-MA23 (Bedeutung von „Gegenstand“, Prüfabstand je Stück oder je Material).
 Änderungen v0.4: Entscheidungen des Product Owners vom 22.12.2026: Zustand je Stück (Q-MA14), Kürzel MA (Q-MA11), Ehrenamtliche mit Login-Adresse @dav-leipzig.de (Q-MA12), Prüfdatum und Anschaffungsdatum im MVP (Q-MA10), frei benannte Zusatzfelder je Material wie eine weitere Excel-Spalte, Erfolg = Excel-Liste abgelöst (Q-MA2), Iteration 1 = Ausleihen mit Kalender (Q-MA13). Neue Fragen Q-MA21, Q-MA22.
@@ -55,7 +56,7 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 
 **Iteration 2 (Product Owner 22.12.2026):**
 - Verfügbarkeit des Materials auf der Homepage anzeigen und dort buchbar machen.
-- [OFFEN] Zahlung von Gebühr und Kaution über einen Zahlungsdienstleister (Mollie oder Stripe), als Anbindung im Schnittstellen-Connector (Q-MA16).
+- Zahlung der Gebühr über Stripe als Anbindung im Schnittstellen-Connector (Product Owner 22.12.2026; spec.md SC Abschnitt 12). [OFFEN] ob schon mit den Ausleihen (Iteration 1) und ob auch die Kaution (Q-MA16).
 
 **Nicht im Scope:**
 - Ausleihe an Externe (Product Owner 22.12.2026).
@@ -73,7 +74,7 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 
 **Risiken / Besonderheiten:**
 - **Homepage und öffentlicher Zugriff (Iteration 2):** Das Vereins OS vergibt Rechte nie an `anon` (CLAUDE.md); die Homepage braucht einen eigenen, serverseitigen Weg (z. B. Edge Function mit nur öffentlichen Bestandsdaten). Buchung durch Mitglieder ohne Zugang bedeutet Mitgliederdaten im Vereins OS, das bisher getrennt von der Mitgliederverwaltung ist (Q-MA15).
-- **Zahlungen:** Mollie/Stripe sind neue externe Dienste mit Vertrag, Gebühren, Auftragsverarbeitung und Rückerstattung der Kaution (Q-MA16).
+- **Zahlungen:** Stripe ist ein neuer externer Dienst mit Vertrag, Gebühren, Auftragsverarbeitung und Rückerstattung der Kaution (Q-MA16).
 - **Fotos:** erste Nutzung von Supabase Storage im Projekt (Bucket mit RLS, Größe, Speicherplatz) [ANNAHME].
 - **Datenschutz:** Ausleihen sind personenbezogen; Löschfrist nach Rückgabe [OFFEN] (ab Iteration 1).
 - **Schutzausrüstung (PSA):** Gurte, Helme, Klettersteigsets, LVS-Geräte haben Prüfpflichten und eine begrenzte Lebensdauer; letzte Prüfung, Prüfabstand und Anschaffungsdatum je Stück im MVP (Q-MA10, Q-MA22).
@@ -85,5 +86,5 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - [OFFEN] Q-MA8 Schlüssel Materiallager als Material oder weiter als Eigenschaft in EA?
 - [OFFEN] Q-MA9 Verlust und Schaden (Abzug von der Kaution, Ersatz)?
 - [OFFEN] Q-MA15 Homepage: welches System (z. B. WordPress, DAV-Portal), und buchen Mitglieder ohne Login?
-- [OFFEN] Q-MA16 Zahlungsdienstleister: Mollie oder Stripe, ab wann, auch Kaution online?
+- Q-MA16 – **teilweise entschieden 22.12.2026:** Zahlungsdienstleister ist Stripe. [OFFEN] ab wann (Iteration 1 oder 2), auch Kaution online?
 - [OFFEN] Q-MA20 Berechnung der Gebühr bei gemischten Zeiträumen (z. B. 9 Tage = 1 Woche + 2 Tage oder 2 Wochen?), ab Iteration 1.
