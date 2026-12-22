@@ -280,6 +280,28 @@ spec.md SC v0.2 Abschnitt 5; Datenbank und Edge Function `sc-send` umgesetzt (`2
 | `SC_DEDUPE_KEY_REQUIRED` | – (Programmierfehler eines Moduls) | R10 | umgesetzt |
 | `SC_UNAUTHENTICATED`, `SC_BAD_REQUEST`, `SC_UNEXPECTED` (Edge Function `sc-send`) | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt |
 
+## Materialausleihe (MA)
+
+spec.md MA v0.2 Abschnitt 2.3; Datenbank umgesetzt (`20261223000100`–`…0500`), Oberfläche folgt (Pull Request 2). `MA_FORBIDDEN` gilt für alle Funktionen der MA (R16).
+
+| Code | Meldung | Regel | Status |
+|---|---|---|---|
+| `MA_FORBIDDEN` | Dafür fehlt dir das Recht. | R16 | umgesetzt |
+| `MA_NAME_TAKEN` | Dieses Material gibt es in der Kategorie schon. / Diese Kategorie gibt es schon. / Dieses Zusatzfeld gibt es schon. (je nach Funktion; bei Größen: doppelte Größe) | R9, R18 | umgesetzt |
+| `MA_CATEGORY_IN_USE` | Der Kategorie ist noch Material zugeordnet. | R18 | umgesetzt |
+| `MA_COUNT_REQUIRED` | Bitte gib eine Anzahl von mindestens 1 an. | R10 | umgesetzt |
+| `MA_SIZE_IN_USE` | Zu dieser Größe gibt es noch Stücke. | R9, A12 | umgesetzt |
+| `MA_SIZES_LOCKED` | Größen kannst du nur ergänzen, wenn das Material schon Größen hat. | A12 | umgesetzt |
+| `MA_SIZE_REQUIRED` | Bitte wähle eine Größe. | R9 | umgesetzt (Trigger `ma_pieces_guard`, `ma_add_pieces`) |
+| `MA_NOTE_REQUIRED` | Bitte beschreibe kurz, was los ist. | R12 | umgesetzt |
+| `MA_RETIRED_LOCKED` | Ausgesonderte Stücke kann nur die Geschäftsstelle zurückholen. | A3 | umgesetzt |
+| `MA_DATE_FUTURE` | Die letzte Prüfung kann nicht in der Zukunft liegen. / Das Anschaffungsdatum kann nicht in der Zukunft liegen. | R13 | umgesetzt |
+| `MA_FIELD_TYPE_LOCKED` | Die Art kannst du nicht mehr ändern, weil schon Werte eingetragen sind. | R14, A7 | umgesetzt |
+| `MA_VALUE_INVALID` | Bitte gib ein Datum ein. / Bitte gib eine Zahl ein. / Bitte gib einen gültigen Betrag ein. (je nach Feld) | R7, R8 | umgesetzt |
+| `MA_NOT_FOUND` | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt (nur bei Umgehung der Oberfläche oder gleichzeitiger Löschung) |
+
+Hinweis: `MA_SIZE_REQUIRED` (Text aus plan.md MA / tasks.md T010) und `MA_NOT_FOUND` (allgemeine Meldung) stehen nicht in spec.md MA 2.3; die Oberfläche bietet beide Fälle nicht an.
+
 ## Hinweise (keine Fehlermeldungen)
 
 Diese Codes bzw. Fälle melden einen **erfolgreichen** Vorgang. Das Frontend zeigt sie als Hinweis an (z. B. sonner-Toast „info“) und nicht als Fehler. Die Aktion ist ausgeführt.

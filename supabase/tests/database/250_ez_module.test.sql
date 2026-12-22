@@ -29,7 +29,7 @@ select results_eq(
       where r.module_code = 'EZ' order by t.name $$,
   $$ values ('Admin'::text, 'read'::text, 'all'::text), ('Budgetpflege', 'none', 'all'),
             ('Freigabe Touren und Kurse', 'none', 'all'), ('Geschäftsstelle', 'manage', 'all'),
-            ('Referent:in', 'edit', 'referat'), ('Vorstand', 'none', 'all') $$,
+            ('Materialausleihe', 'none', 'all'), ('Referent:in', 'edit', 'referat'), ('Vorstand', 'none', 'all') $$,
   'Startwerte EZ: Admin lesen, Geschäftsstelle verwalten, Referent:in bearbeiten (Referat), Vorstand, Budgetpflege und Freigabe ohne');
 
 -- Wirkung je Testzugang (A5)

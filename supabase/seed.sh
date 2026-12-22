@@ -8,6 +8,7 @@
 #   SEED_WITH_FI=1      optional: zusätzlich supabase/seed-fi.sql (Finanzen, nur TEST)
 #   SEED_WITH_TK=1      optional: zusätzlich supabase/seed-tk.sql (Planungshilfe, nur TEST)
 #   SEED_WITH_DS=1      optional: zusätzlich supabase/seed-ds.sql (Bereich Budget des Dashboards, nur TEST)
+#   SEED_WITH_MA=1      optional: zusätzlich supabase/seed-ma.sql (Materialausleihe, nur TEST)
 #   psql
 #
 # Aufruf aus dem Repo-Wurzelverzeichnis: supabase/seed.sh
@@ -91,6 +92,13 @@ fi
 if [[ "${SEED_WITH_SC:-}" == "1" ]]; then
   psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -f supabase/seed-sc.sql
   echo "Seed Schnittstellen abgeschlossen."
+fi
+
+# Testdaten Materialausleihe nur auf Wunsch (vereins-os-test), nicht in CI (spec.md MA Abschnitt 9)
+if [[ "${SEED_WITH_MA:-}" == "1" ]]; then
+  psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -v test_password="$SEED_TEST_PASSWORD" \
+    -f supabase/seed-ma.sql
+  echo "Seed Materialausleihe abgeschlossen."
 fi
 
 echo "Seed abgeschlossen."
