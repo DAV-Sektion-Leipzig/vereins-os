@@ -1,7 +1,8 @@
 # Steckbrief: Materialausleihe
 
-Stand: 22.12.2026 · Version 1.0 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: abgestimmt für den MVP (Product Owner 22.12.2026) · Product Owner: Toni Werner
+Stand: 22.12.2026 · Version 1.1 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: MVP umgesetzt; Iteration 1 in der Anforderungsaufnahme · Product Owner: Toni Werner
 Grundlage: vision.md v0.4, modul-landkarte.md v2.30, rollen.md v1.4, glossar.md v1.13, tech-stack.md, vorlagen.md, offene-punkte.md v5.33 (Abschnitt MA); Bezüge aus tk-touren-kurse/00-steckbrief.md v0.8 (Material der Sektion „später, eigenes Modul“), ds-dashboard/00-steckbrief.md v0.13 (Gesamtbudget „Ausleihe/Bibliothek“, ohne Referat), ea-ehrenamt/02-stories.md (Eigenschaftsart „Schlüssel Materiallager“).
+Änderungen v1.1: Anforderungsaufnahme Iteration 1 (Product Owner 22.12.2026): Ausleihen nicht an den Mittwoch gebunden, Übergabezeit ist der Regelfall (Q-MA24); gebucht wird ein bestimmtes Stück (Q-MA25); Belegungsplan mit Wechsel zwischen Wochen und Monaten (Q-MA26); buchen in Iteration 1 die Geschäftsstelle und die Ehrenamtlichen, ab Iteration 2 Mitglieder über die Homepage; jede Ausleihe nennt die ausleihende Person (Q-MA27); Aktive aus den Personen, Mitglieder mit Name und E-Mail, Personendaten 6 Monate nach Rückgabe unkenntlich (Q-MA28); Häufigkeit der Ausleihen je Stück für Auswertungen und Wirtschaftlichkeit (Q-MA29); Gebühr bleibt je Tag und je Woche, Q-MA20 zurückgestellt; Schnitt in Iteration 1a (Belegungsplan und Ausleihen) und 1b (Ausgabe, Rücknahme, Gebühr, Kaution, Erinnerung); keine Überbuchung, Hinweis bei Ausfall eines Stücks (Q-MA30). Neue Fragen Q-MA31 bis Q-MA33.
 Änderungen v1.0: Q-MA23 entschieden (Product Owner 22.12.2026): „Material“ = Modell mit Kategorie, Größen, Foto, Gebühr und Prüfabstand; „Stück“ = einzelnes Exemplar mit Zustand, Anschaffung, letzter Prüfung und Zusatzfeldern; Prüfabstand beim Material für alle Stücke. Alle Fragen zum MVP geklärt; Begriffe ins Glossar (v1.13); Stories v0.1. Rechte im MVP präzisiert [ANNAHME]: Die Rechtevorlage Materialausleihe pflegt den ganzen Bestand inkl. Kategorien und Gebühren; Löschen falsch angelegter Materialien nur mit MA verwalten.
 Änderungen v0.5: Entscheidungen des Product Owners vom 22.12.2026: Zusatzfelder immer am einzelnen Stück, Art Text, Datum oder Zahl (Q-MA21); Prüfung = Datum der letzten Prüfung plus Prüfabstand in Monaten, die nächste Prüfung berechnet das Modul (Q-MA22). Neue Frage Q-MA23 (Bedeutung von „Gegenstand“, Prüfabstand je Stück oder je Material).
 Änderungen v0.4: Entscheidungen des Product Owners vom 22.12.2026: Zustand je Stück (Q-MA14), Kürzel MA (Q-MA11), Ehrenamtliche mit Login-Adresse @dav-leipzig.de (Q-MA12), Prüfdatum und Anschaffungsdatum im MVP (Q-MA10), frei benannte Zusatzfelder je Material wie eine weitere Excel-Spalte, Erfolg = Excel-Liste abgelöst (Q-MA2), Iteration 1 = Ausleihen mit Kalender (Q-MA13). Neue Fragen Q-MA21, Q-MA22.
@@ -49,9 +50,20 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - Keine Übernahme per Skript: Die Ehrenamtlichen erfassen den Bestand von Hand aus der Excel-Liste (Product Owner 22.12.2026, Q-MA17).
 - Mobil nutzbar ab 375 px (Übergabe in der Geschäftsstelle).
 
-**Iteration 1 (Product Owner 22.12.2026, Q-MA13):**
-- Ausleihen im Modul statt im Excel-Kalender: Zeitraum, Person, Material, Ausgabe und Rücknahme an der Übergabezeit, Zustand bei Rückgabe, Gebühr und Kaution (Aktive frei; Berechnung aus Tagen und Wochen, Q-MA20), Kaution zur Rücküberweisung an die Geschäftsstelle, Kalender bzw. Verfügbarkeit im Zeitraum.
-- Erinnerung zur Rückgabe per E-Mail über SC [ANNAHME].
+**Iteration 1 (Product Owner 22.12.2026, Q-MA13; Anforderungsaufnahme 22.12.2026):**
+- **Zeitraum:** Eine Ausleihe hat ein Ausgabedatum und ein Rückgabedatum. Sie ist nicht an den Mittwoch gebunden: Die meisten Ausgaben und Rücknahmen fallen in die Übergabezeit (mittwochs, wenn die zwei Verantwortlichen da sind); in Ausnahmefällen werden Ausgabe oder Rückgabe an einem anderen Tag vereinbart, da die Geschäftsstelle besetzt ist (Q-MA24). [ANNAHME] Tage ohne Uhrzeit.
+- **Gebucht wird ein bestimmtes Stück** (z. B. LVS-Gerät Nr. 13, Kindergurt Nr. 4); genau dieses Stück wird ausgegeben (Q-MA25). Eine Ausleihe kann mehrere Stücke umfassen [ANNAHME].
+- **Belegungsplan:** Materialien bzw. Stücke als Zeilen, Tage als Spalten; Wechsel zwischen Wochen und Monaten, Sprung zu einem Datum, Auswahl der Materialien; man sieht, welche Stücke in einem Zeitraum frei sind (Q-MA26).
+- **Verfügbar im Zeitraum:** Ein Stück ist in einem Zeitraum frei, wenn es nicht defekt oder ausgesondert ist und keine andere Ausleihe den Zeitraum überschneidet. Wie lange ein Stück nach der Rückgabe für die Kontrolle geblockt bleibt: [OFFEN] Q-MA31.
+- **Wer bucht:** in Iteration 1 die Geschäftsstelle und die Ehrenamtlichen der Materialausleihe [ANNAHME: Ehrenamtliche mit MA bearbeiten]; ab Iteration 2 auch Mitglieder über die Homepage. Den Belegungsplan sehen Ehrenamtliche und Hauptamtliche der Geschäftsstelle (Q-MA27). Jede Ausleihe nennt die ausleihende Person.
+- **Ausleihende:** Aktive werden aus den Personen im Vereins OS gewählt (Ehrenamtsstatus „aktiv“, R1); für Mitglieder werden Name und E-Mail-Adresse erfasst (Q-MA28).
+- **Löschung:** 6 Monate nach der Rückgabe werden die Personendaten der Ausleihe gelöscht bzw. unkenntlich gemacht; die Ausleihe selbst (Stücke, Zeitraum) bleibt für die Auswertung erhalten (Q-MA28) [ANNAHME: Absagen ebenso 6 Monate nach dem geplanten Rückgabedatum].
+- **Historie und Auswertung:** Je Stück wird festgehalten, wie oft und wie lange es ausgeliehen war; später Auswertungen je Material und Kategorie (welche Kategorien sich besonders lohnen) und eine Wirtschaftlichkeitsrechnung (Q-MA29). Was dafür im Bestand fehlt (z. B. Anschaffungspreis): [OFFEN] Q-MA32.
+- **Keine Überbuchung:** Ein Stück lässt sich nicht für einen Zeitraum buchen, der eine andere Ausleihe überschneidet. Wird ein gebuchtes Stück defekt oder ausgesondert, zeigt der Belegungsplan die betroffenen Ausleihen als „Stück fällt aus“ und die Startseite einen Hinweis (Q-MA30).
+- **Gebühr und Kaution:** Gebühr je Tag und je Woche wie im MVP; die Berechnung gemischter Zeiträume ist zurückgestellt (Q-MA20, Product Owner 22.12.2026).
+- **Schnitt (Q-MA30):**
+  - **Iteration 1a – Belegungsplan und Ausleihen:** Ausleihe anlegen (Person, Stücke, Zeitraum), ändern, absagen; Belegungsplan; Verfügbarkeit im Zeitraum; Überbuchung verhindern; Hinweis bei Ausfall; Häufigkeit der Ausleihen je Stück; Löschung nach 6 Monaten.
+  - **Iteration 1b – Ausgabe und Rücknahme:** Ausgabe und Rücknahme bestätigen (auch außerhalb der Übergabezeit), Zustand bei Rückgabe, Gebühr und Kaution (Aktive frei), Kaution zur Rücküberweisung an die Geschäftsstelle, Erinnerung zur Rückgabe per E-Mail über SC [ANNAHME], überfällige Rückgaben.
 
 **Iteration 2 (Product Owner 22.12.2026):**
 - Verfügbarkeit des Materials auf der Homepage anzeigen und dort buchbar machen.
@@ -75,7 +87,8 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - **Homepage und öffentlicher Zugriff (Iteration 2):** Das Vereins OS vergibt Rechte nie an `anon` (CLAUDE.md); die Homepage braucht einen eigenen, serverseitigen Weg (z. B. Edge Function mit nur öffentlichen Bestandsdaten). Buchung durch Mitglieder ohne Zugang bedeutet Mitgliederdaten im Vereins OS, das bisher getrennt von der Mitgliederverwaltung ist (Q-MA15).
 - **Zahlungen:** Mollie/Stripe sind neue externe Dienste mit Vertrag, Gebühren, Auftragsverarbeitung und Rückerstattung der Kaution (Q-MA16).
 - **Fotos:** erste Nutzung von Supabase Storage im Projekt (Bucket mit RLS, Größe, Speicherplatz) [ANNAHME].
-- **Datenschutz:** Ausleihen sind personenbezogen; Löschfrist nach Rückgabe [OFFEN] (ab Iteration 1).
+- **Datenschutz:** Ausleihen sind personenbezogen (Name, E-Mail-Adresse von Mitgliedern); Personendaten 6 Monate nach der Rückgabe löschen bzw. unkenntlich machen, die Ausleihe ohne Person bleibt für die Auswertung (Q-MA28). Mitglieder ohne Zugang werden nicht als Person angelegt [ANNAHME].
+- **Homepage (Iteration 2):** Die Ausleihen aus Iteration 1 müssen so angelegt sein, dass später Mitglieder über die Homepage buchen können (Zustand „angefragt“, Bestätigung durch die Geschäftsstelle [ANNAHME]).
 - **Schutzausrüstung (PSA):** Gurte, Helme, Klettersteigsets, LVS-Geräte haben Prüfpflichten und eine begrenzte Lebensdauer; letzte Prüfung, Prüfabstand und Anschaffungsdatum je Stück im MVP (Q-MA10, Q-MA22).
 
 **Offene Fragen:** Für den MVP sind alle geklärt. Offen bleiben die Fragen zu späteren Iterationen.
@@ -86,4 +99,8 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - [OFFEN] Q-MA9 Verlust und Schaden (Abzug von der Kaution, Ersatz)?
 - [OFFEN] Q-MA15 Homepage: welches System (z. B. WordPress, DAV-Portal), und buchen Mitglieder ohne Login?
 - [OFFEN] Q-MA16 Zahlungsdienstleister: Mollie oder Stripe, ab wann, auch Kaution online?
-- [OFFEN] Q-MA20 Berechnung der Gebühr bei gemischten Zeiträumen (z. B. 9 Tage = 1 Woche + 2 Tage oder 2 Wochen?), ab Iteration 1.
+- Entschieden 22.12.2026 (Product Owner, Iteration 1): **Q-MA24** Ausleihen nicht an den Mittwoch gebunden, Übergabezeit ist der Regelfall; **Q-MA25** gebucht wird ein bestimmtes Stück; **Q-MA26** Belegungsplan mit Wechsel zwischen Wochen und Monaten; **Q-MA27** buchen: Geschäftsstelle und Ehrenamtliche, später Mitglieder über die Homepage; sehen: Ehrenamtliche und Hauptamtliche; jede Ausleihe nennt die Person; **Q-MA28** Aktive aus den Personen, Mitglieder mit Name und E-Mail, Personendaten nach 6 Monaten unkenntlich; **Q-MA29** Häufigkeit der Ausleihen je Stück für Auswertungen und Wirtschaftlichkeit; **Q-MA30** Schnitt Iteration 1a/1b, keine Überbuchung, Hinweis bei Ausfall.
+- [OFFEN] Q-MA20 Berechnung der Gebühr bei gemischten Zeiträumen (z. B. 9 Tage = 1 Woche + 2 Tage oder 2 Wochen?); zurückgestellt (Product Owner 22.12.2026), spätestens für Iteration 1b.
+- [OFFEN] Q-MA31 Kontrolle nach der Rückgabe: Ab wann ist ein zurückgegebenes Stück wieder buchbar – am Rückgabetag, am Tag danach oder nach einer festen Pufferzeit (z. B. bis zur nächsten Übergabezeit)? [ANNAHME bis zur Klärung: am Rückgabetag noch belegt, ab dem Folgetag frei.]
+- [OFFEN] Q-MA32 Wirtschaftlichkeit: Soll je Stück der Anschaffungspreis erfasst werden (heute nur das Anschaffungsdatum)? Reicht als Einnahme die Gebühr der Ausleihe (kommt mit Iteration 1b)?
+- [OFFEN] Q-MA33 Sehen die übrigen Nutzer mit MA lesen (z. B. Referent:innen) den Belegungsplan, und wenn ja, ohne Namen der Ausleihenden? [ANNAHME: ja, nur frei/belegt ohne Namen.]
