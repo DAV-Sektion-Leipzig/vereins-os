@@ -1,6 +1,7 @@
 # Tech-Stack: Vereins OS
 
-Stand: 27.10.2026 · Version 0.10 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Stand: 22.12.2026 · Version 0.11 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.11: Zahlungsdienstleister Stripe für die Materialausleihe entschieden (Q-MA16, Product Owner 22.12.2026).
 Änderungen v0.10: Brevo-Absender, Tarif und Login-Mails entschieden (Product Owner 27.10.2026).
 Änderungen v0.9: E-Mails aus Abläufen über Brevo (SC) statt Google-Konto (Product Owner 27.10.2026); Login-Mails offen.
 Änderungen v0.8: Metadaten der API-Keys im Modul SC statt AD (Q-SC9, Product Owner 27.10.2026).
@@ -71,6 +72,7 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 | Versand über Vereinsdomain / Microsoft-Tenant | Microsoft Graph | später; nur nach Abstimmung mit dem Bundesverband |
 | Instagram, Umfrage-Dienst | über SC | ab OA |
 | DATEV / Sparkasse | Datei-Export oder Schnittstelle | [OFFEN], Klärung in FI |
+| Online-Zahlung von Gebühr und Kaution (Materialausleihe) | Stripe, eigenes Konto der Sektion, über SC (Edge Function, API-Key in Vault, Webhooks); Karte und PayPal (Q-MA16, Product Owner 22.12.2026) | Iteration 2 der Materialausleihe; Vertrag, Auftragsverarbeitung und Kosten [OFFEN] |
 
 - Eigener SMTP ist im Free-Plan möglich; Supabase begrenzt Auth-Mails dann standardmäßig auf 30 pro Stunde. Für ca. 4 Nutzer ausreichend.
 - Login-Mails gehen an DAV-Adressen (Microsoft-Tenant des Bundesverbands). Zustellung aus einem Google-Konto vor Go-live testen (Spam-Filter). [ANNAHME]

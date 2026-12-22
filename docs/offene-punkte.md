@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 22.12.2026 · Version 5.35
+Stand: 22.12.2026 · Version 5.36
+Änderungen v5.36: Materialausleihe – Q-MA16 entschieden (Stripe mit eigenem Konto, Kaution als Zahlung mit Erstattung); neue Fragen Q-MA24 bis Q-MA27; Übergabe MA → SC und FI v1.0; Steckbrief v1.1, Erhebung v0.6.
 Änderungen v5.35: Materialausleihe – Annahmen A8 bis A14 bestätigt, Spec v0.2 Ready (Product Owner 22.12.2026).
 Änderungen v5.34: Materialausleihe – Annahmen A1 bis A7 bestätigt; Spec v0.1 (Entwurf) mit Annahmen A8 bis A14 zur Bestätigung; rollen.md v1.5.
 Änderungen v5.33: Materialausleihe – Q-MA23 entschieden, Steckbrief v1.0, Stories v0.1 mit Annahmen A1 bis A7 zur Bestätigung (Product Owner 22.12.2026).
@@ -219,6 +220,7 @@ Steckbrief: docs/specs/fi-finanzen/00-steckbrief.md (Version 0.5, abgeschlossen 
 - Hinweis aus EA: Bankverbindung der Aktiven und Trainervereinbarung liegen im Ehrenamtsmanagement.
 - **Übergabe aus EZ (v1.6): eingearbeitet am 24.10.2026** in 00-steckbrief.md v0.1 und 01-erhebung.md v0.1 (F1–F9).
 - **Übergabe aus der Planungshilfe Touren und Kurse (v1.3): eingearbeitet am 24.10.2026** in 00-steckbrief.md v0.1 (Punkte 1–7; Antworten in uebergabe-planungshilfe.md v1.0).
+- **Übergabe aus der Materialausleihe (v1.0, offen):** Gebühren und Kautionen über Stripe (Iteration 2 der Materialausleihe): Verrechnungskonto für Kautionen, Weg der Stripe-Daten nach DATEV, Kosten DATEV Datenservice Zahlungsdienstleister (specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md, F1–F3).
 
 ## DS – Dashboard (Priorität offen)
 
@@ -244,7 +246,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## MA – Materialausleihe (Priorität offen)
 
-- Steckbrief v1.0 (abgestimmt für den MVP, 22.12.2026), Erhebung v0.5, Stories v0.2 (US-MA-01 bis US-MA-13), Spec v0.2 Ready: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
+- Steckbrief v1.1 (abgestimmt für den MVP, 22.12.2026), Erhebung v0.6, Stories v0.2 (US-MA-01 bis US-MA-13), Spec v0.2 Ready: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
   - Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (Excel-Liste mit Kalender, E-Mail, Übergabe mittwochs durch Ehrenamtliche); **Q-MA4** Aktive (ohne Gebühr und Kaution) und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional; **Q-MA5** MVP Bestand, Iteration 2 Homepage mit Buchung.
   - Entschieden 22.12.2026 (Product Owner): **Q-MA3** alle Nutzer lesen den Bestand; **Q-MA17** Erfassung von Hand, keine Übernahme per Skript; **Q-MA18** Gebühr je Tag und je Woche, gleich für alle Mitglieder; **Q-MA19** Zustand neu, gut, gebraucht, defekt, ausgesondert; Größen je Material mit Anzahl (Teil von Q-MA14).
   - Entschieden 22.12.2026 (Product Owner): **Q-MA2** Erfolg = Excel-Liste abgelöst; **Q-MA10** Prüfdatum und Anschaffungsdatum im MVP; **Q-MA11** Kürzel MA; **Q-MA12** Ehrenamtliche mit Login-Adresse @dav-leipzig.de; **Q-MA13** Iteration 1 = Ausleihen mit Kalender; **Q-MA14** Zustand je Stück.
@@ -252,7 +254,8 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 22.12.2026 (Product Owner): **Q-MA23** Begriffe Material und Stück („Gegenstand“ nicht verwenden), Prüfabstand beim Material.
   - Entschieden 22.12.2026 (Product Owner): Annahmen A1 bis A7 der Stories; rollen.md v1.5 (Rechtevorlage „Materialausleihe“, Spalte MA).
   - Entschieden 22.12.2026 (Product Owner): Annahmen A8 bis A14 der Spec (Schreiben nur über Funktionen, Löschung ausgesonderter Stücke nach 5 Jahren, Fotos, Anzeigename im Verlauf, Größenwechsel, Startseiten-Kachel, Mengengerüst); Spec v0.2 Ready.
-  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Mollie oder Stripe; Q-MA20 Berechnung gemischter Zeiträume.
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA20 Berechnung gemischter Zeiträume; Q-MA24 wer trägt die Zahlungsgebühr der Kaution; Q-MA25 SEPA-Lastschrift zusätzlich; Q-MA26 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA27 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA16** Zahlungsdienstleister **Stripe** mit eigenem Konto der Sektion (das Subkonto bei Yolawo ist nicht nutzbar), Iteration 2; Kaution als Zahlung mit automatischer Erstattung statt Kartenreservierung; PayPal Pflicht; mehr als 200 Ausleihen im Jahr. Begründung: specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md v1.0.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 
@@ -263,6 +266,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 - API-Key-Verwaltung: im Modul SC statt als Erweiterung von AD (Q-SC9, Product Owner 27.10.2026); Felder und Erinnerung in 01-erhebung.md SC.
 - Weitere Anforderungen kommen aus EA (E-Mail vor Ablauf einer Qualifikation, Geburtstagserinnerung), FI (DATEV/Sparkasse) und OA (Instagram, Umfragen); ggf. TK (Schreib-Schnittstelle Yolawo, falls vorhanden [OFFEN]).
+- **Übergabe aus der Materialausleihe (v1.0, offen):** Anbindung **Stripe** (eigenes Konto der Sektion) für Gebühr und Kaution mit Erstattung, Zahlarten Karte und PayPal, Webhooks; Iteration 2 der Materialausleihe; berührt Q-SC3 „vorerst keine weiteren Dienste“ (specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md, S1–S7).
 - DATEV-Schnittstelle für den Import der Buchungen in den Bereich Budget von Finanzen statt CSV (Dashboard Q-DS7, Product Owner 26.10.2026); [OFFEN] welche DATEV-Schnittstelle (z. B. DATEVconnect, Datenservice) und Kosten.
 - Steckbrief v0.6 (Entwurf, 27.10.2026), Erhebung v0.4, Stories v0.2 (US-SC-01 bis US-SC-16), Spec v0.2 Ready (Annahmen A1 bis A10 bestätigt, Product Owner 27.10.2026): specs/sc-schnittstellen/00-steckbrief.md. Offene Fragen dort im Detail:
   - Entschieden 27.10.2026 (Product Owner): **Q-SC1** Name in der Oberfläche „Schnittstellen“, Code `SC`; **Q-SC2** MVP = E-Mail-Versand, Iteration 1 DATEV, Iteration 2 Instagram; **Q-SC3** vorerst keine weiteren Dienste.
