@@ -15,7 +15,7 @@ select enum_has_labels('public', 'ea_data_type',
   array['text', 'date', 'boolean', 'choice', 'number', 'year', 'qualification_type']);
 select enum_has_labels('public', 'ea_person_kind', array['human', 'function']);
 select enum_has_labels('public', 'ad_audit_action',
-  array['invited', 'email_changed', 'template_assigned', 'template_revoked', 'referate_changed', 'locked', 'unlocked',
+  array['invited', 'email_changed', 'template_assigned', 'template_revoked', 'referate_changed', 'rights_changed', 'locked', 'unlocked',
         'emergency_login']);
 select enum_has_labels('public', 'ad_scope', array['all', 'referat']);
 select enum_has_labels('public', 'ea_read_level', array['all', 'office', 'confidential']);
