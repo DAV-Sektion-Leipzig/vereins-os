@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 22.12.2026 · Version 0.4 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v0.5.
+Datum: 22.12.2026 · Version 0.5 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.0.
+Änderungen v0.5: Prüfabstand beim Material (Q-MA23); Rechte der Vorlage Materialausleihe präzisiert [ANNAHME] (Product Owner 22.12.2026).
 Änderungen v0.4: Zusatzfelder am Stück (Text, Datum, Zahl), Prüfung mit Prüfabstand (Product Owner 22.12.2026).
 Änderungen v0.3: Zustand je Stück, Anschaffungs- und Prüfdatum, Zusatzfelder, Zugang der Ehrenamtlichen, Iteration 1 (Product Owner 22.12.2026).
 Änderungen v0.2: Aufbau Kategorie → Material → Größe mit Anzahl, Gebühr je Tag und Woche, Zustandsstufen, Aktive, Lesen für alle, Erfassung von Hand (Product Owner 22.12.2026).
@@ -11,8 +12,8 @@ Grundlage: 00-steckbrief.md v0.5.
 
 | Rechtevorlage | Modul MA | Reichweite | Nutzung | Quelle |
 |---|---|---|---|---|
-| Materialausleihe (neu) [ANNAHME] | bearbeiten | alle | Bestand pflegen, Zustand erfassen; ab Iteration 1 ausgeben und zurücknehmen | Product Owner 22.12.2026 (Ehrenamtliche pflegen den Bestand) |
-| Geschäftsstelle | verwalten [ANNAHME] | alle | zusätzlich Kategorien und Gebühren pflegen, Material aussondern; ab Iteration 1 Kaution und Rücküberweisung | Product Owner 22.12.2026 |
+| Materialausleihe (neu) [ANNAHME] | bearbeiten | alle | ganzen Bestand pflegen (Materialien, Kategorien, Gebühren, Stücke, Zustand, Prüfung, aussondern); ab Iteration 1 ausgeben und zurücknehmen | Product Owner 22.12.2026 (Ehrenamtliche pflegen den Bestand) |
+| Geschäftsstelle | verwalten [ANNAHME] | alle | zusätzlich falsch angelegte Materialien löschen; ab Iteration 1 Kaution und Rücküberweisung | Product Owner 22.12.2026 |
 | Admin | verwalten (Startwert) | alle | Rechte vergeben | rollen.md |
 | alle übrigen Vorlagen | lesen [ANNAHME: Startwert] | alle | Bestand ansehen und suchen | Product Owner 22.12.2026 (Q-MA3) |
 
@@ -53,7 +54,7 @@ Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de
 | Kaution | Betrag | nein | 100 € | Product Owner |
 | Beschreibung / Größe | Text | nein | „Größe M“ | [ANNAHME] |
 | Zusatzfeld (Definition) | Name + Art (Text, Datum, Zahl) | nein | „Seriennummer“, Text | Product Owner 22.12.2026; [ANNAHME] beim Material angelegt |
-| Prüfabstand | Zahl (Monate) | nein | 12 | Product Owner 22.12.2026; [OFFEN] beim Material oder je Stück (Q-MA23) |
+| Prüfabstand | Zahl (Monate) | nein | 12 | Product Owner 22.12.2026 (beim Material, gilt für alle Stücke) |
 | Lagerort | – | – | – | [OFFEN] |
 
 **Stück (MVP, Product Owner 22.12.2026):**
@@ -109,4 +110,4 @@ Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
-| Q-MA6 bis Q-MA9, Q-MA15, Q-MA16, Q-MA20 (später); Q-MA23 (MVP) (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |
+| Q-MA6 bis Q-MA9, Q-MA15, Q-MA16, Q-MA20 (später); MVP geklärt (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |
