@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 22.12.2026 · Version 0.3 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a Entwurf (Annahmen A15–A24 zur Bestätigung)
+Stand: 22.12.2026 · Version 0.4 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
 Quellen: 00-steckbrief.md (v1.3), 01-erhebung.md (v0.8, Regeln R1–R7, R19–R26), rollen.md (v1.4), glossar.md (v1.15, Abschnitt „Materialausleihe“), tech-stack.md.
 Umfang: Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.4: Annahmen A15 bis A24 bestätigt (Product Owner 22.12.2026); A18 ergänzt: Der Vorschlag „nächster Mittwoch“ lässt sich von Hand auf ein anderes Datum legen.
 Änderungen v0.3: Stories Iteration 1a (US-MA-14 bis US-MA-23, Regeln R27–R31, Annahmen A15–A24) nach der Anforderungsaufnahme vom 22.12.2026 (Steckbrief v1.3, Erhebung v0.8).
 Änderungen v0.2: Annahmen A1 bis A7 bestätigt (Product Owner 22.12.2026); Spec v0.1.
 Änderungen v0.1: Erster Entwurf (Auftrag Product Owner 22.12.2026).
@@ -235,7 +236,7 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 
 ---
 
-## Iteration 1a – Belegungsplan und Ausleihen (Entwurf v0.3)
+## Iteration 1a – Belegungsplan und Ausleihen (abgestimmt v0.4)
 
 Quellen: 00-steckbrief.md v1.3 (Iteration 1), 01-erhebung.md v0.8 (R19–R26). Weitere fiktive Personen: **Erik Ehrenamt** (Aktiver, Ehrenamtsstatus aktiv, ohne Zugang), **Paula Probe** (Mitglied, paula.probe@example.test).
 
@@ -306,7 +307,7 @@ Quellen: 00-steckbrief.md v1.3 (Iteration 1), 01-erhebung.md v0.8 (R19–R26). W
 - AK3: Gegeben Nr. 3 ist vom 13.01. bis 20.01. ausgeliehen, wenn Gerd eine zweite Ausleihe mit Nr. 3 vom 18.01. bis 25.01. speichert, dann „Stück Nr. 3 ist vom 13.01. bis 20.01. schon ausgeliehen.“ und nichts wird gespeichert; auch zwei gleichzeitige Speichervorgänge führen nie zu einer Doppelbelegung (Prüfung in der Datenbank) (Fehlerfall).
 - AK4: Gegeben fehlende Angaben, dann „Bitte gib an, für wen die Ausleihe ist.“, „Bitte wähle mindestens ein Stück.“, „Bitte gib eine gültige E-Mail-Adresse ein.“, „Die Ausgabe kann nicht in der Vergangenheit liegen.“ (Fehlerfälle).
 - AK5: Gegeben ein defektes oder ausgesondertes Stück, dann lässt es sich nicht wählen.
-- AK6: Gegeben ein Ausgabedatum an einem anderen Tag als Mittwoch, dann ist das erlaubt (Q-MA24); der Datumsfeld-Vorschlag ist der nächste Mittwoch [ANNAHME].
+- AK6: Gegeben ein Ausgabedatum an einem anderen Tag als Mittwoch, dann ist das erlaubt (Q-MA24); vorgeschlagen ist der nächste Mittwoch, von Hand auf jedes andere Datum änderbar (A18).
 - AK7: Gegeben Rita (nur lesen), dann gibt es keine Schaltfläche „Ausleihe anlegen“; die Datenbank lehnt ab („Dafür fehlt dir das Recht.“) (Rechte-Fall).
 - AK8: Gegeben 375 px Breite, dann ist das Anlegen in einer Spalte bedienbar.
 
@@ -408,14 +409,14 @@ Quellen: 00-steckbrief.md v1.3 (Iteration 1), 01-erhebung.md v0.8 (R19–R26). W
 
 ---
 
-## Annahmen Iteration 1a (zur Bestätigung)
+## Annahmen Iteration 1a (bestätigt vom Product Owner 22.12.2026)
 
 | Nr. | Annahme | Story |
 |---|---|---|
 | A15 | Pakete insgesamt erst in Iteration 1c; 1a = mehrere einzelne Stücke je Ausleihe. | alle 1a |
 | A16 | Ändern und Absagen nur, solange das Rückgabedatum nicht vorbei ist. | US-MA-17, 18 |
 | A17 | Aktive werden über eine Datenbankfunktion gewählt, die nur Name und Funktion liefert (kein Recht auf EA nötig). | US-MA-16 |
-| A18 | Ausgabe darf beim Anlegen nicht in der Vergangenheit liegen; Vorschlag für das Datum ist der nächste Mittwoch. | US-MA-16 |
+| A18 | Ausgabe darf beim Anlegen nicht in der Vergangenheit liegen; Vorschlag für das Datum ist der nächste Mittwoch, von Hand auf jedes andere Datum änderbar (Product Owner 22.12.2026). | US-MA-16 |
 | A19 | Ein Stück mit künftiger Ausleihe darf auf defekt gesetzt werden (mit Hinweis); der Plan markiert „Stück fällt aus“. | US-MA-19 |
 | A20 | Anschaffungspreis optional, beim Anlegen/Erhöhen für alle neuen Stücke vorgebbar; alle mit MA lesen sehen ihn. | US-MA-20 |
 | A21 | Gezählt wird eine Ausleihe ab Ausgabedatum, wenn nicht abgesagt (ab 1b: sobald ausgegeben). | US-MA-21 |
