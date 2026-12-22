@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 22.12.2026 · Version 5.28
+Stand: 22.12.2026 · Version 5.29
+Änderungen v5.29: Materialausleihe – Q-MA1, Q-MA4, Q-MA5 entschieden (Product Owner 22.12.2026); neue Fragen Q-MA12 bis Q-MA19.
 Änderungen v5.28: Neues Modul Materialausleihe – Steckbrief v0.1 (Gerüst) mit den Fragen Q-MA1 bis Q-MA11 (Auftrag Product Owner 22.12.2026).
 Änderungen v5.27: Schnittstellen-Connector – Annahmen A1 bis A10 bestätigt, Spec v0.2 Ready (Product Owner 27.10.2026).
 Änderungen v5.26: Schnittstellen-Connector – Spec v0.1 (Entwurf) mit Annahmen A1 bis A10 zur Bestätigung.
@@ -237,9 +238,10 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## MA – Materialausleihe (Priorität offen)
 
-- Steckbrief v0.1 (Gerüst, 22.12.2026), Erhebung v0.0: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
-  - [OFFEN] Q-MA1 Ablauf heute; Q-MA2 Erfolgsmessung; Q-MA3 Nutzer und zuständiges Referat; Q-MA4 Ausleihe auch an Personen ohne Zugang; Q-MA5 Schnitt des MVP.
-  - [OFFEN] Q-MA6 Bibliothek; Q-MA7 Reservierung aus der Planungshilfe (TK); Q-MA8 Schlüssel Materiallager (EA oder MA); Q-MA9 Leihgebühr, Kaution, Verlust; Q-MA10 Prüfung von PSA; Q-MA11 Kürzel und Name.
+- Steckbrief v0.2 (Entwurf, 22.12.2026), Erhebung v0.1: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (Excel-Liste mit Kalender, E-Mail, Übergabe mittwochs durch Ehrenamtliche); **Q-MA4** Aktive (ohne Gebühr und Kaution) und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional; **Q-MA5** MVP Bestand, Iteration 2 Homepage mit Buchung.
+  - [OFFEN] Q-MA2 Messgröße; Q-MA3 Lesende außer Materialausleihe und Geschäftsstelle; Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA10 PSA-Prüfung; Q-MA11 Kürzel und Name.
+  - [OFFEN] Q-MA12 Zugang der Ehrenamtlichen (Login-Adresse @dav-leipzig.de); Q-MA13 Iteration 1 = Ausleihen; Q-MA14 Einzelstück oder Menge, Größen; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Mollie oder Stripe; Q-MA17 Excel-Liste und Übernahme; Q-MA18 Zeiträume der Gebühr; Q-MA19 Zustandsstufen.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 

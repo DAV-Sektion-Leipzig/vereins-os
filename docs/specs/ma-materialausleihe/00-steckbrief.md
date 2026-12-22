@@ -1,57 +1,86 @@
 # Steckbrief: Materialausleihe
 
-Stand: 22.12.2026 · Version 0.1 · Kürzel: MA [ANNAHME] · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: Entwurf (Gerüst für die Anforderungsaufnahme) · Product Owner: Toni Werner
-Grundlage: vision.md v0.4, modul-landkarte.md v2.25, rollen.md v1.4, glossar.md v1.12, vorlagen.md, offene-punkte.md v5.28 (Abschnitt MA); Bezüge aus tk-touren-kurse/00-steckbrief.md v0.8 (Material der Sektion „später, eigenes Modul“), ds-dashboard/00-steckbrief.md v0.13 (Gesamtbudget „Ausleihe/Bibliothek“, ohne Referat), ea-ehrenamt/02-stories.md (Eigenschaftsart „Schlüssel Materiallager“).
-Änderungen v0.1: Gerüst angelegt (Auftrag Product Owner 22.12.2026: „neue Anforderungsaufnahme für ein neues Modul Materialausleihe“). Noch keine fachlichen Inhalte des Product Owners; Abschnitte mit [OFFEN] werden in der Erhebung gefüllt. Bekannte Bezüge aus anderen Modulen eingetragen.
+Stand: 22.12.2026 · Version 0.2 · Kürzel: MA [ANNAHME] · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: Entwurf · Product Owner: Toni Werner
+Grundlage: vision.md v0.4, modul-landkarte.md v2.26, rollen.md v1.4, glossar.md v1.12, tech-stack.md, vorlagen.md, offene-punkte.md v5.29 (Abschnitt MA); Bezüge aus tk-touren-kurse/00-steckbrief.md v0.8 (Material der Sektion „später, eigenes Modul“), ds-dashboard/00-steckbrief.md v0.13 (Gesamtbudget „Ausleihe/Bibliothek“, ohne Referat), ea-ehrenamt/02-stories.md (Eigenschaftsart „Schlüssel Materiallager“).
+Änderungen v0.2: Angaben des Product Owners vom 22.12.2026 eingearbeitet: Ablauf heute (Excel-Liste mit Kalender, Anfragen per E-Mail, Übergabe mittwochs durch Ehrenamtliche in der Geschäftsstelle, Kaution und Rücküberweisung), Nutzer (Ehrenamtliche pflegen den Bestand; Aktive und Mitglieder leihen, Externe nicht; Aktive ohne Gebühr und Kaution), MVP = Bestand mit Übersicht, Suche, Zustand, Foto, Kategorien, Gebühren; Iteration 2 = Verfügbarkeit und Buchung auf der Homepage; Zahlungsdienstleister (Mollie oder Stripe) denkbar. Neue Fragen Q-MA12 bis Q-MA19.
+Änderungen v0.1: Gerüst angelegt (Auftrag Product Owner 22.12.2026).
 
 **Problem heute:**
-[OFFEN] Wird mit dem Product Owner erhoben (Q-MA1): Wie läuft die Ausleihe heute (Liste, Excel, Papier, Ausleihstelle), wer gibt aus, was geht schief? Ein konkretes Beispiel.
+Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste mit einer Art Kalender. Mitglieder kennen die Ausleihe von der Homepage (Inventarliste und Kosten, von Hand gepflegt), fragen per E-Mail einen Zeitraum an; die Geschäftsstelle prüft die Verfügbarkeit in der Excel-Liste und klärt die Übergabe ebenfalls per E-Mail. Übergabe und Rücknahme machen ehrenamtliche Mitarbeitende zur festen Übergabezeit mittwochs in der Geschäftsstelle: Sie schauen in den Kalender, geben aus, nehmen zurück, prüfen den Zustand, rechnen ab und geben die Kaution frei; die Rücküberweisung veranlasst eine hauptamtliche Mitarbeiter:in der Geschäftsstelle. Beispiel [ANNAHME: typischer Fall]: Ein Mitglied möchte für ein Wochenende zwei LVS-Geräte, Schaufel und Sonde; ob alles frei ist, weiß nur, wer die aktuelle Excel-Datei offen hat, und Bestand, Zustand und Preise auf der Homepage laufen auseinander.
 
 **Ziel / Erfolgsmessung:**
-- [OFFEN] Messbares Ziel (Q-MA2), z. B. kein Material ohne bekannte:n Ausleiher:in, Rückgabe überfälliger Ausleihen innerhalb von x Tagen, Zeitaufwand der Ausgabe.
+- MVP: Der Bestand liegt nicht mehr in der Excel-Liste, sondern im Modul; jede:r Berechtigte sieht und sucht ihn an einer Stelle mit Anzahl, Zustand, Foto, Kategorie und Gebühren.
+- [OFFEN] Messgröße (Q-MA2), z. B. Excel-Liste für den Bestand abgelöst bis <Datum>; später: keine Verfügbarkeitsanfrage mehr per E-Mail (Iteration 2).
 
 **Nutzer & Rechtevorlagen:**
-- [OFFEN] Wer verwaltet den Bestand, wer gibt aus und nimmt zurück, wer leiht (Q-MA3)?
-- [ANNAHME] Rechte wie in allen Modulen über die Administration (Modul MA, Aktionen lesen / bearbeiten / verwalten, Reichweite „alle“ oder „Referat“); Durchsetzung per RLS.
-- [OFFEN] Leihen auch Personen ohne Zugang (Mitglieder, Teilnehmende von Kursen)? Dann braucht es eine Person im gemeinsamen Personenmodell ohne Login oder nur einen Namen (Datenschutz, Q-MA4).
+- **Ehrenamtliche Mitarbeitende der Materialausleihe** – pflegen den Bestand, erfassen den Zustand, geben später aus und nehmen zurück. [ANNAHME] neue Rechtevorlage „Materialausleihe“ mit MA bearbeiten, Reichweite „alle“ (die Ausleihe gehört zu keinem Referat, Finanzplan „ohne Referat“). [OFFEN] Diese Personen brauchen einen Zugang; die Login-Adresse ist immer @dav-leipzig.de (glossar.md „Login-Adresse“) (Q-MA12).
+- **Geschäftsstelle (Hauptamt)** – MA verwalten [ANNAHME]: Gebühren und Kategorien pflegen, später Kaution und Rücküberweisung.
+- **Admin** – vergibt die Rechte (AD).
+- **Ausleihende** (keine Nutzer im MVP): Aktive (keine Gebühr, keine Kaution) und Mitglieder. Externe leihen nicht. Die Prüfung der Mitgliedschaft macht die Geschäftsstelle, zunächst optional.
+- [OFFEN] Sehen andere Nutzer (z. B. Referent:innen, Tourenleitende) den Bestand nur lesend (Q-MA3)?
 
 **Begriffe [ANNAHME: Vorschlag, nach Bestätigung ins Glossar]:**
-- **Material:** Gegenstand aus dem Bestand der Sektion, der ausgeliehen werden kann (z. B. Seil, Gurt, Helm, LVS-Gerät, Zelt). [OFFEN] Abgrenzung zur „Ausrüstungsliste“ der Planungshilfe (Text für Teilnehmende, kein Bestand).
-- **Ausleihe:** Ausgabe eines oder mehrerer Materialien an eine Person für einen Zeitraum, mit Rückgabe.
-- [OFFEN] Weitere Begriffe (z. B. Reservierung, Materialart, Exemplar, Prüfung/Wartung, Ausleihstelle) entstehen in der Erhebung.
+- **Material:** Gegenstand aus dem Bestand der Sektion, der ausgeliehen werden kann (z. B. Klettergurt, Steigeisen, Lawinenschaufel, Lawinensonde, LVS-Gerät, Helm, Klettersteigset). Nicht zu verwechseln mit der „Ausrüstungsliste“ der Planungshilfe (Text für Teilnehmende).
+- **Kategorie:** frei pflegbare Gruppierung von Material (z. B. „Lawinenausrüstung“, „Klettern“, „Hochtouren“).
+- **Zustand:** Bewertung eines Materials (z. B. neu, gut, gebraucht, defekt, ausgesondert) [ANNAHME: Stufen].
+- **Gebühr:** Ausleihgebühr je Material für einen Zeitraum (z. B. je Tag, Wochenende, Woche) [ANNAHME: Zeiträume].
+- **Kaution:** Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird.
+- **Ausleihe:** Ausgabe eines oder mehrerer Materialien an eine Person für einen Zeitraum, mit Rückgabe (ab Iteration 1).
+- **Übergabezeit:** feste Zeit für Ausgabe und Rücknahme (heute mittwochs in der Geschäftsstelle).
 
-**Im Scope (MVP):**
-- [OFFEN] Wird mit dem Product Owner festgelegt (Q-MA5).
+**Im Scope (MVP) – Bestand (Product Owner 22.12.2026):**
+- Bestand pflegen: Material anlegen, ändern, aussondern; Name, Kategorie, Anzahl, Zustand, Foto, Beschreibung [ANNAHME], Gebühren und Kaution je Zeitraum.
+- Kategorien frei erweiterbar; neue Arten von Material ohne Code-Änderung.
+- Übersicht mit Suche und Filter (Kategorie, Zustand, verfügbar).
+- Zustand an einem Material erfassen (mit Datum und wer, Historie [ANNAHME]).
+- „Verfügbar“ im MVP = Anzahl ohne defekte und ausgesonderte Stücke [ANNAHME]; Verfügbarkeit in einem Zeitraum erst mit den Ausleihen (Iteration 1) (Q-MA14).
+- Einmalige Übernahme des Bestands aus der Excel-Liste per Skript [ANNAHME] (Q-MA17).
+- Mobil nutzbar ab 375 px (Übergabe in der Geschäftsstelle).
 
-**Iterationen danach:**
-- [OFFEN]
+**Iteration 1 [ANNAHME: Vorschlag, Q-MA13]:**
+- Ausleihen im Modul statt im Excel-Kalender: Zeitraum, Person, Material, Ausgabe und Rücknahme an der Übergabezeit, Zustand bei Rückgabe, Gebühr und Kaution (Aktive frei), Kaution zur Rücküberweisung an die Geschäftsstelle, Kalender bzw. Verfügbarkeit im Zeitraum.
+- Erinnerung zur Rückgabe per E-Mail über SC [ANNAHME].
+
+**Iteration 2 (Product Owner 22.12.2026):**
+- Verfügbarkeit des Materials auf der Homepage anzeigen und dort buchbar machen.
+- [OFFEN] Zahlung von Gebühr und Kaution über einen Zahlungsdienstleister (Mollie oder Stripe), als Anbindung im Schnittstellen-Connector (Q-MA16).
 
 **Nicht im Scope:**
-- [ANNAHME] Verkauf von Material, Buchhaltung der Leihgebühren (Buchung bleibt in DATEV; Kennzahlen ggf. über Finanzen/Dashboard).
-- [OFFEN] Bibliothek (Bücher, Karten, Führer): im Finanzplan zusammen mit der Ausleihe als „Ausleihe/Bibliothek“ (Q-MA6).
+- Ausleihe an Externe (Product Owner 22.12.2026).
+- Buchhaltung der Gebühren und Kautionen (bleibt in DATEV) [ANNAHME].
+- Automatische Prüfung der Mitgliedschaft gegen die Mitgliederverwaltung (keine Schnittstelle zu Salesforce, glossar.md); Prüfung durch die Geschäftsstelle, zunächst optional.
+- [OFFEN] Bibliothek (Q-MA6).
 
-**Abhängigkeiten (bekannt):**
-- AD → Zugang, Rechte, Rechtevorlagen, Personenmodell, ggf. Stammdaten (z. B. Orte, Materialarten) [ANNAHME].
-- TK → Planungshilfe Touren und Kurse: „Benötigtes Material der Sektion (Ausleihe) – später (eigenes Modul)“; im MVP der Planungshilfe nur Ausrüstungsliste als Text (tk-touren-kurse/00-steckbrief.md, Entscheidung Product Owner 26.10.2026). [OFFEN] Reservierung von Material aus einer Planung (Q-MA7).
-- EA → Eigenschaftsart „Schlüssel Materiallager“ (ausgegeben am / zurückgegeben am) existiert als Beispiel in EA. [OFFEN] Bleiben Schlüssel eine Eigenschaft in EA oder werden sie Material in MA (Q-MA8)?
-- FI / DS → Gesamtbudget „Ausleihe/Bibliothek“ (ohne Referat) im Finanzplan; [OFFEN] Leihgebühren und Kaution (Q-MA9).
-- SC → E-Mail-Versand (Brevo) für Erinnerungen an die Rückgabe [ANNAHME], Anlass im Modul MA.
-- GR / EZ → [OFFEN] Ausleihe für Gruppen, Fahrten oder Einsätze (z. B. Material für eine Ausfahrt).
+**Abhängigkeiten:**
+- AD → Zugang, Rechte, neue Rechtevorlage [ANNAHME], Personenmodell.
+- EA → Ehrenamtsstatus „aktiv“ als Grundlage für „Aktive leihen ohne Gebühr und Kaution“ [ANNAHME, ab Iteration 1]; Eigenschaftsart „Schlüssel Materiallager“ (Q-MA8).
+- TK → Reservierung von Material aus einer Planung [OFFEN] (Q-MA7).
+- SC → E-Mail (Brevo) für Erinnerungen [ANNAHME]; Zahlungsdienstleister in Iteration 2 [OFFEN].
+- FI / DS → Gesamtbudget „Ausleihe/Bibliothek“; Kennzahlen [OFFEN] (Q-MA9).
+- Homepage der Sektion → Inventarliste und Kosten heute von Hand; Iteration 2 Anzeige und Buchung (Q-MA15).
 
 **Risiken / Besonderheiten:**
-- Datenschutz: Ausleihen sind personenbezogen; Löschfrist nach Rückgabe [OFFEN] (Regel im Projekt: 5 Jahre nach Ende der Gültigkeit, ggf. kürzer).
-- Sicherheitsrelevantes Material (PSA, z. B. Seile, Gurte, Helme, LVS-Geräte) hat Prüfpflichten und Ablaufdaten; [OFFEN] gehört das Prüfbuch in den MVP (Q-MA10)?
-- [OFFEN] Kosten, externe Dienste (z. B. Etiketten/QR-Codes, Scanner).
+- **Homepage und öffentlicher Zugriff (Iteration 2):** Das Vereins OS vergibt Rechte nie an `anon` (CLAUDE.md); die Homepage braucht einen eigenen, serverseitigen Weg (z. B. Edge Function mit nur öffentlichen Bestandsdaten). Buchung durch Mitglieder ohne Zugang bedeutet Mitgliederdaten im Vereins OS, das bisher getrennt von der Mitgliederverwaltung ist (Q-MA15).
+- **Zahlungen:** Mollie/Stripe sind neue externe Dienste mit Vertrag, Gebühren, Auftragsverarbeitung und Rückerstattung der Kaution (Q-MA16).
+- **Fotos:** erste Nutzung von Supabase Storage im Projekt (Bucket mit RLS, Größe, Speicherplatz) [ANNAHME].
+- **Datenschutz:** Ausleihen sind personenbezogen; Löschfrist nach Rückgabe [OFFEN] (ab Iteration 1).
+- **Schutzausrüstung (PSA):** Gurte, Helme, Klettersteigsets, LVS-Geräte haben Prüfpflichten und Ablaufdaten (Q-MA10).
 
 **Offene Fragen:**
-- [OFFEN] Q-MA1 Wie läuft die Ausleihe heute (Ablauf, Werkzeuge, Beispiel)?
-- [OFFEN] Q-MA2 Woran messen wir den Erfolg?
-- [OFFEN] Q-MA3 Wer nutzt das Modul (Bestand pflegen, ausgeben, zurücknehmen, leihen), welches Referat ist zuständig?
-- [OFFEN] Q-MA4 Leihen nur Personen im Vereins OS (Aktive) oder auch Mitglieder und Externe ohne Zugang?
-- [OFFEN] Q-MA5 Was gehört in den MVP?
+- Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (siehe oben); **Q-MA4** Aktive und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional durch die Geschäftsstelle; **Q-MA5** MVP = Bestand, Iteration 2 = Homepage.
+- [OFFEN] Q-MA2 Messgröße.
+- [OFFEN] Q-MA3 Wer liest den Bestand außer Materialausleihe und Geschäftsstelle?
 - [OFFEN] Q-MA6 Gehört die Bibliothek dazu?
 - [OFFEN] Q-MA7 Reservieren Touren und Kurse (TK) Material?
-- [OFFEN] Q-MA8 Schlüssel als Material oder weiter als Eigenschaft in EA?
-- [OFFEN] Q-MA9 Leihgebühr, Kaution, Verlust und Schaden?
-- [OFFEN] Q-MA10 Prüfung und Wartung von PSA im MVP?
-- [OFFEN] Q-MA11 Kürzel „MA“ und Name in der Oberfläche „Materialausleihe“ bestätigen.
+- [OFFEN] Q-MA8 Schlüssel Materiallager als Material oder weiter als Eigenschaft in EA?
+- [OFFEN] Q-MA9 Verlust und Schaden (Abzug von der Kaution, Ersatz)?
+- [OFFEN] Q-MA10 Prüfung von PSA (Prüfdatum, Ablaufdatum, Prüfbuch) im MVP?
+- [OFFEN] Q-MA11 Kürzel „MA“ und Name „Materialausleihe“ bestätigen.
+- [OFFEN] Q-MA12 Haben die Ehrenamtlichen eine Adresse @dav-leipzig.de, oder wie melden sie sich an?
+- [OFFEN] Q-MA13 Ist Iteration 1 = Ausleihen und Kalender im Modul (vor der Homepage)?
+- [OFFEN] Q-MA14 Material einzeln (jeder Helm mit Inventarnummer und eigenem Zustand) oder als Menge (12 Helme Größe M)? Größen?
+- [OFFEN] Q-MA15 Homepage: welches System (z. B. WordPress, DAV-Portal), und buchen Mitglieder ohne Login?
+- [OFFEN] Q-MA16 Zahlungsdienstleister: Mollie oder Stripe, ab wann, auch Kaution online?
+- [OFFEN] Q-MA17 Excel-Liste: welche Spalten, wie viele Materialien; einmalige Übernahme gewünscht?
+- [OFFEN] Q-MA18 Gebühren: welche Zeiträume (Tag, Wochenende, Woche), unterschiedlich nach Mitgliedschaft (z. B. Jugend)?
+- [OFFEN] Q-MA19 Zustandsstufen festlegen.

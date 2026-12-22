@@ -1,72 +1,91 @@
 # Erhebung: Materialausleihe
 
-Datum: 22.12.2026 · Version 0.0 (Gerüst) · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v0.1. Abschnitte werden im Gespräch gefüllt; Leitfragen stehen je Abschnitt und werden nach Antwort durch Inhalt ersetzt.
+Datum: 22.12.2026 · Version 0.1 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v0.2.
+Änderungen v0.1: Ablauf heute, Nutzer und Schnitt MVP / Iteration 2 nach Angaben des Product Owners (22.12.2026); Leitfragen für die offenen Teile.
 
 ## A. Rechtevorlagen & Rechte
 
-Leitfragen:
-- Wer pflegt den Bestand (anlegen, ändern, aussondern)?
-- Wer gibt aus und nimmt zurück (Geschäftsstelle, Materialwart:in, Referate, Gruppenleitungen)?
-- Wer darf nur sehen, was verfügbar ist? Wer reserviert?
-- Reichweite: alle oder je Referat (eigener Materialbestand je Referat, z. B. Klettern, Kinder und Jugend)?
-
-| Rechtevorlage | lesen | bearbeiten | verwalten | Reichweite |
+| Rechtevorlage | Modul MA | Reichweite | Nutzung | Quelle |
 |---|---|---|---|---|
-| [OFFEN] | | | | |
+| Materialausleihe (neu) [ANNAHME] | bearbeiten | alle | Bestand pflegen, Zustand erfassen; ab Iteration 1 ausgeben und zurücknehmen | Product Owner 22.12.2026 (Ehrenamtliche pflegen den Bestand) |
+| Geschäftsstelle | verwalten [ANNAHME] | alle | zusätzlich Kategorien und Gebühren pflegen, Material aussondern; ab Iteration 1 Kaution und Rücküberweisung | Product Owner 22.12.2026 |
+| Admin | verwalten (Startwert) | alle | Rechte vergeben | rollen.md |
+| übrige Vorlagen | [OFFEN] lesen oder kein Zugriff | – | – | Q-MA3 |
+
+Offen: Zugang der Ehrenamtlichen (Q-MA12).
 
 ## B. Abläufe (inkl. Zustände)
 
-Leitfragen:
-- Ablauf heute Schritt für Schritt: Anfrage → Reservierung? → Ausgabe → Rückgabe → Prüfung?
-- Ausgabe vor Ort (Materiallager, Geschäftsstelle) oder Selbstabholung mit Schlüssel?
-- Was passiert bei verspäteter Rückgabe, Verlust, Schaden?
-- Zustände je Material (z. B. verfügbar, reserviert, ausgeliehen, in Prüfung, defekt, ausgesondert) und je Ausleihe (z. B. angefragt, reserviert, ausgegeben, zurückgegeben, überfällig).
+**Heute (Product Owner 22.12.2026):**
+1. Mitglied informiert sich auf der Homepage (Inventarliste, Kosten).
+2. Anfrage per E-Mail an die Geschäftsstelle mit Zeitraum.
+3. Geschäftsstelle prüft die Verfügbarkeit im Kalender der Excel-Liste, sagt zu und klärt die Übergabe per E-Mail.
+4. Übergabe zur festen Übergabezeit mittwochs in der Geschäftsstelle durch Ehrenamtliche: Blick in den Kalender, Ausgabe, Abrechnung (Gebühr, Kaution).
+5. Rücknahme ebenfalls mittwochs: Prüfung des Zustands, Freigabe der Kaution.
+6. Hauptamtliche Mitarbeiter:in der Geschäftsstelle veranlasst die Rücküberweisung der Kaution.
+
+**MVP – Bestand:**
+- Material anlegen → aktiv; Zustand erfassen (beliebig oft); aussondern → ausgesondert (nicht mehr in der Übersicht, Historie bleibt) [ANNAHME].
+
+**Iteration 1 – Ausleihe [ANNAHME, Q-MA13]:** angefragt → reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → Kaution freigegeben → Kaution zurücküberwiesen; Nebenwege abgesagt, überfällig.
 
 | Von | Nach | Wer | Bedingung |
 |---|---|---|---|
-| [OFFEN] | | | |
+| [OFFEN, ab Iteration 1] | | | |
 
 ## C. Daten (Feld | Typ | Pflicht | Beispiel | Quelle)
 
-Leitfragen:
-- Wird Material einzeln geführt (Exemplar mit Nummer) oder als Menge (12 Helme)?
-- Welche Angaben je Material: Art, Hersteller, Größe, Inventarnummer, Kaufdatum, Kaufpreis, Lagerort, Ablauf-/Prüfdatum?
-- Welche Angaben je Ausleihe: Person, Zweck (Tour, Kurs, Gruppe, privat), von/bis, Gebühr, Kaution, Zustand bei Rückgabe?
-- Gibt es eine bestehende Liste (Excel), die einmalig übernommen werden soll?
+**Material (MVP):**
 
 | Feld | Typ | Pflicht | Beispiel | Quelle |
 |---|---|---|---|---|
-| [OFFEN] | | | | |
+| Name | Text | ja | „LVS-Gerät Pieps Pro“ | Product Owner |
+| Kategorie | Auswahl (pflegbar) | ja | Lawinenausrüstung | Product Owner |
+| Anzahl | Zahl | ja | 6 | Product Owner [OFFEN: Menge oder Exemplar, Q-MA14] |
+| Zustand | Auswahl | ja | gut | Product Owner [OFFEN: Stufen, Q-MA19] |
+| Foto | Bild | nein | – | Product Owner |
+| Gebühr | Betrag je Zeitraum | ja [ANNAHME] | 5 € je Wochenende | Product Owner [OFFEN: Zeiträume, Q-MA18] |
+| Kaution | Betrag | nein | 100 € | Product Owner |
+| Beschreibung / Größe | Text | nein | „Größe M“ | [ANNAHME] |
+| Inventarnummer, Kaufdatum, Prüfdatum, Lagerort | – | – | – | [OFFEN] Q-MA10, Q-MA14, Q-MA17 |
+
+**Zustandseintrag (MVP) [ANNAHME]:** Material, Zustand, Bemerkung, erfasst am, erfasst von.
+
+**Kategorie (MVP):** Name, aktiv/inaktiv [ANNAHME].
+
+**Startbestand (Beispiele, Product Owner):** Klettergurte, Steigeisen, Lawinenschaufeln, Lawinensonden, LVS-Geräte, Helme, Klettersteigsets; beliebig erweiterbar.
 
 ## D. Regeln (R1, R2 …)
 
-Leitfragen: Höchstdauer, Vorrang (z. B. Kurse vor privat), Gebühren je Mitgliedschaft, Sperre bei offenen Ausleihen, Aussonderung nach Ablauf.
-
-- [OFFEN]
+- R1: Aktive leihen ohne Gebühr und ohne Kaution (Product Owner 22.12.2026; wirksam ab Iteration 1). [ANNAHME] „Aktiv“ = Ehrenamtsstatus aktiv in EA.
+- R2: Externe leihen nicht (Product Owner 22.12.2026).
+- R3: Mitgliedschaft prüft die Geschäftsstelle, zunächst optional (Product Owner 22.12.2026).
+- R4: [ANNAHME] Defektes und ausgesondertes Material zählt nicht als verfügbar.
+- [OFFEN] Höchstdauer, Verlust und Schaden (Q-MA9).
 
 ## E. Schnittstellen
 
-- AD: Rechte, Personen, ggf. Stammdaten.
-- TK: Reservierung aus einer Planung? (Q-MA7)
-- EA: Schlüssel Materiallager (Q-MA8)
-- SC: E-Mail-Erinnerung zur Rückgabe [ANNAHME]
-- FI/DS: Leihgebühren, Kaution, Kennzahlen (Q-MA9)
-- [OFFEN] weitere (z. B. Etikettendruck, QR-Codes)
+- AD: Rechte, Rechtevorlage, Personen.
+- EA: Ehrenamtsstatus (R1); Schlüssel Materiallager (Q-MA8).
+- TK: Reservierung aus einer Planung (Q-MA7).
+- SC: E-Mail-Erinnerung (Iteration 1) [ANNAHME]; Zahlungsdienstleister Mollie oder Stripe (Iteration 2, Q-MA16).
+- Homepage: Verfügbarkeit und Buchung (Iteration 2, Q-MA15); ohne Rechte für `anon`, nur serverseitig [ANNAHME].
+- FI / DS: Gesamtbudget „Ausleihe/Bibliothek“ (Q-MA9).
 
 ## F. Datenschutz
 
-Leitfragen: Wessen Daten werden gespeichert (auch Externe, Minderjährige)? Wer sieht, wer was ausgeliehen hat? Löschfrist nach Rückgabe?
-
-- [OFFEN]
+- MVP: keine Personendaten außer „erfasst von“ am Zustand [ANNAHME].
+- Ab Iteration 1: Ausleihende (Mitglieder ohne Zugang) werden im Vereins OS gespeichert; [OFFEN] Umfang (Name, E-Mail, Mitgliedsnummer?), Sichtbarkeit, Löschfrist nach Rückgabe.
 
 ## G. Nicht-funktional
 
-- [ANNAHME] Mobil nutzbar ab 375 px (Ausgabe im Materiallager mit dem Handy).
-- [OFFEN] Mengengerüst (Anzahl Materialien, Ausleihen im Jahr), Offline-Nutzung im Lager.
+- Mobil ab 375 px.
+- Fotos in Supabase Storage, [ANNAHME] verkleinert auf höchstens 1 MB je Bild.
+- [OFFEN] Mengengerüst (Anzahl Materialien, Ausleihen im Jahr) (Q-MA17).
 
 ## Offene Fragen (Frage | Wer klärt | bis wann)
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
-| Q-MA1 bis Q-MA11 (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |
+| Q-MA2, Q-MA3, Q-MA6 bis Q-MA19 (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |
