@@ -1,8 +1,9 @@
 # Spec: Materialausleihe (MA) – MVP Bestand
 
-Version: 0.1 · Status: Entwurf · Stand: 22.12.2026 · Product Owner: Toni Werner
+Version: 0.2 · Status: Ready (freigegeben 22.12.2026) · Stand: 22.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.2: Status Ready (Product Owner 22.12.2026); Annahmen A8 bis A14 in Abschnitt 11 bestätigt.
 Änderungen v0.1: Erster Entwurf (Auftrag Product Owner 22.12.2026).
 
 Regelverweise: „R…“ = 01-erhebung.md MA (R1–R7) bzw. 02-stories.md MA (R8–R18).
@@ -281,9 +282,9 @@ Kategorien zusätzlich: „Bibliothek (Test)“ ohne Material (zum Löschen in U
 
 ## 11. Annahmen und offene Punkte
 
-Bestätigt vom Product Owner (22.12.2026): A1 bis A7 aus 02-stories.md.
+Bestätigt vom Product Owner (22.12.2026): A1 bis A7 aus 02-stories.md und A8 bis A14 dieser Spec.
 
-Neue Annahmen dieser Spec (zur Bestätigung):
+Annahmen dieser Spec (bestätigt 22.12.2026):
 
 | Nr. | Annahme | Abschnitt |
 |---|---|---|
