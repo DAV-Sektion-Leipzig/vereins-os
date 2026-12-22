@@ -2,9 +2,10 @@
 
 Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen
 
-Version: 0.3 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Entwurf · Stand: 22.12.2026 · Product Owner: Toni Werner
+Version: 0.4 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 22.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.4: Teil B Ready; Annahmen A25 bis A32 bestätigt (Product Owner 22.12.2026).
 Änderungen v0.3: Teil B – Iteration 1a (US-MA-14 bis US-MA-23) mit Annahmen A25 bis A32 zur Bestätigung; bisheriger Inhalt = Teil A.
 Änderungen v0.2: Status Ready (Product Owner 22.12.2026); Annahmen A8 bis A14 in Abschnitt 11 bestätigt.
 Änderungen v0.1: Erster Entwurf (Auftrag Product Owner 22.12.2026).
@@ -309,7 +310,7 @@ Hinweis (Rechte-Matrix): Für den Vorstand gilt sonst „Startwerte ohne Rechte�
 
 # Teil B: Iteration 1a – Belegungsplan und Ausleihen
 
-Version: 0.3 · Status: Entwurf (Annahmen A25–A32 zur Bestätigung) · Stand: 22.12.2026
+Version: 0.4 · Status: Ready (freigegeben 22.12.2026, Annahmen A25–A32 bestätigt) · Stand: 22.12.2026
 Stories: 02-stories.md v0.4 (US-MA-14 bis US-MA-23, Regeln R27–R31, Annahmen A15–A24 bestätigt am 22.12.2026)
 Grundlage: 00-steckbrief.md v1.3, 01-erhebung.md v0.8 (R19–R26), glossar.md v1.15 (Ausleihe, Ausleihende:r, Belegungsplan, Paket), Teil A dieser Spec (umgesetzt, Migrationen `20261223000100`–`…0600`), spec.md EA (`ea_persons.volunteer_status`).
 
@@ -505,7 +506,7 @@ Erik Ehrenamt: fiktive Person ohne Zugang mit Ehrenamtsstatus „aktiv“ und ei
 
 Bestätigt vom Product Owner (22.12.2026): A15 bis A24 aus 02-stories.md.
 
-Annahmen dieser Spec (zur Bestätigung):
+Annahmen dieser Spec (bestätigt 22.12.2026):
 
 | Nr. | Annahme | Abschnitt |
 |---|---|---|
