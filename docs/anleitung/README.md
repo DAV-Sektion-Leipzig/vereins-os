@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 22.12.2026 · Version 5.0
+Stand: 22.12.2026 · Version 5.1
+Änderungen v5.1: Erste Schritte: Abschnitt „Testsystem oder Produktiv?“ mit Band, Kennzeichen und Versionen der Module (Seite „Über Vereins OS“), neue Wörter, Bild der Seite „Über Vereins OS“.
 Änderungen v5.0: neues Modul Materialausleihe mit neuem Teil „Anleitung für die Materialausleihe“ (Übersicht, Kategorien, Material anlegen und ändern, Foto, Zusatzfelder, Zustand, Prüfung, aussondern, Hinweis auf der Startseite); Abschnitt für die Geschäftsstelle (zurückholen, löschen), Vorlage „Materialausleihe“ beim Admin, Ablaufbild, neue Wörter; Bilder folgen über den Workflow „Anleitung: Bilder erzeugen“, sobald TEST die Migrationen und die Testdaten der Materialausleihe hat.
 Änderungen v4.0: neues Modul Schnittstellen (E-Mail über Brevo): Abschnitte für den Admin (einrichten, Key wechseln, Vorlagen, Postausgang, Protokoll) und die Geschäftsstelle (lesen, Hinweis auf der Startseite), Ablaufbild Postausgang, neue Wörter; Bilder folgen über den Workflow „Anleitung: Bilder erzeugen“, sobald TEST die Migrationen hat.
 Änderungen v3.8: Administration: Hinweis zum Schutz vor Aussperren (eigener Zugang, Notfall-Admin und letzter Admin können nicht gesperrt werden bzw. ihre Admin-Rechte nicht verlieren).

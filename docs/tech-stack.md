@@ -1,6 +1,7 @@
 # Tech-Stack: Vereins OS
 
-Stand: 27.10.2026 · Version 0.10 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Stand: 22.12.2026 · Version 0.11 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.11: `main` ist das Testsystem (TEST), Produktiv ist der Branch `produktiv` mit eigenem Worker und eigener Domain; Übergabe nach Produktiv per Workflow; Modulversionen und Gesamtversion, Anzeige der Umgebung (Product Owner 22.12.2026).
 Änderungen v0.10: Brevo-Absender, Tarif und Login-Mails entschieden (Product Owner 27.10.2026).
 Änderungen v0.9: E-Mails aus Abläufen über Brevo (SC) statt Google-Konto (Product Owner 27.10.2026); Login-Mails offen.
 Änderungen v0.8: Metadaten der API-Keys im Modul SC statt AD (Q-SC9, Product Owner 27.10.2026).
@@ -52,14 +53,19 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 |---|---|---|
 | Lokal | `npm run dev` auf dem Entwicklungsrechner | Supabase TEST |
 | Vorschau / Abnahme | Cloudflare-Vorschau-Deployment je Branch bzw. Pull Request | Supabase TEST |
-| Produktion | Cloudflare, automatisches Deployment bei Push auf `main` | Supabase PROD |
+| Testsystem | Cloudflare-Worker `vereins-os`, automatisches Deployment bei Push auf `main` (`*.workers.dev`) | Supabase TEST |
+| Produktiv | eigener Cloudflare-Worker, Deployment bei Push auf den Branch `produktiv`, eigene Domain [OFFEN: Adresse] | Supabase PROD |
+
+- **Übergabe nach Produktiv** (Product Owner 22.12.2026): Der Product Owner startet den Workflow „Übergabe nach Produktiv“ (`.github/workflows/uebergabe-produktiv.yml`), sobald Migrationen und Edge Functions in PROD eingespielt sind. Er setzt den Branch `produktiv` auf den Stand von `main` plus `release.json` mit der Gesamtversion, legt den Tag `vereins-os-<Version>` und ein Release mit den geänderten Modulen an. Auf `produktiv` schreibt nur dieser Workflow (Ruleset).
+- **Versionen** (Product Owner 22.12.2026): Jedes Modul hat eine Version Haupt.Unter.Korrektur in `versionen.json` (Hauptversion = Ausbaustufe, MVP = 1, Iteration 1 = 2; Unterversion = neue Story oder Funktion; Korrektur = Fehlerbehebung; Startwert 1.0.0). Der Pull Request, der ein Modul ändert, erhöht dessen Version; der Check `versionen-pruefen` prüft das. Das Vereins OS als Ganzes hat eine Kalenderversion Jahr.Monat.Lauf (z. B. 2026.12.1), die mit jeder Übergabe nach Produktiv steigt.
+- **Anzeige der Umgebung:** Das Frontend erkennt Produktiv an der Supabase-Adresse (Project Ref von PROD). Testsystem, Vorschau und lokale Entwicklung zeigen oben ein Band „Testsystem: nur erfundene Testdaten“ mit Stand (Commit, Datum) und „[TEST]“ im Browser-Tab; Produktiv zeigt nur das Kennzeichen „Produktiv“ im Header. Widersprüche (Produktiv-Datenbank ohne Produktiv-Build, Produktiv-Build mit Test-Datenbank, Produktiv ohne Gesamtversion) zeigen ein rotes Band. Die Version des Moduls steht neben dem Modulnamen, alle Versionen auf der Seite „Über Vereins OS“ (`/ueber`).
 
 - **Anbieter:** Cloudflare, kostenfrei. Free-Plan: 500 Builds pro Monat, ein Build gleichzeitig, unbegrenzt viele Vorschau-Deployments. Für ein Projekt dieser Größe ausreichend.
 - **Pages oder Workers:** Cloudflare empfiehlt für neue Projekte Workers mit Static Assets; Pages wird weiter unterstützt, bekommt aber keine neuen Funktionen mehr. Für eine reine statische App sind beide gleichwertig. Entscheidung: Workers mit Static Assets. [ANNAHME]
 - **Keine Serverlogik bei Cloudflare.** Cloudflare liefert nur das Frontend aus; Logik, Daten und Jobs liegen ausschließlich in Supabase. So gibt es nur ein Backend.
 - **Repository:** öffentliches Repository der Sektion auf GitHub (Organisationskonto). Unkritisch, solange keine Daten, Keys oder Passwörter im Repo liegen.
 - **Änderungen nur per Pull Request:** Arbeit auf eigenem Branch je Story bzw. Aufgabe; Claude Code legt den Pull Request an. Oberfläche, Edge Functions und fachliche Dokumente gibt der Product Owner per Merge nach Prüfung der Cloudflare-Vorschau frei. Pull Requests mit ausschließlich Migrationen, Tests, Seed oder Umsetzungsdateien werden automatisch gemergt, sobald die Pflicht-Checks (Datenbanktests, Cloudflare-Build) grün sind. `main` ist per Ruleset geschützt (Pull Request erforderlich, Pflicht-Checks, kein Force-Push, kein Löschen).
-- **Domain:** Die eigene Domain dav-leipzig.de ist nicht nutzbar (kein DNS-Zugriff). Adresse vorerst die Standard-Adresse von Cloudflare (`*.workers.dev`).
+- **Domain:** Das Testsystem bleibt auf der Standard-Adresse von Cloudflare (`vereins-os.sektion-leipzig.workers.dev`). Produktiv bekommt eine eigene Domain [OFFEN: Adresse; danach CORS und `SITE_URL` der Edge Functions, Site URL und Redirect URLs in PROD anpassen].
 - **Datenschutz:** Cloudflare verarbeitet beim Ausliefern IP-Adressen der Nutzer. Den Auftragsverarbeitungsvertrag mit Cloudflare schließt der Product Owner ab.
 
 ## 4. E-Mail und externe Dienste

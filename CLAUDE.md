@@ -87,8 +87,11 @@ Antworte immer auf Deutsch.
 
 ### Umgebungen
 
-- **Nie gegen PROD arbeiten.** Lokale Entwicklung und Vorschau-Deployments nutzen ausschließlich Supabase TEST (`vereins-os-test`).
-- Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen `vereins-os-prod`. PROD wird nur über das Deployment von `main` angesprochen.
+- **Nie gegen PROD arbeiten.** Lokale Entwicklung, Vorschau-Deployments und `main` nutzen ausschließlich Supabase TEST (`vereins-os-test`).
+- **`main` ist das Testsystem** (Cloudflare `*.workers.dev`, Supabase TEST). **Produktiv** ist der Branch `produktiv` mit
+  eigenem Cloudflare-Worker und Supabase PROD. Den Branch `produktiv` setzt nur der Workflow „Übergabe nach Produktiv“
+  (`uebergabe-produktiv.yml`), den der Product Owner von Hand startet; Claude Code startet ihn nicht und pusht nie auf `produktiv`.
+- Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen `vereins-os-prod`. PROD wird nur über den Branch `produktiv` angesprochen.
 - **Kein `supabase config push` und kein `supabase config diff`**, weder gegen TEST noch gegen PROD. `supabase/config.toml` gilt nur für den lokalen Stack (CI); Auth-Einstellungen in TEST und PROD stellt der Product Owner manuell im Dashboard ein (Checkliste in `supabase/setup/README.md`).
 
 ## Git-Workflow
@@ -99,11 +102,18 @@ Antworte immer auf Deutsch.
   (z. B. gemeinsame Migrationen), kommt der zusammenhängende Teil auf einen gemeinsamen
   Branch (z. B. `ad-kern-datenbank`); der Pull Request nennt die enthaltenen Stories und Tasks.
 - **Commit-Nachrichten deutsch.**
+- **Modulversionen** (Entscheidung Product Owner 22.12.2026): Ändert ein Pull Request ein Modul (`src/features/<modul>/`,
+  Migrationen `*_<modul>_*.sql`, Edge Functions `<modul>-*`; Anmeldung und Startseite zählen zu AD), erhöht Claude Code im
+  selben PR die Version des Moduls in `versionen.json` (Haupt.Unter.Korrektur: Hauptversion = Ausbaustufe, MVP = 1,
+  Iteration 1 = 2; Unterversion = neue Story oder Funktion; Korrektur = Fehlerbehebung) und ergänzt oben in „aenderungen“
+  eine Zeile (Version, Datum, Text in einfacher Sprache). Je PR höchstens eine Erhöhung je Modul. Der Check
+  `versionen-pruefen` prüft das. Die Gesamtversion (Jahr.Monat.Lauf, z. B. 2026.12.1) vergibt nur der Workflow
+  „Übergabe nach Produktiv“.
 - **Pull Requests legt Claude Code selbst an** (`gh pr create`, GitHub CLI unter `~/.local/bin/gh`).
   Der PR nennt Stories, Tasks und die vollständige Cloudflare-Vorschau-URL.
 - **Mergen** (Entscheidung Product Owner 23.10.2026):
   - **Auto-Merge** (`gh pr merge --auto --merge`) nur, wenn der PR ausschließlich Migrationen,
-    pgTAP-Tests, Seed oder Umsetzungsdateien (`plan.md`, `research.md`, `data-model.md`,
+    pgTAP-Tests, Seed, `versionen.json` oder Umsetzungsdateien (`plan.md`, `research.md`, `data-model.md`,
     `quickstart.md`, `tasks.md`, `contracts/`, `abnahme-test.md`) ändert. GitHub mergt, sobald
     die Pflicht-Checks `db-tests` und `Workers Builds: vereins-os` grün sind.
   - **Kein Auto-Merge**, sobald der PR die Oberfläche (`src/`), Edge Functions, fachliche
@@ -118,6 +128,7 @@ Antworte immer auf Deutsch.
 ├── CLAUDE.md                       Arbeitsanweisungen für Claude Code
 ├── PRODUCT.md                      Impeccable (Produktkontext)
 ├── DESIGN.md                       Impeccable (Designsystem)
+├── versionen.json                  Modulversionen mit Änderungen (Prüfung: scripts/versionen/)
 ├── .impeccable/                    Impeccable-Einstellungen
 ├── .specify/                       Spec Kit (constitution, Vorlagen, Skripte)
 ├── docs/

@@ -15,7 +15,7 @@ Für **TEST** und für **PROD** je einmal abhaken. TEST: Punkte 1–9 erledigt (
 | 2 | Authentication → Sign In / Providers → Email | an; „Confirm email“ wie in `config.toml` | ☑ | ☐ |
 | 3 | Passwort-Mindestlänge | 8 (`minimum_password_length = 8`), keine weiteren Zeichenregeln | ☑ | ☐ |
 | 4 | Authentication → Rate Limits → E-Mails je Stunde | 30 (`email_sent = 30`) | ☑ | ☐ |
-| 5 | Authentication → URL Configuration → Site URL | PROD: `https://vereins-os.sektion-leipzig.workers.dev`; TEST: dieselbe bzw. die Vorschau-Adresse | ☑ | ☐ |
+| 5 | Authentication → URL Configuration → Site URL | PROD: Produktiv-Domain [OFFEN]; TEST: `https://vereins-os.sektion-leipzig.workers.dev` (Testsystem, Branch `main`) | ☑ | ☐ |
 | 6 | Authentication → URL Configuration → Redirect URLs | wie `additional_redirect_urls` in `config.toml`; in TEST zusätzlich Vorschau (`https://*-vereins-os.sektion-leipzig.workers.dev/**`) und lokal (`http://localhost:5173/**`) | ☑ | ☐ |
 | 7 | Authentication → Emails → „Invite user“ | Betreff „Einladung ins Vereins OS“, Inhalt aus `supabase/templates/invite.html` | ☑ | ☐ |
 | 8 | Authentication → Emails → „Reset password“ | Betreff „Passwort zurücksetzen“, Inhalt aus `supabase/templates/recovery.html` | ☑ | ☐ |
@@ -29,6 +29,16 @@ Die Mailvorlagen enthalten nur einen kurzen Hinweistext und den Link, keine Pers
 - Benutzer ist die Adresse des Google-Kontos; als Passwort dient ein **App-Passwort** des Google-Kontos. Es wird nur im Dashboard (Authentication → Emails → SMTP Settings) eingetragen, nie im Repo, in `config.toml` oder in `.env.local`.
 - Absendername „Vereins OS“, Absenderadresse die Adresse des Google-Kontos.
 - Supabase begrenzt Auth-Mails mit eigenem SMTP; eingestellt sind 30 je Stunde (Checkliste Punkt 4).
+
+## 1a. Cloudflare: Testsystem und Produktiv (Product Owner 22.12.2026)
+
+`main` ist das Testsystem, Produktiv ist der Branch `produktiv` (docs/tech-stack.md, Abschnitt 3). Einrichtung im Cloudflare-Dashboard:
+
+1. **Worker `vereins-os` (Testsystem):** Build-Variablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` auf **TEST** umstellen. Produktionsbranch bleibt `main`, Vorschau je Branch bleibt.
+2. **Neuer Worker für Produktiv** (z. B. `vereins-os-prod`) am selben Repository: Produktionsbranch `produktiv`, keine Vorschau-Deployments; Build-Variablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` von **PROD** und `VITE_UMGEBUNG=produktiv`; eigene Domain verbinden. Weicht der Worker-Name von `wrangler.jsonc` ab, im Deploy-Befehl `npx wrangler deploy --name <Worker-Name>` angeben.
+3. **GitHub → Settings → Rules:** Ruleset für den Branch `produktiv`: kein Löschen; Pushes nur durch GitHub Actions (Bypass), damit nur der Workflow „Übergabe nach Produktiv“ ihn setzt. Den Check „Modulversionen prüfen“ als Pflicht-Check für `main` aufnehmen.
+4. **Reihenfolge:** Erst Punkt 1 und 2 umstellen, dann den Pull Request mit der Versionsanzeige mergen. Läuft `main` noch gegen PROD, zeigt die Oberfläche sonst ein rotes Band („nicht für Produktiv gebaut, nutzt aber die Produktiv-Datenbank“).
+5. **Übergabe:** GitHub → Actions → „Übergabe nach Produktiv“ → „Run workflow“, Bestätigung „ja“, nachdem Migrationen und Edge Functions in PROD eingespielt sind.
 
 ## 2. Ersteinrichtung PROD (US-AD-01)
 

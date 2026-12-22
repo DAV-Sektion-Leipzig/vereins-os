@@ -73,6 +73,8 @@ type Shot = {
   /** Nur das Dialogfenster fotografieren. */
   dialog?: boolean
   mobil?: boolean
+  /** Umgebungsband „Testsystem“ zeigen; sonst ausgeblendet, damit die Bilder wie in Produktiv aussehen. */
+  band?: boolean
 }
 
 const klick = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).first().click()
@@ -96,6 +98,7 @@ const SHOTS: Shot[] = [
   { name: 'passwort-vergessen', zugang: null, pfad: '/passwort-vergessen' },
   { name: 'start-geschaeftsstelle', zugang: 'geschaeftsstelle', pfad: '/' },
   { name: 'start-referent', zugang: 'referent', pfad: '/' },
+  { name: 'ueber-vereins-os', zugang: 'referent', pfad: '/ueber', band: true },
 
   // Administration (Admin)
   { name: 'ad-personen', zugang: 'admin', pfad: '/ad' },
@@ -430,6 +433,22 @@ async function finanzenVorbereiten(browser: Browser) {
   })
 }
 
+/**
+ * Zweite Sperre neben der Adresse: Die Seite muss sich selbst als Testsystem ausweisen (Umgebungsband nach der
+ * Supabase-Adresse, src/lib/version.ts). Produktiv, ein Widerspruch oder ein Stand ohne Band bricht ab.
+ */
+async function nurTestsystem(browser: Browser) {
+  const page = await browser.newPage()
+  await page.goto(`${BASE}/login`)
+  await page.waitForLoadState('networkidle')
+  const umgebung = await page.locator('[data-umgebung]').first().getAttribute('data-umgebung', { timeout: 5000 }).catch(() => null)
+  await page.close()
+  if (!umgebung || !['test', 'vorschau', 'lokal'].includes(umgebung)) {
+    console.error(`Screenshots nur im Testsystem (gefunden: ${umgebung ?? 'kein Umgebungsband'}).`)
+    process.exit(1)
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const filter = args.filter((a) => a !== '--vorbereiten')
@@ -437,6 +456,7 @@ async function main() {
   await mkdir(OUT, { recursive: true })
 
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH, args: ['--lang=de-DE'], env: { ...process.env, LANG: 'de_DE.UTF-8', LANGUAGE: 'de' } })
+  await nurTestsystem(browser)
   if (args.includes('--vorbereiten')) await finanzenVorbereiten(browser)
   let failed = 0
   for (const zugang of [null, ...Object.keys(ZUGANG)] as (keyof typeof ZUGANG | null)[]) {
@@ -461,6 +481,7 @@ async function main() {
       try {
         await page.goto(BASE + shot.pfad)
         await page.waitForLoadState('networkidle')
+        if (!shot.band) await page.addStyleTag({ content: '[data-umgebung] { display: none !important; }' })
         if (shot.schritte) {
           await shot.schritte(page)
           await page.waitForLoadState('networkidle')
