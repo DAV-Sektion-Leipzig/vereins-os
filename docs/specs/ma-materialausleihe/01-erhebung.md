@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 22.12.2026 · Version 0.2 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v0.3.
+Datum: 22.12.2026 · Version 0.3 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v0.4.
+Änderungen v0.3: Zustand je Stück, Anschaffungs- und Prüfdatum, Zusatzfelder, Zugang der Ehrenamtlichen, Iteration 1 (Product Owner 22.12.2026).
 Änderungen v0.2: Aufbau Kategorie → Material → Größe mit Anzahl, Gebühr je Tag und Woche, Zustandsstufen, Aktive, Lesen für alle, Erfassung von Hand (Product Owner 22.12.2026).
 Änderungen v0.1: Ablauf heute, Nutzer und Schnitt MVP / Iteration 2 nach Angaben des Product Owners (22.12.2026); Leitfragen für die offenen Teile.
 
@@ -14,7 +15,7 @@ Grundlage: 00-steckbrief.md v0.3.
 | Admin | verwalten (Startwert) | alle | Rechte vergeben | rollen.md |
 | alle übrigen Vorlagen | lesen [ANNAHME: Startwert] | alle | Bestand ansehen und suchen | Product Owner 22.12.2026 (Q-MA3) |
 
-Offen: Zugang der Ehrenamtlichen (Q-MA12).
+Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de (Product Owner 22.12.2026, Q-MA12).
 
 ## B. Abläufe (inkl. Zustände)
 
@@ -27,9 +28,9 @@ Offen: Zugang der Ehrenamtlichen (Q-MA12).
 6. Hauptamtliche Mitarbeiter:in der Geschäftsstelle veranlasst die Rücküberweisung der Kaution.
 
 **MVP – Bestand:**
-- Material anlegen (mit Größen und Anzahl) → aktiv; Zustand erfassen (beliebig oft); aussondern → ausgesondert (nicht mehr in der Übersicht, Historie bleibt) [ANNAHME].
+- Material anlegen (mit Größen und Anzahl) → Stücke werden nummeriert angelegt; Anzahl erhöhen legt weitere Stücke an [ANNAHME]; Zustand erfassen (beliebig oft); aussondern → ausgesondert (nicht mehr in der Übersicht, Historie bleibt) [ANNAHME].
 
-**Iteration 1 – Ausleihe [ANNAHME, Q-MA13]:** angefragt → reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → Kaution freigegeben → Kaution zurücküberwiesen; Nebenwege abgesagt, überfällig.
+**Iteration 1 – Ausleihe (Product Owner 22.12.2026; Zustände [ANNAHME]):** angefragt → reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → Kaution freigegeben → Kaution zurücküberwiesen; Nebenwege abgesagt, überfällig.
 
 | Von | Nach | Wer | Bedingung |
 |---|---|---|---|
@@ -45,15 +46,25 @@ Offen: Zugang der Ehrenamtlichen (Q-MA12).
 | Größen | Liste (Text) | nein | S, L | Product Owner 22.12.2026 |
 | Kategorie | Auswahl (pflegbar) | ja | Klettergurt | Product Owner |
 | Anzahl (je Größe) | Zahl | ja | Größe S: 3, Größe L: 5 | Product Owner 22.12.2026 |
-| Zustand | Auswahl: neu, gut, gebraucht, defekt, ausgesondert | ja | gut | Product Owner 22.12.2026 [OFFEN: je Stück oder je Material, Q-MA14] |
 | Foto | Bild | nein | – | Product Owner |
 | Gebühr je Tag | Betrag | ja [ANNAHME] | 3,00 € | Product Owner 22.12.2026 |
 | Gebühr je Woche | Betrag | ja [ANNAHME] | 12,00 € | Product Owner 22.12.2026 |
 | Kaution | Betrag | nein | 100 € | Product Owner |
 | Beschreibung / Größe | Text | nein | „Größe M“ | [ANNAHME] |
-| Inventarnummer, Kaufdatum, Prüfdatum, Lagerort | – | – | – | [OFFEN] Q-MA10, Q-MA14 |
+| Zusatzfelder | frei benannt | nein | „Seriennummer“ | Product Owner 22.12.2026 [OFFEN: Wert je Material oder je Stück, Typ, Q-MA21] |
+| Lagerort | – | – | – | [OFFEN] |
 
-**Zustandseintrag (MVP) [ANNAHME]:** Material, Zustand, Bemerkung, erfasst am, erfasst von.
+**Stück (MVP, Product Owner 22.12.2026):**
+
+| Feld | Typ | Pflicht | Beispiel | Quelle |
+|---|---|---|---|---|
+| Nummer | Zahl (automatisch) | ja | 3 | Q-MA14 |
+| Größe | aus dem Material | nein | L | Product Owner |
+| Zustand | Auswahl: neu, gut, gebraucht, defekt, ausgesondert | ja | gut | Product Owner |
+| Anschaffungsdatum | Datum | nein [ANNAHME] | 15.03.2022 | Product Owner |
+| Prüfdatum | Datum | nein [ANNAHME] | 01.10.2026 | Product Owner [OFFEN: letzte oder nächste Prüfung, Q-MA22] |
+
+**Zustandseintrag (MVP) [ANNAHME]:** Stück, Zustand, Bemerkung, erfasst am, erfasst von.
 
 **Kategorie (MVP):** Name, aktiv/inaktiv [ANNAHME].
 
@@ -64,7 +75,7 @@ Offen: Zugang der Ehrenamtlichen (Q-MA12).
 - R1: Aktive leihen ohne Gebühr und ohne Kaution (Product Owner 22.12.2026; wirksam ab Iteration 1). „Aktiv“ = im Ehrenamtsmanagement als aktiv geführt (meist Personen mit Funktion oder Amt), d. h. Ehrenamtsstatus „aktiv“ (Product Owner 22.12.2026).
 - R2: Externe leihen nicht (Product Owner 22.12.2026).
 - R3: Mitgliedschaft prüft die Geschäftsstelle, zunächst optional (Product Owner 22.12.2026).
-- R4: [ANNAHME] Defektes und ausgesondertes Material zählt nicht als verfügbar.
+- R4: [ANNAHME] Stücke mit Zustand defekt oder ausgesondert zählen nicht als verfügbar.
 - R5: Gebühr je Tag und je Woche, für alle Mitglieder gleich (Product Owner 22.12.2026); Berechnung gemischter Zeiträume [OFFEN] (Q-MA20).
 - [OFFEN] Höchstdauer, Verlust und Schaden (Q-MA9).
 
@@ -92,4 +103,4 @@ Offen: Zugang der Ehrenamtlichen (Q-MA12).
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
-| Q-MA2, Q-MA6 bis Q-MA16, Q-MA20 (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |
+| Q-MA6 bis Q-MA9, Q-MA15, Q-MA16, Q-MA20 (später); Q-MA21, Q-MA22 (MVP) (siehe 00-steckbrief.md) | Product Owner | vor Steckbrief v1.0 |

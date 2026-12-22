@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 22.12.2026 · Version 5.30
+Stand: 22.12.2026 · Version 5.31
+Änderungen v5.31: Materialausleihe – Q-MA2, Q-MA10 bis Q-MA14 entschieden (Product Owner 22.12.2026); neue Fragen Q-MA21, Q-MA22.
 Änderungen v5.30: Materialausleihe – Q-MA3, Q-MA17, Q-MA18, Q-MA19 entschieden (Product Owner 22.12.2026); neue Frage Q-MA20.
 Änderungen v5.29: Materialausleihe – Q-MA1, Q-MA4, Q-MA5 entschieden (Product Owner 22.12.2026); neue Fragen Q-MA12 bis Q-MA19.
 Änderungen v5.28: Neues Modul Materialausleihe – Steckbrief v0.1 (Gerüst) mit den Fragen Q-MA1 bis Q-MA11 (Auftrag Product Owner 22.12.2026).
@@ -239,11 +240,12 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## MA – Materialausleihe (Priorität offen)
 
-- Steckbrief v0.3 (Entwurf, 22.12.2026), Erhebung v0.2: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
+- Steckbrief v0.4 (Entwurf, 22.12.2026), Erhebung v0.3: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
   - Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (Excel-Liste mit Kalender, E-Mail, Übergabe mittwochs durch Ehrenamtliche); **Q-MA4** Aktive (ohne Gebühr und Kaution) und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional; **Q-MA5** MVP Bestand, Iteration 2 Homepage mit Buchung.
   - Entschieden 22.12.2026 (Product Owner): **Q-MA3** alle Nutzer lesen den Bestand; **Q-MA17** Erfassung von Hand, keine Übernahme per Skript; **Q-MA18** Gebühr je Tag und je Woche, gleich für alle Mitglieder; **Q-MA19** Zustand neu, gut, gebraucht, defekt, ausgesondert; Größen je Material mit Anzahl (Teil von Q-MA14).
-  - [OFFEN] Q-MA2 Messgröße; Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA10 PSA-Prüfung; Q-MA11 Kürzel und Name.
-  - [OFFEN] Q-MA12 Zugang der Ehrenamtlichen (Login-Adresse @dav-leipzig.de); Q-MA13 Iteration 1 = Ausleihen; Q-MA14 Zustand je Stück oder je Material; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Mollie oder Stripe; Q-MA20 Berechnung gemischter Zeiträume.
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA2** Erfolg = Excel-Liste abgelöst; **Q-MA10** Prüfdatum und Anschaffungsdatum im MVP; **Q-MA11** Kürzel MA; **Q-MA12** Ehrenamtliche mit Login-Adresse @dav-leipzig.de; **Q-MA13** Iteration 1 = Ausleihen mit Kalender; **Q-MA14** Zustand je Stück.
+  - [OFFEN] für den MVP: Q-MA21 Zusatzfelder (Wert je Material oder je Stück, Typ); Q-MA22 Prüfdatum (letzte oder nächste Prüfung, Hinweis bei Fälligkeit, Lebensdauer).
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Mollie oder Stripe; Q-MA20 Berechnung gemischter Zeiträume.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 
