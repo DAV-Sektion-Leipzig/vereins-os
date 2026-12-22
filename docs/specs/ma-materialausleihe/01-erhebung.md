@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 22.12.2026 · Version 0.7 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.2.
+Datum: 22.12.2026 · Version 0.8 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.3.
+Änderungen v0.8: Pakete (Q-MA34, Q-MA36, Q-MA37, Product Owner 22.12.2026), Iteration 1c [ANNAHME].
 Änderungen v0.7: Q-MA31 bis Q-MA33 entschieden, Annahmen zur Ausleihe bestätigt (Product Owner 22.12.2026); Anschaffungspreis je Stück; Sets mit Fragen Q-MA34 bis Q-MA37.
 Änderungen v0.6: Iteration 1 (Anforderungsaufnahme Product Owner 22.12.2026, Q-MA24 bis Q-MA30): Rechte, Abläufe und Zustände der Ausleihe, Daten (Ausleihe, Ausleihende:r), Regeln R19 bis R25, Datenschutz; neue Fragen Q-MA31 bis Q-MA33.
 Änderungen v0.5: Prüfabstand beim Material (Q-MA23); Rechte der Vorlage Materialausleihe präzisiert [ANNAHME] (Product Owner 22.12.2026).
@@ -95,17 +96,17 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 | Feld | Typ | Pflicht | Beispiel | Quelle |
 |---|---|---|---|---|
 | Ausleihende:r | Person (Aktive:r) oder Mitglied (Name, E-Mail) | ja | Mia Fiktiv, mia@example.test | Q-MA27, Q-MA28 |
-| Stücke | Liste bestimmter Stücke (Material, Nummer), wie ein Warenkorb; auch über ein Set | ja, mindestens 1 | LVS-Gerät Test Nr. 3, Lawinenschaufel Test Nr. 1 | Q-MA25, Product Owner 22.12.2026 |
+| Stücke | Liste bestimmter Stücke (Material, Nummer), wie ein Warenkorb; ab Iteration 1c auch als Paket | ja, mindestens 1 | LVS-Gerät Test Nr. 3, Lawinenschaufel Test Nr. 1 | Q-MA25, Product Owner 22.12.2026 |
 | Ausgabedatum | Datum | ja | Mi 13.01.2027 | Q-MA24 |
 | Rückgabedatum | Datum (≥ Ausgabedatum) | ja | Mi 20.01.2027 | Q-MA24 |
 | Zustand der Ausleihe | reserviert, abgesagt (1a); ausgegeben, zurückgegeben … (1b) | ja | reserviert | [ANNAHME] |
-| Set | Verweis auf ein Set, aus dem Stücke übernommen wurden | nein | Lawine | [OFFEN] Q-MA34 bis Q-MA37 |
+| Paket | Verweis auf ein Paket (ab Iteration 1c) | nein | Lawine | Q-MA34; Aufbau [OFFEN] Q-MA35 |
 | Bemerkung | Text | nein | „Skitour Allgäu“ | [ANNAHME] |
 | angelegt am / von | Zeitstempel, Person | ja | – | [ANNAHME] |
 
 **Ausleihende:r (Iteration 1):** Aktive:r = Verweis auf eine Person im Vereins OS mit Ehrenamtsstatus „aktiv“ (R1); Mitglied = Name und E-Mail-Adresse, ohne Anlage als Person (Q-MA28, Product Owner 22.12.2026).
 
-**Set (Iteration 1, Product Owner 22.12.2026):** übliche Zusammenstellung, die gemeinsam ausgeliehen wird, z. B. LVS-Gerät + Schaufel + Sonde, Klettergurt + Klettersteigset + Helm. Felder [OFFEN] Q-MA34 bis Q-MA37; Vorschlag: Name, Materialien je mit Anzahl.
+**Paket (Iteration 1c [ANNAHME], Product Owner 22.12.2026):** übliche Zusammenstellung, die gemeinsam ausgeliehen wird, z. B. Paket „Lawine“ (LVS-Gerät, Schaufel, Sonde), Paket „Klettersteig“ (Klettergurt, Klettersteigset, Helm) (Q-MA34). Eigene Gebühr je Tag und je Woche und eigene Kaution (Q-MA36); nur vollständig ausleihbar (Q-MA37). Aufbau [OFFEN] Q-MA35.
 
 **Auswertung (Iteration 1, Q-MA29):** je Stück Anzahl der Ausleihen und ausgeliehene Tage; je Material und Kategorie summiert. Für die Wirtschaftlichkeit je Stück Anschaffungspreis gegen Summe der Gebühren (ab 1b); Beispiel Helm 40 €, 10 × 5 € = 10 € Überschuss (Q-MA32).
 
@@ -154,6 +155,6 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
-| Q-MA34 bis Q-MA37 Sets (Begriff, Aufbau, Gebühr, Teile tauschen) | Product Owner | vor den Stories Iteration 1a |
+| Q-MA35 Aufbau eines Pakets | Product Owner | vor Iteration 1c |
 | Q-MA20 Gebühr gemischter Zeiträume (zurückgestellt) | Product Owner | vor Iteration 1b |
 | Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später) | Product Owner | – |

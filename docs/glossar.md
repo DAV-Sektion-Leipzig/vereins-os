@@ -1,6 +1,7 @@
 # Glossar: Vereins OS
 
-Stand: 22.12.2026 · Version 1.14
+Stand: 22.12.2026 · Version 1.15
+Änderungen v1.15: Materialausleihe: Paket aufgenommen; „Set“ für eine Zusammenstellung nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.14: Materialausleihe Iteration 1: Ausleihe präzisiert (bestimmte Stücke, Zeitraum, ausleihende Person; „Buchung“ nicht verwenden), neu Ausleihende:r und Belegungsplan, Übergabezeit als Regelfall (Product Owner 22.12.2026).
 Änderungen v1.13: Abschnitt „Materialausleihe“ mit Material, Stück, Kategorie (Material), Größe, Zustand, Prüfung, Prüfabstand, Zusatzfeld, Gebühr (Ausleihe), Kaution, Ausleihe, Übergabezeit; „Gegenstand“ nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.12: Begriffe des Schnittstellen-Connectors aufgenommen: Dienst, Anbindung, Aufruf, Postausgang, Anlass (Product Owner 27.10.2026).
@@ -215,6 +216,7 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Kaution | Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird; Aktive zahlen keine. | Gebühr | 100 € für ein LVS-Gerät |
 | Ausleihe | Ein oder mehrere bestimmte Stücke für eine:n Ausleihende:n von einem Ausgabedatum bis zu einem Rückgabedatum; die Stücke sind in dem Zeitraum geblockt (ab Iteration 1). „Ausleihe anlegen“ statt „buchen“. | Buchung (nicht verwenden); Reservierung (Material für eine Planung, [OFFEN]) | LVS-Gerät Nr. 13 und Schaufel Nr. 2 vom 13.01. bis 20.01. |
 | Ausleihende:r | Person, für die eine Ausleihe angelegt ist: Aktive:r aus den Personen oder Mitglied mit Name und E-Mail-Adresse. | Nutzer (mit Zugang) | Mia Fiktiv |
+| Paket | Feste Zusammenstellung von Materialien, die nur vollständig ausgeliehen wird; mit eigener Gebühr und Kaution (ab Iteration 1c). | Set (nicht verwenden, Teil von Materialnamen wie „Klettersteigset“); Material | Paket „Lawine“: LVS-Gerät, Schaufel, Sonde |
 | Belegungsplan | Ansicht der Ausleihen je Stück über Tage, Wochen und Monate; zeigt, welche Stücke in einem Zeitraum frei sind. | Kalender (Termine) | LVS-Geräte im Januar |
 | Übergabezeit | Übliche Zeit für Ausgabe und Rücknahme in der Geschäftsstelle; in Ausnahmefällen an einem anderen Tag. | Öffnungszeit | mittwochs |
 
