@@ -71,3 +71,11 @@ Nicht umgesetzt (Nachtrag v0.9): `ea_person_licenses`, `ad_rates_at`, `ad_can_ed
 ## Trigger auf Supabase Auth (Review S-04, seit 08.11.2026)
 
 `ad_auth_user_email_guard` (before update of `email`, `email_change` on `auth.users`, Migration `20261108000300_ad_auth_email_guard.sql`): Eine Änderung der Login-Adresse über Supabase Auth (z. B. `supabase.auth.updateUser({ email })`) wird abgelehnt, wenn die neue Adresse R1 verletzt (`AD_EMAIL_DOMAIN`) oder – bei verknüpftem Zugang – nicht der `ad_accesses.login_email` entspricht (`AD_EMAIL_CHANGE_VIA_FUNCTION`, R20). Login-Adressen ändert nur `ad-access` `change_email` (Auth-Eintrag löschen und neu anlegen). Leere Werte (`email_change = ''`) und unveränderte Spalten gehen durch; Login, Passwort und Bann sind nicht betroffen. Test: `supabase/tests/database/035_ad_auth_email_guard.test.sql`.
+
+## Härtung aus der Sicherheitsprüfung (22.12.2026)
+
+Migrationen `20261222000100_ad_rights_audit_enum.sql` und `20261222000200_ad_rights_hardening.sql`, Test `supabase/tests/database/226_ad_rights_hardening.test.sql`.
+
+- `ea_property_types_system_guard` (before update of `read_level` on `ea_property_types`): Die Lesestufe einer System-Eigenschaftsart (`system_key` gesetzt, z. B. Bankverbindung, Geburtsdatum) ändert nur, wer AD ≥ bearbeiten hat; sonst `AD_CONFIDENTIAL_ONLY_AD`. Eigene Eigenschaftsarten unverändert nach R29. Ohne Nutzerkontext (Migration) keine Prüfung.
+- `ad_template_rights_audit` (after update of `level`, `scope`, `can_approve`, `can_maintain_budget` on `ad_template_rights`): je geänderter Zeile ein Protokolleintrag `rights_changed` mit Text „Vorlage „…“, <Modul>: Stufe lesen → bearbeiten; Reichweite alle → Referat; darf freigeben nein → ja; darf Budget pflegen …“. Betroffene Person ist die ändernde Person [ANNAHME, Bestätigung Product Owner]; ohne Nutzerkontext oder ohne Zugang kein Eintrag.
+
