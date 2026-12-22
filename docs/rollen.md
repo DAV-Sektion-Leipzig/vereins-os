@@ -1,6 +1,7 @@
 # Rollen und Rechte: Vereins OS
 
-Stand: 27.10.2026 · Version 1.4
+Stand: 22.12.2026 · Version 1.5
+Änderungen v1.5: Modul Materialausleihe (MA): neue Rechtevorlage „Materialausleihe“ (MA bearbeiten); Startwerte Geschäftsstelle MA verwalten, alle übrigen Vorlagen MA lesen (spec.md MA v0.1, Annahmen A1 und A2, Product Owner 22.12.2026).
 Änderungen v1.4: Geschäftsstelle erhält „Schnittstellen“ (SC) lesen: Zustand der Anbindungen, Postausgang ohne Inhalt, Protokoll (Erhebung SC E1, Product Owner 27.10.2026).
 Änderungen v1.3: Aktion „freigeben“ im Rechtemodell (Q1; spec.md AD Nachtrag v0.10): Kennzeichen „darf freigeben“ an einem Recht, mit dessen Reichweite; das Modul TKF entfällt – die Vorlage „Freigabe Touren und Kurse“ hat TK bearbeiten + freigeben (Product Owner 26.10.2026).
 Änderungen v1.2: Finanzen (Steckbrief FI v0.3, Product Owner 24./25.10.2026): Referent:innen bestätigen die Abrechnungen ihres Referats („sachlich richtig“), bevor die Geschäftsstelle sie abschließt und über Auszahlungsrunden auszahlt (Vier-Augen-Prinzip; FI lesen mit Aktion „freigeben“ nach Q1, Reichweite „Referat“, ohne Bankdaten); Reichweite „Referat“ auch für FI; Aufbewahrung der Abrechnungsdaten 5 Jahre, Belege in der Finanzbuchhaltung. Umsetzung über die Übergabe an die Administration (specs/fi-finanzen/uebergabe-administration.md A7).
@@ -95,6 +96,12 @@ Die Grundstruktur (Person, Eigenschaftsart, Eigenschaft) entsteht mit AD; EA und
 - **Sichtbarkeit:** Planungen des zugewiesenen Referats inkl. Kontakt- und Notfalldaten der Leitung; Namen und Lizenzen der Leitenden. Keine Rechte in anderen Modulen.
 - **Rechte:** TK bearbeiten + freigeben mit Reichweite „Referat“ (v1.3; bisher Modul TKF).
 
+### Materialausleihe (neu v1.5)
+- **Wer:** ehrenamtliche Mitarbeitende der Materialausleihe (Übergabe mittwochs in der Geschäftsstelle), alle mit Adresse @dav-leipzig.de (Product Owner 22.12.2026).
+- **Tut:** den ganzen Bestand pflegen: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; je Stück Zustand, Anschaffung und Prüfung erfassen; Stücke aussondern. Ab Iteration 1 ausgeben und zurücknehmen.
+- **Sichtbarkeit:** Bestand der Materialausleihe; im Verlauf nur den Anzeigenamen der erfassenden Person. Keine Rechte in anderen Modulen.
+- **Rechte:** MA bearbeiten, Reichweite „alle“. Ausgesonderte Stücke zurückholen und Material löschen nur mit MA verwalten (Geschäftsstelle).
+
 ### Vorstand
 - **Wer:** im MVP nur der 1. Vorsitzende (Toni Werner).
 - **Tut / Sichtbarkeit:** grundsätzlich weniger Rechte als die Geschäftsstelle. Die Vorlage wird ohne Rechte angelegt; der Admin konfiguriert sie später in der Oberfläche (Startkonfiguration nach MVP). Ziel für die Anwesenheitserfassung: lesen, Reichweite alle (Steckbrief EZ); Ziel für die Planungshilfe: lesen [ANNAHME].
@@ -110,15 +117,16 @@ Die Grundstruktur (Person, Eigenschaftsart, Eigenschaft) entsteht mit AD; EA und
 
 ## 5. Rechte-Matrix der Vorlagen (Startwerte MVP)
 
-Stufen: **lesen** = ansehen · **bearbeiten** = anlegen und ändern · **verwalten** = zusätzlich löschen, exportieren, Abläufe auslösen (z. B. Buchungslauf), Lesestufe „nur Geschäftsstelle und Admin“ · – = kein Zugriff. Reichweite „alle“, außer wo genannt. EZ = Anwesenheitserfassung, TK = Planungshilfe Touren und Kurse. **+ freigeben** = Kennzeichen „darf freigeben“ (v1.3): in Finanzen Abrechnungen bestätigen, in der Planungshilfe Planungen freigeben.
+Stufen: **lesen** = ansehen · **bearbeiten** = anlegen und ändern · **verwalten** = zusätzlich löschen, exportieren, Abläufe auslösen (z. B. Buchungslauf), Lesestufe „nur Geschäftsstelle und Admin“ · – = kein Zugriff. Reichweite „alle“, außer wo genannt. EZ = Anwesenheitserfassung, TK = Planungshilfe Touren und Kurse, MA = Materialausleihe (v1.5: alle Vorlagen lesen den Bestand, auch der Vorstand; Q-MA3). **+ freigeben** = Kennzeichen „darf freigeben“ (v1.3): in Finanzen Abrechnungen bestätigen, in der Planungshilfe Planungen freigeben.
 
-| Vorlage | AD | SC | EA | GR | EZ | TK | FI | OA | PM | GS | AM |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Admin | verwalten | verwalten | verwalten | lesen | lesen | lesen | – | – | – | – | – |
-| Geschäftsstelle | – | lesen | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten |
-| Referent:in | – | – | bearbeiten (Reichweite Referat) | – | bearbeiten (Reichweite Referat) | bearbeiten (Reichweite Referat) | lesen + freigeben (Reichweite Referat) | – | – | – | – |
-| Freigabe Touren und Kurse | – | – | – | – | – | bearbeiten + freigeben (Reichweite Referat) | – | – | – | – | – |
-| Vorstand | – | – | – | – | – | – | – | – | – | – | – |
+| Vorlage | AD | SC | EA | GR | EZ | TK | FI | OA | PM | GS | AM | MA |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Admin | verwalten | verwalten | verwalten | lesen | lesen | lesen | – | – | – | – | – | lesen |
+| Geschäftsstelle | – | lesen | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten | verwalten |
+| Referent:in | – | – | bearbeiten (Reichweite Referat) | – | bearbeiten (Reichweite Referat) | bearbeiten (Reichweite Referat) | lesen + freigeben (Reichweite Referat) | – | – | – | – | lesen |
+| Freigabe Touren und Kurse | – | – | – | – | – | bearbeiten + freigeben (Reichweite Referat) | – | – | – | – | – | lesen |
+| Vorstand | – | – | – | – | – | – | – | – | – | – | – | lesen |
+| Materialausleihe | – | – | – | – | – | – | – | – | – | – | – | bearbeiten |
 
 Vorstand: Startwerte ohne Rechte; je Modul höchstens so viel wie Geschäftsstelle. Das Anlegen von Eigenschaftsarten gehört zu „EA verwalten“ bzw. „AD verwalten“. Das Pflegen von Qualifikationsarten gehört zu „EA verwalten“ bzw. „AD bearbeiten“. Das Pflegen von Sätzen und Pauschalen gehört zu „AD bearbeiten“ (nur Admin). Vertrauliche Eigenschaften lesen nur Vorlagen mit Rechten auf AD.
 

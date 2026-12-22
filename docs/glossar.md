@@ -1,6 +1,7 @@
 # Glossar: Vereins OS
 
-Stand: 27.10.2026 · Version 1.12
+Stand: 22.12.2026 · Version 1.13
+Änderungen v1.13: Abschnitt „Materialausleihe“ mit Material, Stück, Kategorie (Material), Größe, Zustand, Prüfung, Prüfabstand, Zusatzfeld, Gebühr (Ausleihe), Kaution, Ausleihe, Übergabezeit; „Gegenstand“ nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.12: Begriffe des Schnittstellen-Connectors aufgenommen: Dienst, Anbindung, Aufruf, Postausgang, Anlass (Product Owner 27.10.2026).
 Änderungen v1.11: Brevo als Dienst für transaktionale E-Mails aufgenommen (Product Owner 27.10.2026).
 Änderungen v1.10: API-Key wird im Schnittstellen-Connector nachgehalten, nicht im Admin-Modul (Product Owner 27.10.2026).
@@ -196,6 +197,23 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | CO2-Bilanz | Geschätzte Emissionen einer Planung in kg CO2e aus An- und Abreise, Unterkunft und Verpflegung, je Person und je Person und Tag; DAV-Hütten zählen nicht zum Tourbudget. Erfasst ab dem MVP, Auswertung über mehrere Planungen in Iteration 1. | Klimaschutzbudget | Tour 564,3 kg, ca. 100 kg je Person |
 | Klimaschutzbudget | Betrag aus der CO2-Bilanz mal internem CO2-Preis der Sektion (Satz in der Administration); zeigt, was die Emissionen einer Planung kosten würden. | CO2-Bilanz; Kosten der Planung | 79,00 € |
 | Yolawo | Externe Buchungsplattform der Sektion für Anmeldung und Zahlung bei Touren und Kursen. Das Vereins OS liefert Texte und Felder zum Kopieren; keine Schnittstelle. | Planungshilfe (Vereins OS) | Angebot „Hüttentour Stubaier Alpen“ in Yolawo |
+
+## Materialausleihe
+
+| Begriff | Definition | Nicht verwechseln mit | Beispiel |
+|---|---|---|---|
+| Material | Modell aus dem Bestand der Sektion, das Mitglieder und Aktive ausleihen können; mit Kategorie, Größen, Foto, Gebühr, Kaution und Prüfabstand; hat ein oder mehrere Stücke. Im Modul Materialausleihe (MA). | Ausrüstungsliste (Text der Planungshilfe für Teilnehmende); Gegenstand (nicht verwenden) | Kindergurt (Kategorie Klettergurt) |
+| Stück | Einzelnes, nummeriertes Exemplar eines Materials; entsteht aus der Anzahl; trägt Zustand, Anschaffungsdatum, letzte Prüfung und Zusatzfelder. | Material; Anzahl | Helm Nr. 3 |
+| Kategorie (Material) | Frei pflegbare Gruppierung von Materialien. | Referat; Gesamtbudget | Klettergurt, Helm, LVS-Gerät |
+| Größe | Ausprägung eines Materials, optional; je Größe wird die Anzahl geführt. | Kategorie | Kindergurt Größe S |
+| Zustand | Bewertung eines Stücks: neu, gut, gebraucht, defekt, ausgesondert; mit Verlauf. Verfügbar sind Stücke mit neu, gut oder gebraucht. | Status (Planung), Stand (Anwesenheit) | Helm Nr. 3 defekt |
+| Prüfung | Kontrolle eines Stücks; gepflegt wird das Datum der letzten Prüfung; die nächste Prüfung berechnet das Modul aus dem Prüfabstand. | Nachweis (Personen) | letzte Prüfung 01.05.2026 |
+| Prüfabstand | Monate zwischen zwei Prüfungen; beim Material, gilt für alle seine Stücke. | – | 12 Monate |
+| Zusatzfeld | Frei benannte weitere Angabe eines Materials (Art Text, Datum oder Zahl), wie eine zusätzliche Spalte; der Wert wird am Stück gepflegt. | Eigenschaftsart (Personen) | Seriennummer |
+| Gebühr (Ausleihe) | Betrag für die Ausleihe eines Materials je Tag und je Woche; für alle Mitglieder gleich; Aktive zahlen keine. | Teilnahmebeitrag; Vergütung | 3,00 € je Tag |
+| Kaution | Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird; Aktive zahlen keine. | Gebühr | 100 € für ein LVS-Gerät |
+| Ausleihe | Ausgabe eines oder mehrerer Stücke an ein Mitglied oder eine:n Aktive:n für einen Zeitraum, mit Rücknahme (ab Iteration 1). | Reservierung (Material für eine Planung, [OFFEN]) | Wochenende 2 LVS-Geräte |
+| Übergabezeit | Feste Zeit für Ausgabe und Rücknahme in der Geschäftsstelle. | Öffnungszeit | mittwochs |
 
 ## Offene Punkte
 

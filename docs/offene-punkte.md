@@ -1,6 +1,14 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 27.10.2026 · Version 5.27
+Stand: 22.12.2026 · Version 5.35
+Änderungen v5.35: Materialausleihe – Annahmen A8 bis A14 bestätigt, Spec v0.2 Ready (Product Owner 22.12.2026).
+Änderungen v5.34: Materialausleihe – Annahmen A1 bis A7 bestätigt; Spec v0.1 (Entwurf) mit Annahmen A8 bis A14 zur Bestätigung; rollen.md v1.5.
+Änderungen v5.33: Materialausleihe – Q-MA23 entschieden, Steckbrief v1.0, Stories v0.1 mit Annahmen A1 bis A7 zur Bestätigung (Product Owner 22.12.2026).
+Änderungen v5.32: Materialausleihe – Q-MA21, Q-MA22 entschieden (Product Owner 22.12.2026); neue Frage Q-MA23.
+Änderungen v5.31: Materialausleihe – Q-MA2, Q-MA10 bis Q-MA14 entschieden (Product Owner 22.12.2026); neue Fragen Q-MA21, Q-MA22.
+Änderungen v5.30: Materialausleihe – Q-MA3, Q-MA17, Q-MA18, Q-MA19 entschieden (Product Owner 22.12.2026); neue Frage Q-MA20.
+Änderungen v5.29: Materialausleihe – Q-MA1, Q-MA4, Q-MA5 entschieden (Product Owner 22.12.2026); neue Fragen Q-MA12 bis Q-MA19.
+Änderungen v5.28: Neues Modul Materialausleihe – Steckbrief v0.1 (Gerüst) mit den Fragen Q-MA1 bis Q-MA11 (Auftrag Product Owner 22.12.2026).
 Änderungen v5.27: Schnittstellen-Connector – Annahmen A1 bis A10 bestätigt, Spec v0.2 Ready (Product Owner 27.10.2026).
 Änderungen v5.26: Schnittstellen-Connector – Spec v0.1 (Entwurf) mit Annahmen A1 bis A10 zur Bestätigung.
 Änderungen v5.25: Schnittstellen-Connector – E8 bis E11 entschieden (Product Owner 27.10.2026): Absender, Brevo-Konto, 300 E-Mails am Tag, Login-Mails nicht im Scope.
@@ -233,6 +241,18 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 - [OFFEN] rollen.md ergänzen: Spalte DS in der Rechte-Matrix, Admin sieht Budget über DS, Kennzeichen „darf Budget pflegen“, Vorlage „Budgetpflege“. (uebergabe-administration.md DS)
 - [OFFEN] Datenschutz Buchungen: Eintrag im Verarbeitungsverzeichnis (Buchungstexte mit Namen). (00-steckbrief.md DS)
 - [OFFEN] Datenschutz Minderjährige: Mindestgröße für Kennzahlen zu Gruppen (z. B. Altersstruktur). (00-steckbrief.md DS)
+
+## MA – Materialausleihe (Priorität offen)
+
+- Steckbrief v1.0 (abgestimmt für den MVP, 22.12.2026), Erhebung v0.5, Stories v0.2 (US-MA-01 bis US-MA-13), Spec v0.2 Ready: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (Excel-Liste mit Kalender, E-Mail, Übergabe mittwochs durch Ehrenamtliche); **Q-MA4** Aktive (ohne Gebühr und Kaution) und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional; **Q-MA5** MVP Bestand, Iteration 2 Homepage mit Buchung.
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA3** alle Nutzer lesen den Bestand; **Q-MA17** Erfassung von Hand, keine Übernahme per Skript; **Q-MA18** Gebühr je Tag und je Woche, gleich für alle Mitglieder; **Q-MA19** Zustand neu, gut, gebraucht, defekt, ausgesondert; Größen je Material mit Anzahl (Teil von Q-MA14).
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA2** Erfolg = Excel-Liste abgelöst; **Q-MA10** Prüfdatum und Anschaffungsdatum im MVP; **Q-MA11** Kürzel MA; **Q-MA12** Ehrenamtliche mit Login-Adresse @dav-leipzig.de; **Q-MA13** Iteration 1 = Ausleihen mit Kalender; **Q-MA14** Zustand je Stück.
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA21** Zusatzfelder am einzelnen Stück, Text, Datum oder Zahl; **Q-MA22** letzte Prüfung plus Prüfabstand in Monaten, nächste Prüfung berechnet.
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA23** Begriffe Material und Stück („Gegenstand“ nicht verwenden), Prüfabstand beim Material.
+  - Entschieden 22.12.2026 (Product Owner): Annahmen A1 bis A7 der Stories; rollen.md v1.5 (Rechtevorlage „Materialausleihe“, Spalte MA).
+  - Entschieden 22.12.2026 (Product Owner): Annahmen A8 bis A14 der Spec (Schreiben nur über Funktionen, Löschung ausgesonderter Stücke nach 5 Jahren, Fotos, Anzeigename im Verlauf, Größenwechsel, Startseiten-Kachel, Mengengerüst); Spec v0.2 Ready.
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Mollie oder Stripe; Q-MA20 Berechnung gemischter Zeiträume.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 
