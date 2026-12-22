@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 27.10.2026 · Version 5.27
+Stand: 22.12.2026 · Version 5.28
+Änderungen v5.28: Neues Modul Materialausleihe – Steckbrief v0.1 (Gerüst) mit den Fragen Q-MA1 bis Q-MA11 (Auftrag Product Owner 22.12.2026).
 Änderungen v5.27: Schnittstellen-Connector – Annahmen A1 bis A10 bestätigt, Spec v0.2 Ready (Product Owner 27.10.2026).
 Änderungen v5.26: Schnittstellen-Connector – Spec v0.1 (Entwurf) mit Annahmen A1 bis A10 zur Bestätigung.
 Änderungen v5.25: Schnittstellen-Connector – E8 bis E11 entschieden (Product Owner 27.10.2026): Absender, Brevo-Konto, 300 E-Mails am Tag, Login-Mails nicht im Scope.
@@ -233,6 +234,12 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 - [OFFEN] rollen.md ergänzen: Spalte DS in der Rechte-Matrix, Admin sieht Budget über DS, Kennzeichen „darf Budget pflegen“, Vorlage „Budgetpflege“. (uebergabe-administration.md DS)
 - [OFFEN] Datenschutz Buchungen: Eintrag im Verarbeitungsverzeichnis (Buchungstexte mit Namen). (00-steckbrief.md DS)
 - [OFFEN] Datenschutz Minderjährige: Mindestgröße für Kennzahlen zu Gruppen (z. B. Altersstruktur). (00-steckbrief.md DS)
+
+## MA – Materialausleihe (Priorität offen)
+
+- Steckbrief v0.1 (Gerüst, 22.12.2026), Erhebung v0.0: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
+  - [OFFEN] Q-MA1 Ablauf heute; Q-MA2 Erfolgsmessung; Q-MA3 Nutzer und zuständiges Referat; Q-MA4 Ausleihe auch an Personen ohne Zugang; Q-MA5 Schnitt des MVP.
+  - [OFFEN] Q-MA6 Bibliothek; Q-MA7 Reservierung aus der Planungshilfe (TK); Q-MA8 Schlüssel Materiallager (EA oder MA); Q-MA9 Leihgebühr, Kaution, Verlust; Q-MA10 Prüfung von PSA; Q-MA11 Kürzel und Name.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 
