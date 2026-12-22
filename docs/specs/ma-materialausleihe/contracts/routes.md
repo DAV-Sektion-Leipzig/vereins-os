@@ -1,0 +1,16 @@
+# Contract: Routen und Seiten Materialausleihe (MA)
+
+Umsetzungsdatei zu [plan.md](../plan.md). Screens nach [spec.md](../spec.md) Abschnitt 6.
+
+| Route | Seite | Mindeststufe | Loader lädt |
+|---|---|---|---|
+| `/materialausleihe` | Übersicht mit Suche, Filtern (Kategorie, nur verfügbare, Prüfung fällig, ausgesondertes Material), Kategorien-Dialog | lesen | `ma_materials_v`, `ma_categories`, signierte URLs |
+| `/materialausleihe/neu` | Material anlegen | bearbeiten | `ma_categories` |
+| `/materialausleihe/:id` | Detail mit Stücken, Mehrfachauswahl, Dialogen, Verlauf | lesen | `ma_materials_v` (eine Zeile), `ma_pieces_v`, `ma_fields`, `ma_field_values`, signierte URL |
+| `/materialausleihe/:id/bearbeiten` | Material bearbeiten, Größen, Anzahl erhöhen, Foto, Zusatzfelder | bearbeiten | wie Detail plus `ma_sizes`, `ma_categories` |
+
+- Ohne Mindeststufe leitet `requireLevel` wie in den anderen Modulen auf die Startseite um; ohne MA lesen fehlt der Menüpunkt (`ad_my_modules`).
+- Suchparameter der Übersicht in der URL (`?q=…&kategorie=…&verfuegbar=1&pruefung=1&ausgesondert=1`), damit der Zurück-Knopf den Filter erhält.
+- Schaltflächen nach Stufe: bearbeiten (anlegen, ändern, Zustand, Prüfung, Anschaffung, aussondern, Zusatzfelder, Foto, Kategorien); verwalten zusätzlich „zurückholen“, „löschen“.
+- Startseite: Kachel „Materialausleihe“; mit bearbeiten zusätzlich „x Stücke überfällig zur Prüfung“, Link auf `/materialausleihe?pruefung=1` (A13).
+- Mobil (< 768 px): Übersicht als Karten, Stücke als aufklappbare Liste; Aktionen für ausgewählte Stücke als feste Leiste unten.

@@ -1,0 +1,71 @@
+# Data Model: Materialausleihe (MA) – MVP Bestand
+
+Umsetzungsdatei zu [plan.md](plan.md). Spalten, Typen und Pflichtangaben stehen in [spec.md](spec.md) Abschnitt 2; hier nur, was die Umsetzung zusätzlich festlegt (Constraints, Indizes, Trigger, View-Definitionen). Begriffe nach glossar.md v1.13.
+
+## Beziehungen
+
+```text
+ma_categories 1 ── n ma_materials 1 ── n ma_sizes
+                          │  1                │ 1
+                          │                   │
+                          n                   n (optional)
+                       ma_pieces ─────────────┘
+                          │ 1          1 │
+                          n              n
+              ma_piece_conditions    ma_field_values n ── 1 ma_fields n ── 1 ma_materials
+```
+
+## Constraints und Indizes
+
+| Tabelle | Constraint / Index |
+|---|---|
+| `ma_categories` | `check (char_length(btrim(name)) between 1 and 60)`; `unique index on (lower(btrim(name)))` |
+| `ma_materials` | `check (char_length(btrim(name)) between 1 and 80)`; `check (description is null or char_length(description) <= 1000)`; `check (fee_day >= 0 and fee_week >= 0 and (deposit is null or deposit >= 0))`; `check (inspection_interval_months is null or inspection_interval_months between 1 and 120)`; `check (next_piece_number >= 1)`; `unique index on (category_id, lower(btrim(name)))`; `index on (category_id)` |
+| `ma_sizes` | `check (char_length(btrim(name)) between 1 and 20)`; `unique index on (material_id, lower(btrim(name)))`; `sort_order = -1` = ausgeblendet (A12) |
+| `ma_pieces` | `unique (material_id, number)`; `check (number >= 1)`; `check ((condition = 'retired') = (retired_at is not null))`; `check (purchased_on is null or purchased_on <= current_date + 1)` [Grobprüfung; genaue Prüfung mit `ma_today()` in den Funktionen]; `index on (material_id, condition)`; `index on (retired_at) where retired_at is not null` |
+| `ma_piece_conditions` | `check (note is null or char_length(note) <= 500)`; `index on (piece_id, recorded_at desc)` |
+| `ma_fields` | `check (char_length(btrim(name)) between 1 and 40)`; `unique index on (material_id, lower(btrim(name)))` |
+| `ma_field_values` | `primary key (piece_id, field_id)`; `check (num_nonnulls(value_text, value_date, value_number) = 1)`; `check (value_text is null or char_length(value_text) <= 200)`; `index on (field_id)` |
+
+## Trigger
+
+| Trigger | Tabelle | Wirkung |
+|---|---|---|
+| `ma_pieces_guard` (before insert/update) | `ma_pieces` | `size_id` gehört zum selben Material; hat das Material sichtbare Größen (`sort_order >= 0`), ist `size_id` bei nicht ausgesonderten Stücken Pflicht (`MA_SIZE_REQUIRED`), ohne Größen muss sie null sein (R9) |
+| `ma_field_values_guard` (before insert/update) | `ma_field_values` | Feld und Stück im selben Material; gesetzte Spalte passt zu `field_type` (`MA_VALUE_INVALID`) |
+| `ma_fields_type_guard` (before update) | `ma_fields` | `field_type` unveränderlich, wenn Werte existieren (`MA_FIELD_TYPE_LOCKED`, A7) |
+| `ma_stamp` (before update) | alle mit `updated_at` | `updated_at = now()`, `updated_by = auth.uid()` (Muster `ad_stamp_update`) |
+
+## Hilfsfunktion
+
+- `ma_today() returns date` – `(now() at time zone 'Europe/Berlin')::date`; `stable`, `grant execute … to authenticated`.
+
+## Views
+
+**`ma_pieces_v`** (`security_invoker = true`)
+
+```text
+select p.*, s.name as size_name, s.sort_order as size_sort,
+       case when m.inspection_interval_months is not null and p.last_inspection_on is not null
+            then (p.last_inspection_on + make_interval(months => m.inspection_interval_months))::date end
+         as next_inspection_on,
+       <inspection_hint nach spec.md 2.2 / R13, Grenze 30 Tage (A5)> as inspection_hint,
+       p.condition in ('new','good','used') as is_available
+  from ma_pieces p join ma_materials m on m.id = p.material_id
+  left join ma_sizes s on s.id = p.size_id
+```
+
+**`ma_materials_v`** (`security_invoker = true`)
+
+- je Material: `category_name`; Zählungen aus `ma_pieces_v` (`count(*) filter (where condition <> 'retired')` = `pieces_in_stock`, `… filter (where is_available)` = `pieces_available`, `… filter (where inspection_hint = 'due_soon' | 'overdue' | 'not_inspected')`); `sizes` = `jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'in_stock', …, 'available', …) order by s.sort_order)` nur sichtbare Größen; `all_retired = count(*) > 0 and count(*) filter (where condition <> 'retired') = 0`.
+
+## Zustandsübergänge
+
+Wie spec.md Abschnitt 4; durchgesetzt in `ma_set_condition` (Recht, Bemerkung, `retired_at`) und `ma_daily` (Löschung).
+
+## Rechte (technisch)
+
+- Jede Tabelle: `alter table … enable row level security`; `revoke all … from public, anon, authenticated`; `grant select … to authenticated`; Policy `<tabelle>_select for select to authenticated using (public.ad_has_level('MA', 'read'))`.
+- Views: `grant select … to authenticated`; `revoke all … from public, anon`.
+- Funktionen: `revoke all … from public, anon, authenticated`; `grant execute … to authenticated` (außer `ma_daily`: nur `postgres`).
+- Storage: vier Policies auf `storage.objects` (select/insert/update/delete) nach spec.md 2.4.
