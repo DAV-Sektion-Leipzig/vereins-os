@@ -1,6 +1,11 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 23.12.2026 · Version 5.37
+Stand: 23.12.2026 · Version 5.42
+Änderungen v5.42: Materialausleihe – Annahmen A25 bis A32 bestätigt, Spec Teil B (Iteration 1a) Ready (Product Owner 22.12.2026).
+Änderungen v5.41: Materialausleihe – Annahmen A15 bis A24 bestätigt; Spec Teil B (Iteration 1a) v0.3 Entwurf mit Annahmen A25 bis A32 zur Bestätigung (Product Owner 22.12.2026).
+Änderungen v5.40: Materialausleihe – Q-MA34, Q-MA36, Q-MA37 entschieden (Pakete, spätere Iteration); Stories Iteration 1a v0.3 mit Annahmen A15 bis A24 zur Bestätigung (Product Owner 22.12.2026).
+Änderungen v5.39: Materialausleihe Iteration 1 – Q-MA31 bis Q-MA33 entschieden; neue Fragen Q-MA34 bis Q-MA37 zu Sets (Product Owner 22.12.2026).
+Änderungen v5.38: Materialausleihe Iteration 1 – Q-MA24 bis Q-MA30 entschieden, Q-MA20 zurückgestellt; neue Fragen Q-MA31 bis Q-MA33 (Product Owner 22.12.2026).
 Änderungen v5.37: Materialausleihe – Q-MA16 entschieden (Stripe mit eigenem Konto, Kaution als Zahlung mit Erstattung); neue Fragen Q-MA38 bis Q-MA41 (in v5.36 des Entwurfs Q-MA24 bis Q-MA27, wegen doppelter Vergabe umbenannt); Q-MA40 teilweise entschieden (Product Owner 23.12.2026); Übergabe MA → SC und FI v1.1; Steckbrief v1.1, Erhebung v0.6.
 Änderungen v5.36: Schnittstellen-Connector – Bezahldienst Stripe (Auftrag Product Owner 22.12.2026); Q-SC3 geändert, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16.
 Änderungen v5.35: Materialausleihe – Annahmen A8 bis A14 bestätigt, Spec v0.2 Ready (Product Owner 22.12.2026).
@@ -255,6 +260,10 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 22.12.2026 (Product Owner): **Q-MA23** Begriffe Material und Stück („Gegenstand“ nicht verwenden), Prüfabstand beim Material.
   - Entschieden 22.12.2026 (Product Owner): Annahmen A1 bis A7 der Stories; rollen.md v1.5 (Rechtevorlage „Materialausleihe“, Spalte MA).
   - Entschieden 22.12.2026 (Product Owner): Annahmen A8 bis A14 der Spec (Schreiben nur über Funktionen, Löschung ausgesonderter Stücke nach 5 Jahren, Fotos, Anzeigename im Verlauf, Größenwechsel, Startseiten-Kachel, Mengengerüst); Spec v0.2 Ready.
+  - Entschieden 22.12.2026 (Product Owner, Iteration 1): **Q-MA24** Ausleihen nicht an den Mittwoch gebunden; **Q-MA25** bestimmtes Stück; **Q-MA26** Belegungsplan; **Q-MA27** buchen Geschäftsstelle und Ehrenamtliche, später Mitglieder über die Homepage; **Q-MA28** Aktive aus den Personen, Mitglieder Name und E-Mail, nach 6 Monaten unkenntlich; **Q-MA29** Häufigkeit je Stück für Auswertungen; **Q-MA30** Schnitt 1a/1b, keine Überbuchung. Q-MA20 zurückgestellt.
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA31** am Rückgabetag nach Kontrolle wieder ausleihbar; **Q-MA32** Anschaffungspreis je Stück; **Q-MA33** Belegungsplan für MA lesen ohne Namen.
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA34** Begriff „Paket“; **Q-MA36** eigene Gebühr und Kaution; **Q-MA37** nur vollständig; beides spätere Iteration.
+  - [OFFEN] **Q-MA35** Aufbau eines Pakets (vor Iteration 1c). Stories Iteration 1a abgestimmt (A15 bis A24 bestätigt 22.12.2026); Spec Teil B Ready (A25 bis A32 bestätigt 22.12.2026).
   - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA20 Berechnung gemischter Zeiträume; Q-MA38 wer trägt die Zahlungsgebühr der Kaution; Q-MA39 SEPA-Lastschrift zusätzlich; Q-MA40 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA41 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
   - Entschieden 22.12.2026 (Product Owner): **Q-MA16** Zahlungsdienstleister **Stripe** mit eigenem Konto der Sektion (das Subkonto bei Yolawo ist nicht nutzbar), Iteration 2; Kaution als Zahlung mit automatischer Erstattung statt Kartenreservierung; PayPal Pflicht; mehr als 200 Ausleihen im Jahr. Begründung: specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md v1.1.
 
