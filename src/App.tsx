@@ -100,11 +100,13 @@ import { KletterhallePage as FiKletterhallePage } from '@/features/fi/kletterhal
 import { AbrechnungenPage } from '@/features/fi/liste/AbrechnungenPage'
 import { loadScAccess } from '@/features/sc/access'
 import { AnbindungenPage } from '@/features/sc/AnbindungenPage'
-import { loadConnections, loadLog, loadOccasions, loadOutbox } from '@/features/sc/data'
+import { loadConnections, loadLog, loadOccasions, loadOutbox, loadPayments } from '@/features/sc/data'
 import { PostausgangPage } from '@/features/sc/PostausgangPage'
 import { ProtokollPage as ScProtokollPage } from '@/features/sc/ProtokollPage'
 import { ScLayout } from '@/features/sc/ScLayout'
 import { VorlagenPage } from '@/features/sc/VorlagenPage'
+import { ZahlungenPage } from '@/features/sc/ZahlungenPage'
+import { ZahlungErgebnisPage } from '@/features/sc/ZahlungErgebnisPage'
 import { loadMaAccess } from '@/features/ma/access'
 import { loadDetail as loadMaDetail, loadEditMaterial, loadNewMaterial, loadOverview as loadMaOverview } from '@/features/ma/data'
 import { DetailPage as MaDetailPage } from '@/features/ma/DetailPage'
@@ -143,6 +145,8 @@ export const router = createBrowserRouter([
   },
   { path: '/passwort-vergessen', element: <PasswortVergessenPage /> },
   { path: '/passwort-setzen', element: <PasswortSetzenPage /> },
+  // Rückkehr von der Bezahlseite, ohne Anmeldung und ohne Daten
+  { path: '/zahlung', element: <ZahlungErgebnisPage /> },
   {
     // Geschützter Bereich: ohne Sitzung → /login (US-AD-02 AK5)
     id: 'protected',
@@ -210,6 +214,7 @@ export const router = createBrowserRouter([
           { index: true, loader: loadConnections, element: <AnbindungenPage /> },
           { path: 'vorlagen', loader: loadOccasions, element: <VorlagenPage /> },
           { path: 'postausgang', loader: loadOutbox, element: <PostausgangPage /> },
+          { path: 'zahlungen', loader: loadPayments, element: <ZahlungenPage /> },
           { path: 'protokoll', loader: loadLog, element: <ScProtokollPage /> },
           { path: '*', loader: () => redirect('/schnittstellen') },
         ],

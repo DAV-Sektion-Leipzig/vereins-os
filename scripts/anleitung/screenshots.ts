@@ -138,6 +138,7 @@ const SHOTS: Shot[] = [
     dialog: true,
   },
   { name: 'sc-postausgang', zugang: 'admin', pfad: '/schnittstellen/postausgang' },
+  { name: 'sc-zahlungen', zugang: 'admin', pfad: '/schnittstellen/zahlungen' },
   { name: 'sc-protokoll', zugang: 'admin', pfad: '/schnittstellen/protokoll' },
 
   // Materialausleihe (Seed mit SEED_WITH_MA=1; Mia Ausleihe mit MA bearbeiten)

@@ -25,6 +25,20 @@ Umsetzungsdatei zu [spec.md](spec.md) v0.2 (Ready, 27.10.2026); Tasks in [tasks.
 | P10 | Modulname | `ad_modules.name` für SC = „Schnittstellen“ (Q-SC1) | Navigation |
 | P11 | Tests lokal | ohne Docker: Postgres 16 mit pgTAP und pg_cron, Platzhalter für `auth`, `vault`, `net`; vollständig in CI (`db-tests`) | Docker-Registries in der Cloud-Umgebung nicht erreichbar |
 
+## Bezahldienst Stripe (Auftrag Product Owner 22.12.2026, spec.md Abschnitt 12)
+
+| # | Thema | Entscheidung | Grund |
+|---|---|---|---|
+| P12 | Migrationen | `20261224000100` Enum-Werte (eigene Datei, da neue Werte erst nach dem Commit nutzbar sind) · `…0200` Anbindung · `…0300` Zahlungen | je Thema eine Datei |
+| P13 | Bezahlseite | Stripe Checkout (gehostet) über die HTTP-API ohne SDK, feste API-Version `2026-09-30.endive`; Zahlarten stellt das Stripe-Konto ein | keine Kartendaten im Vereins OS |
+| P14 | Doppelte Zahlung | Idempotency-Key `sc_payment_<id>_<attempt>`; `attempt` steigt nur, wenn der alte Link sicher nicht mehr bezahlbar ist; vor einem neuen Link Abgleich mit Stripe | Zeitüberschreitung darf keinen zweiten Link erzeugen |
+| P15 | Webhook | eigene Edge Function mit `verify_jwt = false`, Signatur (HMAC-SHA256, 5 Minuten) je Anbindung; Signaturschlüssel in Vault `sc_webhook_<id>`; ungültige Aufrufe ohne Protokolleintrag | öffentliche Adresse, kein Fluten des Protokolls |
+| P16 | Stand | „bezahlt“ nur aus signierter Meldung oder Abgleich; Betrag, Währung und Modus werden verglichen | Rücksprung auf `/zahlung` beweist nichts |
+| P17 | Zugriff der Module | Datenbankfunktion `sc_payment_request` (nicht für `authenticated`), Aufruf aus einer Funktion des Moduls: [contracts/zahlungen.md](contracts/zahlungen.md) | Rechte und Betrag prüft das Modul |
+| P18 | Erstattung | im Stripe-Konto, gespiegelt über `charge.refunded`; eine später fehlgeschlagene Erstattung wird nicht gespiegelt | kein Recht zum Erstatten im Key nötig |
+
+Zu klären: Constitution VII (keine kostenpflichtigen Dienste in den ersten 6 Monaten) gegenüber den Gebühren von Stripe je Zahlung [OFFEN, Product Owner, vor dem Livebetrieb].
+
 ## Offene Punkte für die Abnahme
 
 - Bereitstellung der Edge Function und der Migrationen nach TEST und PROD folgt O1 (supabase/setup/README.md Abschnitt 2).

@@ -407,6 +407,10 @@ deno_version = 2
 [functions.sc-send]
 verify_jwt = false
 
+# Meldungen von Stripe haben kein JWT; die Echtheit prüft die Signatur (spec.md SC R22)
+[functions.sc-stripe-webhook]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
