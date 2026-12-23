@@ -5,7 +5,9 @@ export type Aenderung = { version: string; datum: string; text: string }
 export type ModulEintrag = { name: string; version: string; aenderungen: Aenderung[] }
 export type Versionen = { module: Record<string, ModulEintrag> }
 
-const MODULE = ['ad', 'sc', 'ea', 'gr', 'ez', 'tk', 'fi', 'ds', 'ma'] as const
+// Umgesetzte und geplante Module (ModuleCode in src/lib/rights.ts). Neue Ordner unter src/features/ mit
+// zweistelligem Kürzel zählen auch ohne Eintrag hier als Modul, damit ein neues Modul nicht durchrutscht.
+const MODULE = ['ad', 'sc', 'ea', 'gr', 'ez', 'tk', 'fi', 'ds', 'ma', 'oa', 'pm', 'gs', 'am'] as const
 
 // Anmeldung, Passwort und Startseite gehören fachlich zur Administration (US-AD-02, US-AD-05).
 const ORDNER_ZU_MODUL: Record<string, string> = { auth: 'AD', start: 'AD' }
@@ -18,8 +20,9 @@ export function moduleOfPath(pfad: string): string[] {
   const feature = /^src\/features\/([^/]+)\//.exec(pfad)
   if (feature) {
     const ordner = feature[1]
-    if ((MODULE as readonly string[]).includes(ordner)) return [ordner.toUpperCase()]
-    return ORDNER_ZU_MODUL[ordner] ? [ORDNER_ZU_MODUL[ordner]] : []
+    if (ORDNER_ZU_MODUL[ordner]) return [ORDNER_ZU_MODUL[ordner]]
+    if ((MODULE as readonly string[]).includes(ordner) || /^[a-z]{2}$/.test(ordner)) return [ordner.toUpperCase()]
+    return []
   }
   const funktion = /^supabase\/functions\/([a-z]+)-[^/]+\//.exec(pfad)
   if (funktion && (MODULE as readonly string[]).includes(funktion[1])) return [funktion[1].toUpperCase()]
