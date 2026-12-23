@@ -1,6 +1,7 @@
 import { FileDownIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { WideTableBar } from '@/components/WideTableBar'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { downloadBlob } from '@/features/fi/export/pdf'
@@ -105,6 +106,7 @@ export function AuswertungPage() {
       ) : (
         <>
           {rows.length === 0 && <p className="text-sm text-muted-foreground">Keine Planungen für diese Auswahl.</p>}
+          <WideTableBar />
           <div className="overflow-x-auto rounded-xl border">
             <Table>
               <caption className="sr-only">Kostenauswertung {filter.year}</caption>

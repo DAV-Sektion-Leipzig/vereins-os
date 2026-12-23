@@ -1,7 +1,8 @@
 # User Stories: Ehrenamtsmanagement (EA)
 
-Stand: 23.10.2026 · Version 0.2.1 · Status: Entwurf · Product Owner: Toni Werner
-Grundlage: 01-erhebung.md v0.5 (Regeln R1–R17 EA), specs/ad-administration/spec.md v0.9 (Regeln „… AD“), glossar.md v1.5
+Stand: 23.12.2026 · Version 0.3 · Status: Entwurf · Product Owner: Toni Werner
+Grundlage: 01-erhebung.md v0.6 (Regeln R1–R17 EA), specs/ad-administration/spec.md v0.9 (Regeln „… AD“), glossar.md v1.5
+Änderungen v0.3 (Product Owner 23.12.2026): US-EA-02 AK1 – Übersicht öffnet nur mit „aktiv“, neue AK6 (Anzahl) und AK7 (Spalten Führungszeugnis und Erste Hilfe); US-EA-11 AK6 und AK7 (Führungszeugnis mit „gültig bis“).
 Änderungen v0.2.1: US-EA-18 AK6 – Schlüssel wird verdeckt im Terminal abgefragt, nie in einer Datei (Product Owner 23.10.2026).
 Änderungen v0.2: Annahmen A1–A7 vom Product Owner bestätigt (22.10.2026); Spec v0.1 erstellt.
 Änderungen v0.1: Ersterstellung (US-EA-01 bis US-EA-19).
@@ -57,11 +58,13 @@ Hinweise:
 **damit** ich eine Person schnell finde, statt in der Excel-Liste zu suchen.
 **Priorität:** Must · **Regeln:** R1, R2, R32 AD, R34 AD · **Abhängig von:** US-EA-01
 **Akzeptanzkriterien**
-- AK1: Gegeben Geschäftsstelle, wenn sie „Aktive“ öffnet, dann sieht sie alle Personen mit Status „aktiv“ oder „ruhend“ mit Name (R2), Ehrenamtsstatus mit „seit“, Referaten, Funktionen und Ämtern, Lizenzkürzeln und dem schlechtesten Ablaufstatus; Olga Ausgeschieden erscheint nicht.
+- AK1: Gegeben Geschäftsstelle, wenn sie „Aktive“ öffnet, dann sieht sie alle Personen mit Status „aktiv“ mit Name (R2), Ehrenamtsstatus mit „seit“, Referaten, Funktionen und Ämtern, Lizenzkürzeln, Führungszeugnis, Erste Hilfe und dem Ablaufstatus der übrigen Lizenzen und Qualifikationen; ruhende Personen erst nach Wahl von „ruhend“ im Filter; Olga Ausgeschieden erscheint nicht (R1, v0.3).
 - AK2: Gegeben Referent:in Klettern, wenn sie „Aktive“ öffnet, dann sieht sie Toni Muster, Rita Referentin, Karl Zweireferat, Lena Lizenz und Sven Schlüssel, nicht Anton Muster (nur Ausbildung), Max Abgelaufen, Greta Gremium, Olga Ausgeschieden und Paul Nurgruppe.
 - AK3: Gegeben die Suche „toni“, wenn Geschäftsstelle sucht, dann erscheinen Personen, deren Vor-, Ruf- oder Nachname „toni“ enthält (ohne Groß-/Kleinschreibung), darunter Toni Muster.
 - AK4 (leer): Gegeben eine Suche ohne Treffer, dann erscheint „Keine Aktiven gefunden.“
 - AK5: Gegeben eine Bildschirmbreite von 375 px, dann wird die Tabelle als Karten ohne horizontales Scrollen angezeigt; 50 Einträge je Seite mit Blättern.
+- AK6: Gegeben Suche und Filter, dann steht über der Tabelle die Anzahl der passenden Personen über alle Seiten („1 Person“, „26 Personen“) (v0.3).
+- AK7: Gegeben Geschäftsstelle, dann zeigt die Tabelle je eine Spalte „Führungszeugnis“ und „Erste Hilfe“ (Qualifikationsart Erste Hilfe) mit Ablaufstatus und „bis“-Datum, ohne Nachweis „–“; Referent:in sieht die Spalte „Führungszeugnis“ nicht (Lesestufe „nur Geschäftsstelle und Admin“) (v0.3).
 **Nicht Teil dieser Story:** Filter (US-EA-03), Export.
 
 ### US-EA-03: Übersicht filtern
@@ -184,6 +187,8 @@ Hinweise:
 - AK3: Gegeben Führungszeugnis-Einsicht mit Ausstellungsdatum vor 2 Jahren und 10 Monaten, dann „läuft in ≤ 3 Monaten ab“ (Ablauf = Ausstellungsdatum + 3 Jahre).
 - AK4: Gegeben eine beendete Lizenz oder eine ausgeschiedene Person, dann keine Markierung.
 - AK5 (Rechte): Gegeben Referent:in, dann sieht sie keine Markierung zur Führungszeugnis-Einsicht (Lesestufe „nur Geschäftsstelle und Admin“).
+- AK6: Gegeben Führungszeugnis-Einsicht mit eingetragenem „gültig bis“ in 10 Tagen, dann „läuft in ≤ 3 Monaten ab“ mit diesem Datum statt Ausstellungsdatum + 3 Jahre (R10, v0.3).
+- AK7: Gegeben Führungszeugnis-Einsicht, deren „gültig bis“ gestern war, dann bleibt sie als „abgelaufen“ markiert (abweichend von AK4), bis eine neuere Einsicht eingetragen ist; danach gilt die neuere (R10, v0.3).
 **Nicht Teil dieser Story:** E-Mail vor Ablauf (Schnittstellen-Connector, nach MVP), DOSB-Ablauf.
 
 ### US-EA-12: Stichtagsliste

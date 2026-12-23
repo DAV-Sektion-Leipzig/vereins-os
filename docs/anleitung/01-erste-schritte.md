@@ -92,6 +92,12 @@ Das ganze Vereins OS hat eine Version nach dem **Datum der Übergabe**, zum Beis
 
 Ganz unten auf jeder Seite führt **„Versionen“** zur Seite **„Über Vereins OS“**. Dort siehst du alle Module mit Version und letzter Änderung.
 
+## Große Tabellen lesen
+
+Tabellen mit vielen Spalten, zum Beispiel „Aktive“ oder „Gruppen“, sind breiter als die übrigen Seiten. Die Zeilen sind abwechselnd weiß und hellgrau; die Zeile unter der Maus wird hellgrün. So bleibst du beim Lesen in der richtigen Zeile.
+
+Auf einem großen Bildschirm steht über solchen Tabellen rechts **„Breiter anzeigen“**. Damit nutzt die Seite mehr Platz, bis zur Breite eines 14-Zoll-Laptops. Mit **„Schmaler anzeigen“** geht es zurück. Dein Browser merkt sich die Wahl.
+
 ## Abmelden
 
 Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem fremden Computer arbeitest.

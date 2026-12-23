@@ -15,6 +15,7 @@ Diese Liste ist normativ für Gruppen (spec.md 5, T2). Die Meldungstexte stehen 
 | `GR_GROUP_NOT_FOUND` | Gruppe nicht gefunden. | US-GR-19 AK6 | `gr_group_roster`; Funktionen mit unbekannter Gruppe | umgesetzt |
 | `GR_GROUP_DISSOLVED` | Die Gruppe ist aufgelöst und kann nicht mehr geändert werden. | spec.md 4, R38 | Gruppen-, Trainingszeit-, Aufnahme- und Funktionsfunktionen; `ea_properties_validate` | umgesetzt |
 | `GR_GROUP_NAME_TAKEN` | Eine Gruppe mit diesem Namen gibt es bereits. | R1 | `gr_save_group` | umgesetzt |
+| `GR_GROUP_NUMBER_TAKEN` | Diese Gruppennummer gibt es bereits. | spec.md v0.6 | `gr_save_group` | umgesetzt |
 | `GR_GROUP_FIELDS_REQUIRED` | Bitte Name und Referat angeben. | R1 | `gr_save_group` | umgesetzt |
 | `GR_REFERAT_INACTIVE` | Dieses Referat ist nicht mehr aktiv. | R21 | `gr_save_group` | umgesetzt |
 | `GR_GROUP_HAS_MEMBERS` | Die Gruppe hat noch aktive Teilnehmer:innen. | R9 | `gr_dissolve_group` | umgesetzt |

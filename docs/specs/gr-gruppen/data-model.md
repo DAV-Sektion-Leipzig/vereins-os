@@ -21,6 +21,7 @@ Stand: 24.10.2026 · Normativ für Spalten, Typen, Checks und Regeln ist [spec.m
 | 11 | `20261226000100_gr_group_numbers.sql` | spec.md v0.5 | `gr_groups.group_number`, `gr_groups.nolimit_number` mit Checks; Teilindex `gr_groups_group_number_active` |
 | 12 | `20261226000200_gr_groups_bestand.sql` | spec.md v0.5 | Startbestand: zwölf Gruppen (Kinder und Jugend) mit Nummern und Trainingszeiten ab 01.01.2027; idempotent über Namen, ohne Nutzerkontext |
 | 13 | `20261226000300_gr_overview_numbers.sql` | spec.md v0.5 | neue Fassung `gr_group_overview` mit `group_number`, `nolimit_number`; Reihenfolge nach Gruppennummer |
+| 14 | `20261227000100_gr_save_group_numbers.sql` | spec.md v0.6 | `gr_save_group` mit `p_group_number`, `p_nolimit_number` (`GR_GROUP_NUMBER_TAKEN`); Fassung mit drei Parametern ruft sie mit den vorhandenen Nummern auf |
 
 Jede Migration: `revoke all … from public, anon, authenticated` und danach ausdrückliche Grants nur an `authenticated` (Ausnahmen unten).
 

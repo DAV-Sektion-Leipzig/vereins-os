@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { PencilIcon, PlusIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { WideTableBar } from '@/components/WideTableBar'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -143,6 +144,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
         </Note>
       )}
 
+      <WideTableBar />
       <div className="overflow-x-auto rounded-xl border">
         <Table className="min-w-[52rem]">
           <TableHeader>

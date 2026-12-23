@@ -3,6 +3,7 @@ import { Link, useMatches, useNavigate } from 'react-router-dom'
 import logoUrl from '@/assets/brand/DAVLogo-lg_Leipzig-1378_RGB.svg'
 import { Button } from '@/components/ui/button'
 import { personName } from '@/lib/format'
+import { LAYOUT_WIDTH_CLASS, useLayoutWidth } from '@/components/layout/layoutWidth'
 import { cn } from '@/lib/utils'
 import type { Me, ModuleCode } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
@@ -25,6 +26,7 @@ function useModule(): RouteHandle {
 export function AppHeader({ me }: { me: Me | null }) {
   const navigate = useNavigate()
   const { moduleName, moduleCode } = useModule()
+  const width = LAYOUT_WIDTH_CLASS[useLayoutWidth()?.width ?? 'normal']
   const version = moduleCode ? modulversion(moduleCode) : undefined
   const produktiv = umgebung() === 'produktiv'
 
@@ -36,7 +38,7 @@ export function AppHeader({ me }: { me: Me | null }) {
   return (
     <header className="border-t-3 border-b border-t-brand-band bg-background">
       {/* Schutzzone des Logos (docs/marke.md, DESIGN.md): Höhe des Edelweiß, bei 38 px Logo 24 px zu Band, Unterkante, Rand und Trennlinie */}
-      <div className="mx-auto flex max-w-5xl items-center gap-3 p-6">
+      <div className={cn('mx-auto flex items-center gap-3 p-6', width)}>
         <div className="flex min-w-0 flex-1 items-center">
           <Link
             to="/"
