@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 23.12.2026 · Version 5.3
+Stand: 23.12.2026 · Version 5.4
+Änderungen v5.4: Materialausleihe: Belegungsplan, freie Stücke finden, Ausleihen anlegen, ändern und absagen, „Stück fällt aus“, Anschaffungspreis, Auswertung; Ablaufbild Ausleihe, neue Wörter; Bilder der neuen Seiten folgen.
 Änderungen v5.3: Schnittstellen: Bezahldienst Stripe einrichten, neuer Reiter „Zahlungen“, Testzahlung (Admin); Hinweis für die Geschäftsstelle.
 Änderungen v5.2: Erste Schritte: Abschnitt „Testsystem oder Produktiv?“ mit Band, Kennzeichen und Versionen der Module (Seite „Über Vereins OS“), neue Wörter, Bild der Seite „Über Vereins OS“.
 Änderungen v5.1: Bilder der Materialausleihe (Übersicht, Handy, Kategorien, Material anlegen, ansehen, bearbeiten, Zusatzfelder, Prüfung eintragen).
@@ -53,7 +54,7 @@ Du siehst im Vereins OS nur die Module, für die du Rechte hast.
 | Finanzen | Halbjahresabrechnung der Trainer:innen und Helfer:innen, Auszahlung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Touren und Kurse planen, kalkulieren, freigeben, für Yolawo vorbereiten | freigeschaltet |
 | Schnittstellen | E-Mails über Brevo und Zahlungen über Stripe: Anbindungen, Vorlagen, Postausgang, Zahlungen | freigeschaltet |
-| Materialausleihe | Bestand der Materialausleihe: Material, Stücke, Zustand, Prüfung, Gebühren | freigeschaltet |
+| Materialausleihe | Bestand (Material, Stücke, Zustand, Prüfung, Gebühren), Ausleihen, Belegungsplan, Auswertung | freigeschaltet |
 
 ## Hilfe
 

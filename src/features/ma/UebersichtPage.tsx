@@ -11,8 +11,7 @@ import { MA_MESSAGES } from '@/features/ma/errors'
 import { filterMaterials, overviewSearch, parseOverviewFilter, type OverviewFilter } from '@/features/ma/filter'
 import { KategorienDialog } from '@/features/ma/KategorienDialog'
 import { formatEuro } from '@/features/ma/labels'
-import { checkboxClassName, HintBadges, Photo } from '@/features/ma/ui'
-import { cn } from '@/lib/utils'
+import { CategoryChips, HintBadges, Photo, Toggle } from '@/features/ma/ui'
 
 // US-MA-01, -09 (spec.md MA 6.1): Übersicht mit Suche, Filtern in der Adresse, Tabelle bzw. Karten, leere Zustände.
 export function UebersichtPage() {
@@ -130,27 +129,7 @@ export function UebersichtPage() {
                 onChange={(e) => go({ q: e.target.value })}
               />
             </div>
-            {categories.length > 0 && (
-              <div role="group" aria-label="Kategorien" className="flex flex-wrap gap-2">
-                {categories.map((c) => {
-                  const active = filter.categories.includes(c.id)
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleCategory(c.id)}
-                      className={cn(
-                        'inline-flex h-11 items-center rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-7',
-                        active ? 'border-primary bg-accent font-medium text-accent-foreground' : 'hover:bg-muted',
-                      )}
-                    >
-                      {c.name}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
+            <CategoryChips categories={categories} active={filter.categories} onToggle={toggleCategory} />
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <Toggle label="nur verfügbare" checked={filter.onlyAvailable} onChange={(v) => go({ onlyAvailable: v })} />
               <Toggle label="Prüfung fällig" checked={filter.inspectionDue} onChange={(v) => go({ inspectionDue: v })} />
@@ -203,14 +182,5 @@ function Sizes({ m }: { m: MaterialRow }) {
     <span className="text-sm text-muted-foreground tabular-nums">
       {m.sizes.map((s) => `${s.name}: ${s.available} von ${s.in_stock}`).join(' · ')}
     </span>
-  )
-}
-
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
-  return (
-    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 sm:min-h-0">
-      <input type="checkbox" className={checkboxClassName} checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      {label}
-    </label>
   )
 }

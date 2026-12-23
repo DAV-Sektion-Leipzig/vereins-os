@@ -123,6 +123,8 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Einsatz** | Ein Training, eine Fahrt, ein Arbeitseinsatz, ein Kurs oder eine Tour. |
 | **Stück** | In der Materialausleihe ein einzelnes Teil eines Materials mit eigener Nummer, zum Beispiel Klettergurt Nr. 3. |
 | **Aussondern** | Ein Stück aus dem Bestand der Materialausleihe nehmen, zum Beispiel weil es kaputt ist. |
+| **Ausleihe** | Bestimmte Stücke der Materialausleihe, die für eine Person von einem Tag bis zu einem anderen Tag reserviert sind. |
+| **Belegungsplan** | Kalender der Materialausleihe: welches Stück wann ausgeliehen ist. |
 | **Abrechnung** | Die Vergütung einer Person für ein Halbjahr, berechnet aus den Einsätzen. |
 | **Budgetposten** | Eine Zeile im Finanzplan des Vereins, zum Beispiel „Vergütung Aktive“, mit dem geplanten Betrag. |
 | **Gesamtbudget** | Mehrere Budgetposten zusammen, zum Beispiel alle Posten von Kinder und Jugend. |

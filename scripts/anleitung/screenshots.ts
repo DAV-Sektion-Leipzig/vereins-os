@@ -189,6 +189,26 @@ const SHOTS: Shot[] = [
     },
     hoehe: 1400,
   },
+  // Iteration 1a: Ausleihen L1–L8 aus supabase/seed-ma.sql
+  { name: 'ma-belegungsplan', zugang: 'ausleihe', pfad: '/materialausleihe/belegung?ansicht=monat', hoehe: 1100 },
+  { name: 'ma-belegungsplan-mobil', zugang: 'ausleihe', pfad: '/materialausleihe/belegung', mobil: true },
+  {
+    name: 'ma-zeitraum-pruefen',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe/belegung?ansicht=woche',
+    schritte: async (p) => {
+      const tag = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+      await p.getByLabel('Ausgabe').fill(tag(7))
+      await p.getByLabel('Rückgabe').fill(tag(14))
+      await klick(p, 'Freie Stücke zeigen')
+      await p.getByRole('heading', { name: /^Frei:/ }).waitFor()
+    },
+    hoehe: 1100,
+  },
+  { name: 'ma-ausleihen', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen' },
+  { name: 'ma-ausleihe-neu', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen/neu', hoehe: 1100 },
+  { name: 'ma-ausleihe', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000005' },
+  { name: 'ma-auswertung', zugang: 'ausleihe', pfad: '/materialausleihe/auswertung' },
 
   // Ehrenamtsmanagement
   {

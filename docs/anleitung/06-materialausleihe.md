@@ -1,6 +1,6 @@
 # Anleitung für die Materialausleihe
 
-Für alle mit der Rechtevorlage „Materialausleihe“: die Ehrenamtlichen, die den Bestand der Materialausleihe pflegen.
+Für alle mit der Rechtevorlage „Materialausleihe“: die Ehrenamtlichen, die den Bestand der Materialausleihe pflegen und Material ausleihen.
 
 [Zurück zur Übersicht](README.md) · Zuerst lesen: [Erste Schritte](01-erste-schritte.md)
 
@@ -8,15 +8,22 @@ Für alle mit der Rechtevorlage „Materialausleihe“: die Ehrenamtlichen, die 
 
 ## Was du tust
 
-In der Materialausleihe steht der ganze Bestand: Klettergurte, Helme, LVS-Geräte und anderes Material, das die Sektion verleiht. Du legst Material an, trägst ein, in welchem **Zustand** jedes **Stück** ist und wann es zuletzt **geprüft** wurde. Die alte Excel-Liste brauchst du nicht mehr.
+In der Materialausleihe steht der ganze Bestand: Klettergurte, Helme, LVS-Geräte und anderes Material, das die Sektion verleiht. Du legst Material an, trägst ein, in welchem **Zustand** jedes **Stück** ist und wann es zuletzt **geprüft** wurde. Du legst **Ausleihen** an und siehst im **Belegungsplan**, wann welches Stück ausgeliehen ist. Die alte Excel-Liste und den Excel-Kalender brauchst du nicht mehr.
 
-Du findest das Modul auf der Startseite unter **Materialausleihe**.
+Du findest das Modul auf der Startseite unter **Materialausleihe**. Oben gibt es vier Reiter:
+
+| Reiter | Was du dort findest |
+|---|---|
+| **Bestand** | alles Material mit seinen Stücken, Zustand und Prüfung |
+| **Belegungsplan** | welches Stück wann ausgeliehen ist |
+| **Ausleihen** | die Liste aller Ausleihen (nur mit dem Recht „bearbeiten“) |
+| **Auswertung** | wie oft Material ausgeliehen war |
 
 | Wer | Was er oder sie darf |
 |---|---|
-| Rechtevorlage „Materialausleihe“ (du) | alles ansehen, Material anlegen und ändern, Zustand und Prüfung eintragen, aussondern |
+| Rechtevorlage „Materialausleihe“ (du) | alles ansehen, Material anlegen und ändern, Zustand und Prüfung eintragen, aussondern, Ausleihen anlegen, ändern und absagen |
 | Geschäftsstelle | zusätzlich: ausgesonderte Stücke zurückholen, Material löschen |
-| alle anderen mit Zugang | nur ansehen |
+| alle anderen mit Zugang | nur ansehen; im Belegungsplan steht „belegt“ statt des Namens |
 
 So hängt alles zusammen:
 
@@ -38,7 +45,7 @@ Die Übersicht zeigt jedes Material mit Foto, Kategorie, wie viele Stücke **ver
 
 Die Filter stehen in der Adresse. Du kannst die Adresse also als Lesezeichen speichern oder weitergeben.
 
-**Verfügbar** heißt: Das Stück ist im Bestand und nicht defekt. Ausgesonderte Stücke zählen nicht zum Bestand.
+**Verfügbar** heißt: Das Stück ist im Bestand und nicht defekt. Ausgesonderte Stücke zählen nicht zum Bestand. Ob ein Stück gerade ausgeliehen ist, siehst du im [Belegungsplan](#der-belegungsplan).
 
 ### Hinweise zur Prüfung
 
@@ -81,6 +88,7 @@ Eine neue Kategorie kannst du auch direkt beim Anlegen eines Materials anlegen.
 5. **Stücke:**
    - Ohne Größen: Trage die **Anzahl** ein.
    - Mit Größen: Setze den Haken **hat Größen**, trage je Größe den Namen (zum Beispiel S, M, L) und die Anzahl ein. Mit den Pfeilen änderst du die Reihenfolge.
+   - Freiwillig: **Anschaffungspreis je Stück**. Er gilt für alle neuen Stücke.
 6. Freiwillig: **Foto** und **Zusatzfelder** (siehe unten).
 7. Klicke auf **Material anlegen**.
 
@@ -118,7 +126,7 @@ Manches Material braucht weitere Angaben je Stück, zum Beispiel die **Seriennum
 
 ## Ein Material ansehen
 
-Klicke in der Übersicht auf den Namen. Oben stehen Foto, Gebühren, Kaution, Prüfabstand und wie viele Stücke im Bestand und verfügbar sind. Darunter siehst du alle **Stücke** mit Nummer, Größe, Zustand, Anschaffung, letzter und nächster Prüfung.
+Klicke in der Übersicht auf den Namen. Oben stehen Foto, Gebühren, Kaution, Prüfabstand und wie viele Stücke im Bestand und verfügbar sind. Darunter siehst du alle **Stücke** mit Nummer, Größe, Zustand, Anschaffung, Anschaffungspreis, letzter und nächster Prüfung. **Ausleihen dieses Jahr** zeigt, wie oft und an wie vielen Tagen das Stück ausgeliehen war.
 
 ![Material mit seinen Stücken](bilder/ma-material.png)
 
@@ -150,12 +158,97 @@ Du kannst mehrere Stücke auf einmal ändern:
 | **Zustand ändern** | neu, gut, gebraucht oder defekt. Bei **defekt** brauchst du eine Bemerkung, zum Beispiel „Schnalle klemmt“. Defekte Stücke sind nicht verfügbar. |
 | **Prüfung eintragen** | Datum der Prüfung, Vorschlag ist heute. Die nächste Prüfung rechnet das Vereins OS aus dem Prüfabstand aus. |
 | **Anschaffung eintragen** | Datum, an dem das Stück gekauft wurde. |
+| **Anschaffungspreis eintragen** | Was ein Stück gekostet hat. Ein leeres Feld löscht den Preis. |
 | **Aussondern** | Das Stück kommt aus dem Bestand, zum Beispiel weil es kaputt oder zu alt ist. Du musst einen Grund eintragen. |
 
 Ein Datum in der Zukunft geht nicht. Ausgesonderte Stücke werden beim Ändern übersprungen.
+
+Ist ein Stück noch ausgeliehen, steht beim Zustand „defekt“ und beim Aussondern zum Beispiel: „Stück Nr. 3 ist ab 13.01. ausgeliehen.“ Du kannst trotzdem speichern. Plane dann ein anderes Stück ein ([Ein Stück fällt aus](#ein-stück-fällt-aus)).
 
 ### Aussondern
 
 Ausgesonderte Stücke zählen nicht mehr zum Bestand und sind nicht verfügbar. Sie bleiben aber mit Verlauf erhalten und werden erst **5 Jahre** nach dem Aussondern automatisch gelöscht.
 
 Hast du ein Stück aus Versehen ausgesondert? Sag der **Geschäftsstelle** Bescheid. Nur sie kann es zurückholen.
+
+---
+
+## Der Belegungsplan
+
+Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein grüner Balken heißt: Das Stück ist in dieser Zeit ausgeliehen.
+
+- **Woche** oder **Monat:** Damit wechselst du die Ansicht. Auf dem Handy startet der Plan mit der Woche.
+- **‹** und **›** gehen eine Woche oder einen Monat zurück oder vor. **Heute** springt zurück. Im Datumsfeld springst du zu jedem Tag.
+- **Kategorien** und **Material:** zeigen nur, was du auswählst.
+- **ausgesonderte zeigen:** zeigt auch Stücke, die nicht mehr im Bestand sind.
+
+Gelb ist heute, grau ist das Wochenende, hellgrün ist der **Mittwoch** (Übergabezeit).
+
+Klickst du auf einen Balken, öffnet sich die Ausleihe. Wer nur ansehen darf, sieht „belegt“ ohne Namen.
+
+**Rückgabe und neue Ausgabe am selben Tag** sind möglich. Im Plan teilen sich die beiden Ausleihen dann diesen Tag.
+
+### Freie Stücke finden
+
+1. Trage oben bei **Zeitraum prüfen** die Ausgabe und die Rückgabe ein.
+2. Klicke auf **Freie Stücke zeigen**. Du siehst je Material zum Beispiel „frei 3 von 4“ und die Nummern der freien Stücke.
+3. Setze im Plan bei den freien Stücken einen Haken. Belegte und defekte Stücke kannst du nicht auswählen.
+4. Klicke auf **Ausleihe anlegen**. Zeitraum und Stücke sind schon eingetragen.
+
+Prüfen kannst du höchstens drei Monate auf einmal.
+
+**Schneller Weg für ein Stück:** Klicke im Plan bei dem Stück auf den Tag der Ausgabe und dann auf den Tag der Rückgabe.
+
+---
+
+## Eine Ausleihe anlegen
+
+So läuft es ab:
+
+![Ablauf: Anfrage per E-Mail, Zeitraum prüfen, freie Stücke auswählen, Ausleihe anlegen, reserviert; ändern oder absagen; 6 Monate nach der Rückgabe werden Name und E-Mail unkenntlich](diagramme/materialausleihe-ausleihe.png)
+
+1. Klicke bei **Ausleihen** oder im **Belegungsplan** auf **Ausleihe anlegen**.
+2. **Für wen?**
+   - **Aktive:r:** Tippe mindestens zwei Buchstaben des Namens und wähle die Person aus. Es erscheinen nur Personen mit Ehrenamtsstatus „aktiv“.
+   - **Mitglied:** Trage Name und E-Mail ein.
+3. **Wann?** Vorgeschlagen ist der nächste Mittwoch für eine Woche. Du kannst jedes andere Datum wählen, nur die Ausgabe nicht in der Vergangenheit.
+4. **Was?** Klicke auf **Stück hinzufügen**, wähle das Material und setze Haken bei den Stücken. Du kannst mehrere Materialien nacheinander wählen. Klicke dann auf **Fertig**.
+5. Eine **Bemerkung** ist freiwillig.
+6. Klicke auf **Ausleihe anlegen**.
+
+Die Stücke sind jetzt für diese Zeit **reserviert**. Niemand kann sie doppelt vergeben. Ist ein Stück inzwischen belegt, sagt dir das Vereins OS, von wann bis wann. Nimm dann ein anderes Stück oder einen anderen Zeitraum.
+
+Das Vereins OS schickt dem Mitglied **keine E-Mail**. Sag selbst Bescheid.
+
+---
+
+## Ausleihen ansehen, ändern und absagen
+
+Unter **Ausleihen** siehst du alle laufenden und künftigen Ausleihen. Mit **vergangen** siehst du die alten, mit **abgesagte zeigen** auch die abgesagten. Du kannst nach dem **Namen** suchen.
+
+Klicke auf den Zeitraum, um eine Ausleihe zu öffnen.
+
+- **Ändern:** Du kannst Person, Zeitraum, Stücke und Bemerkung ändern. Um ein Stück zu **tauschen**, entferne es mit dem **×** und füge ein anderes hinzu.
+- **Absagen:** Die Stücke sind sofort wieder frei. Einen Grund kannst du eintragen. Eine Absage lässt sich **nicht zurücknehmen**; lege sonst eine neue Ausleihe an.
+
+Nach dem Tag der Rückgabe kannst du eine Ausleihe nicht mehr ändern.
+
+### Ein Stück fällt aus
+
+Ist ein Stück einer laufenden oder künftigen Ausleihe defekt oder ausgesondert, steht dort **„Stück fällt aus“**. Du siehst den Hinweis im Plan, in der Liste, in der Ausleihe und auf der **Startseite**. Öffne die Ausleihe, klicke auf **Stück tauschen** und wähle ein anderes Stück. Dann verschwindet der Hinweis.
+
+### Was mit den Namen passiert
+
+**6 Monate** nach der Rückgabe löscht das Vereins OS automatisch Name, E-Mail und Bemerkung. Das gilt auch für abgesagte Ausleihen. Dann steht dort „unkenntlich“. In der Auswertung zählt die Ausleihe weiter.
+
+---
+
+## Die Auswertung
+
+Die Auswertung zeigt je Kategorie, wie oft und an wie vielen Tagen Material ausgeliehen war und was die Stücke gekostet haben. Namen stehen dort nicht.
+
+- **Zeitraum:** Wähle ein Jahr oder **von – bis …**.
+- Klicke auf eine **Kategorie**, um das Material darin zu sehen.
+- Klicke auf eine **Überschrift**, um danach zu sortieren.
+
+Gezählt wird je Stück: Eine Ausleihe mit drei Helmen zählt bei Helm dreimal. Abgesagte Ausleihen zählen nicht. „Preis fehlt bei 2 Stücken“ heißt: Trage dort noch den Anschaffungspreis ein.

@@ -1,6 +1,8 @@
 // Datenzugriff der Materialausleihe (contracts/routes.md): Loader je Seite. Lesen über RLS (MA ≥ lesen).
 import { redirect, type LoaderFunctionArgs } from 'react-router-dom'
 import { loadMaAccess, requireMaEdit, type MaAccess } from '@/features/ma/access'
+import { currentYear, loadStats, yearPeriod } from '@/features/ma/ausleihen'
+import type { PieceStat } from '@/features/ma/auswertung'
 import type { FilterableMaterial, SizeSummary } from '@/features/ma/filter'
 import type { Condition, FieldType, InspectionHint } from '@/features/ma/labels'
 import { signedPhotoUrls } from '@/features/ma/photo'
@@ -33,6 +35,7 @@ export type Piece = {
   next_inspection_on: string | null
   inspection_hint: InspectionHint
   is_available: boolean
+  purchase_price: number | null
 }
 
 export type Field = { id: string; material_id: string; name: string; field_type: FieldType; sort_order: number }
@@ -45,7 +48,7 @@ const MATERIAL_COLUMNS =
 
 const PIECE_COLUMNS =
   'id, material_id, size_id, size_name, size_sort, number, condition, retired_at, purchased_on, last_inspection_on, ' +
-  'next_inspection_on, inspection_hint, is_available'
+  'next_inspection_on, inspection_hint, is_available, purchase_price'
 
 export type OverviewData = { materials: MaterialRow[]; categories: Category[]; photos: Record<string, string>; failed: boolean }
 
@@ -72,6 +75,8 @@ export type DetailData = {
   fields: Field[]
   values: FieldValue[]
   photoUrl: string | null
+  /** Ausleihen je Stück im laufenden Jahr (A30). */
+  stats: PieceStat[]
 }
 
 async function fetchDetail(id: string): Promise<DetailData> {
@@ -79,7 +84,7 @@ async function fetchDetail(id: string): Promise<DetailData> {
   if (error) throw new Response('Fehler', { status: 500 })
   if (!data) throw redirect('/materialausleihe')
   const material = data as unknown as MaterialRow
-  const [pieces, fields, values, photos] = await Promise.all([
+  const [pieces, fields, values, photos, stats] = await Promise.all([
     supabase.from('ma_pieces_v').select(PIECE_COLUMNS).eq('material_id', id).order('number'),
     supabase.from('ma_fields').select('id, material_id, name, field_type, sort_order').eq('material_id', id).order('sort_order'),
     supabase
@@ -87,6 +92,7 @@ async function fetchDetail(id: string): Promise<DetailData> {
       .select('piece_id, field_id, value_text, value_date, value_number, ma_fields!inner(material_id)')
       .eq('ma_fields.material_id', id),
     signedPhotoUrls([material.photo_path]),
+    loadStats(yearPeriod(currentYear())),
   ])
   if (pieces.error || fields.error || values.error) throw new Response('Fehler', { status: 500 })
   return {
@@ -101,6 +107,7 @@ async function fetchDetail(id: string): Promise<DetailData> {
       value_number,
     })),
     photoUrl: material.photo_path ? (photos[material.photo_path] ?? null) : null,
+    stats: stats ?? [],
   }
 }
 

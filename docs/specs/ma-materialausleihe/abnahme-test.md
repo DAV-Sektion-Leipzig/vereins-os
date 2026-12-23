@@ -44,3 +44,43 @@ Legende: **erledigt** = von Claude Code geprüft · **offen (PO)** = mit Testzug
 ## 4. Ergebnis
 
 Abnahme durch den Product Owner nach den Schritten in Abschnitt 3. Abweichungen hier mit Datum eintragen.
+
+---
+
+# Teil B: Iteration 1a (Ausleihen und Belegungsplan)
+
+Umsetzungsdatei zu B-T13 (tasks.md T126). Grundlage: spec.md v0.5 Teil B. Stand: 23.12.2026.
+
+## B1. Voraussetzungen
+
+| Punkt | Stand |
+|---|---|
+| Migrationen `20261225000100`–`…0300` in TEST | offen (PO) |
+| `SEED_WITH_MA=1 supabase/seed.sh` in TEST (Erik Ehrenamt, Preise, Ausleihen L1–L8) | offen (PO) |
+
+## B2. Automatische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| pgTAP `940_ma_loans` (145 Tests) | erledigt (Pull Request 1) |
+| `npm run ma:test`: Woche, Monat, nächster Mittwoch, Überschneidung, freie Stücke, Balken, Adresse, Auswertung | erledigt (17 Tests grün) |
+| Oberfläche lokal im Browser (Playwright, simulierte Antworten) mit bearbeiten und lesen, 1280 px und 375 px; Seite nirgends breiter als der Bildschirm; mit lesen keine Namen | erledigt |
+| Plan mit 300 Stücken und 900 Belegungen (B8: unter 2 Sekunden) | erledigt (0,4 Sekunden, simulierte Antworten) |
+
+## B3. Durchklicken (Vorschau gegen TEST)
+
+| # | Zugang | Schritt | Erwartet | Story | Ergebnis |
+|---|---|---|---|---|---|
+| B1 | Mia Ausleihe | Belegungsplan, Monat | „LVS-Gerät Test“ Nr. 1 mit Balken „Paula Probe“; Nr. 2 mit zwei Ausleihen, die sich einen Tag teilen | US-MA-14 | offen (PO) |
+| B2 | Mia Ausleihe | „Woche“, „‹“, „Heute“, „›“, Datum, Filter Kategorie und Material, „zurück“ im Browser | Zeitraum und Filter passen; „zurück“ geht einen Schritt zurück | US-MA-14 | offen (PO) |
+| B3 | Rita Referentin | Belegungsplan, Auswertung | „belegt“ ohne Namen; kein Reiter „Ausleihen“, keine Schaltfläche „Ausleihe anlegen“ | US-MA-14, 21 | offen (PO) |
+| B4 | Mia Ausleihe | „Zeitraum prüfen“ heute + 7 bis heute + 14 | „frei x von y“ je Material und Größe; „LVS-Gerät Test“ Nr. 2 nicht wählbar; Rückgabe vor Ausgabe ergibt eine Meldung | US-MA-15 | offen (PO) |
+| B5 | Mia Ausleihe | zwei freie Stücke auswählen, „Ausleihe anlegen“, Mitglied mit `…@example.test` | Ausleihe „reserviert“, beide Stücke im Plan belegt | US-MA-16 | offen (PO) |
+| B6 | Mia Ausleihe | neue Ausleihe für „Aktive:r“, „Erik“ tippen | Vorschlag Erik Ehrenamt mit Funktion | US-MA-16 | offen (PO) |
+| B7 | Mia Ausleihe | Ausleihe öffnen, Rückgabe in eine andere Ausleihe hinein verlängern | Stück markiert „… schon ausgeliehen.“; Speichern nicht möglich; nach Tausch möglich | US-MA-17 | offen (PO) |
+| B8 | Mia Ausleihe | Ausleihe absagen mit Grund | Stücke frei; in der Liste nur mit „abgesagte zeigen“; nicht mehr änderbar | US-MA-18 | offen (PO) |
+| B9 | Mia Ausleihe | Stück einer künftigen Ausleihe auf „defekt“ setzen | Dialog „Stück Nr. … ist ab … ausgeliehen.“; danach „Stück fällt aus“ in Plan, Liste, Ausleihe; Hinweis auf der Startseite; nach Tausch weg | US-MA-19 | offen (PO) |
+| B10 | Mia Ausleihe | „Anschaffungspreis eintragen“ mit 40,00, dann -5 | gespeichert; „Bitte gib einen Betrag ab 0 ein.“ | US-MA-20 | offen (PO) |
+| B11 | Mia Ausleihe | Auswertung: Jahr, von–bis, Kategorie aufklappen, sortieren | Zahlen je Kategorie und Material, „Preis fehlt bei …“ | US-MA-21 | offen (PO) |
+| B12 | Geschäftsstelle | „LVS-Gerät Test“ löschen | „Dieses Material war schon ausgeliehen. …“ | US-MA-11 AK4 | offen (PO) |
+| B13 | Mia Ausleihe | Plan und „Ausleihe anlegen“ auf dem Handy | Plan startet mit der Woche; Zeilenkopf bleibt stehen; Formular einspaltig | US-MA-14, 16 | offen (PO) |
