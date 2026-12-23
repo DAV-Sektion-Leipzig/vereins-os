@@ -5,7 +5,7 @@ Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Au
 Version: 0.5 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
-Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 zur Bestätigung.
+Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt.
 Änderungen v0.4: Teil B Ready; Annahmen A25 bis A32 bestätigt (Product Owner 22.12.2026).
 Änderungen v0.3: Teil B – Iteration 1a (US-MA-14 bis US-MA-23) mit Annahmen A25 bis A32 zur Bestätigung; bisheriger Inhalt = Teil A.
 Änderungen v0.2: Status Ready (Product Owner 22.12.2026); Annahmen A8 bis A14 in Abschnitt 11 bestätigt.
@@ -311,7 +311,7 @@ Hinweis (Rechte-Matrix): Für den Vorstand gilt sonst „Startwerte ohne Rechte�
 
 # Teil B: Iteration 1a – Belegungsplan und Ausleihen
 
-Version: 0.5 · Status: Ready (freigegeben 22.12.2026, Annahmen A25–A32 bestätigt; A33 zur Bestätigung) · Stand: 23.12.2026
+Version: 0.5 · Status: Ready (freigegeben 22.12.2026, Annahmen A25–A33 bestätigt) · Stand: 23.12.2026
 Stories: 02-stories.md v0.5 (US-MA-14 bis US-MA-23, US-MA-11 AK4, Regeln R27–R32, Annahmen A15–A24 bestätigt am 22.12.2026)
 Grundlage: 00-steckbrief.md v1.4, 01-erhebung.md v0.9 (R19–R26), glossar.md v1.17 (Ausleihe, Ausleihende:r, Belegungsplan, Paket), Teil A dieser Spec (umgesetzt, Migrationen `20261223000100`–`…0600`), spec.md EA (`ea_persons.volunteer_status`).
 
@@ -522,10 +522,10 @@ Annahmen dieser Spec (bestätigt 22.12.2026):
 | A31 | Mengengerüst: bis 300 Stücke im Monatsplan, Zeitraum je Abfrage höchstens drei Monate. | B2.3, B8 |
 | A32 | Iteration 1a wird in zwei Pull Requests umgesetzt wie der MVP: Datenbank (B-T1 bis B-T5), dann Oberfläche mit Anleitung (B-T6 bis B-T13). | B10 |
 
-Zur Bestätigung:
+Ergänzt und bestätigt am 23.12.2026:
 
 | Nr. | Annahme | Abschnitt |
 |---|---|---|
-| A33 | [ANNAHME] Auch eine künftige oder abgesagte Ausleihe sperrt das Löschen eines Materials (R32). | B2.3 |
+| A33 | Auch eine künftige oder abgesagte Ausleihe sperrt das Löschen eines Materials (R32). | B2.3 |
 
 Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA20 Gebühr gemischter Zeiträume (vor Iteration 1b); Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später).

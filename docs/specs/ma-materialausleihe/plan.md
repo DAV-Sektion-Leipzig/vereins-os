@@ -174,4 +174,4 @@ Danach entscheidet der Product Owner über die Übergabe `main → produktiv`. P
 
 ## Entschieden: Material mit Ausleihen löschen
 
-Beim Planen als Lücke gemeldet, vom Product Owner am 23.12.2026 entschieden: nur aussondern, nicht löschen (spec.md v0.5 R32, `MA_HAS_LOANS`). `ma_delete_material` sperrt das Material, prüft `ma_loan_pieces` über die Stücke und bricht vor dem Löschen ab. Annahme A33 (auch künftige und abgesagte Ausleihen sperren) ist zur Bestätigung offen.
+Beim Planen als Lücke gemeldet, vom Product Owner am 23.12.2026 entschieden: nur aussondern, nicht löschen (spec.md v0.5 R32, `MA_HAS_LOANS`). `ma_delete_material` sperrt das Material, prüft `ma_loan_pieces` über die Stücke und bricht vor dem Löschen ab. Annahme A33 (auch künftige und abgesagte Ausleihen sperren) ist bestätigt.
