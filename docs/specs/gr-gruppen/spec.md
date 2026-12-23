@@ -1,8 +1,9 @@
 # Spec: Gruppen (GR)
 
-Version: 0.4 · Status: Ready (Nachtrag v0.4 Lesefunktion Buchungslauf freigegeben am 26.10.2026) · Stand: 26.10.2026 · Product Owner: Toni Werner
+Version: 0.5 · Status: Ready (Nachtrag v0.4 Lesefunktion Buchungslauf freigegeben am 26.10.2026; v0.5 Gruppennummer, NoLimit-Nummer und Startbestand vom Product Owner beauftragt am 23.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/gr-gruppen/02-stories.md (US-GR-01 bis US-GR-20, v0.9.1)
 Grundlage: 00-steckbrief.md v0.7, 01-erhebung.md v0.8.1 (R1–R20), 02-stories.md v0.9.1, glossar.md v1.5, rollen.md v1.1, tech-stack.md v0.6, specs/ad-administration/spec.md v0.9 (Kern bis v0.7.1; Abschnitte 2, 3, 5, 7, 9) mit Ü2 aus specs/ea-ehrenamt/uebergabe-administration.md (Geburtsjahr in R40, laut Product Owner Teil von AD v0.7.2), specs/ea-ehrenamt/01-erhebung.md v0.5 (C2), specs/ea-ehrenamt/spec.md v0.2 (Abschnitte 2, 7), specs/ez-einsaetze/spec.md v0.1, specs/ez-einsaetze/uebergabe-trainingszeiten.md v1.3, specs/ez-einsaetze/uebergabe-gruppen.md v1.0
+Änderungen v0.5: `gr_groups` um Gruppennummer (`group_number`) und NoLimit-Nummer (`nolimit_number`) ergänzt; Startbestand der zwölf Gruppen des Kinder- und Jugendbereichs per Migration (2.1; Product Owner, 23.12.2026). Oberfläche und `gr_save_group` folgen später.
 Änderungen v0.3.1: Wortlaut von `GR_TRAINING_TIME_WEEKDAY_EXISTS` festgelegt (R19, Abschnitt 11; Product Owner, 24.10.2026).
 Änderungen v0.3: Übergabe aus der Anwesenheitserfassung (uebergabe-gruppen.md v1.0, G6–G9) eingearbeitet: höchstens eine gültige Trainingszeit je Gruppe und Wochentag (Product Owner, 24.10.2026); Verstoß wird mit `GR_TRAINING_TIME_WEEKDAY_EXISTS` abgelehnt statt mit Hinweis gespeichert (2.1, 2.3, R19); `gr_group_roster` liefert höchstens eine Trainingszeit (2.3); Import bei zwei Zeiten am selben Wochentag (7); Task T20. Offene Punkte in Abschnitt 11.
 Änderungen v0.2.1: Schlüssel des Importskripts nur verdeckt im Terminal eingeben, keine `.env`-Datei (Abschnitt 7; plan.md O1, Entscheidung Product Owner 24.10.2026).
@@ -33,11 +34,30 @@ Konventionen nach tech-stack.md und spec.md AD: Schema `public`, snake_case, Pr�
 | id | uuid | ja | gen_random_uuid() | PK |
 | name | text | ja | – | getrimmt, 1–80 Zeichen |
 | referat_id | uuid | ja | – | FK ea_referate(id) on delete restrict; beim Anlegen und Ändern nur aktive Referate (R21) |
+| group_number | text | nein | null | Gruppennummer der Sektion (z. B. „1“, „5a“); getrimmt, 1–10 Zeichen; eindeutig ohne Groß-/Kleinschreibung unter nicht aufgelösten Gruppen (v0.5) |
+| nolimit_number | text | nein | null | Nummer des Kontos der Gruppe im NoLimit; getrimmt, 1–20 Zeichen; nicht eindeutig (zwei Gruppen können ein Konto teilen); leer = kein Konto (v0.5) |
 | dissolved_on | date | nein | null | aufgelöst am (letzter Tag der Gruppe); nur über `gr_dissolve_group`; nicht zurücksetzbar |
 | created_at / created_by | timestamptz / uuid | ja / nein | now() / auth.uid() | |
 | updated_at / updated_by | timestamptz / uuid | nein | – | Trigger |
 
-Indizes: unique `(lower(name)) where dissolved_on is null` (R1), `(referat_id)`. Kein Löschen. `ez_events.group_id` verweist mit `on delete restrict` auf `id` (Anwesenheitserfassung).
+Indizes: unique `(lower(name)) where dissolved_on is null` (R1), unique `(lower(group_number)) where dissolved_on is null and group_number is not null` (v0.5), `(referat_id)`. Kein Löschen.
+
+**Startbestand (v0.5, Product Owner 23.12.2026):** Die Migration `20261226000200_gr_groups_bestand.sql` legt in allen Umgebungen die Gruppen des Kinder- und Jugendbereichs an (Referat „Kinder und Jugend“, Trainingszeiten gültig ab 01.01.2027). Sie überspringt Gruppen, die es mit gleichem Namen schon gibt, und ergänzt dort nur leere Nummern.
+
+| Nr. | Gruppe | NoLimit | Trainingszeit |
+|---|---|---|---|
+| 1 | Jugendgruppe | 18 | Mi 17:15–19:15 |
+| 2 | Murmeltiere | 13 | Mo 17:00–19:00 |
+| 3 | Kletterexxen | 14 | Mi 16:30–18:30 |
+| 4 | Expresso Clippers | 15 | Mo 17:15–19:15 |
+| 5 | Kletteraffen | 36 | Di 16:45–18:15 |
+| 5a | Kletteraffen 2 | 36 | Di 16:45–18:15 |
+| 6 | Bouldergruppe | 20 | Mi 17:30–19:30 |
+| 7 | Wilde 13 | 19 | Fr 16:45–18:45 |
+| 8 | Bergauf mit Acht | 21 | Do 17:00–19:00 |
+| 9 | Sandsteinrockies | 16 | Fr 17:00–19:00 |
+| 10 | Kletterlinge | – | Mo 17:00–19:00 |
+| – | Alpingruppe | – (kein Konto) | – | `ez_events.group_id` verweist mit `on delete restrict` auf `id` (Anwesenheitserfassung).
 
 #### gr_training_times (Trainingszeit)
 | Spalte | Typ | Pflicht | Default | Beschreibung |

@@ -83,7 +83,7 @@ select is((select count(*)::int from public.ea_persons where created_in = 'GR'),
 
 -- Gruppen (GR spec.md 9)
 select results_eq(
-  $$ select name, dissolved_on is not null from public.gr_groups order by name $$,
+  $$ select name, dissolved_on is not null from public.gr_groups where id::text like 'c0000000-%' order by name $$,
   $$ values ('Altgruppe Test'::text, true), ('Jugendgruppe Test 1', false), ('Jugendgruppe Test 2', false),
             ('Klettergruppe Test', false) $$,
   'vier Gruppen, Altgruppe aufgelöst');
