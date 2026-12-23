@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 22.12.2026 · Version 5.35
+Stand: 22.12.2026 · Version 5.36
+Änderungen v5.36: Schnittstellen-Connector – Bezahldienst Stripe (Auftrag Product Owner 22.12.2026); Q-SC3 geändert, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16.
 Änderungen v5.35: Materialausleihe – Annahmen A8 bis A14 bestätigt, Spec v0.2 Ready (Product Owner 22.12.2026).
 Änderungen v5.34: Materialausleihe – Annahmen A1 bis A7 bestätigt; Spec v0.1 (Entwurf) mit Annahmen A8 bis A14 zur Bestätigung; rollen.md v1.5.
 Änderungen v5.33: Materialausleihe – Q-MA23 entschieden, Steckbrief v1.0, Stories v0.1 mit Annahmen A1 bis A7 zur Bestätigung (Product Owner 22.12.2026).
@@ -252,7 +253,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 22.12.2026 (Product Owner): **Q-MA23** Begriffe Material und Stück („Gegenstand“ nicht verwenden), Prüfabstand beim Material.
   - Entschieden 22.12.2026 (Product Owner): Annahmen A1 bis A7 der Stories; rollen.md v1.5 (Rechtevorlage „Materialausleihe“, Spalte MA).
   - Entschieden 22.12.2026 (Product Owner): Annahmen A8 bis A14 der Spec (Schreiben nur über Funktionen, Löschung ausgesonderter Stücke nach 5 Jahren, Fotos, Anzeigename im Verlauf, Größenwechsel, Startseiten-Kachel, Mengengerüst); Spec v0.2 Ready.
-  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Mollie oder Stripe; Q-MA20 Berechnung gemischter Zeiträume.
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA20 Berechnung gemischter Zeiträume.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 
@@ -265,14 +266,16 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 - Weitere Anforderungen kommen aus EA (E-Mail vor Ablauf einer Qualifikation, Geburtstagserinnerung), FI (DATEV/Sparkasse) und OA (Instagram, Umfragen); ggf. TK (Schreib-Schnittstelle Yolawo, falls vorhanden [OFFEN]).
 - DATEV-Schnittstelle für den Import der Buchungen in den Bereich Budget von Finanzen statt CSV (Dashboard Q-DS7, Product Owner 26.10.2026); [OFFEN] welche DATEV-Schnittstelle (z. B. DATEVconnect, Datenservice) und Kosten.
 - Steckbrief v0.6 (Entwurf, 27.10.2026), Erhebung v0.4, Stories v0.2 (US-SC-01 bis US-SC-16), Spec v0.2 Ready (Annahmen A1 bis A10 bestätigt, Product Owner 27.10.2026): specs/sc-schnittstellen/00-steckbrief.md. Offene Fragen dort im Detail:
-  - Entschieden 27.10.2026 (Product Owner): **Q-SC1** Name in der Oberfläche „Schnittstellen“, Code `SC`; **Q-SC2** MVP = E-Mail-Versand, Iteration 1 DATEV, Iteration 2 Instagram; **Q-SC3** vorerst keine weiteren Dienste.
+  - Entschieden 27.10.2026 (Product Owner): **Q-SC1** Name in der Oberfläche „Schnittstellen“, Code `SC`; **Q-SC2** MVP = E-Mail-Versand, Iteration 1 DATEV, Iteration 2 Instagram; **Q-SC3** vorerst keine weiteren Dienste (geändert 22.12.2026: zusätzlich Bezahldienst Stripe).
   - Zurückgestellt: **Q-SC4** DATEV (Schnittstelle, Vertragspartner, Kosten) klärt der Product Owner zu gegebener Zeit, spätestens vor Iteration 1.
   - Entschieden 27.10.2026 (Product Owner): MVP jetzt (Finanzen und Dashboard umgesetzt); **Q-SC6** Texte der E-Mail-Vorlagen pflegt der Admin; **Q-SC8** Freigabe je Anbindung und Modul durch den Admin; **Q-SC9** Tabellen im Modul SC (`sc_`); **Q-SC10** Erinnerung 30 Tage vor Ablauf, Löschung von Protokoll und Postausgang nach 90 Tagen.
   - Entschieden 27.10.2026 (Product Owner): **E1** Geschäftsstelle liest SC (Zustand, Postausgang ohne Inhalt, Protokoll).
   - Entschieden 27.10.2026 (Product Owner): **E2** Anrede ohne Namen; **E3** Anlässe des MVP: Test-E-Mail, Ablauf eines API-Keys, Anmeldung des Notfall-Admins; **E4** Login-Adresse, sonst Kontakt-E-Mail; **E5** transaktionale E-Mails über **Brevo** statt Google-Konto; **E6** kein Abbestellen im MVP; **E7** Zahlen bestätigt.
   - Entschieden 27.10.2026 (Product Owner): **E8** Absender `noreply@vereinsos.dav-leipzig.de`, Domain richtet Brevo ein; **E9** Brevo-Konto angelegt; **E10** kostenloser Tarif, höchstens 300 E-Mails am Tag; **E11** Login-Mails nicht im Scope (bleiben bei Supabase Auth, entfallen mit SSO).
   - [OFFEN] Q-SC5 Instagram (Business-Konto) und Umfrage-Dienst (AV-Vertrag, EU-Server) (Öffentlichkeitsarbeit).
-  - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP.
+  - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP. Ausnahme (Product Owner 23.12.2026): signierte Meldungen von Stripe.
+  - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2). **Q-SC14** (23.12.2026): Annahmen zum Bezahldienst bestätigt. **Q-SC11** (23.12.2026): Bezahldienst vor DATEV; ohne DATEV Datenservice Zahlungsdienstleister, Weg in die Buchhaltung (Export oder von Hand) [OFFEN] Q-MA26.
+  - [OFFEN] Q-SC12 Gebühren von Stripe gegenüber Constitution VII und wer sie trägt; Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis; Aufbewahrungspflicht für Zahlungen (Löschung nach 5 Jahren) mit der Buchhaltung; Stufe 2: Gebühr und Kaution als eine oder zwei Zahlungen.
 
 ## PM, GS, AM – Projekt-, Geschäftsstellen-, Aufgabenmanagement (Priorität 5)
 

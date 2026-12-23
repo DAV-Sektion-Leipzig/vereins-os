@@ -1,8 +1,9 @@
 # Stories: Schnittstellen-Connector
 
-Stand: 27.10.2026 · Version 0.2 · Kürzel: SC · Status: Entwurf
+Stand: 23.12.2026 · Version 0.3 · Kürzel: SC · Status: Entwurf
 Quellen: 00-steckbrief.md (v0.5), 01-erhebung.md (v0.3, Regeln R1–R16), rollen.md (v1.4), glossar.md (v1.11), tech-stack.md (v0.9).
 Umfang: MVP – Rahmen für Anbindungen, API-Key-Verwaltung, E-Mail-Versand über Brevo mit Postausgang und Vorlagen, Protokoll, Erinnerung vor Ablauf eines Keys, Anlass „Anmeldung des Notfall-Admins“ (AD). Nicht: DATEV (Iteration 1), Instagram (Iteration 2), Anlässe der Fachmodule EA und FI (eigene Stories dort).
+Änderungen v0.3: US-SC-17 bis US-SC-20 Bezahldienst Stripe (Auftrag Product Owner 22.12.2026), Entwurf.
 Änderungen v0.2: Absender und Tageslimit nach Erhebung v0.4 (E8, E10): US-SC-02 AK1, US-SC-09 AK4.
 Änderungen v0.1: Erster Entwurf.
 
@@ -268,3 +269,49 @@ Beispiele sind fiktiv (Personen, Adressen, Keys). Name in der Oberfläche: „Sc
 - AK4: Gegeben der Seed wird gegen PROD gestartet, dann bricht er ab (seed.sh).
 
 **Nicht Teil dieser Story:** Echter Brevo-Key in TEST (hinterlegt der Admin in der Oberfläche, Erhebung E9).
+
+## Bezahldienst Stripe (Entwurf, Auftrag Product Owner 22.12.2026)
+
+US-SC-17 bis US-SC-20 decken Stufe 1 ab (spec.md Abschnitt 12). Kaution mit automatischer Erstattung (Stufe 2, Q-MA16) bekommt eigene Stories vor Iteration 2 der Materialausleihe.
+
+### US-SC-17: Bezahldienst anbinden
+**Als** Admin
+**möchte ich** Stripe als Anbindung mit Key und Signaturschlüssel einrichten,
+**damit** Module online Zahlungen annehmen können.
+**Priorität:** Must · **Regeln:** R3, R4, R11, R19, R21, R22 · **Abhängig von:** US-SC-01
+
+**Akzeptanzkriterien**
+- AK1: Gegeben ein öffentlicher Key (`pk_…`), wenn ich ihn speichere, dann lehnt das Vereins OS ihn ab.
+- AK2: Gegeben eine Anbindung mit Test-Key, wenn ich einen Live-Key hinterlege, dann lehnt das Vereins OS ihn ab und verweist auf eine eigene Anbindung.
+- AK3: Gegeben Key und erfolgreicher Test, aber kein Signaturschlüssel, wenn ich aktiviere, dann erscheint ein Hinweis auf den fehlenden Signaturschlüssel.
+
+### US-SC-18: Zahlung eines Moduls
+**Als** Nutzer mit „bearbeiten“ in einem Fachmodul (z. B. Materialausleihe)
+**möchte ich** zu einem Vorgang einen Zahlungslink erhalten,
+**damit** das Mitglied online bezahlen kann.
+**Priorität:** Must · **Regeln:** R1, R2, R20, R23, R24, R25 · **Abhängig von:** US-SC-17; Aufruf aus der Materialausleihe erst mit den Ausleihen
+
+**Akzeptanzkriterien**
+- AK1: Gegeben ein nicht freigegebenes Modul, wenn es eine Zahlung anlegt, dann erhält es „Die Schnittstelle ist für dieses Modul nicht freigegeben.“
+- AK2: Gegeben eine Zahlung über 12,00 € zu einem Vorgang, wenn das Modul sie mit gleichem Betrag erneut anlegt, dann entsteht keine zweite.
+- AK3: Gegeben eine bezahlte Zahlung, wenn Stripe sie meldet, dann steht sie ohne Zutun auf „bezahlt“; doppelte Meldungen ändern nichts.
+- AK4: Gegeben eine Meldung mit falscher Signatur, dann ändert sich nichts.
+
+### US-SC-19: Zahlungen einsehen
+**Als** Geschäftsstelle
+**möchte ich** alle Zahlungen mit Zweck, Betrag und Zustand sehen,
+**damit** ich Nachfragen beantworten kann.
+**Priorität:** Must · **Regeln:** R24, R26 · **Abhängig von:** US-SC-18
+
+**Akzeptanzkriterien**
+- AK1: Gegeben SC lesen, dann sehe ich die Liste ohne Aktionen; mit SC bearbeiten auch „Zahlungslink“, „Stand prüfen“ und „stornieren“.
+- AK2: Gegeben eine Erstattung im Stripe-Konto, dann steht die Zahlung auf „teilweise erstattet“ oder „erstattet“.
+
+### US-SC-20: Testzahlung
+**Als** Admin
+**möchte ich** im Testmodus eine Zahlung über 1,00 € anlegen,
+**damit** ich den ganzen Ablauf ohne echtes Geld prüfen kann.
+**Priorität:** Must · **Regeln:** R21 · **Abhängig von:** US-SC-17
+
+**Akzeptanzkriterien**
+- AK1: Gegeben eine aktive Live-Anbindung, wenn ich eine Testzahlung anlege, dann lehnt das Vereins OS sie ab.
