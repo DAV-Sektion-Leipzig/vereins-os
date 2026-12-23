@@ -1,6 +1,7 @@
 # Modul-Landkarte: Vereins OS
 
-Stand: 22.12.2026 · Version 2.32
+Stand: 23.12.2026 · Version 2.33
+Änderungen v2.33: Versionen der Module: jede Änderung an einem Modul erhöht seine Modulversion in `versionen.json`; Gesamtversion mit jedem Ausrollen nach Produktiv (Product Owner 22. und 23.12.2026).
 Änderungen v2.32: Materialausleihe Spec v0.2 Ready, Annahmen A8 bis A14 bestätigt (Product Owner 22.12.2026).
 Änderungen v2.31: Materialausleihe Stories v0.2 (Annahmen A1 bis A7 bestätigt), Spec v0.1 (Entwurf) mit Annahmen A8 bis A14; rollen.md v1.5 (Rechtevorlage „Materialausleihe“) (Product Owner 22.12.2026).
 Änderungen v2.30: Materialausleihe Steckbrief v1.0 (abgestimmt für den MVP), Erhebung v0.5, Stories v0.1 (US-MA-01 bis US-MA-13); Begriffe im Glossar v1.13 (Product Owner 22.12.2026).
@@ -166,6 +167,8 @@ Regeln:
 - Planung und Kalkulation (Planungshilfe Touren und Kurse) → Durchführung und Anwesenheit (Anwesenheitserfassung) → Vergütung (Finanzen bzw. Abrechnung). Die Planungshilfe erzeugt den Einsatz und liefert Planwerte; die Anwesenheitserfassung erhebt und speichert; Abrechnung und Auswertungen über einfache Listen hinaus liegen in anderen Modulen.
 
 ## Hinweise
+
+- **Versionen der Module** (Product Owner 22.12.2026): Jedes umgesetzte Modul hat eine Modulversion (Haupt.Unter.Korrektur, Start 1.0.0 am 22.12.2026). Sie steigt mit jedem Pull Request, der das Modul ändert; Version und Änderungen stehen nur in `versionen.json` (keine zweite Liste hier), angezeigt im Header des Moduls und auf der Seite „Über Vereins OS“. Das Vereins OS als Ganzes hat eine Gesamtversion (Jahr.Monat.Lauf), die mit jedem Ausrollen nach Produktiv steigt; jede Übergabe steht als Release `vereins-os-<Version>` mit den geänderten Modulen auf GitHub. Neue Module bekommen beim ersten Pull Request ihrer Oberfläche einen Eintrag in `versionen.json`.
 
 - Vision-Ziel Z3 (Aufgaben mit Erinnerungen in 12 Monaten) bleibt bestehen, obwohl AM auf Priorität 5 steht. Risiko: Z3 wird nur erreicht, wenn alle Module davor innerhalb von 12 Monaten fertig sind.
 - Vertretung für den Admin-Zugang: Mitarbeiter:in der Geschäftsstelle, nicht im ersten Schritt. Bis dahin Notfall-Admin.

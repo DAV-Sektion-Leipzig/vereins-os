@@ -35,6 +35,10 @@ test('Dateien werden ihrem Modul zugeordnet', () => {
   assert.deepEqual(moduleOfPath('supabase/migrations/20261101000100_gr_ez_fi_available.sql'), ['GR', 'EZ', 'FI'])
   assert.deepEqual(moduleOfPath('supabase/migrations/20261104000100_ad_tk_module.sql'), ['AD', 'TK'])
   assert.deepEqual(moduleOfPath('supabase/functions/sc-send/index.ts'), ['SC'])
+  // neues Modul ohne Eintrag in der Liste
+  assert.deepEqual(moduleOfPath('src/features/oa/BeitraegePage.tsx'), ['OA'])
+  assert.deepEqual(moduleOfPath('src/features/xy/NeuPage.tsx'), ['XY'])
+  assert.deepEqual(moduleOfPath('supabase/migrations/20270101000100_oa_tables.sql'), ['OA'])
   // zählen nicht
   assert.deepEqual(moduleOfPath('supabase/functions/_shared/cors.ts'), [])
   assert.deepEqual(moduleOfPath('src/features/shared/Liste.tsx'), [])
@@ -62,6 +66,11 @@ test('Geändertes Modul mit höherer Version und Änderungszeile ist in Ordnung'
 test('Gemeinsame Bausteine und Tests verlangen keine neue Version', () => {
   const geaendert = ['src/components/ui/button.tsx', 'supabase/tests/database/ma_test.sql', 'docs/glossar.md']
   assert.deepEqual(pruefeAenderung(versionen('1.0.0'), versionen('1.0.0'), geaendert), [])
+})
+
+test('Neues Modul ohne Eintrag in versionen.json fällt auf', () => {
+  const fehler = pruefeAenderung(versionen('1.0.0'), versionen('1.0.0'), ['src/features/oa/BeitraegePage.tsx'])
+  assert.deepEqual(fehler, ['OA: Modul fehlt in versionen.json.'])
 })
 
 test('Ohne versionen.json auf dem Zielbranch wird nur der Aufbau geprüft', () => {

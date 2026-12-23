@@ -1,6 +1,8 @@
 <!--
 Sync Impact Report
-- Version: 1.0.2 → 1.1.0 → 1.1.1 (20.10.2026) → 1.2.0 (23.10.2026) → 1.3.0 (23.12.2026)
+- Version: 1.0.2 → 1.1.0 → 1.1.1 (20.10.2026) → 1.2.0 (23.10.2026) → 1.3.0 (23.12.2026) → 1.4.0 (23.12.2026)
+  - 1.4.0 (MINOR): Arbeitsablauf Nr. 6 und Governance – Modulversion in `versionen.json` steigt mit
+    jeder Änderung am Modul (Check `versionen-pruefen`); Gesamtversion nur über „Produktiv ausrollen“
   - 1.3.0 (MINOR): Prinzip V und Arbeitsablauf Nr. 5 – `main` ist das Testsystem, PROD nur über den
     Workflow „Produktiv ausrollen“ (Merge `main → produktiv`, Bestätigung durch den Product Owner; O1)
   - 1.2.0 (MINOR): Governance – Claude Code legt Pull Requests an; Auto-Merge nur für Datenbank,
@@ -154,6 +156,13 @@ Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schu
    Produktiv nur über Merge `main → produktiv` (Prinzip V), nie per Auto-Merge.
    Pull Requests mit ausschließlich Migrationen, Tests, Seed oder Umsetzungsdateien werden nach
    grünen Pflicht-Checks (`db-tests`, Cloudflare-Build) automatisch gemergt; Details in CLAUDE.md.
+6. Jede Änderung an einem Modul (`src/features/<modul>/`, Migrationen `*_<modul>_*.sql`, Edge Functions
+   `<modul>-*`; Anmeldung und Startseite zählen zu AD) MUSS im selben Pull Request die Version des Moduls
+   in `versionen.json` erhöhen und oben in „aenderungen“ eine Zeile ergänzen (Haupt.Unter.Korrektur:
+   Hauptversion = Ausbaustufe, MVP = 1, Iteration 1 = 2; Unterversion = neue Story oder Funktion;
+   Korrektur = Fehlerbehebung; höchstens eine Erhöhung je Modul und Pull Request). Der Pflicht-Check
+   `versionen-pruefen` setzt das durch; jede `tasks.md` endet deshalb mit dieser Aufgabe. Die
+   Gesamtversion (Jahr.Monat.Lauf) mit Tag und Release vergibt nur der Workflow „Produktiv ausrollen“.
 
 ## Governance
 
@@ -165,9 +174,12 @@ Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schu
   der Product Owner (Toni Werner) nach Prüfung der Cloudflare-Vorschau frei; Datenbank, Tests
   und Umsetzungsdateien per Auto-Merge nach grünen Pflicht-Checks (CLAUDE.md, Git-Workflow).
   Nie direkt auf `main` committen oder pushen.
+- Modulversionen und Gesamtversion zeigt die Oberfläche (Header, Seite „Über Vereins OS“); die
+  Historie je Modul steht in `versionen.json`, die Historie der Übergaben in den Releases
+  `vereins-os-<Version>` (Arbeitsablauf Nr. 6).
 - Versionierung nach SemVer: MAJOR bei Entfernen oder Umdeuten eines Prinzips, MINOR bei
   neuem Prinzip oder Abschnitt bzw. wesentlicher Erweiterung, PATCH bei Klarstellungen.
 - Jeder Plan (Constitution Check) und jeder Pull Request MUSS die Einhaltung prüfen.
 - Laufende Arbeitsanweisungen für den Agenten stehen in [CLAUDE.md](../../CLAUDE.md).
 
-**Version**: 1.3.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-23
+**Version**: 1.4.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-23
