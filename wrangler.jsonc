@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Worker „vereins-os“: Test/Abnahme gegen Supabase TEST.
+  // Worker „vereins-os“: Testsystem gegen Supabase TEST.
   // Adresse https://vereins-os.sektion-leipzig.workers.dev, ausgerollt von Workers Builds bei Merge auf `main`.
   "name": "vereins-os",
   // Muss zur workerd-Version von @cloudflare/vite-plugin passen (1.20261012).

@@ -1,4 +1,4 @@
-// Deno-Tests CORS: Produktiv, Test/Abnahme, Vorschau je Branch und lokal sind erlaubt, sonst nichts.
+// Deno-Tests CORS: Produktiv, Testsystem, Vorschau je Branch und lokal sind erlaubt, sonst nichts.
 import { assertEquals } from 'jsr:@std/assert@1'
 import { corsHeaders, isAllowedOrigin } from './cors.ts'
 

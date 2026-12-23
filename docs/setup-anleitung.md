@@ -185,7 +185,7 @@ Cloudflare führt die Builds in zwei Konfigurationen (Einstellungen → Builds, 
 - `npx wrangler versions upload` funktioniert mit der Vorschau-Basis nicht mehr (Fehler „The name in your wrangler.json file (vereins-os) must match the name of your Worker“), weil jede Vorschau ein eigener Worker ist. Die frühere Einstellung „Builds for non-production branches“ bietet Cloudflare für diesen Worker nicht mehr an.
 - Neue Vorschauen übernehmen Befehl und Variablen aus der Vorschau-Basis. Wird ein Branch gelöscht, löscht Cloudflare seine Vorschau („Automatisches Löschen“ an).
 - Domänen: workers.dev an, Vorschau-URLs an.
-- Seit 22.12.2026 ist dieser Worker **Test/Abnahme**. Produktiv läuft als eigener Worker `vereins-os-produktiv` auf `https://vereins-os-leipzig.de` und wird nicht über Workers Builds, sondern per GitHub Action ausgerollt (`supabase/setup/README.md` Abschnitt 4).
+- Seit 22.12.2026 ist dieser Worker das **Testsystem**. Produktiv läuft als eigener Worker `vereins-os-produktiv` auf `https://vereins-os-leipzig.de` und wird nicht über Workers Builds, sondern per GitHub Action ausgerollt (`supabase/setup/README.md` Abschnitt 4).
 
 ### 6.2 Umgebungsvariablen für den Build [DU]
 Vite schreibt `VITE_*`-Werte beim Build in das Bundle. Sie stehen deshalb unter **Builds → Variablen und geheime Schlüssel** (Build-Variablen), nicht als Laufzeitvariablen, und zwar in **beiden** Konfigurationen:

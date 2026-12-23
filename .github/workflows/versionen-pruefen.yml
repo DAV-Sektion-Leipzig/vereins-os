@@ -1,0 +1,32 @@
+# Modulversionen (versionen.json): Ändert ein Pull Request ein Modul (src/features/<modul>/, Migrationen
+# *_<modul>_*.sql, Edge Functions <modul>-*), muss er dessen Version erhöhen und eine Zeile „Änderungen“ ergänzen.
+# Greift auf keine Supabase-Umgebung zu und braucht keine Secrets.
+name: Modulversionen prüfen
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  versionen-pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Versionen prüfen
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: npx tsx scripts/versionen/pruefen.ts "origin/$BASE_REF"
