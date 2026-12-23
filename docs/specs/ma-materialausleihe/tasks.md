@@ -191,7 +191,7 @@ Beispiel US7: `T026` (pgTAP) und `T028` (Detailseite) gleichzeitig beginnen; `T0
 
 # Teil B: Tasks Iteration 1a – Belegungsplan und Ausleihen
 
-Stand: 23.12.2026 · Grundlage: spec.md v0.5 Teil B (Ready), 02-stories.md v0.5, [plan.md](plan.md) Teil B (P15–P27), [data-model.md](data-model.md) Teil B, [contracts/](contracts/)
+Stand: 23.12.2026 (Datenbank umgesetzt) · Grundlage: spec.md v0.5 Teil B (Ready), 02-stories.md v0.5, [plan.md](plan.md) Teil B (P15–P27), [data-model.md](data-model.md) Teil B, [contracts/](contracts/)
 
 Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Task (B-T1 bis B-T13). Die Regeln für alle Tasks aus Teil A gelten weiter; Begriffe nach glossar.md v1.17.
 
@@ -201,25 +201,25 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 
 ### Grundlage
 
-- [ ] T101 [US23] pgTAP `supabase/tests/database/940_ma_loans.test.sql` anlegen (930 belegt #120): Struktur, RLS an, nichts für `anon`; `ma_loans` mit lesen leer, mit bearbeiten lesbar; `ma_loan_pieces` mit lesen lesbar
-- [ ] T102 (B-T1) [US16] [US20] Migration `supabase/migrations/20261225000100_ma_loans.sql`: Typen `ma_loan_status`, `ma_borrower_kind`; `ma_pieces.purchase_price` mit Check; `ma_pieces_v` um `purchase_price` ergänzt (P21); Tabellen `ma_loans`, `ma_loan_pieces` mit Checks, Ausschlussbedingung (P16), Indizes, RLS, Grants
-- [ ] T103 Trigger in derselben Migration: Stempel; Unkenntlich beim Löschen der Person (P18), mit pgTAP
+- [x] T101 [US23] pgTAP `supabase/tests/database/940_ma_loans.test.sql` anlegen (930 belegt #120): Struktur, RLS an, nichts für `anon`; `ma_loans` mit lesen leer, mit bearbeiten lesbar; `ma_loan_pieces` mit lesen lesbar
+- [x] T102 (B-T1) [US16] [US20] Migration `supabase/migrations/20261225000100_ma_loans.sql`: Typen `ma_loan_status`, `ma_borrower_kind`; `ma_pieces.purchase_price` mit Check; `ma_pieces_v` um `purchase_price` ergänzt (P21); Tabellen `ma_loans`, `ma_loan_pieces` mit Checks, Ausschlussbedingung (P16), Indizes, RLS, Grants
+- [x] T103 Trigger in derselben Migration: Stempel; Unkenntlich beim Löschen der Person (P18), mit pgTAP
 
 ### Funktionen (Migration `20261225000200_ma_loan_functions.sql`, B-T2; pgTAP jeweils vor der Funktion)
 
-- [ ] T104 [US16] `ma_active_persons`: nur Ehrenamtsstatus aktiv und Menschen, ab 2 Zeichen, höchstens 20 Treffer, nur Name und Funktion; mit lesen `MA_FORBIDDEN`
-- [ ] T105 [US16] [US17] `ma_save_loan`: anlegen und ändern; alle Fehlercodes aus Spec B2.3; Rückgabetag = Ausgabetag erlaubt; eintägige Ausleihe; defektes Stück nur bei neuen Stücken abgelehnt; `MA_PIECE_TAKEN` mit `detail` (P17); vergangene und abgesagte Ausleihe `MA_LOAN_LOCKED`
-- [ ] T106 [US18] `ma_cancel_loan`: Stücke wieder frei; zweite Absage und vergangene Ausleihe `MA_LOAN_LOCKED`
-- [ ] T107 [US14] [US19] `ma_occupancy` (ohne bearbeiten `borrower_label` null, „unkenntlich“, über 93 Tage `MA_RANGE_TOO_LONG`), `ma_failed_loans`, `ma_loan_labels` (P19)
-- [ ] T108 [US11] [US20] `ma_set_purchase_price`, `ma_add_pieces` mit Preis, `ma_save_material` liest `purchase_price` (P20); `ma_delete_material` lehnt Material mit Ausleihen ab (`MA_HAS_LOANS`, R32), ohne Ausleihen wie bisher
-- [ ] T109 [US21] `ma_piece_stats`: abgesagte und künftige zählen nicht, unkenntliche zählen, Tage = Rückgabe − Ausgabe + 1
+- [x] T104 [US16] `ma_active_persons`: nur Ehrenamtsstatus aktiv und Menschen, ab 2 Zeichen, höchstens 20 Treffer, nur Name und Funktion; mit lesen `MA_FORBIDDEN`
+- [x] T105 [US16] [US17] `ma_save_loan`: anlegen und ändern; alle Fehlercodes aus Spec B2.3; Rückgabetag = Ausgabetag erlaubt; eintägige Ausleihe; defektes Stück nur bei neuen Stücken abgelehnt; `MA_PIECE_TAKEN` mit `detail` (P17); vergangene und abgesagte Ausleihe `MA_LOAN_LOCKED`
+- [x] T106 [US18] `ma_cancel_loan`: Stücke wieder frei; zweite Absage und vergangene Ausleihe `MA_LOAN_LOCKED`
+- [x] T107 [US14] [US19] `ma_occupancy` (ohne bearbeiten `borrower_label` null, „unkenntlich“, über 93 Tage `MA_RANGE_TOO_LONG`), `ma_failed_loans`, `ma_loan_labels` (P19)
+- [x] T108 [US11] [US20] `ma_set_purchase_price`, `ma_add_pieces` mit Preis, `ma_save_material` liest `purchase_price` (P20); `ma_delete_material` lehnt Material mit Ausleihen ab (`MA_HAS_LOANS`, R32), ohne Ausleihen wie bisher
+- [x] T109 [US21] `ma_piece_stats`: abgesagte und künftige zählen nicht, unkenntliche zählen, Tage = Rückgabe − Ausgabe + 1
 
 ### Job, Seed, Abschluss
 
-- [ ] T110 (B-T3) [US22] Migration `20261225000300_ma_daily_loans.sql`: `ma_daily()` erweitert (P22); pgTAP mit festem Datum: genau 6 Monate bleibt, ein Tag mehr wird unkenntlich, auch abgesagte
-- [ ] T111 (B-T5) [US23] `supabase/seed-ma.sql`: Ausleihen L1–L8 nach Spec B9, Erik Ehrenamt, Anschaffungspreise; wiederholbar, unabhängig vom Wochentag
-- [ ] T112 [P] Fehlercodes in `docs/specs/ad-administration/contracts/error-codes.md` ergänzen
-- [ ] T113 `versionen.json`: MA 1.1.0 mit Zeile in „aenderungen“; gesamte pgTAP-Suite und `versionen-pruefen` grün
+- [x] T110 (B-T3) [US22] Migration `20261225000300_ma_daily_loans.sql`: `ma_daily()` erweitert (P22); pgTAP mit festem Datum: genau 6 Monate bleibt, ein Tag mehr wird unkenntlich, auch abgesagte
+- [x] T111 (B-T5) [US23] `supabase/seed-ma.sql`: Ausleihen L1–L8 nach Spec B9, Erik Ehrenamt, Anschaffungspreise; wiederholbar, unabhängig vom Wochentag
+- [x] T112 [P] Fehlercodes in `docs/specs/ad-administration/contracts/error-codes.md` ergänzen
+- [x] T113 `versionen.json`: MA 1.1.0 mit Zeile in „aenderungen“; gesamte pgTAP-Suite und `versionen-pruefen` grün
 
 **Checkpoint:** Product Owner spielt die Migrationen in TEST ein und lädt den Seed neu.
 
@@ -246,3 +246,11 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - T101 → T102, T103 → T104 bis T109 nacheinander (eine Migration) → T110 → T111 → T113; T112 parallel.
 - T114 kann parallel zu Pull Request 1 beginnen. T115 → T116 → T117 → T118 → T119 → T120 → T121; danach T122, T123, T124 parallel; zuletzt T125 bis T127.
 - Früh vorzeigbar: nach T121 lassen sich Ausleihen anlegen, ändern, absagen und im Plan sehen.
+
+## Abweichungen bei der Umsetzung (Teil B, Pull Request 1)
+
+- `ma_save_loan` und `ma_delete_material` sperren die Stücke in fester Reihenfolge, damit gleichzeitiges Speichern nacheinander geprüft wird. Die Ausschlussbedingung bleibt als zweite Sicherung.
+- Funktionen zum Lesen (`ma_occupancy`, `ma_piece_stats`) melden ohne Recht `MA_FORBIDDEN`; `ma_piece_stats` liefert jedes Stück, auch mit 0 Ausleihen.
+- Wird eine wegen gelöschter Person unkenntliche, noch laufende Ausleihe geändert, bekommt sie wieder eine:n Ausleihende:n und zählt nicht mehr als unkenntlich.
+- Seed: Ausleihen stehen direkt in den Tabellen, weil die Funktionen Ausgaben in der Vergangenheit ablehnen. „Nächster Mittwoch“ ist immer ein Tag nach heute.
+- Seed L2: spec.md B9 nennt „Kindergurt Nr. 3 (L)“; nach Teil A hat Stück Nr. 3 die Größe S. Der Seed nimmt Nr. 3.
