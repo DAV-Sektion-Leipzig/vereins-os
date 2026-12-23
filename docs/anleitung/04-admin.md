@@ -231,7 +231,7 @@ Mit Stripe bezahlen Mitglieder online über einen **Zahlungslink**. Im Vereins O
 
 **Echtes Geld:** Lege dafür eine **zweite Anbindung** mit dem Live-Key (`rk_live_…`) und einem eigenen Webhook an. Es kann nur eine Stripe-Anbindung aktiv sein; schalte zuerst „Stripe Test“ ab.
 
-**Hinweis:** Die Materialausleihe legt noch keine Zahlungen an. Dafür muss es dort zuerst Ausleihen geben.
+**Hinweis:** Die Materialausleihe legt noch keine Zahlungen an. Gebühren und Kaution kommen später dazu.
 
 ### Zahlungen
 

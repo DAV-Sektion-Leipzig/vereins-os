@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
 import type { EditData } from '@/features/ma/data'
 import { MA_MESSAGES } from '@/features/ma/errors'
+import { FormField, Section } from '@/features/ma/formular'
 import { FotoUpload } from '@/features/ma/FotoUpload'
 import { euroInput } from '@/features/ma/labels'
 import { uploadPhoto } from '@/features/ma/photo'
@@ -17,7 +18,7 @@ import { ZusatzfelderEditor, type PendingField } from '@/features/ma/Zusatzfelde
 import { parseEuro } from '@/lib/money'
 
 type SizeRow = { key: string; id: string | null; name: string; inStock: number; addCount: string }
-type Errors = Partial<Record<'name' | 'category' | 'newCategory' | 'feeDay' | 'feeWeek' | 'deposit' | 'interval' | 'sizes' | 'count' | 'form', string>>
+type Errors = Partial<Record<'name' | 'category' | 'newCategory' | 'feeDay' | 'feeWeek' | 'deposit' | 'interval' | 'sizes' | 'count' | 'price' | 'form', string>>
 
 const NEW_CATEGORY = '__neu'
 
@@ -44,6 +45,7 @@ export function MaterialForm() {
   const [interval, setInterval] = useState(m?.inspection_interval_months ? String(m.inspection_interval_months) : '')
   const [hasSizes, setHasSizes] = useState(initialHasSizes)
   const [count, setCount] = useState(editing ? '' : '1')
+  const [price, setPrice] = useState('')
   const [sizes, setSizes] = useState<SizeRow[]>(
     detail?.sizes.map((s) => ({ key: s.id, id: s.id, name: s.name, inStock: stockBySize.get(s.id) ?? 0, addCount: '' })) ?? [
       { key: crypto.randomUUID(), id: null, name: '', inStock: 0, addCount: '1' },
@@ -92,6 +94,9 @@ export function MaterialForm() {
     const months = interval.trim() ? Number(interval) : null
     if (months !== null && !(Number.isInteger(months) && months >= 1 && months <= 120)) e.interval = 'Bitte gib 1 bis 120 Monate an.'
 
+    const purchasePrice = price.trim() ? parseEuro(price) : null
+    if (price.trim() && purchasePrice === null) e.price = MA_MESSAGES.invalidPrice
+
     let pSizes: Record<string, unknown>[] = []
     if (hasSizes) {
       const names = sizes.map((s) => s.name.trim().toLowerCase())
@@ -100,11 +105,11 @@ export function MaterialForm() {
       else if (new Set(names).size !== names.length) e.sizes = 'Diese Größe gibt es schon.'
       else if (sizes.some((s) => toCount(s.addCount) === null)) e.sizes = MA_MESSAGES.countRequired
       else if (!editing && sizes.some((s) => (toCount(s.addCount) ?? 0) < 1)) e.sizes = MA_MESSAGES.countRequired
-      pSizes = sizes.map((s) => ({ ...(s.id ? { id: s.id } : {}), name: s.name.trim(), add_count: toCount(s.addCount) ?? 0 }))
+      pSizes = sizes.map((s) => ({ ...(s.id ? { id: s.id } : {}), name: s.name.trim(), add_count: toCount(s.addCount) ?? 0, purchase_price: purchasePrice }))
     } else {
       const n = toCount(count)
       if (n === null || (!editing && n < 1)) e.count = MA_MESSAGES.countRequired
-      pSizes = [{ name: null, add_count: n ?? 0 }]
+      pSizes = [{ name: null, add_count: n ?? 0, purchase_price: purchasePrice }]
     }
     if (Object.keys(e).length > 0) return { errors: e }
     return {
@@ -305,6 +310,9 @@ export function MaterialForm() {
             </FormField>
           </div>
         )}
+        <FormField id="ma-price-new" label="Anschaffungspreis je Stück (€, optional)" hint={editing ? 'gilt nur für die neuen Stücke' : undefined} error={errors.price}>
+          <Input id="ma-price-new" inputMode="decimal" className="max-w-32" value={price} onChange={(e) => setPrice(e.target.value)} aria-invalid={Boolean(errors.price)} />
+        </FormField>
         {editing && <p className="text-sm text-muted-foreground">{MA_MESSAGES.fewerPieces}</p>}
       </Section>
 
@@ -337,28 +345,5 @@ export function MaterialForm() {
         </div>
       </div>
     </form>
-  )
-}
-
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1 border-b pb-2">
-        <h2 className="font-medium">{title}</h2>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-function FormField({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
-      <FormError text={error ?? null} />
-    </div>
   )
 }
