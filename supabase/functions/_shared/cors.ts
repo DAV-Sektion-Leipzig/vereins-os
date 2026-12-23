@@ -1,5 +1,5 @@
 // CORS: erlaubt sind die Redirect-Adressen aus supabase/config.toml
-// (Produktiv, Test/Abnahme, Vorschau je Branch, lokal).
+// (Produktiv, Testsystem, Vorschau je Branch, lokal).
 
 export const PRODUKTIV_URL = 'https://vereins-os-leipzig.de'
 export const TEST_URL = 'https://vereins-os.sektion-leipzig.workers.dev'

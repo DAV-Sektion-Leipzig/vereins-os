@@ -15,7 +15,7 @@ Für **TEST** und für **PROD** je einmal abhaken. TEST: Punkte 1–9 erledigt (
 | 2 | Authentication → Sign In / Providers → Email | an; „Confirm email“ wie in `config.toml` | ☑ | ☐ |
 | 3 | Passwort-Mindestlänge | 8 (`minimum_password_length = 8`), keine weiteren Zeichenregeln | ☑ | ☐ |
 | 4 | Authentication → Rate Limits → E-Mails je Stunde | 30 (`email_sent = 30`) | ☑ | ☐ |
-| 5 | Authentication → URL Configuration → Site URL | PROD: `https://vereins-os-leipzig.de`; TEST: `https://vereins-os.sektion-leipzig.workers.dev` (seit 22.12.2026 Test/Abnahme) | ☑ | ☐ |
+| 5 | Authentication → URL Configuration → Site URL | PROD: `https://vereins-os-leipzig.de`; TEST: `https://vereins-os.sektion-leipzig.workers.dev` (Testsystem) | ☑ | ☐ |
 | 6 | Authentication → URL Configuration → Redirect URLs | PROD: nur `https://vereins-os-leipzig.de/**`. TEST: `https://vereins-os.sektion-leipzig.workers.dev/**`, Vorschau (`https://*-vereins-os.sektion-leipzig.workers.dev/**`) und lokal (`http://localhost:5173/**`) | ☑ | ☐ |
 | 7 | Authentication → Emails → „Invite user“ | Betreff „Einladung ins Vereins OS“, Inhalt aus `supabase/templates/invite.html` | ☑ | ☐ |
 | 8 | Authentication → Emails → „Reset password“ | Betreff „Passwort zurücksetzen“, Inhalt aus `supabase/templates/recovery.html` | ☑ | ☐ |
@@ -77,7 +77,7 @@ Stufen (O1, Product Owner 22.12.2026):
 | Stufe | Adresse | Supabase | Ausgerollt |
 |---|---|---|---|
 | Vorschau je Branch | `https://<branch>-vereins-os.sektion-leipzig.workers.dev` | TEST | Workers Builds bei jedem Push |
-| Test/Abnahme | `https://vereins-os.sektion-leipzig.workers.dev` | TEST | Workers Builds bei Merge auf `main` |
+| Testsystem | `https://vereins-os.sektion-leipzig.workers.dev` | TEST | Workers Builds bei Merge auf `main` |
 | Produktiv | `https://vereins-os-leipzig.de` | PROD | Workflow „Produktiv ausrollen“ bei Merge `main → produktiv` |
 
 Die Domain `vereins-os-leipzig.de` ist bei INWX registriert (Inhaberin: die Sektion); die Nameserver zeigen auf Cloudflare (Zone aktiv seit 22.12.2026). DNS-Einträge legt Cloudflare beim ersten Ausrollen selbst an.
@@ -111,12 +111,12 @@ GitHub → Repository → Settings → Environments → „New environment“, N
    | `VITE_SUPABASE_ANON_KEY` | Publishable Key von PROD (`sb_publishable_…`) |
    | `CLOUDFLARE_ACCOUNT_ID` | Konto-ID aus 4.1 |
 
-   Der Workflow bricht ab, wenn ein Wert fehlt oder auf TEST zeigt.
+   Der Workflow bricht ab, wenn ein Wert fehlt, auf TEST zeigt, Leer- oder unsichtbare Zeichen enthält oder der Publishable Key nicht zu PROD gehört.
 
 ### 4.3 Branch `produktiv`
 
 1. Nach dem Merge des Pull Requests mit dem Workflow: GitHub → Code → Branches → „New branch“: Name `produktiv`, Quelle `main`. Das Anlegen löst den Workflow aus; der Lauf wartet auf deine Bestätigung. Ist die Ersteinrichtung (Abschnitt 2) noch nicht so weit, den Lauf mit „Reject“ ablehnen.
-2. Settings → Rules → Rulesets: den Schutz von `main` auf `produktiv` ausweiten (Pull Request erforderlich, kein Force-Push, kein Löschen). Für `produktiv` kein Auto-Merge.
+2. Settings → Rules → Rulesets: den Schutz von `main` auf `produktiv` ausweiten (Pull Request erforderlich, kein Force-Push, kein Löschen). Für `produktiv` kein Auto-Merge. Den Check `versionen-pruefen` als Pflicht-Check aufnehmen.
 
 ### 4.4 TEST: Adresse für Einladungslinks
 
@@ -128,10 +128,11 @@ npx supabase secrets set --project-ref <Project Ref von TEST> SITE_URL=https://v
 
 ### 4.5 Freigabe (jedes Mal)
 
-1. Änderungen auf Test/Abnahme prüfen (`https://vereins-os.sektion-leipzig.workers.dev`).
+1. Änderungen im Testsystem prüfen (`https://vereins-os.sektion-leipzig.workers.dev`).
 2. Pull Request `main → produktiv` anlegen (GitHub → Pull requests → New, base `produktiv`, compare `main`). Die Liste der Commits zeigt, was live geht.
 3. Mergen (Merge-Commit, kein Squash, damit `produktiv` und `main` gleich bleiben).
 4. Im Reiter Actions den Lauf „Produktiv ausrollen“ mit **„Approve and deploy“** bestätigen.
-5. Reihenfolge im Lauf: Prüfung der Werte → Migrationen → Edge Functions → `SITE_URL` → Frontend. Bricht ein Schritt ab, geht kein neues Frontend live.
+5. Reihenfolge im Lauf: Prüfung der Werte → Migrationen → Edge Functions → `SITE_URL` → Gesamtversion → Frontend → Tag und Release. Bricht ein Schritt vor dem Frontend ab, geht kein neues Frontend live.
+6. Die Gesamtversion (Jahr.Monat.Lauf, z. B. 2026.12.1) steht danach in Produktiv auf der Seite „Über Vereins OS“ und unter GitHub → Releases mit den geänderten Modulen. Ein erneuter Lauf desselben Stands behält seine Version.
 
 **Zurückrollen:** Frontend in Cloudflare → Worker `vereins-os-produktiv` → Bereitstellungen → frühere Version → „Rollback“. Migrationen laufen nur vorwärts; einen Fehler behebt eine neue Migration über denselben Weg.
