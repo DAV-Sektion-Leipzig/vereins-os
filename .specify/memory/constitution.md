@@ -1,6 +1,8 @@
 <!--
 Sync Impact Report
-- Version: 1.0.2 → 1.1.0 → 1.1.1 (20.10.2026) → 1.2.0 (23.10.2026)
+- Version: 1.0.2 → 1.1.0 → 1.1.1 (20.10.2026) → 1.2.0 (23.10.2026) → 1.3.0 (23.12.2026)
+  - 1.3.0 (MINOR): Prinzip V und Arbeitsablauf Nr. 5 – `main` ist das Testsystem, PROD nur über den
+    Workflow „Produktiv ausrollen“ (Merge `main → produktiv`, Bestätigung durch den Product Owner; O1)
   - 1.2.0 (MINOR): Governance – Claude Code legt Pull Requests an; Auto-Merge nur für Datenbank,
     Tests und Umsetzungsdateien nach grünen Pflicht-Checks; Oberfläche und fachliche Dokumente
     gibt weiterhin der Product Owner frei
@@ -90,9 +92,11 @@ Grundlage für DSGVO-konforme Löschung.
 - Keine Secrets im Repo. Keys nur in Supabase Vault bzw. GitHub-Secrets.
 - Lokale Werte stehen in `.env.local` (nicht versioniert, Vorlage `.env.example`);
   `.env.local` wird vom Agenten nie gelesen, angezeigt oder geändert.
-- Nie gegen PROD arbeiten: Lokale Entwicklung und Vorschau-Deployments nutzen ausschließlich
-  `vereins-os-test`. Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen
-  `vereins-os-prod`; PROD wird nur über das Deployment von `main` angesprochen.
+- Nie gegen PROD arbeiten: Lokale Entwicklung, Vorschau-Deployments und das Testsystem (`main`)
+  nutzen ausschließlich `vereins-os-test`. Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen
+  `vereins-os-prod`; PROD wird nur über den Workflow „Produktiv ausrollen“ angesprochen,
+  ausgelöst durch den Merge eines Pull Requests `main → produktiv` und bestätigt vom Product
+  Owner. Der Agent mergt diesen Pull Request nie und bestätigt keinen Lauf.
 
 Begründung: Für PROD gibt es kein Backup (Risiko akzeptiert, tech-stack.md); ein Fehler
 dort ist nicht wiederherstellbar.
@@ -146,7 +150,8 @@ Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schu
    einer GitHub Action mit lokalem Supabase-Stack und Seed; RLS-Policies werden dort je
    Rechtevorlage mit den Testzugängen geprüft. Die fachliche Abnahme läuft in Supabase TEST.
 5. Arbeit auf eigenem Branch je Story bzw. Aufgabe (z. B. `us-ad-01-ersteinrichtung`);
-   Abnahme im Cloudflare-Vorschau-Deployment (gegen TEST), Produktion nur über `main`.
+   Abnahme im Cloudflare-Vorschau-Deployment (gegen TEST), nach dem Merge auf `main` im Testsystem;
+   Produktiv nur über Merge `main → produktiv` (Prinzip V), nie per Auto-Merge.
    Pull Requests mit ausschließlich Migrationen, Tests, Seed oder Umsetzungsdateien werden nach
    grünen Pflicht-Checks (`db-tests`, Cloudflare-Build) automatisch gemergt; Details in CLAUDE.md.
 
@@ -165,4 +170,4 @@ Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schu
 - Jeder Plan (Constitution Check) und jeder Pull Request MUSS die Einhaltung prüfen.
 - Laufende Arbeitsanweisungen für den Agenten stehen in [CLAUDE.md](../../CLAUDE.md).
 
-**Version**: 1.2.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-10-23
+**Version**: 1.3.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-23
