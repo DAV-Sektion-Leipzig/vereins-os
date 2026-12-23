@@ -188,7 +188,7 @@ Eingebunden über `@fontsource/fira-sans`, nur der Latin-Schnitt (enthält ä, �
 
 ## Layout
 
-Eine Spalte, maximal 64rem (1024 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes). Seiten mit großen Tabellen (z. B. „Aktive“ und „Ablauf“ im Ehrenamtsmanagement) nutzen die ganze Bildschirmbreite (Route-Handle `wide`). Kopfzeile und Inhalt nutzen dieselbe Breite. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
+Eine Spalte, maximal 64rem (1024 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes). Seiten mit einer Tabelle ab 7 Spalten werden 80rem (1280 px) breit; auf einem 14-Zoll-MacBook (1512 px) bleibt so ein weißer Rand. Mit „Breiter anzeigen“ über der Tabelle wachsen sie bis 94.5rem (1512 px), nie breiter; der Browser merkt sich die Wahl (siehe Tables). Kopfzeile, Inhalt und Fußzeile nutzen immer dieselbe Breite. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
 
 Mobil ab 375 px: Die Kopfzeile zeigt Logo und Modulname; Name der angemeldeten Person und „Abmelden“ stehen rechts übereinander. Ohne Modul steht „Vereins OS“. Die Willkommensgrafik der Startseite ist mobil (unter 640 px) ein Streifen von 72 px, ab 640 px 176 px hoch. Tabellen werden mobil zu Karten (PRODUCT.md).
 
@@ -236,6 +236,11 @@ Signature-Komponente `AccessStatusBadge`: Pille, 20 px hoch, Symbol links, Begri
 - **Style:** 1-px-Rand in Felsgrau mittel (4,6 : 1, sichtbar abgegrenzt), weißer Grund, 10 px Ecken, 32 px hoch.
 - **Focus:** Rand und 3-px-Ring in Kaltblau. Einfügemarke in Mittelgrün dunkel.
 - **Error / Disabled:** Fehler mit Rand in Fehlerrot und Meldung darunter; deaktiviert mit 50 % Deckkraft.
+
+### Tables
+- **Breite nach Spaltenzahl:** bis 6 Spalten 64rem, ab 7 Spalten 80rem (`ResponsiveTable` meldet sich selbst an, frei gebaute Tabellen über `WideTableBar`). Über breiten Tabellen steht rechts „Breiter anzeigen“ / „Schmaler anzeigen“ (erst ab 88rem Fensterbreite), links Platz für die Anzahl.
+- **Zeilen:** im Wechsel weiß und Felsgrau-Fläche (60 %), die Zeile unter der Maus Mittelgrün hell (`status-active-bg`), damit das Auge in breiten Tabellen in der Zeile bleibt. Kein Schatten (Flach-in-Ruhe-Regel).
+- **Kopf:** Felsgrau-Fläche, 14 px Ecken am Rahmen, Namen in der ersten Spalte ohne Umbruch, wo es passt.
 
 ### Navigation (Kopfzeile)
 - **Aufbau:** 3-px-Markenband oben, dann Sektionslogo „light“ (38 px, 24 px Innenabstand rundum als Schutzzone), 24 px Abstand, 1-px-Trennlinie, „Vereins OS“ (600) und Modulname (Felsgrau mittel). Rechts Name der Person und „Abmelden“ als Ghost-Schaltfläche in Standardhöhe (32 px).

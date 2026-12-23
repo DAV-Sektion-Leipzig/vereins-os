@@ -94,7 +94,7 @@ Hier findest du alle Aktiven deines Referats mit ihren Funktionen, Ämtern, Lize
 
 ### Aktive finden
 
-![Liste „Aktive“ über die ganze Breite mit Suche, aufgeklapptem Filterkasten, Anzahl der Personen und den Spalten Status, Referate, Funktionen, Lizenzen, Führungszeugnis, Erste Hilfe und Ablauf](bilder/ea-aktive.png)
+![Liste „Aktive“ in breiter Ansicht mit Suche, aufgeklapptem Filterkasten, Anzahl der Personen und den Spalten Status, Referate, Funktionen, Lizenzen, Führungszeugnis, Erste Hilfe und Ablauf](bilder/ea-aktive.png)
 
 1. Öffne auf der Startseite **„Ehrenamtsmanagement“**. Du landest bei **„Aktive“**. Am Anfang siehst du nur Personen mit dem Status **„aktiv“**. Ruhende Aktive holst du über **„Filter“** → **„Ehrenamtsstatus“** → **„ruhend“** dazu.
 2. Gib in **„Suche“** einen Vor-, Ruf- oder Nachnamen ein.

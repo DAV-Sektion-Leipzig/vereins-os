@@ -62,10 +62,8 @@ export function AktivePage() {
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {personCount(total)}
-          </p>
           <ResponsiveTable
+            summary={<span aria-live="polite">{personCount(total)}</span>}
             rows={rows}
             rowKey={(p) => p.id}
             columns={columns}

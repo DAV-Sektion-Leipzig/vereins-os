@@ -32,7 +32,11 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      // Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün (DESIGN.md Tabellen); gilt vor Zeilenklassen wie hover:bg-transparent
+      className={cn(
+        "[&_tr:last-child]:border-0 [&>tr:nth-child(even)]:bg-muted/60 [&>tr:nth-child(n):hover]:bg-status-active-bg",
+        className
+      )}
       {...props}
     />
   )

@@ -3,6 +3,7 @@ import { ArrowLeftIcon, ChevronDownIcon, HistoryIcon, PencilIcon, Trash2Icon } f
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { WideTableBar } from '@/components/WideTableBar'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -202,6 +203,9 @@ export function DetailPage() {
         ) : (
           <>
             {/* Desktop: Tabelle */}
+            <div className="hidden md:block">
+              <WideTableBar />
+            </div>
             <div className="hidden overflow-x-auto rounded-xl border md:block">
               <Table>
                 <caption className="sr-only">Stücke von {m.name}</caption>

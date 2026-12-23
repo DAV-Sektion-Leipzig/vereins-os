@@ -1,6 +1,12 @@
+import { useCallback, useMemo, useState } from 'react'
 import { Link, Outlet, useLoaderData, useNavigation } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
-import { layoutWidthClass, useWideLayout } from '@/components/layout/layoutWidth'
+import {
+  EXTRA_WIDTH_STORAGE_KEY,
+  LAYOUT_WIDTH_CLASS,
+  LayoutWidthContext,
+  type LayoutWidthState,
+} from '@/components/layout/layoutWidth'
 import type { Me } from '@/lib/rights'
 import { cn } from '@/lib/utils'
 import { BUILD, UMGEBUNG_NAME, umgebung } from '@/lib/version'
@@ -10,9 +16,11 @@ export function ProtectedLayout() {
   const { me } = useLoaderData() as { me: Me | null }
   const navigation = useNavigation()
   const loading = navigation.state === 'loading'
-  const width = layoutWidthClass(useWideLayout())
+  const layoutWidth = useLayoutWidthState()
+  const width = LAYOUT_WIDTH_CLASS[layoutWidth.width]
 
   return (
+    <LayoutWidthContext.Provider value={layoutWidth}>
     <div className="flex flex-1 flex-col">
       <AppHeader me={me} />
       {/* Beim Seitenwechsel bleibt der alte Inhalt gedämpft stehen, bis die neuen Daten da sind */}
@@ -36,5 +44,36 @@ export function ProtectedLayout() {
         </Link>
       </footer>
     </div>
+    </LayoutWidthContext.Provider>
+  )
+}
+
+function readExtra(): boolean {
+  try {
+    return window.localStorage.getItem(EXTRA_WIDTH_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+// Breite Tabellen melden sich an (useWideTable); „Breiter anzeigen“ merkt sich der Browser.
+function useLayoutWidthState(): LayoutWidthState {
+  const [wideTables, setWideTables] = useState(0)
+  const [extra, setExtraState] = useState(readExtra)
+  const requestWide = useCallback(() => {
+    setWideTables((n) => n + 1)
+    return () => setWideTables((n) => n - 1)
+  }, [])
+  const setExtra = useCallback((value: boolean) => {
+    setExtraState(value)
+    try {
+      window.localStorage.setItem(EXTRA_WIDTH_STORAGE_KEY, value ? '1' : '0')
+    } catch {
+      // ohne Speicher gilt die Wahl nur bis zum Neuladen
+    }
+  }, [])
+  return useMemo(
+    () => ({ width: wideTables === 0 ? 'normal' : extra ? 'extra' : 'wide', requestWide, extra, setExtra }),
+    [wideTables, extra, requestWide, setExtra],
   )
 }
