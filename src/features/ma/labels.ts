@@ -30,6 +30,36 @@ export const HINT_LABELS: Record<Exclude<InspectionHint, 'none'>, string> = {
   not_inspected: 'nicht geprüft',
 }
 
+export type BorrowerKind = 'active' | 'member'
+export type LoanStatus = 'reserved' | 'cancelled'
+
+export const BORROWER_LABELS: Record<BorrowerKind, string> = { active: 'Aktive:r', member: 'Mitglied' }
+export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = { reserved: 'reserviert', cancelled: 'abgesagt' }
+/** Hinweis bei Ausleihen mit defektem oder ausgesondertem Stück (R22). */
+export const PIECE_FAILS = 'Stück fällt aus'
+
+const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'short', timeZone: 'UTC' })
+
+/** „Mi 13.01.2027“ */
+export function formatDay(iso: string): string {
+  return `${weekday.format(new Date(`${iso}T12:00:00Z`)).replace('.', '')} ${formatDate(iso)}`
+}
+
+/** „Mi 13.01.2027 bis Mi 20.01.2027“, bei einem Tag nur einmal. */
+export function formatPeriod(from: string, to: string): string {
+  return from === to ? formatDay(from) : `${formatDay(from)} bis ${formatDay(to)}`
+}
+
+/** „Nr. 3 (S)“ */
+export function pieceLabel(p: { number: number; size_name: string | null }): string {
+  return p.size_name ? `Nr. ${p.number} (${p.size_name})` : `Nr. ${p.number}`
+}
+
+/** „9 Ausleihen, 27 Tage“ (R25) */
+export function loanCountText(loans: number, days: number): string {
+  return `${loans} ${loans === 1 ? 'Ausleihe' : 'Ausleihen'}, ${days} ${days === 1 ? 'Tag' : 'Tage'}`
+}
+
 const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
 
 /** Betrag „2,00 €“; ohne Wert „–“. */

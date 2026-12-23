@@ -69,3 +69,24 @@ Wie spec.md Abschnitt 4; durchgesetzt in `ma_set_condition` (Recht, Bemerkung, `
 - Views: `grant select … to authenticated`; `revoke all … from public, anon`.
 - Funktionen: `revoke all … from public, anon, authenticated`; `grant execute … to authenticated` (außer `ma_daily`: nur `postgres`).
 - Storage: vier Policies auf `storage.objects` (select/insert/update/delete) nach spec.md 2.4.
+
+---
+
+# Teil B: Iteration 1a
+
+Spalten, Checks und Funktionen stehen in spec.md B2; hier nur die technischen Ergänzungen (plan.md Teil B).
+
+- **`ma_loans`** 1 – n **`ma_loan_pieces`** n – 1 `ma_pieces`; `ma_loans.person_id` → `ea_persons` (`on delete set null`).
+- **Ausschlussbedingung** `ma_loan_pieces_no_overlap` (P16): halboffener Zeitraum `[Ausgabe, Rückgabe)`, mindestens ein Tag, nur `is_active`.
+
+| Bestehende Ausleihe | Neue Ausleihe | Ergebnis |
+|---|---|---|
+| 13.–20. | 20.–27. | erlaubt (Rückgabetag = Ausgabetag) |
+| 13.–20. | 18.–25. | abgelehnt |
+| 13.–20. | 20.–20. | erlaubt |
+| 20.–20. | 20.–27. | abgelehnt (eintägige Ausleihe belegt ihren Tag, spec.md B2.2) |
+| 13.–20., abgesagt | 13.–20. | erlaubt |
+
+- **Trigger `ma_loans_person_removed`** (vor Änderung): `person_id` wird leer und `anonymized_at` ist leer → Ausleihe unkenntlich (P18).
+- **Datum:** überall `ma_today()`, in pgTAP mit festem Wert.
+- **Kopierte Daten:** `ma_loan_pieces.starts_on/ends_on/is_active` schreibt nur `ma_save_loan` und `ma_cancel_loan`.

@@ -152,3 +152,90 @@ begin
   perform set_config('request.jwt.claims', '', true);
 end;
 $$;
+
+-- Iteration 1a (spec.md MA v0.5 B9, B-T5): Erik Ehrenamt, Anschaffungspreise, Ausleihen L1–L8 -----------------------
+
+-- Erik Ehrenamt: fiktive aktive Person ohne Zugang, Helfer:in
+insert into public.ea_persons (id, first_name, last_name, kind, created_in, volunteer_status, volunteer_status_since) values
+  ('a0000000-0000-4000-8000-000000000802', 'Erik', 'Ehrenamt', 'human', 'EA', 'active', date '2025-01-01')
+on conflict (id) do nothing;
+
+insert into public.ea_volunteer_status_history (person_id, status, valid_from)
+select p.id, p.volunteer_status, p.volunteer_status_since
+  from public.ea_persons p
+ where p.id = 'a0000000-0000-4000-8000-000000000802' and p.volunteer_status is not null
+   and not exists (select 1 from public.ea_volunteer_status_history h where h.person_id = p.id);
+
+insert into public.ea_properties (id, person_id, property_type_id, field_values, related_referat_id, valid_from)
+select 'e0000000-0000-4000-8000-000000000802', 'a0000000-0000-4000-8000-000000000802', t.id,
+       '{"function": "Helfer:in"}'::jsonb, (select r.id from public.ea_referate r where r.name = 'Klettern'),
+       date '2025-01-01'
+  from public.ea_property_types t
+ where t.system_key = 'function'
+on conflict (id) do nothing;
+
+-- Ausleihen direkt eingefügt, weil die Funktionen Ausgaben in der Vergangenheit ablehnen (L1, L7, L8). Nur solange es
+-- keine Ausleihe gibt; fehlt ein Stück (in TEST geändert oder gelöscht), wird es übersprungen.
+do $$
+declare
+  v_today date := public.ma_today();
+  v_wed date := public.ma_today() + ((2 - extract(isodow from public.ma_today())::int + 7) % 7 + 1);
+  v_mia uuid := 'b0000000-0000-4000-8000-000000000801';
+  v_loan record;
+  v_piece record;
+begin
+  if exists (select 1 from public.ma_loans) then
+    raise notice 'Materialausleihe: Ausleihen bestehen schon, nichts geändert.';
+    return;
+  end if;
+
+  update public.ma_pieces p
+     set purchase_price = v.price
+    from public.ma_materials m,
+         (values ('Helm Test', 40.00), ('LVS-Gerät Test', 280.00), ('Kindergurt', 45.00)) v(name, price)
+   where m.id = p.material_id and m.name = v.name and p.purchase_price is null;
+
+  for v_loan in
+    select ('f8000000-0000-4000-8000-00000000000' || x.n)::uuid as id, x.*
+      from (values
+        (1, 'Paula Probe', 'paula.probe@example.test', v_today - 2, v_today + 5, '',
+         '{"LVS-Gerät Test": 1, "Lawinenschaufel Test": 1, "Lawinensonde Test": 1}'::jsonb),
+        (2, null, null, v_wed, v_wed + 7, 'active', '{"Kindergurt": 3, "Helm Test": 1}'),
+        (3, 'Paul Muster', 'paul.muster@example.test', v_today + 14, v_today + 21, '', '{"LVS-Gerät Test": 2}'),
+        (4, 'Petra Probe', 'petra.probe@example.test', v_today + 7, v_today + 14, '', '{"LVS-Gerät Test": 2}'),
+        (5, 'Paula Probe', 'paula.probe@example.test', v_today + 10, v_today + 12, '', '{"Kindergurt": 2}'),
+        (6, 'Peter Test', 'peter.test@example.test', v_today + 3, v_today + 6, 'cancelled', '{"Helm Test": 2}'),
+        (7, null, null, (v_today - interval '8 months')::date, (v_today - interval '7 months')::date, 'anonymized',
+         '{"Steigeisen Test": 1}'),
+        (8, 'Paula Probe', 'paula.probe@example.test', v_today - 40, v_today - 33, '', '{"Helm Test": 4}')
+      ) x(n, name, email, starts, ends, special, pieces)
+  loop
+    insert into public.ma_loans (id, borrower_kind, person_id, borrower_name, borrower_email, starts_on, ends_on, status,
+                                 cancel_reason, cancelled_at, cancelled_by, anonymized_at, created_by)
+    values (v_loan.id, case when v_loan.special = 'active' then 'active' else 'member' end::public.ma_borrower_kind,
+            case when v_loan.special = 'active' then 'a0000000-0000-4000-8000-000000000802'::uuid end,
+            v_loan.name, v_loan.email, v_loan.starts, v_loan.ends,
+            case when v_loan.special = 'cancelled' then 'cancelled' else 'reserved' end::public.ma_loan_status,
+            case when v_loan.special = 'cancelled' then 'Tour fällt aus' end,
+            case when v_loan.special = 'cancelled' then now() end,
+            case when v_loan.special = 'cancelled' then v_mia end,
+            case when v_loan.special = 'anonymized' then now() end, v_mia);
+    for v_piece in
+      select e.key as material, (select p.id from public.ma_pieces p
+                                   join public.ma_materials m on m.id = p.material_id
+                                  where m.name = e.key and p.number = e.value::int
+                                  order by m.created_at limit 1) as id
+        from jsonb_each_text(v_loan.pieces) e
+    loop
+      if v_piece.id is null then
+        raise notice 'Materialausleihe: Stück von „%“ fehlt, Ausleihe L% ohne dieses Stück.', v_piece.material, v_loan.n;
+      else
+        insert into public.ma_loan_pieces (loan_id, piece_id, starts_on, ends_on, is_active)
+        values (v_loan.id, v_piece.id, v_loan.starts, v_loan.ends, v_loan.special <> 'cancelled');
+      end if;
+    end loop;
+  end loop;
+
+  raise notice 'Materialausleihe: Ausleihen L1 bis L8 angelegt.';
+end;
+$$;

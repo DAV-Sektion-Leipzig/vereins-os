@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
-import { MA_MESSAGES } from '@/features/ma/errors'
+import { loadUpcoming } from '@/features/ma/ausleihen'
+import { formatDayMonth, MA_MESSAGES } from '@/features/ma/errors'
 import { ACTIVE_CONDITIONS, CONDITION_LABELS, type Condition } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
 import { textareaClassName } from '@/features/ma/ui'
@@ -21,6 +22,18 @@ export function ZustandDialog({ mode, pieceIds, numbers, onClose, onDone }: Prop
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  // Hinweis auf laufende und künftige Ausleihen, wenn das Stück ausfällt (US-MA-19 AK3, A19); verhindert nichts
+  const [upcoming, setUpcoming] = useState<Map<string, string>>(new Map())
+  const idsKey = pieceIds.join(',')
+  useEffect(() => {
+    if (mode !== 'change' && mode !== 'retire') return
+    let active = true
+    void loadUpcoming(idsKey.split(',').filter(Boolean)).then((map) => active && setUpcoming(map))
+    return () => {
+      active = false
+    }
+  }, [mode, idsKey])
 
   const target: Condition = mode === 'retire' ? 'retired' : condition
   const noteRequired = mode !== 'change' || condition === 'defective'
@@ -67,6 +80,14 @@ export function ZustandDialog({ mode, pieceIds, numbers, onClose, onDone }: Prop
             <Label htmlFor="ma-note">{mode === 'retire' ? 'Grund' : noteRequired ? 'Bemerkung' : 'Bemerkung (optional)'}</Label>
             <textarea id="ma-note" className={textareaClassName} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
+          {(target === 'defective' || target === 'retired') && upcoming.size > 0 && (
+            <ul role="status" className="flex flex-col gap-1 rounded-lg bg-status-locked-bg px-3 py-2 text-sm text-status-locked">
+              {pieceIds.map((id, i) => {
+                const start = upcoming.get(id)
+                return start ? <li key={id}>{`Stück Nr. ${numbers[i]} ist ab ${formatDayMonth(start)} ausgeliehen.`}</li> : null
+              })}
+            </ul>
+          )}
           <FormError text={error} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>

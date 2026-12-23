@@ -19,7 +19,7 @@ Du darfst in allen Fachmodulen **verwalten**. Das heißt: Du siehst alle Referat
 | Dashboard | Budget aller Referate und des Vereins sehen, mit Einzelbuchungen und Prüfung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Planungen aller Referate bearbeiten, in Yolawo anlegen, abschließen, Kostenauswertung | freigeschaltet |
 | Schnittstellen | nur lesen: sehen, ob der E-Mail-Versand funktioniert | freigeschaltet |
-| Materialausleihe | Bestand pflegen wie die Materialausleihe, dazu Stücke zurückholen und Material löschen | freigeschaltet |
+| Materialausleihe | Bestand pflegen und Ausleihen anlegen wie die Materialausleihe, dazu Stücke zurückholen und Material löschen | freigeschaltet |
 
 Vieles funktioniert genauso wie bei den Referent:innen. Dort ist es Schritt für Schritt erklärt: [Anleitung für Referent:innen](02-referentinnen.md). Hier steht, was **du zusätzlich** tust.
 
@@ -236,7 +236,7 @@ Die Planungshilfe funktioniert für dich wie für die Referent:innen: [Anleitung
 
 ## Schnittstellen
 
-Über die Schnittstellen verschickt das Vereins OS E-Mails aus Abläufen. Du darfst hier **nur lesen**: Anbindungen mit Zustand, den Postausgang (ohne Betreff und Text) und das Protokoll.
+Über die Schnittstellen verschickt das Vereins OS E-Mails aus Abläufen. Du darfst hier **nur lesen**: Anbindungen mit Zustand, den Postausgang (ohne Betreff und Text), die Zahlungen und das Protokoll.
 
 Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, siehst du einen **roten Hinweis auf der Startseite**. Sag dann dem Admin Bescheid. Wie der Admin den Fehler behebt, steht in der [Anleitung für den Admin](04-admin.md#schnittstellen).
 
@@ -259,5 +259,7 @@ Das Stück ist wieder im Bestand. Im Verlauf steht, wer es zurückgeholt hat.
 ### Material löschen
 
 Öffne das Material und klicke oben auf **Löschen**. Das Vereins OS fragt: „Material und alle Stücke endgültig löschen?“ Gelöscht werden das Material, alle Stücke mit Verlauf, die Zusatzfelder und das Foto. Das lässt sich **nicht rückgängig** machen.
+
+War ein Stück schon einmal ausgeliehen oder ist es für eine Ausleihe reserviert, geht das Löschen nicht. Sondere dann die Stücke aus.
 
 Willst du nur einzelne Stücke loswerden, sondere sie aus. Ausgesonderte Stücke werden nach 5 Jahren automatisch gelöscht.

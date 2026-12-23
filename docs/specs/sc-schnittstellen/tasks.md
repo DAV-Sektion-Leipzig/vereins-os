@@ -34,6 +34,16 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - [x] ST18 (spec T18) Anleitung v4.0: Admin, Geschäftsstelle, Wörterliste, Ablaufbild `postausgang`; Bilder `sc-*` vorläufig aus der Oberfläche mit simulierten Antworten, neu erzeugen mit dem Workflow „Anleitung: Bilder erzeugen“ (Filter `sc-`), sobald TEST Migrationen und Seed hat
 - [ ] ST19 (spec T19) [abnahme-test.md](abnahme-test.md) angelegt; Abnahme in TEST durch den Product Owner
 
+## Phase 3: Bezahldienst Stripe (Merge durch den Product Owner)
+
+- [x] ST20 Anbindungsart `payment_stripe`: Key, Modus, Signaturschlüssel, Aktivierung (`20261224000100`, `…0200`)
+- [x] ST21 Zahlungen: Tabelle `sc_payments`, Funktionen, Löschlauf (`20261224000300`); pgTAP `930_sc_payments.test.sql`
+- [x] ST22 Edge Functions `sc-pay` und `sc-stripe-webhook` mit Deno-Tests (Stripe simuliert)
+- [x] ST23 Oberfläche: Anbindung Stripe, Reiter „Zahlungen“, Seite `/zahlung`, `src/lib/payments.ts`
+- [x] ST24 Vertrag für Fachmodule [contracts/zahlungen.md](contracts/zahlungen.md), Einrichtung in `supabase/setup/README.md` 2b, Seed, Anleitung v5.2
+- [ ] ST25 Abnahme mit dem echten Stripe-Konto im Testmodus ([abnahme-test.md](abnahme-test.md) Abschnitt 4)
+- [ ] ST26 Materialausleihe: Zahlung je Ausleihe anlegen (braucht die Ausleihen aus MA Iteration 1; Zahlung bisher für Iteration 2 vorgesehen, Zeitpunkt [OFFEN] Q-MA16; nicht Teil dieses Pull Requests)
+
 ## Abweichungen und Präzisierungen gegenüber spec.md (zur Kenntnis des Product Owners)
 
 - `sc_status()` liefert die Spalten `kind, amount, message` (plan.md P9).

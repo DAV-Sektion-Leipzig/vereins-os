@@ -44,3 +44,15 @@ Umsetzungsdatei zu [plan.md](../plan.md). Was das Frontend von der Datenbank lie
 | hochladen | `storage.from('ma-photos').upload('<material_id>/<uuid>.webp', blob, { contentType: 'image/webp', upsert: false })` | bearbeiten |
 | entfernen | `storage.from('ma-photos').remove([pfad])` | bearbeiten |
 | anzeigen | `storage.from('ma-photos').createSignedUrls(pfade, 3600)` | lesen |
+
+## Teil B: Iteration 1a
+
+Funktionen und Fehlercodes nach [spec.md](../spec.md) B2.3. Abweichend bzw. ergänzend:
+
+| Aufruf | Recht | Rückgabe |
+|---|---|---|
+| `ma_loan_labels(p_loans uuid[])` | bearbeiten | je Ausleihe `loan_id`, `borrower_label` („unkenntlich“ nach der Löschung), `created_by_name`, `updated_by_name` (plan.md P19) |
+| `ma_save_material(…, p_sizes)` | bearbeiten | je Eintrag zusätzlich optional `purchase_price` für die neuen Stücke (P20) |
+| `ma_loans`, `ma_loan_pieces` | bearbeiten bzw. lesen | `select` über RLS |
+
+`MA_PIECE_TAKEN` und `MA_PIECE_UNAVAILABLE` liefern in `details` JSON: `material`, `number`, bei `MA_PIECE_TAKEN` zusätzlich `starts_on`, `ends_on` der anderen Ausleihe (ohne Namen).

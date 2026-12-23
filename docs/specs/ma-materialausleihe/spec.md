@@ -1,12 +1,19 @@
-# Spec: Materialausleihe (MA) – MVP Bestand
+# Spec: Materialausleihe (MA)
 
-Version: 0.2 · Status: Ready (freigegeben 22.12.2026) · Stand: 22.12.2026 · Product Owner: Toni Werner
+Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen
+
+Version: 0.5 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt. Testdaten L2 berichtigt: Kindergurt Nr. 3 hat Größe S (B9).
+Änderungen v0.4: Teil B Ready; Annahmen A25 bis A32 bestätigt (Product Owner 22.12.2026).
+Änderungen v0.3: Teil B – Iteration 1a (US-MA-14 bis US-MA-23) mit Annahmen A25 bis A32 zur Bestätigung; bisheriger Inhalt = Teil A.
 Änderungen v0.2: Status Ready (Product Owner 22.12.2026); Annahmen A8 bis A14 in Abschnitt 11 bestätigt.
 Änderungen v0.1: Erster Entwurf (Auftrag Product Owner 22.12.2026).
 
 Regelverweise: „R…“ = 01-erhebung.md MA (R1–R7) bzw. 02-stories.md MA (R8–R18).
+
+# Teil A: MVP Bestand
 
 ## 1. Ziel und Scope
 
@@ -145,7 +152,7 @@ Alle `security definer`, `set search_path = ''`, `revoke all … from public, an
 | `ma_save_field(p_id uuid, p_material uuid, p_name text, p_type ma_field_type, p_sort int) returns uuid` | edit | anlegen, umbenennen, sortieren; Art ändern mit Werten → `MA_FIELD_TYPE_LOCKED`; `MA_NAME_TAKEN` |
 | `ma_delete_field(p_id uuid)` | edit | löscht Feld und alle Werte |
 | `ma_set_field_value(p_piece uuid, p_field uuid, p_value text)` | edit | wandelt `p_value` nach der Art um (Datum ISO `YYYY-MM-DD`, Zahl mit Punkt); ungültig → `MA_VALUE_INVALID`; leer → Wert löschen |
-| `ma_delete_material(p_id uuid) returns text` | manage | löscht Material mit Größen, Stücken, Verlauf, Feldern, Werten; gibt `photo_path` zurück, damit die Oberfläche das Foto löscht (R18, A1) |
+| `ma_delete_material(p_id uuid) returns text` | manage | löscht Material mit Größen, Stücken, Verlauf, Feldern, Werten; gibt `photo_path` zurück, damit die Oberfläche das Foto löscht (R18, A1); ab Iteration 1a nicht bei Material mit Ausleihen (B2.3, R32) |
 | `ma_piece_history(p_piece uuid) returns table(condition, note, recorded_at, recorded_by_name)` | read | Verlauf mit Anzeigename der erfassenden Person (Rufname, sonst Vorname, und Nachname aus dem Personenmodell; „unbekannt“, wenn gelöscht) – nur dieser Name, keine weiteren Personendaten |
 
 Fehlercodes in der Oberfläche (deutsch, „du“): `MA_FORBIDDEN` „Dafür fehlt dir das Recht.“ · `MA_NAME_TAKEN` „Dieses Material gibt es in der Kategorie schon.“ bzw. „Diese Kategorie gibt es schon.“ bzw. „Dieses Zusatzfeld gibt es schon.“ (je nach Funktion) · `MA_CATEGORY_IN_USE` „Der Kategorie ist noch Material zugeordnet.“ · `MA_COUNT_REQUIRED` „Bitte gib eine Anzahl von mindestens 1 an.“ · `MA_SIZE_IN_USE` „Zu dieser Größe gibt es noch Stücke.“ · `MA_SIZES_LOCKED` „Größen kannst du nur ergänzen, wenn das Material schon Größen hat.“ · `MA_NOTE_REQUIRED` „Bitte beschreibe kurz, was los ist.“ · `MA_RETIRED_LOCKED` „Ausgesonderte Stücke kann nur die Geschäftsstelle zurückholen.“ · `MA_DATE_FUTURE` „Die letzte Prüfung kann nicht in der Zukunft liegen.“ bzw. „Das Anschaffungsdatum kann nicht in der Zukunft liegen.“ · `MA_FIELD_TYPE_LOCKED` „Die Art kannst du nicht mehr ändern, weil schon Werte eingetragen sind.“ · `MA_VALUE_INVALID` „Bitte gib ein Datum ein.“ / „Bitte gib eine Zahl ein.“ / „Bitte gib einen gültigen Betrag ein.“
@@ -299,3 +306,226 @@ Annahmen dieser Spec (bestätigt 22.12.2026):
 Offen für spätere Iterationen (00-steckbrief.md): Q-MA6 Bibliothek, Q-MA7 Reservierung aus TK, Q-MA8 Schlüssel Materiallager, Q-MA9 Verlust und Schaden, Q-MA15 Homepage, Q-MA16 Zahlungsdienstleister, Q-MA20 Berechnung gemischter Zeiträume.
 
 Hinweis (Rechte-Matrix): Für den Vorstand gilt sonst „Startwerte ohne Rechte“ (rollen.md 5); für MA erhält er „lesen“, weil alle Nutzer den Bestand lesen dürfen (Q-MA3, A2).
+
+---
+
+# Teil B: Iteration 1a – Belegungsplan und Ausleihen
+
+Version: 0.5 · Status: Ready (freigegeben 22.12.2026, Annahmen A25–A33 bestätigt) · Stand: 23.12.2026
+Stories: 02-stories.md v0.5 (US-MA-14 bis US-MA-23, US-MA-11 AK4, Regeln R27–R32, Annahmen A15–A24 bestätigt am 22.12.2026)
+Grundlage: 00-steckbrief.md v1.4, 01-erhebung.md v0.9 (R19–R26), glossar.md v1.17 (Ausleihe, Ausleihende:r, Belegungsplan, Paket), Teil A dieser Spec (umgesetzt, Migrationen `20261223000100`–`…0600`), spec.md EA (`ea_persons.volunteer_status`).
+
+Regelverweise: R19–R26 = 01-erhebung.md, R27–R32 = 02-stories.md. Es gelten alle Festlegungen aus Teil A (Schema `public`, Präfix `ma_`, RLS, Schreiben nur über Funktionen, Fehler `MA_…`, „heute“ in `Europe/Berlin`).
+
+## B1. Ziel und Scope
+
+**Ziel:** Die Ausleihen liegen nicht mehr im Kalender der Excel-Liste. Geschäftsstelle und Ehrenamtliche legen Ausleihen bestimmter Stücke für eine:n Ausleihende:n und einen Zeitraum an; der Belegungsplan zeigt, wann welches Stück frei ist; die Datenbank verhindert Doppelbelegung. Personendaten werden 6 Monate nach der Rückgabe unkenntlich, die Häufigkeit je Stück bleibt für Auswertungen.
+
+**Im Scope:** US-MA-14 bis US-MA-23: Belegungsplan (Woche, Monat), freie Stücke im Zeitraum, Ausleihe anlegen, ändern, absagen, Hinweis „Stück fällt aus“, Anschaffungspreis je Stück, Auswertung der Häufigkeit, Löschung der Personendaten, Rechte und Testdaten.
+
+**Nicht im Scope:** Ausgabe und Rücknahme bestätigen, Zustand bei Rückgabe, Gebühr, Kaution, Erinnerung, überfällig (Iteration 1b); Pakete (Iteration 1c, A15); Homepage und Anfrage durch Mitglieder (Iteration 2); E-Mail an Ausleihende; Prüfung der Mitgliedschaft.
+
+## B2. Datenmodell
+
+### B2.1 Typen
+
+| Typ | Werte (Oberfläche) |
+|---|---|
+| `ma_loan_status` | `reserved` (reserviert), `cancelled` (abgesagt). Iteration 1b ergänzt weitere Werte per `alter type … add value`. |
+| `ma_borrower_kind` | `active` (Aktive:r), `member` (Mitglied) |
+
+Erweiterung: `create extension if not exists btree_gist` (für die Ausschlussbedingung).
+
+### B2.2 Tabellen
+
+**`ma_pieces`** – neue Spalte
+
+| Spalte | Typ | Pflicht | Default | Beschreibung |
+|---|---|---|---|---|
+| purchase_price | numeric(8,2) | nein | – | Anschaffungspreis, ≥ 0 (R26, A20) |
+
+`ma_pieces_v` erhält `purchase_price` (View neu anlegen).
+
+**`ma_loans`** – Ausleihe
+
+| Spalte | Typ | Pflicht | Default | Beschreibung |
+|---|---|---|---|---|
+| id | uuid | ja | gen_random_uuid() | PK |
+| borrower_kind | ma_borrower_kind | ja | – | Aktive:r oder Mitglied (R23) |
+| person_id | uuid | nein | – | FK `ea_persons`, `on delete set null`; Pflicht bei `active`, solange nicht unkenntlich |
+| borrower_name | text | nein | – | 1–120 Zeichen; Pflicht bei `member`, solange nicht unkenntlich; bei `active` leer (Name kommt aus der Person) |
+| borrower_email | text | nein | – | bis 254 Zeichen, einfache Formprüfung; Pflicht bei `member`, solange nicht unkenntlich |
+| starts_on | date | ja | – | Ausgabedatum (R19) |
+| ends_on | date | ja | – | Rückgabedatum, `>= starts_on` (R19) |
+| status | ma_loan_status | ja | `reserved` | |
+| note | text | nein | – | Bemerkung, bis 500 Zeichen |
+| cancel_reason | text | nein | – | Grund der Absage, bis 500 Zeichen |
+| cancelled_at, cancelled_by | timestamptz, uuid | nein | – | gesetzt bei Absage; `cancelled_by` FK `auth.users`, `on delete set null` |
+| anonymized_at | timestamptz | nein | – | gesetzt durch `ma_daily` (R24) |
+| created_at, created_by, updated_at, updated_by | | | | Stempel |
+
+Checks: `ends_on >= starts_on`; `anonymized_at is not null or (borrower_kind = 'active' and person_id is not null and borrower_name is null) or (borrower_kind = 'member' and borrower_name is not null and borrower_email is not null)`. Indizes: `(ends_on)`, `(starts_on)`, `(status)`.
+
+**`ma_loan_pieces`** – Stück einer Ausleihe
+
+| Spalte | Typ | Pflicht | Default | Beschreibung |
+|---|---|---|---|---|
+| loan_id | uuid | ja | – | FK `ma_loans`, `on delete cascade`; PK mit `piece_id` |
+| piece_id | uuid | ja | – | FK `ma_pieces`, `on delete cascade` (A26) |
+| starts_on, ends_on | date | ja | – | Kopie aus der Ausleihe (gepflegt von den Funktionen), für die Ausschlussbedingung |
+| is_active | boolean | ja | true | `false`, wenn die Ausleihe abgesagt ist |
+
+Ausschlussbedingung (R21, R27, Q-MA31): `exclude using gist (piece_id with =, daterange(starts_on, greatest(ends_on, starts_on + 1), '[)') with &&) where (is_active)`. Damit darf eine Ausleihe am Rückgabetag einer anderen beginnen; eine eintägige Ausleihe belegt ihren Tag. Index `(piece_id, starts_on)`.
+
+### B2.3 Funktionen
+
+Alle wie in Teil A 2.3 (`security definer`, `set search_path = ''`, nur `authenticated`, Rechteprüfung mit `ad_has_level`).
+
+| Funktion | Recht | Wirkung |
+|---|---|---|
+| `ma_active_persons(p_search text) returns table(person_id uuid, display_name text, functions text)` | edit | Personen mit `volunteer_status = 'active'` und `kind = 'human'`, deren Name `p_search` enthält (mindestens 2 Zeichen, höchstens 20 Treffer); `display_name` = Rufname, sonst Vorname, und Nachname; `functions` = heute gültige Funktionen bzw. Ämter aus den Eigenschaften, kommagetrennt. Keine weiteren Personendaten (R30, A17) |
+| `ma_save_loan(p_id uuid, p_kind ma_borrower_kind, p_person uuid, p_name text, p_email text, p_starts date, p_ends date, p_pieces uuid[], p_note text) returns uuid` | edit | Anlegen (`p_id` null) oder Ändern. Prüft: Ausleihende:r (`MA_BORROWER_REQUIRED`, `MA_EMAIL_INVALID`, `MA_PERSON_NOT_ACTIVE`), mindestens ein Stück (`MA_PIECES_REQUIRED`), Reihenfolge (`MA_DATE_ORDER`), Ausgabe nicht vor heute beim Anlegen bzw. beim Ändern des Ausgabedatums (`MA_DATE_PAST`, A18), Stücke nicht defekt oder ausgesondert – beim Ändern gilt das nur für neu hinzugefügte Stücke (`MA_PIECE_UNAVAILABLE`), Änderung nur bei `reserved` und `ends_on >= heute` (`MA_LOAN_LOCKED`, R28, A16). Schreibt `ma_loan_pieces` neu; eine Verletzung der Ausschlussbedingung wird zu `MA_PIECE_TAKEN` mit Stück und Zeitraum der anderen Ausleihe im `detail` (JSON: `material`, `number`, `starts_on`, `ends_on`) |
+| `ma_cancel_loan(p_id uuid, p_reason text)` | edit | `reserved` → `cancelled`, setzt `cancelled_at/_by`, `ma_loan_pieces.is_active = false`; nur bei `ends_on >= heute` (`MA_LOAN_LOCKED`) |
+| `ma_occupancy(p_from date, p_to date) returns table(loan_id uuid, piece_id uuid, starts_on date, ends_on date, borrower_label text, piece_fails boolean)` | read | Alle aktiven Belegungen, die `[p_from, p_to]` schneiden (höchstens 93 Tage, sonst `MA_RANGE_TOO_LONG`). `borrower_label` = Name der Person bzw. `borrower_name`, „unkenntlich“ nach der Löschung; **null ohne MA bearbeiten** (R29, Q-MA33). `piece_fails` = Stück defekt oder ausgesondert und `ends_on >= heute` (R22) |
+| `ma_failed_loans() returns table(loan_id uuid, starts_on date, pieces text)` | edit | Ausleihen `reserved` mit `ends_on >= heute` und mindestens einem defekten oder ausgesonderten Stück; für Startseite und Hinweis (US-MA-19) |
+| `ma_set_purchase_price(p_pieces uuid[], p_price numeric)` | edit | setzt den Anschaffungspreis (null = leeren) für Stücke desselben Materials; `< 0` oder mehr als 2 Nachkommastellen → `MA_VALUE_INVALID` (R26) |
+| `ma_add_pieces(p_material uuid, p_size uuid, p_count int, p_purchase_price numeric default null) returns int[]` | edit | wie Teil A, zusätzlich Anschaffungspreis für alle neuen Stücke (A20); alte Signatur wird ersetzt |
+| `ma_piece_stats(p_from date, p_to date) returns table(piece_id uuid, loan_count int, loan_days int)` | read | je Stück (auch ausgesonderte) Ausleihen mit `status = 'reserved'`, `starts_on` in `[p_from, p_to]` und `starts_on <= heute` (R31, A21); `loan_days` = Summe `ends_on − starts_on + 1`. Unkenntliche Ausleihen zählen mit (R25) |
+| `ma_delete_material(p_id uuid) returns text` | manage | wie Teil A; steckt ein Stück des Materials in einer Ausleihe (auch künftig, vergangen, unkenntlich oder abgesagt, A33) → `MA_HAS_LOANS`, nichts wird gelöscht (R32) |
+
+Fehlercodes in der Oberfläche: `MA_BORROWER_REQUIRED` „Bitte gib an, für wen die Ausleihe ist.“ · `MA_EMAIL_INVALID` „Bitte gib eine gültige E-Mail-Adresse ein.“ · `MA_PERSON_NOT_ACTIVE` „Diese Person ist nicht als aktiv geführt.“ · `MA_PIECES_REQUIRED` „Bitte wähle mindestens ein Stück.“ · `MA_DATE_ORDER` „Die Rückgabe kann nicht vor der Ausgabe liegen.“ · `MA_DATE_PAST` „Die Ausgabe kann nicht in der Vergangenheit liegen.“ · `MA_PIECE_UNAVAILABLE` „Stück Nr. {n} ist defekt oder ausgesondert.“ · `MA_PIECE_TAKEN` „Stück Nr. {n} ist vom {von} bis {bis} schon ausgeliehen.“ · `MA_LOAN_LOCKED` „Diese Ausleihe kannst du nicht mehr ändern.“ · `MA_RANGE_TOO_LONG` „Bitte wähle höchstens drei Monate.“ · `MA_HAS_LOANS` „Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.“
+
+**Job `ma_daily()` (erweitert, R24, A23):** zusätzlich je Ausleihe mit `ends_on < heute − 6 Monate` und `anonymized_at is null` (auch abgesagte): `person_id`, `borrower_name`, `borrower_email`, `note`, `cancel_reason` auf null, `anonymized_at = now()`. Stücke, Zeitraum und Status bleiben.
+
+## B3. Rechte / RLS
+
+| Rechtevorlage | Belegungsplan, freie Stücke, Auswertung | Namen und E-Mail der Ausleihenden, Liste der Ausleihen | Ausleihe anlegen, ändern, absagen; Anschaffungspreis |
+|---|---|---|---|
+| Materialausleihe (MA bearbeiten) | ja | ja | ja |
+| Geschäftsstelle (MA verwalten) | ja | ja | ja |
+| alle übrigen (MA lesen) | ja, „belegt“ ohne Namen | – | – |
+| ohne Recht auf MA / `anon` | – | – | – |
+
+- `ma_loans`: Policy `select` nur mit `ad_has_level('MA','edit')` (R29); `ma_loan_pieces`: `select` mit `ad_has_level('MA','read')` (enthält keine Personendaten). Keine Schreib-Policies (A8). `grant select` an `authenticated`, `revoke all … from public, anon`.
+- Keine neue Rechtevorlage, keine neuen Startwerte (US-MA-23).
+
+## B4. Zustände und Übergänge
+
+| Von | Nach | Wer | Bedingung |
+|---|---|---|---|
+| – | reserviert | MA bearbeiten | alle Stücke im Zeitraum frei und nicht defekt/ausgesondert (R20, R21); Ausgabe ≥ heute (A18) |
+| reserviert | reserviert (geändert) | MA bearbeiten | `ends_on >= heute` (A16); neue Belegung frei |
+| reserviert | abgesagt | MA bearbeiten | `ends_on >= heute`; Bestätigung, Grund optional |
+| reserviert, abgesagt | unkenntlich (Personendaten leer) | System (`ma_daily`) | `ends_on < heute − 6 Monate` (R24) |
+
+Eine abgesagte Ausleihe lässt sich nicht wieder aktivieren [ANNAHME A27: neu anlegen].
+
+## B5. Geschäftsregeln
+
+- R19/R21/R27: Wenn ein Stück in einer anderen nicht abgesagten Ausleihe steckt, deren Zeitraum den neuen schneidet, dann wird nicht gespeichert („Stück Nr. 3 ist vom 13.01. bis 20.01. schon ausgeliehen.“). Rückgabetag = Ausgabetag der nächsten ist erlaubt (Q-MA31). Gilt auch bei gleichzeitigen Speichervorgängen (Ausschlussbedingung).
+- R20: Wenn ein Stück defekt oder ausgesondert ist, dann ist es nicht wählbar; in einer bestehenden Ausleihe bleibt es und wird als „Stück fällt aus“ markiert (R22, A19).
+- R23/R30: Wenn „Aktive:r“, dann eine Person mit Ehrenamtsstatus „aktiv“; wenn „Mitglied“, dann Name und E-Mail-Adresse.
+- R24: Wenn das Rückgabedatum mehr als 6 Monate zurückliegt, dann werden Personendaten und Bemerkungen geleert.
+- R26: Wenn ein Anschaffungspreis negativ ist oder mehr als zwei Nachkommastellen hat, dann „Bitte gib einen Betrag ab 0 ein.“
+- R28: Wenn das Rückgabedatum vorbei oder die Ausleihe abgesagt ist, dann ist sie nicht mehr änderbar.
+- R29: Ohne MA bearbeiten liefert die Datenbank keine Namen oder E-Mail-Adressen.
+- R31: Eine Ausleihe zählt in der Auswertung ab ihrem Ausgabedatum, wenn sie nicht abgesagt ist.
+- R32: Wenn ein Material schon Ausleihen hat, dann kann es nicht gelöscht werden; seine Stücke werden ausgesondert.
+
+## B6. Screens und Interaktionen
+
+Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materialausleihe`, Teil A), **Belegungsplan** (`/materialausleihe/belegung`), **Ausleihen** (`/materialausleihe/ausleihen`, nur MA bearbeiten), **Auswertung** (`/materialausleihe/auswertung`). Zeitraum und Ansicht stehen in der URL (`?ansicht=monat&datum=2027-01-13`), damit „zurück“ und Links funktionieren [A28].
+
+**B6.1 Belegungsplan**
+- Kopf: Umschalter „Woche“ / „Monat“; „‹“, „Heute“, „›“; Datumsfeld zum Springen; Filter Kategorie (Mehrfachauswahl) und Material (Suche, Mehrfachauswahl); Schalter „ausgesonderte zeigen“.
+- Raster: Zeilen = Stücke gruppiert nach Kategorie → Material (→ Größe), Zeilenkopf „Material Nr. n (Größe)“ fixiert; Spalten = Tage mit Wochentag, Wochenenden schwach hinterlegt, heute markiert, Mittwoch (Übergabezeit) dezent hervorgehoben [A29]. Belegungen als Balken über die Tage, beschriftet mit `borrower_label` bzw. „belegt“; ausgefallene mit Warnsymbol und Text „Stück fällt aus“. Defekte Stücke mit Badge „defekt“.
+- Klick auf einen Balken (MA bearbeiten): Ausleihe öffnen (B6.4). Klick auf freie Tage (MA bearbeiten): Zeitraum markieren (erster und letzter Tag) und „Ausleihe anlegen“ mit diesem Stück und Zeitraum.
+- Mobil (375 px): Standard „Woche“; das Raster scrollt innerhalb seines Rahmens waagrecht, der Zeilenkopf bleibt stehen (A24).
+- Freie Stücke (US-MA-15): Feld „Zeitraum prüfen“ (von, bis) über dem Raster; dann je Material „frei x von y“ (je Größe) und Auswahlkästchen an freien Stücken; mit Auswahl „Ausleihe anlegen“.
+
+**B6.2 Ausleihen (Liste, MA bearbeiten)**
+- Tabelle bzw. Karten: Zeitraum, Ausleihende:r (mit „Aktive:r“/„Mitglied“), Stücke (z. B. „LVS-Gerät Test Nr. 3, Lawinenschaufel Test Nr. 1“), Status, Hinweis „Stück fällt aus“. Filter: „laufend und künftig“ (Standard), „vergangen“, „abgesagte zeigen“; Suche nach Name. Schaltfläche „Ausleihe anlegen“.
+
+**B6.3 Ausleihe anlegen / ändern (Seite `/materialausleihe/ausleihen/neu` bzw. `/:id`)**
+- Abschnitt „Für wen?“: Umschalter „Aktive:r“ (Suchfeld mit Vorschlägen aus `ma_active_persons`, Anzeige Name und Funktion) / „Mitglied“ (Name, E-Mail).
+- Abschnitt „Wann?“: Ausgabe, Rückgabe; Vorschlag Ausgabe = nächster Mittwoch, Rückgabe = Mittwoch danach (A18, frei änderbar).
+- Abschnitt „Was?“ (Warenkorb): Liste der gewählten Stücke mit Entfernen; „Stück hinzufügen“ öffnet Auswahl Material → freie Stücke im Zeitraum (belegte und defekte ausgegraut mit Grund). Ändert sich der Zeitraum, werden nicht mehr freie Stücke markiert.
+- Bemerkung. Speichern; Fehler am Feld bzw. am Stück.
+- Beim Ändern zusätzlich: „Absagen“ (Bestätigung „Ausleihe absagen? Die Stücke werden wieder frei.“, Grund optional); abgesagte und vergangene Ausleihen nur lesend; angelegt/geändert am und von.
+
+**B6.4 Ausleihe ansehen:** Wie B6.3 lesend, mit Hinweis „Stück fällt aus“ beim betroffenen Stück und Schaltfläche „Stück tauschen“ (öffnet B6.3).
+
+**B6.5 Detail eines Materials (Ergänzung Teil A 6.4):** Spalte „Anschaffungspreis“ und Aktion „Anschaffungspreis eintragen“ für ausgewählte Stücke; je Stück „x Ausleihen, y Tage“ (laufendes Jahr) [A30]. Beim Zustand „defekt“/„ausgesondert“ für ein Stück mit künftiger Ausleihe zeigt der Dialog „Stück Nr. 3 ist ab 13.01. ausgeliehen.“ (A19). Formular Material: beim Anlegen und „Anzahl erhöhen“ optional „Anschaffungspreis je Stück“.
+
+**B6.6 Auswertung:** Zeitraum (Standard laufendes Kalenderjahr, Auswahl Jahr oder von–bis); Tabelle je Kategorie mit aufklappbaren Materialien: Stücke im Bestand, Ausleihen, ausgeliehene Tage, Ausleihen je Stück, Summe Anschaffungspreise (Hinweis „Preis fehlt bei n Stücken“); sortierbar nach jeder Spalte (A22). Ohne Namen.
+
+**B6.7 Startseite:** Für MA bearbeiten zusätzlich „n Ausleihen mit ausgefallenem Stück“ mit Link zur Liste (gefiltert) (US-MA-19).
+
+## B7. Schnittstellen
+
+- EA: `ea_persons.volunteer_status`, Name und heute gültige Funktionen über `ma_active_persons` (nur lesend, security definer).
+- AD: wie Teil A.
+- Keine E-Mail (SC) in Iteration 1a.
+
+## B8. Nicht-funktionale Anforderungen
+
+- Belegungsplan Monat mit 300 Stücken lädt in unter 2 Sekunden (eine Abfrage `ma_occupancy` + Bestand) [A31].
+- Bedienbar mit Tastatur: Balken als Schaltflächen mit Beschriftung (z. B. „Stück Nr. 3, 13.01. bis 20.01., Paula Probe“); Farben nicht allein bedeutungstragend.
+- Datenschutz: Namen nur für MA bearbeiten (RLS und Funktion); Löschung nach 6 Monaten per Job; keine Personendaten in der Auswertung.
+- pgTAP für Ausschlussbedingung (inkl. Rückgabetag = Ausgabetag, eintägige Ausleihe, Absage gibt frei), alle Fehlercodes, Namen für lesen leer, Löschung mit festem Datum, Zählung.
+
+## B9. Testdaten (Seed, Abschnitt MA, nur mit `SEED_WITH_MA=1`, relativ zu `current_date`)
+
+| Nr. | Ausleihende:r | Stücke | Zeitraum | Besonderheit |
+|---|---|---|---|---|
+| L1 | Mitglied Paula Probe, paula.probe@example.test | LVS-Gerät Test Nr. 1, Lawinenschaufel Test Nr. 1, Lawinensonde Test Nr. 1 | heute − 2 bis heute + 5 | laufend |
+| L2 | Aktiver Erik Ehrenamt | Kindergurt Nr. 3 (S), Helm Test Nr. 1 | nächster Mittwoch bis Mittwoch danach | künftig |
+| L3 | Mitglied Paul Muster, paul.muster@example.test | LVS-Gerät Test Nr. 2 | heute + 14 bis heute + 21 (Ausgabe am Rückgabetag von L4) | Kette Rückgabe = Ausgabe |
+| L4 | Mitglied Petra Probe, petra.probe@example.test | LVS-Gerät Test Nr. 2 | heute + 7 bis heute + 14 | vor L3 |
+| L5 | Mitglied Paula Probe | Kindergurt Nr. 2 (S, defekt) | heute + 10 bis heute + 12 | Stück fällt aus |
+| L6 | Mitglied Peter Test, peter.test@example.test | Helm Test Nr. 2 | heute + 3 bis heute + 6 | abgesagt („Tour fällt aus“) |
+| L7 | – (unkenntlich) | Steigeisen Test Nr. 1 | heute − 8 Monate bis heute − 7 Monate | bereits unkenntlich |
+| L8 | Mitglied Paula Probe | Helm Test Nr. 4 | heute − 40 bis heute − 33 | vergangen, zählt in der Auswertung |
+
+Erik Ehrenamt: fiktive Person ohne Zugang mit Ehrenamtsstatus „aktiv“ und einer Funktion, falls im Seed keine passende aktive Person besteht. Anschaffungspreise: Helm Test 40,00 €, LVS-Gerät Test 280,00 €, Kindergurt 45,00 €; die übrigen leer (Hinweis „Preis fehlt“).
+
+## B10. Umsetzungs-Tasks
+
+- [ ] B-T1: Migration `ma_loans` – Typen, `btree_gist`, `ma_pieces.purchase_price`, `ma_pieces_v` neu, Tabellen `ma_loans`, `ma_loan_pieces` mit Checks, Ausschlussbedingung, Indizes, RLS, Grants (US-MA-16, 20, 23)
+- [ ] B-T2: Migration `ma_loan_functions` – `ma_active_persons`, `ma_save_loan`, `ma_cancel_loan`, `ma_occupancy`, `ma_failed_loans`, `ma_set_purchase_price`, `ma_add_pieces` (neu), `ma_piece_stats`, `ma_delete_material` (Sperre bei Ausleihen) (US-MA-11, US-MA-14 bis 21)
+- [ ] B-T3: Migration `ma_daily_loans` – `ma_daily()` um die Löschung erweitern (US-MA-22)
+- [ ] B-T4: pgTAP `9xx_ma_loans_*.test.sql` nach B8 (US-MA-14 bis 23)
+- [ ] B-T5: Seed nach B9 (US-MA-23)
+- [ ] B-T6: Frontend Reiter und Routen; Belegungsplan Woche/Monat mit Navigation, Filtern, Balken, mobil (US-MA-14)
+- [ ] B-T7: Frontend freie Stücke im Zeitraum und Auswahl (US-MA-15)
+- [ ] B-T8: Frontend Ausleihe anlegen/ändern/absagen mit Personensuche und Warenkorb, Liste der Ausleihen (US-MA-16, 17, 18)
+- [ ] B-T9: Frontend Hinweis „Stück fällt aus“ im Plan, in der Ausleihe, im Zustand-Dialog und auf der Startseite (US-MA-19)
+- [ ] B-T10: Frontend Anschaffungspreis im Detail und im Materialformular (US-MA-20)
+- [ ] B-T11: Frontend Auswertung und Zählung je Stück (US-MA-21)
+- [ ] B-T12: Anleitung Teil „Materialausleihe“ ergänzen (Belegungsplan, Ausleihen, Auswertung), Screenshots, Ablaufbild, Unterversion bzw. Version nach CLAUDE.md
+- [ ] B-T13: Abnahme-Test Iteration 1a in `abnahme-test.md`
+
+## B11. Annahmen und offene Punkte
+
+Bestätigt vom Product Owner (22.12.2026): A15 bis A24 aus 02-stories.md.
+
+Annahmen dieser Spec (bestätigt 22.12.2026):
+
+| Nr. | Annahme | Abschnitt |
+|---|---|---|
+| A25 | Doppelbelegung verhindert eine Ausschlussbedingung in der Datenbank (sicher auch bei gleichzeitigem Speichern). | B2.2 |
+| A26 | Wird ein ausgesondertes Stück nach 5 Jahren gelöscht (Teil A, A9), fallen seine Zeilen in `ma_loan_pieces` mit weg; die Ausleihe selbst bleibt. | B2.2 |
+| A27 | Eine abgesagte Ausleihe lässt sich nicht wieder aktivieren; sie wird neu angelegt. | B4 |
+| A28 | Ansicht und Datum des Belegungsplans stehen in der Adresszeile (Links teilbar, „zurück“ funktioniert). | B6 |
+| A29 | Mittwoch (Übergabezeit) ist im Plan dezent hervorgehoben; Wochenenden schwach hinterlegt. | B6.1 |
+| A30 | Im Detail eines Materials zeigt jedes Stück seine Ausleihen und Tage im laufenden Jahr. | B6.5 |
+| A31 | Mengengerüst: bis 300 Stücke im Monatsplan, Zeitraum je Abfrage höchstens drei Monate. | B2.3, B8 |
+| A32 | Iteration 1a wird in zwei Pull Requests umgesetzt wie der MVP: Datenbank (B-T1 bis B-T5), dann Oberfläche mit Anleitung (B-T6 bis B-T13). | B10 |
+
+Ergänzt und bestätigt am 23.12.2026:
+
+| Nr. | Annahme | Abschnitt |
+|---|---|---|
+| A33 | Auch eine künftige oder abgesagte Ausleihe sperrt das Löschen eines Materials (R32). | B2.3 |
+
+Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA20 Gebühr gemischter Zeiträume (vor Iteration 1b); Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später).

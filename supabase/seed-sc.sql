@@ -49,3 +49,33 @@ select v.at, 'f5c00000-0000-4000-8000-000000000001', v.module, v.actor, v.kind::
     (now() - interval '20 minutes', 'AD', null, 'send', 'error', 'ad_emergency_login: Zeitüberschreitung')
   ) as v (at, module, actor, kind, result, message)
  where not exists (select 1 from public.sc_log l where l.connection_id = 'f5c00000-0000-4000-8000-000000000001');
+
+-- Bezahldienst (spec.md SC Abschnitt 12): abgeschaltet, ohne Key; Zahlungen in verschiedenen Zuständen, erfundene Vorgänge
+insert into public.sc_connections (id, kind, name, state, created_by)
+values ('f5c00000-0000-4000-8000-000000000002', 'payment_stripe', 'Stripe Test', 'disabled',
+        'b0000000-0000-4000-8000-000000000001')
+on conflict (id) do nothing;
+
+insert into public.sc_connection_modules (connection_id, module_code, granted_by)
+values ('f5c00000-0000-4000-8000-000000000002', 'MA', 'b0000000-0000-4000-8000-000000000001'),
+       ('f5c00000-0000-4000-8000-000000000002', 'SC', 'b0000000-0000-4000-8000-000000000001')
+on conflict do nothing;
+
+insert into public.sc_payments (id, module_code, reference, description, amount_cents, state, connection_id, refunded_cents,
+                                last_error, created_at, created_by, paid_at, state_changed_at)
+select v.id, v.module, 'seed:' || v.id, v.description, v.cents, v.state::public.sc_payment_state,
+       'f5c00000-0000-4000-8000-000000000002', v.refunded, v.error, v.created, 'b0000000-0000-4000-8000-000000000001', v.paid,
+       coalesce(v.paid, v.created)
+  from (values
+    ('f5c00000-0000-4000-8000-000000000201'::uuid, 'SC', 'Testzahlung Vereins OS', 100, 'paid', 0, null::text,
+     now() - interval '4 days', now() - interval '4 days' + interval '3 minutes'),
+    ('f5c00000-0000-4000-8000-000000000202'::uuid, 'MA', 'Leihgebühr Klettersteigset', 1200, 'paid', 0, null,
+     now() - interval '3 days', now() - interval '3 days' + interval '20 minutes'),
+    ('f5c00000-0000-4000-8000-000000000203'::uuid, 'MA', 'Leihgebühr LVS-Gerät', 1800, 'partially_refunded', 600, null,
+     now() - interval '2 days', now() - interval '2 days' + interval '5 minutes'),
+    ('f5c00000-0000-4000-8000-000000000204'::uuid, 'MA', 'Leihgebühr Steigeisen', 900, 'expired', 0, null,
+     now() - interval '1 day', null),
+    ('f5c00000-0000-4000-8000-000000000205'::uuid, 'MA', 'Leihgebühr Klettergurt', 500, 'requested', 0, null,
+     now() - interval '1 hour', null)
+  ) as v (id, module, description, cents, state, refunded, error, created, paid)
+on conflict (id) do nothing;

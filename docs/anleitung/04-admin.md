@@ -11,7 +11,7 @@ Für den Admin mit der Rechtevorlage „Admin“. Der Admin richtet Personen, Zu
 | Administration | verwalten: alles |
 | Ehrenamtsmanagement | verwalten: wie die Geschäftsstelle, dazu vertrauliche Angaben |
 | Gruppen, Anwesenheitserfassung | lesen (zum Beispiel für einen Notfall auf einer Ausfahrt) |
-| Schnittstellen | verwalten: E-Mail-Versand einrichten, Key, Vorlagen, Postausgang |
+| Schnittstellen | verwalten: E-Mail-Versand und Bezahldienst einrichten, Key, Vorlagen, Postausgang, Zahlungen |
 
 Die Seiten der Administration findest du oben in der Leiste: Personen, Rechtevorlagen, Eigenschaftsarten, Qualifikationsarten, Sätze, Abrechnungsarten, Auszahlung, Protokoll.
 
@@ -188,7 +188,9 @@ Das Protokoll zeigt, wer wann jemanden eingeladen, gesperrt oder Rechte vergeben
 
 ![So kommt eine E-Mail an: Ein Modul legt sie in den Postausgang, alle 5 Minuten verschickt das Vereins OS wartende E-Mails über Brevo; bei Fehlern bis zu 3 Versuche](diagramme/postausgang.png)
 
-Oben stehen vier Reiter: **Anbindungen**, **Vorlagen**, **Postausgang**, **Protokoll**. Ist etwas gestört, siehst du oben einen roten Hinweis – auch auf der Startseite.
+Außerdem nimmt es darüber Zahlungen an, mit dem Dienst **Stripe**.
+
+Oben stehen fünf Reiter: **Anbindungen**, **Vorlagen**, **Postausgang**, **Zahlungen**, **Protokoll**. Ist etwas gestört, siehst du oben einen roten Hinweis – auch auf der Startseite.
 
 ### Den E-Mail-Versand einrichten
 
@@ -215,6 +217,35 @@ Oben stehen vier Reiter: **Anbindungen**, **Vorlagen**, **Postausgang**, **Proto
 **Key wechseln:** „Key wechseln“, neuen Key einfügen, speichern, dann „Test-E-Mail senden“. Bis der Test klappt, ist die Anbindung „gestört“. 30 und 7 Tage vor dem Ablaufdatum bekommst du eine Erinnerung per E-Mail.
 
 **Abschalten:** zum Beispiel, wenn ein Key in falsche Hände geraten ist. Wartende E-Mails bleiben im Postausgang; nach 7 Tagen gelten sie als „zu alt“.
+
+### Den Bezahldienst Stripe einrichten
+
+Mit Stripe bezahlen Mitglieder online über einen **Zahlungslink**. Im Vereins OS stehen dabei keine Namen und keine Kartendaten. Beginne immer mit dem **Testmodus**: Dort fließt kein echtes Geld.
+
+1. **„Anbindung anlegen“**: Art „Bezahldienst (Stripe)“ wählen. Der Name „Stripe Test“ ist vorbelegt.
+2. Im Stripe-Konto den Testmodus einschalten und einen **eingeschränkten Key** erzeugen. Er darf nur **Checkout-Sitzungen schreiben** („Checkout Sessions: Write“) und beginnt mit `rk_test_`.
+3. **„Key hinterlegen“**: den Key einfügen und speichern.
+4. **„Meldungen einrichten“**: Das Fenster zeigt eine Adresse und fünf Ereignisse. Lege im Stripe-Konto einen **Webhook** mit dieser Adresse und diesen Ereignissen an. Kopiere danach den Signaturschlüssel (`whsec_…`) aus Stripe in das Fenster. So erfährt das Vereins OS, ob bezahlt wurde.
+5. **„Verbindung testen“**, dann **„aktivieren“**.
+6. **„Module freigeben“**: Häkchen bei Schnittstellen für Testzahlungen und bei jedem Modul, das Zahlungen anlegen darf.
+
+**Echtes Geld:** Lege dafür eine **zweite Anbindung** mit dem Live-Key (`rk_live_…`) und einem eigenen Webhook an. Es kann nur eine Stripe-Anbindung aktiv sein; schalte zuerst „Stripe Test“ ab.
+
+**Hinweis:** Die Materialausleihe legt noch keine Zahlungen an. Gebühren und Kaution kommen später dazu.
+
+### Zahlungen
+
+![Zahlungen mit Zweck, Betrag, Zustand und Aktionen](bilder/sc-zahlungen.png)
+
+Hier stehen alle Zahlungen der Module.
+
+- **„Testzahlung anlegen“** erzeugt eine Zahlung über 1,00 € (nur im Testmodus). Bezahle sie mit einer Testkarte aus der Hilfe von Stripe.
+- **„Zahlungslink“** zeigt den Link zum Kopieren. Er gilt höchstens 24 Stunden; danach erzeugt „Zahlungslink“ einen neuen.
+- **„Stand prüfen“** fragt direkt bei Stripe nach, zum Beispiel wenn eine Meldung fehlt.
+- **„stornieren“** macht den Link ungültig. Das geht nur, solange nicht bezahlt ist.
+- **Geld erstatten** kannst du nur im Stripe-Konto. Der Zustand wechselt hier von selbst auf „erstattet“ oder „teilweise erstattet“.
+
+Nach 5 Jahren löscht das Vereins OS Zahlungen automatisch.
 
 ### Vorlagen
 
@@ -243,4 +274,4 @@ Nach 90 Tagen löscht das Vereins OS E-Mails und Protokolleinträge automatisch.
 
 ![Protokoll der Schnittstellen mit Versand, Tests und Änderungen](bilder/sc-protokoll.png)
 
-Das Protokoll zeigt jeden Versand, jeden Test und jede Änderung an Anbindungen, Freigaben und Vorlagen. Den Key und den Inhalt der E-Mails zeigt es nie.
+Das Protokoll zeigt jeden Versand, jede Zahlung, jeden Test und jede Änderung an Anbindungen, Freigaben und Vorlagen. Den Key und den Inhalt der E-Mails zeigt es nie.
