@@ -1,8 +1,9 @@
 # Spec: Ehrenamtsmanagement (EA)
 
-Version: 0.2.3 · Status: Ready · Stand: 27.10.2026 · Product Owner: Toni Werner
-Stories: docs/specs/ea-ehrenamt/02-stories.md (US-EA-01 bis US-EA-19, v0.1)
-Grundlage: 00-steckbrief.md v0.7, 01-erhebung.md v0.5 (Regeln R1–R17, Daten C2–C4 – **verbindlich**), migration-aktivenliste.md v0.5, stammdaten-qualifikationsarten.md v0.2, specs/ad-administration/spec.md v0.9 (Kern bis v0.7.1), uebergabe-administration.md v1.1 (Ü1–Ü3), glossar.md v1.5, tech-stack.md v0.6
+Version: 0.2.4 · Status: Ready · Stand: 23.12.2026 · Product Owner: Toni Werner
+Stories: docs/specs/ea-ehrenamt/02-stories.md (US-EA-01 bis US-EA-19, v0.3)
+Grundlage: 00-steckbrief.md v0.7, 01-erhebung.md v0.6 (Regeln R1–R17, Daten C2–C4 – **verbindlich**), migration-aktivenliste.md v0.5, stammdaten-qualifikationsarten.md v0.2, specs/ad-administration/spec.md v0.9 (Kern bis v0.7.1), uebergabe-administration.md v1.1 (Ü1–Ü3), glossar.md v1.5, tech-stack.md v0.6
+Änderungen v0.2.4 (Entscheidungen Product Owner 23.12.2026): Übersicht /ea/aktive öffnet nur mit „aktiv“ (R1), über die ganze Bildschirmbreite, mit Anzahl der Personen und je einer Spalte „Führungszeugnis“ und „Erste Hilfe“; die Spalte „Ablauf“ heißt „Ablauf Lizenzen und Qualifikationen“ (Abschnitt 6). Führungszeugnis-Einsicht: eingetragenes „gültig bis“ vor Ausstellungsdatum + 3 Jahre, abgelaufene Einsicht bleibt bis zu einer neueren in `ea_v_expiry` (R10, Abschnitt 2.3).
 Änderungen v0.2.3 (Entscheidung Product Owner 27.10.2026): Filter „Qualifikation“ in /ea/aktive zeigt nur aktuell vergebene Qualifikationsarten (Abschnitt 6).
 Änderungen v0.2.2 (Entscheidung Product Owner 27.10.2026): Übersicht /ea/aktive zeigt in der Spalte „Ablauf“ unter dem Badge, welche Eigenschaften abgelaufen sind oder bald ablaufen; bei Trainer:innen ohne gültige Lizenz ersetzt das Kennzeichen mit der abgelaufenen Lizenz das Ablauf-Badge, damit derselbe Sachverhalt nicht doppelt steht (Abschnitt 6). Filter unverändert.
 Änderungen v0.2.1 (Entscheidungen Product Owner 23.10.2026, plan.md O1–O3): Schlüssel des Migrationsskripts nur verdeckt im Terminal eingeben, nie in einer Datei (Abschnitt 7, Constitution Prinzip III); Probelauf und Lauf führt der Admin aus; Knopf „Verlängern“ nur bei Qualifikationsarten mit Status „aktuell“ (Abschnitt 6); Fehlercodes `EA_CREATE_FORBIDDEN` und `EA_CREATE_REFERAT_REQUIRED` beim Anlegen (Abschnitt 5).
@@ -80,14 +81,14 @@ Alle Funktionen mit festem `search_path = public`, Grant `execute` nur an `authe
 
 **Trigger `ea_properties_iban`** (before insert or update on `ea_properties`; Name so gewählt, dass er vor `ea_properties_validate` läuft): nur wenn die Eigenschaftsart `system_key = 'bank_account'` hat und `field_values ? 'iban'`: setzt `field_values.iban = ea_iban_normalize(...)`; ist sie ungültig → Fehler `EA_IBAN_INVALID`.
 
-**View `ea_v_expiry`** (`security_invoker = true`, RLS der Administration gilt): eine Zeile je aktueller Eigenschaft von Aktiven mit Ablaufdatum:
+**View `ea_v_expiry`** (`security_invoker = true`, RLS der Administration gilt): eine Zeile je aktueller Eigenschaft von Aktiven mit Ablaufdatum; bei `police_clearance` zusätzlich die neueste Einsicht der Person, auch wenn ihr `valid_to` vorbei ist, solange keine neuere (mit `valid_from` ≤ heute) eingetragen ist (R10, v0.2.4):
 
 | Spalte | Herkunft |
 |---|---|
 | `person_id`, `property_id`, `property_type_id`, `system_key` | Eigenschaft |
 | `kind` | `license` / `qualification` / `police_clearance` |
 | `qualification_type_id`, `qualification_code`, `qualification_name`, `discipline` | aus `field_values->>'qualification_type'` (bei `police_clearance` null) |
-| `valid_until` | `(field_values->>'valid_until')::date`; bei `police_clearance`: `(field_values->>'issued_on')::date + interval '3 years'` (R10) |
+| `valid_until` | `(field_values->>'valid_until')::date`; bei `police_clearance`: `coalesce(valid_to, (field_values->>'issued_on')::date + interval '3 years')` (R10, v0.2.4) |
 | `expiry_status` | `ea_expiry_status(valid_until)` |
 
 Einbezogen: Arten mit `system_key in ('license','qualification','police_clearance')`. Zeilen ohne `valid_until` erscheinen mit `expiry_status = 'none'`.
@@ -152,7 +153,7 @@ Ablaufstatus (berechnet, `ea_expiry_status`): gültig → läuft in ≤ 3 Monate
 
 Regeln R1–R42 der Administration gelten unverändert. Zusätzlich (Nummern wie 01-erhebung.md D):
 
-- R1: Wenn die Übersicht ohne Statusfilter geöffnet wird, dann zeigt sie „aktiv“ und „ruhend“; „ausgeschieden“ bietet der Filter nur mit EA = verwalten an.
+- R1: Wenn die Übersicht ohne Statusfilter geöffnet wird, dann zeigt sie nur „aktiv“; „ruhend“ ist im Filter wählbar (v0.2.4); „ausgeschieden“ bietet der Filter nur mit EA = verwalten an.
 - R2: Namen werden als „Rufname Nachname“ angezeigt, sonst „Vorname Nachname“.
 - R3: Wenn eine Referent:in eine Person ohne Funktion oder Amt in einem eigenen Referat anlegen oder wieder aktivieren will, dann Fehlermeldung „Bitte eine Funktion oder ein Amt in deinem Referat angeben.“
 - R4: Neue Personen erhalten Status „aktiv“ ab dem Tag der Anlage.
@@ -161,7 +162,7 @@ Regeln R1–R42 der Administration gelten unverändert. Zusätzlich (Nummern wie
 - R7: Wenn eine Person auf „ruhend“ oder „ausgeschieden“ gesetzt wird und `ea_person_referate` Referate außerhalb von `ad_my_referate('EA','edit')` liefert (für Nutzer mit Reichweite „alle“: mehr als ein Referat), dann Bestätigung „Die Person ist auch in <Referate> tätig. Der Status gilt für alle Referate.“
 - R8: Wenn auf „ausgeschieden“ gesetzt wird, dann sind alle aktuellen Eigenschaften der Arten `function`, `position`, `committee`, die der Nutzer ändern darf, vorausgewählt zum Beenden am selben Datum (abwählbar); nicht änderbare erscheinen als „wird nicht beendet (anderes Referat)“; Eigenschaften mit Bezug auf eine Gruppe als „im Modul Gruppen beenden“; aktuelle `issued_item`- und `external_access`-Eigenschaften als Hinweis.
 - R9: Ablaufstatus nach `ea_expiry_status`; Grenze 3 Monate.
-- R10: Die Führungszeugnis-Einsicht läuft 3 Jahre nach dem Ausstellungsdatum ab.
+- R10: Die Führungszeugnis-Einsicht läuft 3 Jahre nach dem Ausstellungsdatum ab. Ist bei ihr „gültig bis“ eingetragen, läuft sie an diesem Datum ab. Wenn es vorbei ist, dann bleibt die neueste Einsicht der Person als „abgelaufen“ markiert, bis eine neuere eingetragen ist, auch nach „Beenden“ (v0.2.4).
 - R11: Die Stichtagsliste zeigt alle Zeilen aus `ea_v_expiry` mit `kind in ('license','qualification')` und `valid_until` im gewählten Jahr; Export nur mit EA = verwalten.
 - R12: Eigenschaften pflegt, wer sie lesen darf und EA ≥ bearbeiten hat (R42 AD); Zuordnungen von Referent:innen nur zu eigenen Referaten (R41 AD).
 - R13: Wenn die IBAN nach Normalisierung ungültig ist, dann „Die IBAN ist ungültig.“ (`EA_IBAN_INVALID`).
@@ -180,7 +181,7 @@ Allgemein wie Administration (deutsch, „du“, TT.MM.JJJJ, shadcn/ui, ab 375 p
 | Route | Zeigt | Aktionen | Leer / Fehler | Story |
 |---|---|---|---|---|
 | /ea | Weiterleitung auf /ea/aktive | – | ohne `ad_has_any_level('EA','read')` → /kein-zugriff | US-EA-01 |
-| /ea/aktive | Tabelle aus `ea_volunteer_list`: Name, Status mit „seit“, Referate, Funktionen und Ämter, Lizenzkürzel, Ablauf-Badge (schlechtester Status), darunter die abgelaufenen und in ≤ 3 Monaten ablaufenden Eigenschaften mit Datum (aus `ea_v_expiry`, RLS entscheidet); bei „Trainer:in ohne gültige Lizenz“ ersetzt das Kennzeichen „ohne gültige Lizenz“ mit der abgelaufenen Lizenz das Ablauf-Badge (v0.2.2); Suche (ab 1 Zeichen, 300 ms Verzögerung); Filterleiste (R1, US-EA-03; Referent:in: Referatsfilter nur eigene, vorbelegt, ohne Gremium, ohne „ausgeschieden“; Filter „Qualifikation“ bietet nur Arten an, die bei sichtbaren Aktiven aktuell vergeben sind, v0.2.3); Filter und Seite in der URL (A5); 50 je Seite | „Person anlegen“ (EA ≥ bearbeiten); Zeile öffnet Detail | „Keine Aktiven gefunden.“ | US-EA-02, 03 |
+| /ea/aktive | Seite über die ganze Bildschirmbreite (v0.2.4); über der Tabelle die Anzahl der passenden Personen über alle Seiten („1 Person“, „26 Personen“); Tabelle aus `ea_volunteer_list`: Name (ohne Umbruch), Status mit „seit“, Referate, Funktionen und Ämter, Lizenzkürzel, „Führungszeugnis“ (nur mit Leserecht, Referent:in ohne diese Spalte) und „Erste Hilfe“ (Qualifikationsart mit Kürzel `EH`) je mit Ablauf-Badge und „bis“-Datum, ohne Nachweis „–“ (v0.2.4); „Ablauf Lizenzen und Qualifikationen“: Ablauf-Badge (schlechtester Status der übrigen Lizenzen und Qualifikationen), darunter die abgelaufenen und in ≤ 3 Monaten ablaufenden mit Datum (aus `ea_v_expiry`, RLS entscheidet); bei „Trainer:in ohne gültige Lizenz“ ersetzt das Kennzeichen „ohne gültige Lizenz“ mit der abgelaufenen Lizenz das Ablauf-Badge (v0.2.2); Suche (ab 1 Zeichen, 300 ms Verzögerung); Filterleiste (R1, US-EA-03; Referent:in: Referatsfilter nur eigene, vorbelegt, ohne Gremium, ohne „ausgeschieden“; Filter „Qualifikation“ bietet nur Arten an, die bei sichtbaren Aktiven aktuell vergeben sind, v0.2.3); Filter und Seite in der URL (A5); 50 je Seite | „Person anlegen“ (EA ≥ bearbeiten); Zeile öffnet Detail | „Keine Aktiven gefunden.“ | US-EA-02, 03 |
 | /ea/aktive/neu | Vorname, Nachname, Rufname; erste Zuordnung: Art (Funktion oder Amt), Wert, Referat (Referent:in: nur eigene, Pflicht; Geschäftsstelle/Admin: optional), „seit“ (Standard heute) | Speichern → `ad_find_similar_persons` → bei Treffern Dublettendialog (Administration) mit Aktionen: „Vorhandene Person öffnen“ (sichtbar), „Wieder aktivieren“ (ausgeschieden), „Ins Ehrenamtsmanagement übernehmen“ (ohne Status) → `ea_activate_person` mit der eingegebenen Zuordnung; „Trotzdem anlegen“ → `ea_create_volunteer`; „Abbrechen“ | R3, R4 AD | US-EA-05, 10 |
 | /ea/aktive/:id | Kopf: Name, Rufname, Status-Badge mit „seit“, Historie aufklappbar; Kennzeichen „Trainer:in ohne gültige Lizenz“. Abschnitte je Kategorie (Reihenfolge laut Enum) mit allen lesbaren Eigenschaften, deren Art „sichtbar in“ EA enthält; je Eigenschaft Felder „Bezeichnung: Wert“, Bezug, „gültig von/bis“ mit Bezeichnungen der Art, Ablauf-Badge (Lizenz, Qualifikation, Führungszeugnis), Historie aufklappbar; beendete eingeklappt unter „beendet“ | „Status ändern“; „Eigenschaft hinzufügen“ (nur Arten mit `sichtbar in` EA, die der Nutzer schreiben darf; Referent:in ohne GST und vertraulich); je Eigenschaft „Ändern“, „Beenden“, bei Lizenz/Qualifikation „Verlängern“ (nur, wenn die Qualifikationsart den Status „aktuell“ hat; v0.2.1); Knöpfe nur, wenn schreibbar (eigene Referate bzw. verwalten); Gruppen-Bezug nur lesen mit Hinweis | nicht lesbar: „Diese Person wurde nicht gefunden oder du hast keine Rechte.“; R35–R38 AD, R13 | US-EA-04, 06, 07, 11 |
 | Dialog „Eigenschaft“ | Eigenschaftsformular der Administration; bei `license`/`qualification` Vorbelegung „gültig bis“ (R5) | Speichern | Fehler je Feld | US-EA-06, 07 |
