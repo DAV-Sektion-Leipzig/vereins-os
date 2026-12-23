@@ -70,7 +70,27 @@ update public.ea_properties p set valid_to = current_date + 10
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
 select results_eq($$ select valid_until, expiry_status from public.ea_v_expiry where kind = 'police_clearance' $$,
   $$ values ((current_date + 10)::date, 'expiring'::text) $$, 'Führungszeugnis: gesetztes „gültig bis“ gilt');
+
+-- … ist das Datum vorbei, bleibt die neueste Einsicht als abgelaufen stehen, bis eine neuere eingetragen ist
 select pg_temp.as_owner();
+update public.ea_properties p set valid_to = current_date - 1
+  from public.ea_property_types t
+ where t.id = p.property_type_id and t.system_key = 'police_clearance'
+   and p.person_id = 'a0000000-0000-4000-8000-000000000020';
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
+select results_eq($$ select valid_until, expiry_status from public.ea_v_expiry where kind = 'police_clearance' $$,
+  $$ values ((current_date - 1)::date, 'expired'::text) $$, 'Führungszeugnis nach „gültig bis“: bleibt als abgelaufen');
+select pg_temp.as_owner();
+insert into public.ea_properties (id, person_id, property_type_id, field_values, valid_from)
+values ('e0000000-0000-4000-8000-0000000000f1', 'a0000000-0000-4000-8000-000000000020',
+        (select id from public.ea_property_types where system_key = 'police_clearance'),
+        jsonb_build_object('issued_on', current_date - 5), current_date);
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
+select results_eq($$ select valid_until, expiry_status from public.ea_v_expiry where kind = 'police_clearance' $$,
+  $$ values ((current_date - 5 + interval '3 years')::date, 'valid'::text) $$,
+  'neuere Einsicht ersetzt die abgelaufene');
+select pg_temp.as_owner();
+delete from public.ea_properties where id = 'e0000000-0000-4000-8000-0000000000f1';
 update public.ea_properties p set valid_to = null
   from public.ea_property_types t
  where t.id = p.property_type_id and t.system_key = 'police_clearance'

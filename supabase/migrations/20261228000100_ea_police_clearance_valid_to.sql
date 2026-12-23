@@ -1,6 +1,8 @@
 -- EA Ablauf: Führungszeugnis-Einsicht mit von Hand gesetztem „gültig bis“ (Product Owner 23.12.2026).
 -- Bisher galt immer Ausstellungsdatum + 3 Jahre (R10). Ist bei der Eigenschaft „gültig bis“ (valid_to) gesetzt,
 -- gilt jetzt dieses Datum; sonst weiter Ausstellungsdatum + 3 Jahre. Spalten und Rechte der View bleiben gleich.
+-- Ist dieses Datum vorbei, bleibt die jeweils neueste Führungszeugnis-Einsicht der Person als „abgelaufen“ in der
+-- View, bis eine neuere eingetragen ist (Product Owner 23.12.2026). Lizenzen und Qualifikationen unverändert.
 
 create or replace view public.ea_v_expiry
 with (security_invoker = true)
@@ -32,9 +34,19 @@ select p.person_id,
     on t.system_key <> 'police_clearance'
    and q.id = nullif(p.field_values ->> 'qualification_type', '')::uuid
  where p.valid_from <= current_date
-   and (p.valid_to is null or p.valid_to >= current_date);
+   and (p.valid_to is null
+        or p.valid_to >= current_date
+        or (t.system_key = 'police_clearance'
+            and not exists (
+              select 1
+                from public.ea_properties n
+               where n.person_id = p.person_id
+                 and n.property_type_id = p.property_type_id
+                 and n.id <> p.id
+                 and n.valid_from <= current_date
+                 and (n.valid_from, n.created_at) > (p.valid_from, p.created_at))));
 
 comment on view public.ea_v_expiry is
-  'Ablauf von Lizenzen, Qualifikationen und Führungszeugnis-Einsicht (R9, R10; Führungszeugnis: „gültig bis“ der Eigenschaft vor Ausstellungsdatum + 3 Jahre); security invoker, Zeilen nach RLS.';
+  'Ablauf von Lizenzen, Qualifikationen und Führungszeugnis-Einsicht (R9, R10; Führungszeugnis: „gültig bis“ der Eigenschaft vor Ausstellungsdatum + 3 Jahre, neueste bleibt nach Ablauf); security invoker, Zeilen nach RLS.';
 
 grant select on public.ea_v_expiry to authenticated;

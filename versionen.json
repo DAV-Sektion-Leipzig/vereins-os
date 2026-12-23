@@ -18,7 +18,7 @@
       "name": "Ehrenamtsmanagement",
       "version": "1.1.0",
       "aenderungen": [
-        { "version": "1.1.0", "datum": "2026-12-23", "text": "Aktive: Liste über die ganze Breite, am Anfang nur Status „aktiv“, Anzahl der Personen über der Tabelle, eigene Spalten „Führungszeugnis“ und „Erste Hilfe“. Beim Führungszeugnis gilt ein von Hand eingetragenes „gültig bis“ statt Ausstellungsdatum + 3 Jahre." },
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Aktive: Liste über die ganze Breite, am Anfang nur Status „aktiv“, Anzahl der Personen über der Tabelle, eigene Spalten „Führungszeugnis“ und „Erste Hilfe“. Beim Führungszeugnis gilt ein von Hand eingetragenes „gültig bis“ statt Ausstellungsdatum + 3 Jahre; danach bleibt es rot als „abgelaufen“, bis ein neues eingetragen ist." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }
       ]
     },
