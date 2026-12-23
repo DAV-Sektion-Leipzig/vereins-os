@@ -1,7 +1,8 @@
 # Anleitung Vereins OS
 
-Stand: 22.12.2026 · Version 5.2
-Änderungen v5.2: Schnittstellen: Bezahldienst Stripe einrichten, neuer Reiter „Zahlungen“, Testzahlung (Admin); Hinweis für die Geschäftsstelle.
+Stand: 23.12.2026 · Version 5.3
+Änderungen v5.3: Schnittstellen: Bezahldienst Stripe einrichten, neuer Reiter „Zahlungen“, Testzahlung (Admin); Hinweis für die Geschäftsstelle.
+Änderungen v5.2: Erste Schritte: Abschnitt „Testsystem oder Produktiv?“ mit Band, Kennzeichen und Versionen der Module (Seite „Über Vereins OS“), neue Wörter, Bild der Seite „Über Vereins OS“.
 Änderungen v5.1: Bilder der Materialausleihe (Übersicht, Handy, Kategorien, Material anlegen, ansehen, bearbeiten, Zusatzfelder, Prüfung eintragen).
 Änderungen v5.0: neues Modul Materialausleihe mit neuem Teil „Anleitung für die Materialausleihe“ (Übersicht, Kategorien, Material anlegen und ändern, Foto, Zusatzfelder, Zustand, Prüfung, aussondern, Hinweis auf der Startseite); Abschnitt für die Geschäftsstelle (zurückholen, löschen), Vorlage „Materialausleihe“ beim Admin, Ablaufbild, neue Wörter.
 Änderungen v4.0: neues Modul Schnittstellen (E-Mail über Brevo): Abschnitte für den Admin (einrichten, Key wechseln, Vorlagen, Postausgang, Protokoll) und die Geschäftsstelle (lesen, Hinweis auf der Startseite), Ablaufbild Postausgang, neue Wörter; Bilder folgen über den Workflow „Anleitung: Bilder erzeugen“, sobald TEST die Migrationen hat.

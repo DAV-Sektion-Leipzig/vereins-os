@@ -114,6 +114,10 @@
   body {
     @apply bg-background text-foreground;
     }
+  /* Umgebungsband (Testsystem) über der Seite: Seiten füllen mit flex-1 den Rest, statt min-h-svh */
+  #root {
+    @apply flex min-h-svh flex-col;
+    }
   html {
     @apply font-sans;
     color-scheme: light;

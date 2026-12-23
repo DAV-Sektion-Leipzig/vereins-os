@@ -127,6 +127,7 @@ import { StammdatenPage } from '@/features/ea/stammdaten/StammdatenPage'
 import { KeinZugriffPage } from '@/features/start/KeinZugriffPage'
 import { loadMyModules } from '@/features/start/modules'
 import { StartPage } from '@/features/start/StartPage'
+import { UeberPage } from '@/features/start/UeberPage'
 import { loadMe, requireSession } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
 
@@ -158,6 +159,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, loader: loadMyModules, element: <StartPage /> },
       { path: 'kein-zugriff', element: <KeinZugriffPage /> },
+      { path: 'ueber', element: <UeberPage /> },
       {
         // Dashboard mit DS ≥ lesen in irgendeiner Reichweite; Budgetpflege nur mit „darf Budget pflegen“
         // (spec.md DS v0.2 Abschnitte 3 und 6).
@@ -165,7 +167,7 @@ export const router = createBrowserRouter([
         path: 'dashboard',
         loader: loadDsAccess,
         element: <DsLayout />,
-        handle: { moduleName: 'Dashboard' } satisfies RouteHandle,
+        handle: { moduleName: 'Dashboard', moduleCode: 'DS' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadDashboard, element: <DashboardPage /> },
           { path: 'verein', loader: loadVerein, element: <VereinPage /> },
@@ -180,7 +182,7 @@ export const router = createBrowserRouter([
         path: 'ad',
         loader: loadAdAccess,
         element: <AdLayout />,
-        handle: { moduleName: 'Administration' } satisfies RouteHandle,
+        handle: { moduleName: 'Administration', moduleCode: 'AD' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadPersonOverview, element: <PersonenUebersicht /> },
           { path: 'personen/neu', loader: requireAdEdit, element: <PersonNeu /> },
@@ -207,7 +209,7 @@ export const router = createBrowserRouter([
         path: 'schnittstellen',
         loader: loadScAccess,
         element: <ScLayout />,
-        handle: { moduleName: 'Schnittstellen' } satisfies RouteHandle,
+        handle: { moduleName: 'Schnittstellen', moduleCode: 'SC' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadConnections, element: <AnbindungenPage /> },
           { path: 'vorlagen', loader: loadOccasions, element: <VorlagenPage /> },
@@ -223,7 +225,7 @@ export const router = createBrowserRouter([
         path: 'ea',
         loader: loadEaAccess,
         element: <EaLayout />,
-        handle: { moduleName: 'Ehrenamtsmanagement' } satisfies RouteHandle,
+        handle: { moduleName: 'Ehrenamtsmanagement', moduleCode: 'EA' } satisfies RouteHandle,
         children: [
           { index: true, loader: () => redirect('/ea/aktive') },
           { path: 'aktive', loader: loadVolunteers, element: <AktivePage /> },
@@ -250,7 +252,7 @@ export const router = createBrowserRouter([
         path: 'gr',
         loader: loadGrAccess,
         element: <GrLayout />,
-        handle: { moduleName: 'Gruppen' } satisfies RouteHandle,
+        handle: { moduleName: 'Gruppen', moduleCode: 'GR' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadGroupOverview, element: <GruppenPage /> },
           { path: 'aufnahmen', loader: loadPendingAdmissions, element: <AufnahmenPage /> },
@@ -272,7 +274,7 @@ export const router = createBrowserRouter([
         path: 'ez',
         loader: loadEzAccess,
         element: <EzLayout />,
-        handle: { moduleName: 'Anwesenheitserfassung' } satisfies RouteHandle,
+        handle: { moduleName: 'Anwesenheitserfassung', moduleCode: 'EZ' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadEventList, element: <EinsaetzePage /> },
           { path: 'neu', loader: loadNewEvent, element: <EinsatzNeuPage /> },
@@ -288,7 +290,7 @@ export const router = createBrowserRouter([
         path: 'tk',
         loader: loadTkAccess,
         element: <TkLayout />,
-        handle: { moduleName: 'Planungshilfe Touren und Kurse' } satisfies RouteHandle,
+        handle: { moduleName: 'Planungshilfe Touren und Kurse', moduleCode: 'TK' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadPlanList, element: <PlanungenPage /> },
           { path: 'neu', loader: requireTkEdit, element: <PlanungNeuPage /> },
@@ -303,7 +305,7 @@ export const router = createBrowserRouter([
         path: 'materialausleihe',
         loader: loadMaAccess,
         element: <MaLayout />,
-        handle: { moduleName: 'Materialausleihe' } satisfies RouteHandle,
+        handle: { moduleName: 'Materialausleihe', moduleCode: 'MA' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadMaOverview, element: <MaUebersichtPage /> },
           { path: 'neu', loader: loadNewMaterial, element: <MaterialForm /> },
@@ -319,7 +321,7 @@ export const router = createBrowserRouter([
         path: 'fi',
         loader: loadFiAccess,
         element: <FiLayout />,
-        handle: { moduleName: 'Finanzen' } satisfies RouteHandle,
+        handle: { moduleName: 'Finanzen', moduleCode: 'FI' } satisfies RouteHandle,
         children: [
           { index: true, loader: loadSettlementList, element: <AbrechnungenPage /> },
           { path: 'abrechnung/:id', loader: loadSettlement, element: <AbrechnungDetailPage /> },

@@ -111,8 +111,8 @@ Erst nach dem Ausrollen der Migrationen `20261026000100`–`0400` nach TEST (Fre
 
 ## D. Ersteinrichtung PROD (nur Dokumentation)
 
-Ausführung nur durch den Product Owner, nie durch den Agenten. Der Weg nach PROD ist [OFFEN] (O1).
-1. Migrationen und Edge Functions nach PROD bringen (Weg nach O1). Auth-Einstellungen und SMTP im Dashboard von PROD nach der Checkliste in `supabase/setup/README.md` setzen.
+Ausführung nur durch den Product Owner, nie durch den Agenten. Der Weg nach PROD ist entschieden (O1, Product Owner 22.12.2026): Workflow „Produktiv ausrollen“ beim Merge `main → produktiv`, einmalige Einrichtung in `supabase/setup/README.md` Abschnitt 4.
+1. Migrationen und Edge Functions nach PROD bringen: Pull Request `main → produktiv` mergen und den Lauf „Produktiv ausrollen“ bestätigen. Auth-Einstellungen und SMTP im Dashboard von PROD nach der Checkliste in `supabase/setup/README.md` setzen.
 2. `supabase/setup/prod-bootstrap.sql` mit den Parametern Vorname, Nachname und Login-Adresse des Admins ausführen (T24). Das Skript bricht ab, wenn `ad_test_login_domains` Einträge hat.
 3. Toni Werner über das Supabase-Dashboard einladen. Der Status wechselt auf „eingeladen“.
 4. Zustellungstest (US-AD-01 AK5): Die Einladung muss im Posteingang liegen, nicht im Junk-Ordner oder in der Quarantäne. Passwort setzen; der Status wechselt auf „aktiv“. Danach „Passwort vergessen“ auslösen; auch diese Mail muss im Posteingang liegen.

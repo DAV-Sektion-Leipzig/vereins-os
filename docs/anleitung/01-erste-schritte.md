@@ -69,6 +69,29 @@ Oben im Modul siehst du eine Leiste mit den Seiten des Moduls. Oben links kommst
 
 Rechte vergibt immer der Admin. Ein Amt bringt nicht automatisch Rechte mit. Du brauchst mehr Rechte? Sprich den Admin an.
 
+## Testsystem oder Produktiv?
+
+Das Vereins OS gibt es zweimal:
+
+- Im **Testsystem** stehen nur **erfundene Testdaten**. Hier probieren wir neue Funktionen aus, bevor alle sie bekommen. Du erkennst es am **gelben Band ganz oben** („Testsystem: nur erfundene Testdaten“) und an **„[TEST]“** im Browser-Tab.
+- In **Produktiv** arbeitest du mit **echten Daten**. Oben im Header steht neben „Vereins OS“ das grüne Kennzeichen **„Produktiv“**. Ein gelbes Band gibt es hier nicht.
+
+Trag echte Daten nie im Testsystem ein. Siehst du oben ein **rotes Band**, stimmt etwas mit der Einrichtung nicht: Arbeite nicht weiter und sag dem Admin Bescheid.
+
+### Welche Version habe ich?
+
+![Seite „Über Vereins OS“: Umgebung, Version des Vereins OS und die Version jedes Moduls](bilder/ueber-vereins-os.png)
+
+Jedes Modul hat eine **Version**, zum Beispiel **1.0.0**. Sie steht im Header neben dem Namen des Moduls. Jede Änderung am Modul erhöht die Version:
+
+- Die **letzte Zahl** steigt, wenn ein Fehler behoben ist (1.0.0 → 1.0.1).
+- Die **mittlere Zahl** steigt, wenn etwas Neues dazukommt (1.0.1 → 1.1.0).
+- Die **erste Zahl** steigt mit einer neuen Ausbaustufe (1.1.0 → 2.0.0).
+
+Das ganze Vereins OS hat eine Version nach dem **Datum der Übergabe**, zum Beispiel **2026.12.1** (Jahr, Monat, erste Übergabe im Monat). Im Testsystem ist ein Modul oft schon eine Version weiter als in Produktiv: Die neue Version kommt mit der nächsten Übergabe nach Produktiv.
+
+Ganz unten auf jeder Seite führt **„Versionen“** zur Seite **„Über Vereins OS“**. Dort siehst du alle Module mit Version und letzter Änderung.
+
 ## Abmelden
 
 Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem fremden Computer arbeitest.
@@ -87,6 +110,9 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | Wort | Bedeutung |
 |---|---|
 | **Person** | Ein Mensch im Vereins OS, zum Beispiel ein:e Aktive:r, ein Kind in einer Gruppe oder ein Elternteil. Jeder Mensch gibt es nur einmal. |
+| **Testsystem** | Das Vereins OS mit erfundenen Testdaten zum Ausprobieren. Gelbes Band oben. |
+| **Produktiv** | Das Vereins OS mit echten Daten. Kennzeichen „Produktiv“ im Header. |
+| **Version** | Nummer, an der du siehst, welcher Stand eines Moduls läuft, zum Beispiel 1.1.0. |
 | **Zugang** | Damit kann sich eine Person anmelden. Die meisten Personen haben keinen Zugang. |
 | **Login-Adresse** | Die E-Mail-Adresse, mit der du dich anmeldest (@dav-leipzig.de). |
 | **Rechtevorlage** | Ein fertiges Bündel von Rechten, zum Beispiel „Referent:in“ oder „Geschäftsstelle“. |

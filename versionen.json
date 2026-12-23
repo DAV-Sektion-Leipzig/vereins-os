@@ -1,0 +1,53 @@
+{
+  "$kommentar": "Modulversionen (Haupt.Unter.Korrektur). Hauptversion = Ausbaustufe (MVP = 1, Iteration 1 = 2 …), Unterversion = neue Story oder Funktion, Korrektur = Fehlerbehebung. Ändert ein Pull Request ein Modul, wird hier seine Version erhöht und eine Zeile in „aenderungen“ ergänzt (Prüfung: scripts/versionen/pruefen.ts).",
+  "module": {
+    "AD": {
+      "name": "Administration",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachträgen v0.8 bis v0.10, Anmeldung und Startseite." }]
+    },
+    "SC": {
+      "name": "Schnittstellen",
+      "version": "1.1.0",
+      "aenderungen": [
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Bezahldienst Stripe: Anbindung einrichten, Reiter „Zahlungen“, Testzahlung, Zahlungen für Fachmodule." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Anbindungen, API-Keys, E-Mail über Brevo)." }
+      ]
+    },
+    "EA": {
+      "name": "Ehrenamtsmanagement",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }]
+    },
+    "GR": {
+      "name": "Gruppen",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }]
+    },
+    "EZ": {
+      "name": "Anwesenheitserfassung",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachtrag v0.6 (Finanzen)." }]
+    },
+    "TK": {
+      "name": "Planungshilfe Touren und Kurse",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }]
+    },
+    "FI": {
+      "name": "Finanzen",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Bereich Budget." }]
+    },
+    "DS": {
+      "name": "Dashboard",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Budget-Sicht)." }]
+    },
+    "MA": {
+      "name": "Materialausleihe",
+      "version": "1.0.0",
+      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Bestand)." }]
+    }
+  }
+}
