@@ -32,6 +32,7 @@ export function findDuplicate(entered: string[], existing: string[] = []): { num
 }
 
 /** Nummern natürlich sortieren: KG-2 vor KG-10, Groß-/Kleinschreibung egal. */
-export function compareNumbers(a: string, b: string): number {
-  return a.localeCompare(b, 'de', { numeric: true, sensitivity: 'base' })
+export function compareNumbers(a: string | number, b: string | number): number {
+  // String(): auch Zahlen aus einer Datenbank ohne Migration 20261229000100 sortieren, statt abzustürzen
+  return String(a).localeCompare(String(b), 'de', { numeric: true, sensitivity: 'base' })
 }

@@ -22,3 +22,7 @@ test('findDuplicate: in der Eingabe und bei vorhandenen Stücken, Groß-/Kleinsc
 test('compareNumbers: natürlich sortiert', () => {
   assert.deepEqual(['KG-10', 'KG-2', 'kg-1', '3', '10', '2'].sort(compareNumbers), ['2', '3', '10', 'kg-1', 'KG-2', 'KG-10'])
 })
+
+test('compareNumbers: Zahlen (alte Spalte) stürzen nicht ab', () => {
+  assert.deepEqual([10, 2, 1].sort(compareNumbers), [1, 2, 10])
+})
