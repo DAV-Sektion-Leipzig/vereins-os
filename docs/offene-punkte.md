@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 23.12.2026 · Version 5.42
+Stand: 23.12.2026 · Version 5.43
+Änderungen v5.43: Materialausleihe – Material mit Ausleihen lässt sich nur aussondern, nicht löschen (Product Owner 23.12.2026; Spec v0.5, R32); Annahme A33 bestätigt.
 Änderungen v5.42: Materialausleihe – Annahmen A25 bis A32 bestätigt, Spec Teil B (Iteration 1a) Ready (Product Owner 22.12.2026).
 Änderungen v5.41: Materialausleihe – Annahmen A15 bis A24 bestätigt; Spec Teil B (Iteration 1a) v0.3 Entwurf mit Annahmen A25 bis A32 zur Bestätigung (Product Owner 22.12.2026).
 Änderungen v5.40: Materialausleihe – Q-MA34, Q-MA36, Q-MA37 entschieden (Pakete, spätere Iteration); Stories Iteration 1a v0.3 mit Annahmen A15 bis A24 zur Bestätigung (Product Owner 22.12.2026).

@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 22.12.2026 · Version 0.4 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
+Stand: 23.12.2026 · Version 0.5 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
 Quellen: 00-steckbrief.md (v1.4), 01-erhebung.md (v0.9, Regeln R1–R7, R19–R26), rollen.md (v1.4), glossar.md (v1.17, Abschnitt „Materialausleihe“), tech-stack.md.
 Umfang: Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.5: Regel R32 und US-MA-11 AK4: Material mit Ausleihen nur aussondern, nicht löschen (Product Owner 23.12.2026).
 Änderungen v0.4: Annahmen A15 bis A24 bestätigt (Product Owner 22.12.2026); A18 ergänzt: Der Vorschlag „nächster Mittwoch“ lässt sich von Hand auf ein anderes Datum legen.
 Änderungen v0.3: Stories Iteration 1a (US-MA-14 bis US-MA-23, Regeln R27–R31, Annahmen A15–A24) nach der Anforderungsaufnahme vom 22.12.2026 (Steckbrief v1.4, Erhebung v0.9).
 Änderungen v0.2: Annahmen A1 bis A7 bestätigt (Product Owner 22.12.2026); Spec v0.1.
@@ -38,7 +39,7 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 | US-MA-08 | Anschaffung und Prüfung erfassen | Must | Materialausleihe, Geschäftsstelle | R6, R13 |
 | US-MA-09 | Fällige Prüfungen finden | Must | alle mit MA lesen | R13 |
 | US-MA-10 | Stück aussondern | Must | Materialausleihe, Geschäftsstelle | R10, R12 |
-| US-MA-11 | Material löschen | Should | Geschäftsstelle | R18 |
+| US-MA-11 | Material löschen | Should | Geschäftsstelle | R18, R32 |
 | US-MA-12 | Rechte und Startwerte | Must | Admin (Migration) | R16 |
 | US-MA-13 | Testdaten | Must | – (Seed) | – |
 
@@ -197,14 +198,13 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 **Als** Nutzer mit Rechtevorlage Geschäftsstelle (MA verwalten)
 **möchte ich** ein falsch angelegtes Material samt Stücken endgültig löschen,
 **damit** Fehler bei der Erfassung keine Leichen im Bestand hinterlassen.
-**Priorität:** Should · **Regeln:** R18 · **Abhängig von:** US-MA-03
+**Priorität:** Should · **Regeln:** R18, R32 (ab Iteration 1a) · **Abhängig von:** US-MA-03
 
 **Akzeptanzkriterien**
 - AK1: Gegeben Gerd, wenn er bei „Kindergurt (doppelt)“ „löschen“ wählt und „Material und alle Stücke endgültig löschen?“ bestätigt, dann sind Material, Stücke, Verlauf, Zusatzfelder und Foto gelöscht.
 - AK2: Gegeben Mia (bearbeiten), dann sieht sie keine Schaltfläche „löschen“; die Datenbank lehnt ab (Rechte-Fall).
 - AK3: Gegeben Gerd bricht die Bestätigung ab, dann bleibt alles erhalten (Fehlerfall).
-
-**Nicht Teil dieser Story:** Löschen, sobald es Ausleihen gibt (Regel ab Iteration 1).
+- AK4 (ab Iteration 1a): Gegeben ein Stück von „Helm Test“ war schon ausgeliehen, wenn Gerd das Material löschen will, dann erscheint „Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.“ und alles bleibt erhalten (Fehlerfall).
 
 ### US-MA-12: Rechte und Startwerte
 **Als** Admin
@@ -247,6 +247,7 @@ Quellen: 00-steckbrief.md v1.4 (Iteration 1), 01-erhebung.md v0.9 (R19–R26). W
 - **R29 – Namen:** Name und E-Mail-Adresse der Ausleihenden sehen nur Nutzer mit MA bearbeiten oder verwalten; mit MA lesen zeigt der Belegungsplan „belegt“ ohne Namen (Q-MA33). Die Datenbank liefert die Namen nicht aus (nicht nur die Oberfläche).
 - **R30 – Aktive wählen:** Zur Auswahl stehen Personen mit Ehrenamtsstatus „aktiv“ (R1), mit Name und Funktion; die Auswahl geht über eine Datenbankfunktion, die nur Name und Funktion liefert, auch ohne Recht auf das Ehrenamtsmanagement [ANNAHME].
 - **R31 – Zählung:** Eine Ausleihe zählt in der Häufigkeit (R25), sobald ihr Ausgabedatum erreicht und sie nicht abgesagt ist [ANNAHME, ab Iteration 1b: sobald ausgegeben]. Ausgeliehene Tage = Rückgabedatum − Ausgabedatum + 1.
+- **R32 – Löschen mit Ausleihen:** Ein Material, das schon Ausleihen hat, lässt sich nicht löschen, auch nicht durch die Geschäftsstelle. Seine Stücke werden ausgesondert (Product Owner 23.12.2026; ergänzt R18).
 
 ### Übersicht Iteration 1a
 

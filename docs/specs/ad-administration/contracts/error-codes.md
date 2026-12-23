@@ -309,6 +309,17 @@ spec.md MA v0.2 Abschnitt 2.3; Datenbank umgesetzt (`20261223000100`–`…0500`
 | `MA_FIELD_TYPE_LOCKED` | Die Art kannst du nicht mehr ändern, weil schon Werte eingetragen sind. | R14, A7 | umgesetzt |
 | `MA_VALUE_INVALID` | Bitte gib ein Datum ein. / Bitte gib eine Zahl ein. / Bitte gib einen gültigen Betrag ein. (je nach Feld) | R7, R8 | umgesetzt |
 | `MA_NOT_FOUND` | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt (nur bei Umgehung der Oberfläche oder gleichzeitiger Löschung) |
+| `MA_BORROWER_REQUIRED` | Bitte gib an, für wen die Ausleihe ist. | R23 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_EMAIL_INVALID` | Bitte gib eine gültige E-Mail-Adresse ein. | R23 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_PERSON_NOT_ACTIVE` | Diese Person ist nicht als aktiv geführt. | R30 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_PIECES_REQUIRED` | Bitte wähle mindestens ein Stück. | R20 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_DATE_ORDER` | Die Rückgabe kann nicht vor der Ausgabe liegen. | R19 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_DATE_PAST` | Die Ausgabe kann nicht in der Vergangenheit liegen. | A18 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_PIECE_UNAVAILABLE` | Stück Nr. {n} ist defekt oder ausgesondert. (`details`: `material`, `number`) | R20 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_PIECE_TAKEN` | Stück Nr. {n} ist vom {von} bis {bis} schon ausgeliehen. (`details`: `material`, `number`, `starts_on`, `ends_on`) | R21, R27 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_LOAN_LOCKED` | Diese Ausleihe kannst du nicht mehr ändern. | R28 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_RANGE_TOO_LONG` | Bitte wähle höchstens drei Monate. | A31 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
+| `MA_HAS_LOANS` | Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen. | R32, A33 | Datenbank umgesetzt (Iteration 1a), Oberfläche folgt |
 
 Hinweis: `MA_SIZE_REQUIRED` (Text aus plan.md MA / tasks.md T010) und `MA_NOT_FOUND` (allgemeine Meldung) stehen nicht in spec.md MA 2.3; die Oberfläche bietet beide Fälle nicht an.
 
