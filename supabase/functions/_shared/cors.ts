@@ -1,6 +1,10 @@
-// CORS: erlaubt sind die Redirect-Adressen aus supabase/config.toml (PROD, Vorschau je Branch, lokal).
+// CORS: erlaubt sind die Redirect-Adressen aus supabase/config.toml
+// (Produktiv, Test/Abnahme, Vorschau je Branch, lokal).
 
-const EXACT = new Set(['https://vereins-os.sektion-leipzig.workers.dev', 'http://localhost:5173'])
+export const PRODUKTIV_URL = 'https://vereins-os-leipzig.de'
+export const TEST_URL = 'https://vereins-os.sektion-leipzig.workers.dev'
+
+const EXACT = new Set([PRODUKTIV_URL, TEST_URL, 'http://localhost:5173'])
 const PREVIEW = /^https:\/\/[a-z0-9-]+-vereins-os\.sektion-leipzig\.workers\.dev$/
 
 export function isAllowedOrigin(origin: string | null): origin is string {
