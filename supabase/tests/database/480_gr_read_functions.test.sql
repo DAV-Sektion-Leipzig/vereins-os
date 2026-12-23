@@ -57,12 +57,12 @@ select is((select count(*)::int from public.gr_v_memberships), 5, 'Admin sieht a
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
 select results_eq(
   $$ select name, referat_name, training_times_today, active_count, clarify_count, no_emergency_count, pending_count
-       from public.gr_group_overview() $$,
+       from public.gr_group_overview() where id::text like 'c0000000-%' $$,
   $$ values ('Jugendgruppe Test 1'::text, 'Kinder und Jugend'::text, 'Di 16:30–18:00 · Do 17:00–18:30'::text, 1, 0, 0, 0),
             ('Jugendgruppe Test 2', 'Kinder und Jugend', 'Mi 18:00–19:30', 2, 1, 2, 1),
             ('Klettergruppe Test', 'Klettern', null, 1, 0, 0, 0) $$,
   'Übersicht mit Trainingszeiten und Zählern');
-select is((select count(*)::int from public.gr_group_overview(true)), 4, 'mit aufgelösten Gruppen');
+select is((select count(*)::int from public.gr_group_overview(true) where id::text like 'c0000000-%'), 4, 'mit aufgelösten Gruppen');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 select is_empty($$ select 1 from public.gr_group_overview(true) $$, 'Vorstand: leer');
 
@@ -130,9 +130,9 @@ select throws_ok($$ select public.gr_group_roster('c0000000-0000-4000-8000-00000
 
 -- gr_groups_for_attendance
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
-select results_eq($$ select group_name from public.gr_groups_for_attendance(public.gr_today()) $$,
+select results_eq($$ select group_name from public.gr_groups_for_attendance(public.gr_today()) where group_id::text like 'c0000000-%' $$,
   $$ values ('Jugendgruppe Test 1'::text), ('Jugendgruppe Test 2'), ('Klettergruppe Test') $$, 'alle nicht aufgelösten Gruppen');
-select is((select count(*)::int from public.gr_groups_for_attendance(date '2025-06-30')), 4, 'am Stichtag noch die Altgruppe');
+select is((select count(*)::int from public.gr_groups_for_attendance(date '2025-06-30') where group_id::text like 'c0000000-%'), 4, 'am Stichtag noch die Altgruppe');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 select is_empty($$ select 1 from public.gr_groups_for_attendance(public.gr_today()) $$, 'Vorstand: leer');
 
@@ -160,10 +160,10 @@ select lives_ok($$ select public.gr_group_roster('c0000000-0000-4000-8000-000000
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
 select lives_ok($$ select public.gr_group_roster('c0000000-0000-4000-8000-000000000001', public.gr_today()) $$,
   'Kim (EZ Referat Kinder und Jugend): Test 1');
-select is((select count(*)::int from public.gr_groups_for_attendance(public.gr_today())), 2,
+select is((select count(*)::int from public.gr_groups_for_attendance(public.gr_today()) where group_id::text like 'c0000000-%'), 2,
   'Kim: Gruppen ihres Referats');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
-select is((select count(*)::int from public.gr_groups_for_attendance(public.gr_today())), 1, 'Rita: Klettergruppe');
+select is((select count(*)::int from public.gr_groups_for_attendance(public.gr_today()) where group_id::text like 'c0000000-%'), 1, 'Rita: Klettergruppe');
 -- ohne EZ-Rechte bleibt der Zugriff heute gesperrt
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
 select throws_ok($$ select public.gr_group_roster('c0000000-0000-4000-8000-000000000003', public.gr_today()) $$,

@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 23.12.2026 · Version 5.43
+Stand: 23.12.2026 · Version 5.44
+Änderungen v5.44: Backup PROD – tägliche Sicherung durch Supabase im Pro-Plan statt „nicht im Scope“ (Product Owner 23.12.2026); Kosten: kostensparsam statt kostenfrei, gilt auch für Stripe; Q-SC12 teilweise entschieden (Product Owner 23.12.2026).
 Änderungen v5.43: Materialausleihe – Material mit Ausleihen lässt sich nur aussondern, nicht löschen (Product Owner 23.12.2026; Spec v0.5, R32); Annahme A33 bestätigt.
 Änderungen v5.42: Materialausleihe – Annahmen A25 bis A32 bestätigt, Spec Teil B (Iteration 1a) Ready (Product Owner 22.12.2026).
 Änderungen v5.41: Materialausleihe – Annahmen A15 bis A24 bestätigt; Spec Teil B (Iteration 1a) v0.3 Entwurf mit Annahmen A25 bis A32 zur Bestätigung (Product Owner 22.12.2026).
@@ -289,7 +290,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - [OFFEN] Q-SC5 Instagram (Business-Konto) und Umfrage-Dienst (AV-Vertrag, EU-Server) (Öffentlichkeitsarbeit).
   - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP. Ausnahme (Product Owner 23.12.2026): signierte Meldungen von Stripe.
   - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2). **Q-SC14** (23.12.2026): Annahmen zum Bezahldienst bestätigt. **Q-SC11** (23.12.2026): Bezahldienst vor DATEV; ohne DATEV Datenservice Zahlungsdienstleister, Weg in die Buchhaltung (Export oder von Hand) [OFFEN] Q-MA40.
-  - [OFFEN] Q-SC12 Gebühren von Stripe gegenüber Constitution VII und wer sie trägt; Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis; Aufbewahrungspflicht für Zahlungen (Löschung nach 5 Jahren) mit der Buchhaltung; Stufe 2: Gebühr und Kaution als eine oder zwei Zahlungen.
+  - [OFFEN] Q-SC12 Wer trägt die Gebühren von Stripe (dass Gebühren anfallen dürfen: entschieden 23.12.2026); Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis; Aufbewahrungspflicht für Zahlungen (Löschung nach 5 Jahren) mit der Buchhaltung; Stufe 2: Gebühr und Kaution als eine oder zwei Zahlungen.
 
 ## PM, GS, AM – Projekt-, Geschäftsstellen-, Aufgabenmanagement (Priorität 5)
 
@@ -299,6 +300,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## Übergreifend
 
+- **Kosten** – entschieden 23.12.2026 (Product Owner): so kostensparsam wie möglich, aber nicht kostenfrei. Kostenpflichtige Dienste sind möglich, wenn sie Nutzen oder Sicherheit verbessern und wirtschaftlich vertretbar sind; gilt auch für Stripe (vision.md v0.5, Constitution 2.0.0 Prinzip VII).
 - [OFFEN] Fragen aus dem Querschnitts-Check Administration (claude/querschnitt-administration.md v0.1, mit Vorschlägen; Antwort im Chat „Überblick“):
   - Q1 Freigaben: Muster „Modul ohne Seiten“ (TKF) als Regel oder eigene Aktion „freigeben“? Vor Umsetzung des Nachtrags v0.8 entscheiden.
   - Q2 Namenszugriff weiterer Module: `ea_person_names` je Modul erweitern oder verallgemeinern? Vor Umsetzung des Nachtrags v0.8 entscheiden.
@@ -364,7 +366,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 |---|---|
 | Spec Kit und `docs/specs/<modul>/` | bestätigt: `docs/specs/<modul>/` führend, Spec Kit erzeugt plan.md und tasks.md |
 | Tabellen-Präfix oder Schema | Präfix nach Modulkürzel, kein eigenes Schema |
-| Backup PROD | nicht im Scope, Risiko akzeptiert |
+| Backup PROD | ~~nicht im Scope, Risiko akzeptiert~~ ersetzt am 23.12.2026: tägliche Sicherung durch Supabase im Pro-Plan, 7 Tage abrufbar (tech-stack.md Abschnitt 1) |
 | Auftragsverarbeitungsvertrag Cloudflare | schließt der Product Owner ab |
 | Zuständig für Datenschutz | Toni Werner |
 | Vorstand vs. Geschäftsstelle | unterschiedliche, konfigurierbare Rechtevorlagen; Vorstand grundsätzlich weniger Rechte |

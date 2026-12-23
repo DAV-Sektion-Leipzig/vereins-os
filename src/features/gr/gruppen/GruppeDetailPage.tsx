@@ -72,7 +72,9 @@ export function GruppeDetailPage() {
           <div className="flex flex-col gap-1">
             <h1 className="text-xl font-semibold">{group.name}</h1>
             <p className="text-sm text-muted-foreground">
+              {group.group_number && `Nr. ${group.group_number} · `}
               {group.referat_name}
+              {group.nolimit_number && ` · NoLimit ${group.nolimit_number}`}
               {group.dissolved_on && ` · aufgelöst am ${formatDate(group.dissolved_on)}`}
             </p>
           </div>

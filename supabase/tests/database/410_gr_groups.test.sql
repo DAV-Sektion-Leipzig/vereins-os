@@ -28,10 +28,12 @@ select is(public.gr_today(), (now() at time zone 'Europe/Berlin')::date, 'gr_tod
 
 -- Lesen: Geschäftsstelle und Admin alle Gruppen; Referent:in über EA (Gruppenname, US-GR-13 AK3); Vorstand nichts
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
-select is((select count(*)::int from public.gr_groups), 4, 'Geschäftsstelle liest alle Gruppen');
-select is((select count(*)::int from public.gr_training_times), 5, 'Geschäftsstelle liest Trainingszeiten');
+-- Seed-Gruppen über ihre festen IDs; der Startbestand aus 20261226000200_gr_groups_bestand.sql kommt hinzu
+select is((select count(*)::int from public.gr_groups where id::text like 'c0000000-%'), 4, 'Geschäftsstelle liest alle Gruppen');
+select is((select count(*)::int from public.gr_groups where id::text not like 'c0000000-%'), 12, 'Geschäftsstelle liest den Startbestand');
+select is((select count(*)::int from public.gr_training_times where id::text like 'c1000000-%'), 5, 'Geschäftsstelle liest Trainingszeiten');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
-select is((select count(*)::int from public.gr_groups), 4, 'Referent:in liest Gruppennamen (EA-Recht)');
+select is((select count(*)::int from public.gr_groups where id::text like 'c0000000-%'), 4, 'Referent:in liest Gruppennamen (EA-Recht)');
 select is((select count(*)::int from public.gr_training_times), 0, 'Referent:in liest keine Trainingszeiten');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 select is((select count(*)::int from public.gr_groups), 0, 'Vorstand liest keine Gruppen');
@@ -171,6 +173,50 @@ select is((select count(*)::int from public.gr_training_times
   'offene Trainingszeit endet zum Auflösungsdatum (A12)');
 select is((select valid_to from public.gr_training_times where id = 'c1000000-0000-4000-8000-0000000000ff'), null::date,
   'später beginnende Trainingszeit unverändert');
+
+-- Gruppennummer und NoLimit-Nummer (spec.md v0.5, 2.1) und Startbestand (20261226000200_gr_groups_bestand.sql)
+select pg_temp.as_owner();
+select has_column('public', 'gr_groups', 'group_number', 'Spalte Gruppennummer');
+select has_column('public', 'gr_groups', 'nolimit_number', 'Spalte NoLimit-Nummer');
+select results_eq(
+  $$ select g.group_number, g.name, g.nolimit_number, r.name
+       from public.gr_groups g join public.ea_referate r on r.id = g.referat_id
+      where g.id::text not like 'c0000000-%' and g.created_at < now()  -- ohne im Test angelegte Gruppen
+      order by g.name collate "C" $$,
+  $$ values (null::text, 'Alpingruppe'::text, null::text, 'Kinder und Jugend'::text),
+            ('8', 'Bergauf mit Acht', '21', 'Kinder und Jugend'),
+            ('6', 'Bouldergruppe', '20', 'Kinder und Jugend'),
+            ('4', 'Expresso Clippers', '15', 'Kinder und Jugend'),
+            ('1', 'Jugendgruppe', '18', 'Kinder und Jugend'),
+            ('5', 'Kletteraffen', '36', 'Kinder und Jugend'),
+            ('5a', 'Kletteraffen 2', '36', 'Kinder und Jugend'),
+            ('3', 'Kletterexxen', '14', 'Kinder und Jugend'),
+            ('10', 'Kletterlinge', null, 'Kinder und Jugend'),
+            ('2', 'Murmeltiere', '13', 'Kinder und Jugend'),
+            ('9', 'Sandsteinrockies', '16', 'Kinder und Jugend'),
+            ('7', 'Wilde 13', '19', 'Kinder und Jugend') $$,
+  'Startbestand: zwölf Gruppen mit Nummern im Referat Kinder und Jugend');
+select results_eq(
+  $$ select g.name, tt.weekday, tt.starts_at, tt.ends_at, tt.valid_from, tt.valid_to
+       from public.gr_training_times tt join public.gr_groups g on g.id = tt.group_id
+      where g.name in ('Jugendgruppe', 'Kletteraffen 2', 'Wilde 13')
+      order by g.name $$,
+  $$ values ('Jugendgruppe'::text, 3::smallint, '17:15'::time, '19:15'::time, date '2027-01-01', null::date),
+            ('Kletteraffen 2', 2::smallint, '16:45'::time, '18:15'::time, date '2027-01-01', null::date),
+            ('Wilde 13', 5::smallint, '16:45'::time, '18:45'::time, date '2027-01-01', null::date) $$,
+  'Startbestand: Trainingszeiten ab 01.01.2027');
+select is((select count(*)::int from public.gr_training_times tt join public.gr_groups g on g.id = tt.group_id
+            where g.id::text not like 'c0000000-%' and g.created_at < now()), 11, 'Startbestand: elf Trainingszeiten (Alpingruppe ohne)');
+select is_empty($$ select 1 from public.gr_training_times tt join public.gr_groups g on g.id = tt.group_id
+                    where g.name = 'Alpingruppe' $$, 'Alpingruppe ohne Trainingszeit');
+select throws_ok($$ update public.gr_groups set group_number = '5A' where name = 'Alpingruppe' $$,
+  '23505', null, 'Gruppennummer eindeutig unter nicht aufgelösten Gruppen (ohne Groß-/Kleinschreibung)');
+select throws_ok($$ update public.gr_groups set group_number = ' 11' where name = 'Alpingruppe' $$,
+  '23514', null, 'Gruppennummer getrimmt');
+select throws_ok($$ update public.gr_groups set nolimit_number = '' where name = 'Alpingruppe' $$,
+  '23514', null, 'NoLimit-Nummer nicht leer');
+select lives_ok($$ update public.gr_groups set nolimit_number = '36' where name = 'Alpingruppe' $$,
+  'NoLimit-Nummer darf mehrfach vorkommen');
 
 select * from finish();
 rollback;

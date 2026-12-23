@@ -21,8 +21,11 @@
     },
     "GR": {
       "name": "Gruppen",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }]
+      "version": "1.1.0",
+      "aenderungen": [
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Gruppen haben jetzt eine Gruppennummer und eine NoLimit-Nummer; beide stehen in der Übersicht und auf der Seite der Gruppe, die Übersicht ist nach Nummer sortiert. Die zwölf Gruppen des Kinder- und Jugendbereichs sind mit ihren Trainingszeiten ab 01.01.2027 angelegt." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }
+      ]
     },
     "EZ": {
       "name": "Anwesenheitserfassung",

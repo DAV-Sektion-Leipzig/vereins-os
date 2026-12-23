@@ -1,6 +1,11 @@
 <!--
 Sync Impact Report
-- Version: 1.0.2 → 1.1.0 → 1.1.1 (20.10.2026) → 1.2.0 (23.10.2026) → 1.3.0 (23.12.2026)
+- Version: 1.0.2 → 1.1.0 → 1.1.1 (20.10.2026) → 1.2.0 (23.10.2026) → 1.3.0 (23.12.2026) → 1.4.0 (23.12.2026)
+  → 2.0.0 (23.12.2026)
+  - 2.0.0 (MAJOR): Prinzip VII umgedeutet – kostensparsam statt kostenfrei (Entscheidung Product Owner
+    23.12.2026); Prinzip V (Begründung) und Stack – Supabase im Pro-Plan mit täglicher Sicherung
+  - 1.4.0 (MINOR): Arbeitsablauf Nr. 6 und Governance – Modulversion in `versionen.json` steigt mit
+    jeder Änderung am Modul (Check `versionen-pruefen`); Gesamtversion nur über „Produktiv ausrollen“
   - 1.3.0 (MINOR): Prinzip V und Arbeitsablauf Nr. 5 – `main` ist das Testsystem, PROD nur über den
     Workflow „Produktiv ausrollen“ (Merge `main → produktiv`, Bestätigung durch den Product Owner; O1)
   - 1.2.0 (MINOR): Governance – Claude Code legt Pull Requests an; Auto-Merge nur für Datenbank,
@@ -11,7 +16,7 @@ Sync Impact Report
     Dashboard)
   - 1.1.1 (PATCH): Prinzip III – Klarstellung für Tabellen ohne Nutzerzugriff (RLS + revoke,
     keine Policy, kein Grant); Prinzip V – Aufräumen umfasst die Protokolleinträge der Testpersonen
-- Geänderte Prinzipien: III, V
+- Geänderte Prinzipien: III, V, VII
 - Frühere Änderungen: 1.0.2 (19.10.2026) – Arbeitsablauf Nr. 4: pgTAP in GitHub Action mit
   lokalem Stack und Seed, fachliche Abnahme in TEST; Prinzip V: Seed über seed.sh
 - Hinzugefügte/entfernte Abschnitte: keine
@@ -98,8 +103,8 @@ Grundlage für DSGVO-konforme Löschung.
   ausgelöst durch den Merge eines Pull Requests `main → produktiv` und bestätigt vom Product
   Owner. Der Agent mergt diesen Pull Request nie und bestätigt keinen Lauf.
 
-Begründung: Für PROD gibt es kein Backup (Risiko akzeptiert, tech-stack.md); ein Fehler
-dort ist nicht wiederherstellbar.
+Begründung: PROD enthält Echtdaten. Die tägliche Sicherung durch Supabase reicht nur 7 Tage zurück
+und enthält keine Dateien (tech-stack.md); ein Fehler dort ist nur teilweise wiederherstellbar.
 
 ### VI. Automatisieren, einmal pflegen, verknüpfen
 
@@ -113,19 +118,21 @@ dort ist nicht wiederherstellbar.
 
 Begründung: Das Vereins OS ersetzt unverknüpfte Excel-Listen und manuelle Läufe.
 
-### VII. Kostenfrei, einfach, mobil
+### VII. Kostensparsam, einfach, mobil
 
-- Nur kostenfreie Pläne (Supabase, Cloudflare, GitHub, Gmail), solange kein Budget
-  freigegeben ist; keine kostenpflichtigen Dienste in den ersten 6 Monaten.
+- So kostensparsam wie möglich. Kostenpflichtige Dienste (z. B. Supabase Pro-Plan, Stripe) sind
+  erlaubt, wenn sie das Vereins OS besser nutzbar oder sicherer machen und die Kosten
+  wirtschaftlich vertretbar sind.
 - Bedienbar ohne Schulung durch die Geschäftsstelle.
 - Alle Screens mobil nutzbar ab 375 px Breite.
 - UI-Texte deutsch, Ansprache mit „du“.
 
-Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schulungsaufwand.
+Begründung: Geld, das sonst in andere Tools fließt, ist im Vereins OS besser eingesetzt; kleine
+Nutzergruppe ohne Schulungsaufwand.
 
 ## Technische Konventionen
 
-- **Stack:** Supabase (Free-Plan, EU) für Datenbank, Auth, Edge Functions und Jobs;
+- **Stack:** Supabase (Pro-Plan, EU) für Datenbank, Auth, Edge Functions und Jobs;
   React + TypeScript + Vite mit shadcn/ui als statische SPA; Hosting auf Cloudflare Workers
   mit Static Assets. Keine Serverlogik bei Cloudflare – es gibt nur ein Backend.
 - **Datenbanknamen:** englisch, snake_case (`ea_persons`, `ea_property_types`, `valid_from`).
@@ -154,6 +161,13 @@ Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schu
    Produktiv nur über Merge `main → produktiv` (Prinzip V), nie per Auto-Merge.
    Pull Requests mit ausschließlich Migrationen, Tests, Seed oder Umsetzungsdateien werden nach
    grünen Pflicht-Checks (`db-tests`, Cloudflare-Build) automatisch gemergt; Details in CLAUDE.md.
+6. Jede Änderung an einem Modul (`src/features/<modul>/`, Migrationen `*_<modul>_*.sql`, Edge Functions
+   `<modul>-*`; Anmeldung und Startseite zählen zu AD) MUSS im selben Pull Request die Version des Moduls
+   in `versionen.json` erhöhen und oben in „aenderungen“ eine Zeile ergänzen (Haupt.Unter.Korrektur:
+   Hauptversion = Ausbaustufe, MVP = 1, Iteration 1 = 2; Unterversion = neue Story oder Funktion;
+   Korrektur = Fehlerbehebung; höchstens eine Erhöhung je Modul und Pull Request). Der Pflicht-Check
+   `versionen-pruefen` setzt das durch; jede `tasks.md` endet deshalb mit dieser Aufgabe. Die
+   Gesamtversion (Jahr.Monat.Lauf) mit Tag und Release vergibt nur der Workflow „Produktiv ausrollen“.
 
 ## Governance
 
@@ -165,9 +179,12 @@ Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schu
   der Product Owner (Toni Werner) nach Prüfung der Cloudflare-Vorschau frei; Datenbank, Tests
   und Umsetzungsdateien per Auto-Merge nach grünen Pflicht-Checks (CLAUDE.md, Git-Workflow).
   Nie direkt auf `main` committen oder pushen.
+- Modulversionen und Gesamtversion zeigt die Oberfläche (Header, Seite „Über Vereins OS“); die
+  Historie je Modul steht in `versionen.json`, die Historie der Übergaben in den Releases
+  `vereins-os-<Version>` (Arbeitsablauf Nr. 6).
 - Versionierung nach SemVer: MAJOR bei Entfernen oder Umdeuten eines Prinzips, MINOR bei
   neuem Prinzip oder Abschnitt bzw. wesentlicher Erweiterung, PATCH bei Klarstellungen.
 - Jeder Plan (Constitution Check) und jeder Pull Request MUSS die Einhaltung prüfen.
 - Laufende Arbeitsanweisungen für den Agenten stehen in [CLAUDE.md](../../CLAUDE.md).
 
-**Version**: 1.3.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-23
+**Version**: 2.0.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-23
