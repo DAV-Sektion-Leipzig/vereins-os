@@ -190,8 +190,27 @@ const SHOTS: Shot[] = [
     hoehe: 1400,
   },
   // Iteration 1a: Ausleihen L1–L8 aus supabase/seed-ma.sql
-  { name: 'ma-belegungsplan', zugang: 'ausleihe', pfad: '/materialausleihe/belegung?ansicht=monat', hoehe: 1100 },
-  { name: 'ma-belegungsplan-mobil', zugang: 'ausleihe', pfad: '/materialausleihe/belegung', mobil: true },
+  {
+    name: 'ma-belegungsplan',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe/belegung?ansicht=monat',
+    schritte: async (p) => {
+      for (const kategorie of ['LVS-Gerät', 'Lawinenschaufel', 'Lawinensonde']) await p.getByRole('button', { name: kategorie, pressed: false }).click()
+      await p.getByText('Helm Test').first().waitFor({ state: 'detached' })
+    },
+    hoehe: 1000,
+  },
+  {
+    name: 'ma-belegungsplan-mobil',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe/belegung',
+    mobil: true,
+    schritte: async (p) => {
+      await p.getByRole('button', { name: 'LVS-Gerät', pressed: false }).click()
+      await p.getByText('Helm Test').first().waitFor({ state: 'detached' })
+      await p.getByRole('group', { name: 'Ansicht' }).evaluate((e) => e.scrollIntoView())
+    },
+  },
   {
     name: 'ma-zeitraum-pruefen',
     zugang: 'ausleihe',

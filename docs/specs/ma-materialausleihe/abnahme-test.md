@@ -55,8 +55,8 @@ Umsetzungsdatei zu B-T13 (tasks.md T126). Grundlage: spec.md v0.5 Teil B. Stand:
 
 | Punkt | Stand |
 |---|---|
-| Migrationen `20261225000100`–`…0300` in TEST | offen (PO) |
-| `SEED_WITH_MA=1 supabase/seed.sh` in TEST (Erik Ehrenamt, Preise, Ausleihen L1–L8) | offen (PO) |
+| Migrationen `20261225000100`–`…0300` in TEST | erledigt (PO, 23.12.2026) |
+| `SEED_WITH_MA=1 supabase/seed.sh` in TEST (Erik Ehrenamt, Preise, Ausleihen L1–L8) | erledigt (PO, 23.12.2026) |
 
 ## B2. Automatische Prüfungen
 

@@ -177,6 +177,8 @@ Hast du ein Stück aus Versehen ausgesondert? Sag der **Geschäftsstelle** Besch
 
 Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein grüner Balken heißt: Das Stück ist in dieser Zeit ausgeliehen.
 
+![Belegungsplan im Monat](bilder/ma-belegungsplan.png)
+
 - **Woche** oder **Monat:** Damit wechselst du die Ansicht. Auf dem Handy startet der Plan mit der Woche.
 - **‹** und **›** gehen eine Woche oder einen Monat zurück oder vor. **Heute** springt zurück. Im Datumsfeld springst du zu jedem Tag.
 - **Kategorien** und **Material:** zeigen nur, was du auswählst.
@@ -188,12 +190,18 @@ Klickst du auf einen Balken, öffnet sich die Ausleihe. Wer nur ansehen darf, si
 
 **Rückgabe und neue Ausgabe am selben Tag** sind möglich. Im Plan teilen sich die beiden Ausleihen dann diesen Tag.
 
+Auf dem Handy:
+
+![Belegungsplan auf dem Handy](bilder/ma-belegungsplan-mobil.png)
+
 ### Freie Stücke finden
 
 1. Trage oben bei **Zeitraum prüfen** die Ausgabe und die Rückgabe ein.
 2. Klicke auf **Freie Stücke zeigen**. Du siehst je Material zum Beispiel „frei 3 von 4“ und die Nummern der freien Stücke.
 3. Setze im Plan bei den freien Stücken einen Haken. Belegte und defekte Stücke kannst du nicht auswählen.
 4. Klicke auf **Ausleihe anlegen**. Zeitraum und Stücke sind schon eingetragen.
+
+![Zeitraum prüfen mit freien Stücken](bilder/ma-zeitraum-pruefen.png)
 
 Prüfen kannst du höchstens drei Monate auf einmal.
 
@@ -216,6 +224,8 @@ So läuft es ab:
 5. Eine **Bemerkung** ist freiwillig.
 6. Klicke auf **Ausleihe anlegen**.
 
+![Ausleihe anlegen](bilder/ma-ausleihe-neu.png)
+
 Die Stücke sind jetzt für diese Zeit **reserviert**. Niemand kann sie doppelt vergeben. Ist ein Stück inzwischen belegt, sagt dir das Vereins OS, von wann bis wann. Nimm dann ein anderes Stück oder einen anderen Zeitraum.
 
 Das Vereins OS schickt dem Mitglied **keine E-Mail**. Sag selbst Bescheid.
@@ -225,6 +235,8 @@ Das Vereins OS schickt dem Mitglied **keine E-Mail**. Sag selbst Bescheid.
 ## Ausleihen ansehen, ändern und absagen
 
 Unter **Ausleihen** siehst du alle laufenden und künftigen Ausleihen. Mit **vergangen** siehst du die alten, mit **abgesagte zeigen** auch die abgesagten. Du kannst nach dem **Namen** suchen.
+
+![Liste der Ausleihen](bilder/ma-ausleihen.png)
 
 Klicke auf den Zeitraum, um eine Ausleihe zu öffnen.
 
@@ -237,6 +249,8 @@ Nach dem Tag der Rückgabe kannst du eine Ausleihe nicht mehr ändern.
 
 Ist ein Stück einer laufenden oder künftigen Ausleihe defekt oder ausgesondert, steht dort **„Stück fällt aus“**. Du siehst den Hinweis im Plan, in der Liste, in der Ausleihe und auf der **Startseite**. Öffne die Ausleihe, klicke auf **Stück tauschen** und wähle ein anderes Stück. Dann verschwindet der Hinweis.
 
+![Ausleihe mit ausgefallenem Stück](bilder/ma-ausleihe.png)
+
 ### Was mit den Namen passiert
 
 **6 Monate** nach der Rückgabe löscht das Vereins OS automatisch Name, E-Mail und Bemerkung. Das gilt auch für abgesagte Ausleihen. Dann steht dort „unkenntlich“. In der Auswertung zählt die Ausleihe weiter.
@@ -246,6 +260,8 @@ Ist ein Stück einer laufenden oder künftigen Ausleihe defekt oder ausgesondert
 ## Die Auswertung
 
 Die Auswertung zeigt je Kategorie, wie oft und an wie vielen Tagen Material ausgeliehen war und was die Stücke gekostet haben. Namen stehen dort nicht.
+
+![Auswertung](bilder/ma-auswertung.png)
 
 - **Zeitraum:** Wähle ein Jahr oder **von – bis …**.
 - Klicke auf eine **Kategorie**, um das Material darin zu sehen.

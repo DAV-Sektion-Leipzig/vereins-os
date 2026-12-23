@@ -237,7 +237,7 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - [x] T123 (B-T10) [US20] Anschaffungspreis in Detail und Materialformular
 - [x] T123a [US11] Meldung `MA_HAS_LOANS` beim Löschen im Detail (`DetailPage.tsx`, `errors.ts`)
 - [x] T124 (B-T11) [US21] `AuswertungPage.tsx` und Zählung je Stück im Detail
-- [ ] T125 (B-T12) Anleitung Teil Materialausleihe, Bilder, Ablaufbild, neue Unterversion (Text, Ablaufbild und Bilderliste erledigt; Bilder folgen, sobald TEST die Migrationen hat)
+- [x] T125 (B-T12) Anleitung Teil Materialausleihe, Bilder, Ablaufbild, neue Unterversion
 - [x] T126 (B-T13) `abnahme-test.md` Teil Iteration 1a
 - [x] T127 `versionen.json`: MA 2.0.0, AD-Korrektur für den Hinweis auf der Startseite, falls `src/features/start/` geändert wird; `npm run build`, `npm run lint`, `npm test`, Ansicht bei 375 px
 
