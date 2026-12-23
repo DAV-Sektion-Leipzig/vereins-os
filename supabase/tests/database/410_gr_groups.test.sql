@@ -218,5 +218,39 @@ select throws_ok($$ update public.gr_groups set nolimit_number = '' where name =
 select lives_ok($$ update public.gr_groups set nolimit_number = '36' where name = 'Alpingruppe' $$,
   'NoLimit-Nummer darf mehrfach vorkommen');
 
+-- gr_save_group mit Nummern (spec.md v0.6)
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
+select throws_ok(format($$ select public.gr_save_group(null, 'Nummerngruppe', %L, '11', null) $$, pg_temp.referat('Kinder und Jugend')),
+  'P0001', 'GR_FORBIDDEN', 'Nummern: Admin (Gruppen lesen) legt keine Gruppe an');
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
+select lives_ok(format($$ select public.gr_save_group(null, 'Nummerngruppe', %L, ' 11 ', ' 42 ') $$, pg_temp.referat('Kinder und Jugend')),
+  'Gruppe mit Nummern anlegen');
+select results_eq($$ select group_number, nolimit_number from public.gr_groups where name = 'Nummerngruppe' $$,
+  $$ values ('11'::text, '42'::text) $$, 'Nummern getrimmt gespeichert');
+select throws_ok(format($$ select public.gr_save_group(null, 'Zweite Nummerngruppe', %L, '5A', null) $$, pg_temp.referat('Kinder und Jugend')),
+  'P0001', 'GR_GROUP_NUMBER_TAKEN', 'Gruppennummer eindeutig (ohne Groß-/Kleinschreibung)');
+select throws_ok(format($$ select public.gr_save_group(null, 'Zweite Nummerngruppe', %L, '12345678901', null) $$, pg_temp.referat('Kinder und Jugend')),
+  'P0001', 'GR_TEXT_TOO_LONG', 'Gruppennummer höchstens 10 Zeichen');
+select throws_ok(format($$ select public.gr_save_group(null, 'Zweite Nummerngruppe', %L, null, repeat('9', 21)) $$, pg_temp.referat('Kinder und Jugend')),
+  'P0001', 'GR_TEXT_TOO_LONG', 'NoLimit-Nummer höchstens 20 Zeichen');
+select lives_ok(format($$ select public.gr_save_group(null, 'Zweite Nummerngruppe', %L, null, '36') $$, pg_temp.referat('Kinder und Jugend')),
+  'NoLimit-Nummer darf eine andere Gruppe auch haben');
+select lives_ok($$ select public.gr_save_group(g.id, g.name, g.referat_id, '11', '43') from public.gr_groups g where g.name = 'Nummerngruppe' $$,
+  'eigene Gruppennummer beim Ändern behalten');
+select lives_ok($$ select public.gr_save_group(g.id, g.name, g.referat_id, '', '  ') from public.gr_groups g where g.name = 'Nummerngruppe' $$,
+  'Nummern leeren');
+select results_eq($$ select group_number, nolimit_number from public.gr_groups where name = 'Nummerngruppe' $$,
+  $$ values (null::text, null::text) $$, 'leere Eingabe = keine Nummer');
+-- bisherige Fassung (drei Parameter) lässt die Nummern unverändert
+select lives_ok($$ select public.gr_save_group(g.id, 'Jugendgruppe neu', g.referat_id) from public.gr_groups g where g.name = 'Jugendgruppe' $$,
+  'Ändern mit der bisherigen Fassung');
+select results_eq($$ select group_number, nolimit_number from public.gr_groups where name = 'Jugendgruppe neu' $$,
+  $$ values ('1'::text, '18'::text) $$, 'bisherige Fassung: Nummern bleiben');
+select throws_ok($$ select public.gr_save_group('c0000000-0000-4000-8000-000000000004', 'Altgruppe neu', g.referat_id, '99', null)
+                      from public.gr_groups g where g.id = 'c0000000-0000-4000-8000-000000000004' $$,
+  'P0001', 'GR_GROUP_DISSOLVED', 'Nummern: aufgelöste Gruppe nicht änderbar');
+select ok(not has_function_privilege('anon', 'public.gr_save_group(uuid, text, uuid, text, text)', 'EXECUTE'),
+  'anon darf gr_save_group (Nummern) nicht ausführen');
+
 select * from finish();
 rollback;
