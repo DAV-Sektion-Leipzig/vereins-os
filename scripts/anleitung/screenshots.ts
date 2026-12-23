@@ -193,7 +193,7 @@ const SHOTS: Shot[] = [
   {
     name: 'ma-belegungsplan',
     zugang: 'ausleihe',
-    pfad: '/materialausleihe/belegung?ansicht=monat',
+    pfad: '/materialausleihe/belegung?ansicht=4-wochen',
     schritte: async (p) => {
       for (const kategorie of ['LVS-Gerät', 'Lawinenschaufel', 'Lawinensonde']) await p.getByRole('button', { name: kategorie, pressed: false }).click()
       await p.getByText('Helm Test').first().waitFor({ state: 'detached' })

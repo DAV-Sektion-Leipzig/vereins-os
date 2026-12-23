@@ -59,8 +59,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "aenderungen": [
+        { "version": "2.3.0", "datum": "2026-12-23", "text": "Belegungsplan: 1, 4 oder 8 Wochen am Stück, über den Monatswechsel hinweg; der Plan beginnt 3 Tage vor heute, Blättern um eine Woche; Monate über den Tagen, Balken mit Datum; breiter mit Knopf „Breiter anzeigen“, Zeilen im Wechsel hellgrau." },
         { "version": "2.2.0", "datum": "2026-12-23", "text": "Nummer der Stücke selbst eingeben, zum Beispiel KG-01, und später ändern; jede Nummer gibt es im ganzen Bestand nur einmal. Fotos der Materialien werden wieder angezeigt." },
         { "version": "2.1.0", "datum": "2026-12-23", "text": "Tabellen: Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün; Übersicht und Stückliste werden breiter, mit Knopf „Breiter anzeigen“." },
         { "version": "2.0.0", "datum": "2026-12-23", "text": "Ausleihen anlegen, ändern und absagen, Belegungsplan mit freien Stücken, Hinweis „Stück fällt aus“, Anschaffungspreis und Auswertung." },
