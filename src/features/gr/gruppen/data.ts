@@ -15,6 +15,8 @@ export type GroupOverviewRow = {
   clarify_count: number
   no_emergency_count: number
   pending_count: number
+  group_number: string | null
+  nolimit_number: string | null
 }
 
 export type GroupFilter = { q: string; referat: string; dissolved: boolean }
@@ -42,11 +44,13 @@ export function groupFilterHref(filter: GroupFilter): string {
   return query ? `/gr?${query}` : '/gr'
 }
 
-/** Suche ohne Groß-/Kleinschreibung im Gruppennamen; Referat als Filter. */
+/** Suche ohne Groß-/Kleinschreibung im Gruppennamen oder in der Gruppennummer; Referat als Filter. */
 export function applyGroupFilter(rows: GroupOverviewRow[], filter: GroupFilter): GroupOverviewRow[] {
   const q = filter.q.toLocaleLowerCase('de-DE')
   return rows.filter(
-    (row) => (!q || row.name.toLocaleLowerCase('de-DE').includes(q)) && (!filter.referat || row.referat_id === filter.referat),
+    (row) =>
+      (!q || row.name.toLocaleLowerCase('de-DE').includes(q) || row.group_number?.toLocaleLowerCase('de-DE') === q) &&
+      (!filter.referat || row.referat_id === filter.referat),
   )
 }
 

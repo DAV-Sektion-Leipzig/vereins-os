@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 23.12.2026 · Version 5.4
+Stand: 23.12.2026 · Version 5.5
+Änderungen v5.5: Gruppen: Nummer und NoLimit-Nummer in der Übersicht und auf der Seite der Gruppe, Suche nach der Nummer (Geschäftsstelle).
 Änderungen v5.4: Materialausleihe: Belegungsplan, freie Stücke finden, Ausleihen anlegen, ändern und absagen, „Stück fällt aus“, Anschaffungspreis, Auswertung; Ablaufbild Ausleihe, neue Wörter, Bilder der Materialausleihe erneuert.
 Änderungen v5.3: Schnittstellen: Bezahldienst Stripe einrichten, neuer Reiter „Zahlungen“, Testzahlung (Admin); Hinweis für die Geschäftsstelle.
 Änderungen v5.2: Erste Schritte: Abschnitt „Testsystem oder Produktiv?“ mit Band, Kennzeichen und Versionen der Module (Seite „Über Vereins OS“), neue Wörter, Bild der Seite „Über Vereins OS“.
