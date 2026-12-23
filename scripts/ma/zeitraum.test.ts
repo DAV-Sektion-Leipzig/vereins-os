@@ -13,6 +13,7 @@ import {
   nextWednesday,
   overlaps,
   parseIso,
+  monthsOf,
   parsePlan,
   periodOf,
   planSearch,
@@ -26,18 +27,22 @@ const occ = (loan: string, piece: string, starts_on: string, ends_on: string): O
 })
 const p = (from: string, to: string) => ({ from, to })
 
-test('Woche ab Montag, Monat vollständig, auch über Jahreswechsel und Schaltjahr', () => {
-  assert.deepEqual(periodOf('woche', '2027-01-13'), p('2027-01-11', '2027-01-17'))
-  assert.deepEqual(periodOf('woche', '2027-01-03'), p('2026-12-28', '2027-01-03'))
-  assert.deepEqual(periodOf('monat', '2027-01-13'), p('2027-01-01', '2027-01-31'))
-  assert.equal(periodOf('monat', '2028-02-10').to, '2028-02-29')
-  assert.equal(daysOf(periodOf('monat', '2027-03-28')).length, 31)
+test('fortlaufend ab 3 Tagen vor dem Datum, über Monats- und Jahreswechsel', () => {
+  assert.deepEqual(periodOf('woche', '2027-01-13'), p('2027-01-10', '2027-01-16'))
+  assert.deepEqual(periodOf('4-wochen', '2026-12-24'), p('2026-12-21', '2027-01-17'))
+  assert.deepEqual(periodOf('8-wochen', '2026-12-24'), p('2026-12-21', '2027-02-14'))
+  assert.equal(daysOf(periodOf('4-wochen', '2028-02-27')).length, 28)
+  assert.equal(daysOf(periodOf('8-wochen', '2027-03-28')).length, 56)
+  assert.deepEqual(monthsOf(p('2026-12-21', '2027-01-17')), [
+    { month: '2026-12', from: '2026-12-21', to: '2026-12-31' },
+    { month: '2027-01', from: '2027-01-01', to: '2027-01-17' },
+  ])
 })
 
 test('vor und zurück', () => {
-  assert.equal(stepDate('woche', '2027-01-13', -1), '2027-01-06')
-  assert.equal(stepDate('monat', '2027-01-31', 1), '2027-02-01')
-  assert.equal(stepDate('monat', '2027-01-31', -1), '2026-12-01')
+  assert.equal(stepDate('2027-01-13', -1), '2027-01-06')
+  assert.equal(stepDate('2027-01-31', 1), '2027-02-07')
+  assert.equal(stepDate('2026-12-28', 1), '2027-01-04')
 })
 
 test('nächster Mittwoch liegt immer nach heute', () => {
@@ -106,10 +111,13 @@ test('lange Zeiträume in Abschnitte teilen', () => {
 })
 
 test('Adresse des Plans: hin und zurück, Vorgaben, ungültige Werte', () => {
-  const q = { view: 'monat' as const, date: '2027-01-13', categories: ['x', 'y'], materials: ['m'], showRetired: true, check: p('2027-01-15', '2027-01-17') }
+  const q = { view: '8-wochen' as const, date: '2027-01-13', categories: ['x', 'y'], materials: ['m'], showRetired: true, check: p('2027-01-15', '2027-01-17') }
   assert.deepEqual(parsePlan(new URLSearchParams(planSearch(q)), '2026-12-23', false), q)
   const empty = parsePlan(new URLSearchParams('ansicht=jahr&datum=2027-02-30&von=2027-01-01'), '2026-12-23', true)
   assert.equal(empty.view, 'woche')
+  // Standard am großen Bildschirm 4 Wochen; alte Adressen mit „monat“ ebenso
+  assert.equal(parsePlan(new URLSearchParams(''), '2026-12-23', false).view, '4-wochen')
+  assert.equal(parsePlan(new URLSearchParams('ansicht=monat'), '2026-12-23', false).view, '4-wochen')
   assert.equal(empty.date, '2026-12-23')
   assert.equal(empty.check, null)
   assert.equal(parseIso('13.01.2027'), null)

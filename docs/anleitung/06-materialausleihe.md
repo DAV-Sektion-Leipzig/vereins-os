@@ -180,14 +180,20 @@ Hast du ein Stück aus Versehen ausgesondert? Sag der **Geschäftsstelle** Besch
 
 Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein grüner Balken heißt: Das Stück ist in dieser Zeit ausgeliehen.
 
-![Belegungsplan im Monat](bilder/ma-belegungsplan.png)
+![Belegungsplan über 4 Wochen](bilder/ma-belegungsplan.png)
 
-- **Woche** oder **Monat:** Damit wechselst du die Ansicht. Auf dem Handy startet der Plan mit der Woche.
-- **‹** und **›** gehen eine Woche oder einen Monat zurück oder vor. **Heute** springt zurück. Im Datumsfeld springst du zu jedem Tag.
+- **1 Woche**, **4 Wochen** oder **8 Wochen:** So viele Tage zeigt der Plan am Stück, auch über das Monatsende hinaus. Am Anfang siehst du 4 Wochen, auf dem Handy 1 Woche.
+- Der Plan beginnt **3 Tage vor heute**. So siehst du die letzten Rückgaben und vor allem die nächsten Wochen.
+- **‹** und **›** gehen eine Woche zurück oder vor. **Heute** springt zurück. Im Datumsfeld springst du zu jedem Tag; er steht dann an 4. Stelle.
+- Über den Tagen stehen die **Monate**. Ein dunkler Strich zeigt den Monatswechsel.
 - **Kategorien** und **Material:** zeigen nur, was du auswählst.
 - **ausgesonderte zeigen:** zeigt auch Stücke, die nicht mehr im Bestand sind.
 
-Gelb ist heute, grau ist das Wochenende, hellgrün ist der **Mittwoch** (Übergabezeit).
+Gelb ist heute, grau ist das Wochenende, hellgrün ist der **Mittwoch** (Übergabezeit). Vergangene Tage sind leicht schraffiert.
+
+Im Balken stehen der Name und das Datum, zum Beispiel „13.01.–20.01.“. Geht eine Ausleihe über den Rand des Plans hinaus, zeigt der Balken einen Pfeil und „seit 14.12.“ oder „bis 22.01.“. Bei 8 Wochen steht nur der Name im Balken; das Datum siehst du, wenn du mit der Maus darauf zeigst.
+
+Auf einem großen Bildschirm machst du den Plan mit **Breiter anzeigen** breiter.
 
 Klickst du auf einen Balken, öffnet sich die Ausleihe. Wer nur ansehen darf, sieht „belegt“ ohne Namen.
 
