@@ -4,7 +4,7 @@ import { MESSAGES, toMessage } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 
 /** Wofür der Aufruf war: bestimmt die Meldung bei MA_NAME_TAKEN, MA_DATE_FUTURE und MA_VALUE_INVALID. */
-export type MaContext = 'material' | 'category' | 'field' | 'size' | 'inspection' | 'purchase' | 'date' | 'number' | 'amount'
+export type MaContext = 'material' | 'category' | 'field' | 'size' | 'inspection' | 'purchase' | 'date' | 'number' | 'amount' | 'piece-number'
 
 export const MA_MESSAGES = {
   forbidden: 'Dafür fehlt dir das Recht.',
@@ -13,7 +13,6 @@ export const MA_MESSAGES = {
   nameTakenField: 'Dieses Zusatzfeld gibt es schon.',
   nameTakenSize: 'Diese Größe gibt es schon.',
   categoryInUse: 'Der Kategorie ist noch Material zugeordnet.',
-  countRequired: 'Bitte gib eine Anzahl von mindestens 1 an.',
   sizeInUse: 'Zu dieser Größe gibt es noch Stücke.',
   sizesLocked: 'Größen kannst du nur ergänzen, wenn das Material schon Größen hat.',
   sizeRequired: 'Bitte wähle eine Größe.',
@@ -36,6 +35,10 @@ export const MA_MESSAGES = {
   rangeTooLong: 'Bitte wähle höchstens drei Monate.',
   hasLoans: 'Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.',
   invalidPrice: 'Bitte gib einen Betrag ab 0 ein.',
+  // Nummer eines Stücks (Product Owner 23.12.2026)
+  numberRequired: 'Bitte gib jedem neuen Stück eine Nummer.',
+  numberTooLong: 'Eine Nummer hat höchstens 20 Zeichen.',
+  numberInvalid: 'Bitte gib eine Nummer mit 1 bis 20 Zeichen ein.',
   // Nur Frontend (spec.md 5, 6)
   photoInvalid: 'Bitte lade ein Foto (JPG, PNG oder WebP) bis 10 MB hoch.',
   photoFailed: 'Das Foto konnte nicht hochgeladen werden. Bitte versuche es erneut.',
@@ -53,7 +56,7 @@ function field(value: unknown, key: string): string {
 const SIMPLE: Record<string, string> = {
   MA_FORBIDDEN: MA_MESSAGES.forbidden,
   MA_CATEGORY_IN_USE: MA_MESSAGES.categoryInUse,
-  MA_COUNT_REQUIRED: MA_MESSAGES.countRequired,
+  MA_COUNT_REQUIRED: MA_MESSAGES.numberRequired,
   MA_SIZE_IN_USE: MA_MESSAGES.sizeInUse,
   MA_SIZES_LOCKED: MA_MESSAGES.sizesLocked,
   MA_SIZE_REQUIRED: MA_MESSAGES.sizeRequired,
@@ -76,18 +79,31 @@ const SIMPLE: Record<string, string> = {
 export const formatDayMonth = (iso: string): string => formatDate(iso).slice(0, 6)
 
 /** Einzelheiten zu einem Stück aus `details` (MA_PIECE_TAKEN, MA_PIECE_UNAVAILABLE), ohne Namen. */
-export type PieceDetail = { material: string; number: number; starts_on?: string; ends_on?: string }
+export type PieceDetail = { material: string; number: string; starts_on?: string; ends_on?: string }
 
 export function pieceDetail(error: unknown): PieceDetail | null {
   try {
-    const d = JSON.parse(field(error, 'details')) as PieceDetail
-    return typeof d.material === 'string' && typeof d.number === 'number' ? d : null
+    const d = JSON.parse(field(error, 'details')) as { material?: unknown; number?: unknown }
+    if (typeof d.material !== 'string' || (typeof d.number !== 'string' && typeof d.number !== 'number')) return null
+    return { ...(d as PieceDetail), number: String(d.number) }
   } catch {
     return null
   }
 }
 
-export function takenMessage(number: number, startsOn: string, endsOn: string): string {
+/** „Die Nummer KG-01 gibt es schon bei Kindergurt.“ bzw. doppelt eingegeben (MA_NUMBER_TAKEN). */
+export function numberTakenMessage(error: unknown): string {
+  try {
+    const d = JSON.parse(field(error, 'details')) as { number?: unknown; material?: unknown }
+    if (typeof d.number !== 'string') return 'Diese Nummer gibt es schon.'
+    if (typeof d.material === 'string') return `Die Nummer ${d.number} gibt es schon bei ${d.material}.`
+    return `Die Nummer ${d.number} steht doppelt in deiner Eingabe.`
+  } catch {
+    return 'Diese Nummer gibt es schon.'
+  }
+}
+
+export function takenMessage(number: string, startsOn: string, endsOn: string): string {
   return `Stück Nr. ${number} ist vom ${formatDayMonth(startsOn)} bis ${formatDayMonth(endsOn)} schon ausgeliehen.`
 }
 
@@ -106,6 +122,8 @@ export function maMessage(error: unknown, context?: MaContext): string {
     if (context === 'amount' || context === 'material') return MA_MESSAGES.invalidAmount
     return MESSAGES.unexpected
   }
+  if (code === 'MA_NUMBER_TAKEN') return numberTakenMessage(error)
+  if (code === 'MA_VALUE_INVALID' && context === 'piece-number') return MA_MESSAGES.numberInvalid
   if (code === 'MA_PIECE_TAKEN' || code === 'MA_PIECE_UNAVAILABLE') {
     const d = pieceDetail(error)
     if (!d) return MESSAGES.unexpected

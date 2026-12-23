@@ -299,7 +299,8 @@ spec.md MA v0.2 Abschnitt 2.3; Datenbank umgesetzt (`20261223000100`–`…0500`
 | `MA_FORBIDDEN` | Dafür fehlt dir das Recht. | R16 | umgesetzt |
 | `MA_NAME_TAKEN` | Dieses Material gibt es in der Kategorie schon. / Diese Kategorie gibt es schon. / Dieses Zusatzfeld gibt es schon. (je nach Funktion; bei Größen: doppelte Größe) | R9, R18 | umgesetzt |
 | `MA_CATEGORY_IN_USE` | Der Kategorie ist noch Material zugeordnet. | R18 | umgesetzt |
-| `MA_COUNT_REQUIRED` | Bitte gib eine Anzahl von mindestens 1 an. | R10 | umgesetzt |
+| `MA_COUNT_REQUIRED` | Bitte gib jedem neuen Stück eine Nummer. | R10 (Nummern frei, Product Owner 23.12.2026) | umgesetzt (`20261229000100`) |
+| `MA_NUMBER_TAKEN` | Die Nummer {n} gibt es schon bei {Material}. / Die Nummer {n} steht doppelt in deiner Eingabe. (`detail` mit `number`, `material`) | R10 (Product Owner 23.12.2026) | umgesetzt (`20261229000100`, `ma_add_pieces`, `ma_set_piece_number`) |
 | `MA_SIZE_IN_USE` | Zu dieser Größe gibt es noch Stücke. | R9, A12 | umgesetzt |
 | `MA_SIZES_LOCKED` | Größen kannst du nur ergänzen, wenn das Material schon Größen hat. | A12 | umgesetzt |
 | `MA_SIZE_REQUIRED` | Bitte wähle eine Größe. | R9 | umgesetzt (Trigger `ma_pieces_guard`, `ma_add_pieces`) |

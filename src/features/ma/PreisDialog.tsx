@@ -10,7 +10,7 @@ import { euroInput } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
 import { parseEuro } from '@/lib/money'
 
-type Props = { open: boolean; pieces: { id: string; number: number; purchase_price: number | null }[]; onClose: () => void; onDone: () => void }
+type Props = { open: boolean; pieces: { id: string; number: string; purchase_price: number | null }[]; onClose: () => void; onDone: () => void }
 
 // US-MA-20 (spec.md MA B6.5, R26): Anschaffungspreis für ausgewählte Stücke; leer löscht den Preis.
 export function PreisDialog({ open, pieces, onClose, onDone }: Props) {

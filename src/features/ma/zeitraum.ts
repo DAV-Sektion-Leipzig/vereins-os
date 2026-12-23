@@ -81,8 +81,8 @@ export function takenBy(occupancy: Occupancy[], period: Period, except?: string 
   return map
 }
 
-export type StockLike = { id: string; number: number; condition: string; size_name: string | null }
-export type FreeGroup = { size: string | null; free: number[]; total: number }
+export type StockLike = { id: string; number: string; condition: string; size_name: string | null }
+export type FreeGroup = { size: string | null; free: string[]; total: number }
 
 export const isUsable = (condition: string): boolean => condition !== 'defective' && condition !== 'retired'
 

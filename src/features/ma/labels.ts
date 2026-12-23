@@ -50,8 +50,8 @@ export function formatPeriod(from: string, to: string): string {
   return from === to ? formatDay(from) : `${formatDay(from)} bis ${formatDay(to)}`
 }
 
-/** „Nr. 3 (S)“ */
-export function pieceLabel(p: { number: number; size_name: string | null }): string {
+/** „Nr. KG-03 (S)“ */
+export function pieceLabel(p: { number: string; size_name: string | null }): string {
   return p.size_name ? `Nr. ${p.number} (${p.size_name})` : `Nr. ${p.number}`
 }
 

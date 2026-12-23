@@ -15,6 +15,7 @@ test('supabaseOrigin: nur der Ursprung, nur https (lokal auch http)', () => {
 test('CSP: Verbindungen nur zur eigenen Supabase-Instanz', () => {
   const csp = contentSecurityPolicy('https://abc.supabase.co')
   assert.match(csp, /connect-src 'self' https:\/\/abc\.supabase\.co wss:\/\/abc\.supabase\.co;/)
+  assert.match(csp, /img-src 'self' data: blob: https:\/\/abc\.supabase\.co;/)
   assert.match(csp, /script-src 'self';/)
   assert.match(csp, /frame-ancestors 'none'/)
   assert.doesNotMatch(csp, /\*/)
@@ -23,6 +24,7 @@ test('CSP: Verbindungen nur zur eigenen Supabase-Instanz', () => {
 
 test('CSP ohne Supabase-Adresse: nur eigener Ursprung', () => {
   assert.match(contentSecurityPolicy(null), /connect-src 'self';/)
+  assert.match(contentSecurityPolicy(null), /img-src 'self' data: blob:;/)
 })
 
 test('_headers: Format von Cloudflare, ein Wert je Zeile', () => {
