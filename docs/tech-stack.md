@@ -1,6 +1,7 @@
 # Tech-Stack: Vereins OS
 
-Stand: 23.12.2026 · Version 0.12 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Stand: 23.12.2026 · Version 0.13 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.13: Bezahldienst Stripe über SC (Auftrag Product Owner 22.12.2026).
 Änderungen v0.12: Modulversionen und Gesamtversion, Anzeige der Umgebung (Product Owner 22.12.2026); Gesamtversion, Tag und Release vergibt der Workflow „Produktiv ausrollen“; Benennung Testsystem statt Test/Abnahme (glossar.md) (Product Owner 23.12.2026).
 Änderungen v0.11: Eigene Domain `vereins-os-leipzig.de` für Produktiv; workers.dev-Adresse dauerhaft Test/Abnahme; Weg nach PROD über Branch `produktiv` und Workflow „Produktiv ausrollen“ (O1, Product Owner 22.12.2026; Abschnitt 3).
 Änderungen v0.10: Brevo-Absender, Tarif und Login-Mails entschieden (Product Owner 27.10.2026).
@@ -78,6 +79,7 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 | Login-Mails (Einladung, Passwort zurücksetzen) | Google-Konto der Sektion als SMTP in Supabase Auth; keine Umstellung auf Brevo, entfällt mit SSO (Product Owner 27.10.2026) | MVP |
 | Erinnerungen, Mails aus Abläufen | Brevo über SC (Edge Function, API-Key in Vault) (Product Owner 27.10.2026) | ab SC |
 | Versand über Vereinsdomain / Microsoft-Tenant | Microsoft Graph | später; nur nach Abstimmung mit dem Bundesverband |
+| Online-Zahlungen | Stripe über SC: Bezahlseite von Stripe, Edge Functions, Key und Signaturschlüssel in Vault; eigenes Konto der Sektion, Karte und PayPal (Q-MA16, Product Owner 22.12.2026) | Entwurf; Gebühren je Zahlung [OFFEN] Q-SC12 |
 | Instagram, Umfrage-Dienst | über SC | ab OA |
 | DATEV / Sparkasse | Datei-Export oder Schnittstelle | [OFFEN], Klärung in FI |
 

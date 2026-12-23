@@ -1,8 +1,11 @@
 # Stories: Materialausleihe
 
-Stand: 22.12.2026 · Version 0.2 · Kürzel: MA · Status: abgestimmt (Annahmen bestätigt 22.12.2026)
-Quellen: 00-steckbrief.md (v1.0), 01-erhebung.md (v0.5, Regeln R1–R7), rollen.md (v1.4), glossar.md (v1.13, Abschnitt „Materialausleihe“), tech-stack.md.
-Umfang: MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Stand: 23.12.2026 · Version 0.5 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
+Quellen: 00-steckbrief.md (v1.4), 01-erhebung.md (v0.9, Regeln R1–R7, R19–R26), rollen.md (v1.4), glossar.md (v1.17, Abschnitt „Materialausleihe“), tech-stack.md.
+Umfang: Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.5: Regel R32 und US-MA-11 AK4: Material mit Ausleihen nur aussondern, nicht löschen (Product Owner 23.12.2026).
+Änderungen v0.4: Annahmen A15 bis A24 bestätigt (Product Owner 22.12.2026); A18 ergänzt: Der Vorschlag „nächster Mittwoch“ lässt sich von Hand auf ein anderes Datum legen.
+Änderungen v0.3: Stories Iteration 1a (US-MA-14 bis US-MA-23, Regeln R27–R31, Annahmen A15–A24) nach der Anforderungsaufnahme vom 22.12.2026 (Steckbrief v1.4, Erhebung v0.9).
 Änderungen v0.2: Annahmen A1 bis A7 bestätigt (Product Owner 22.12.2026); Spec v0.1.
 Änderungen v0.1: Erster Entwurf (Auftrag Product Owner 22.12.2026).
 
@@ -36,7 +39,7 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 | US-MA-08 | Anschaffung und Prüfung erfassen | Must | Materialausleihe, Geschäftsstelle | R6, R13 |
 | US-MA-09 | Fällige Prüfungen finden | Must | alle mit MA lesen | R13 |
 | US-MA-10 | Stück aussondern | Must | Materialausleihe, Geschäftsstelle | R10, R12 |
-| US-MA-11 | Material löschen | Should | Geschäftsstelle | R18 |
+| US-MA-11 | Material löschen | Should | Geschäftsstelle | R18, R32 |
 | US-MA-12 | Rechte und Startwerte | Must | Admin (Migration) | R16 |
 | US-MA-13 | Testdaten | Must | – (Seed) | – |
 
@@ -195,14 +198,13 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 **Als** Nutzer mit Rechtevorlage Geschäftsstelle (MA verwalten)
 **möchte ich** ein falsch angelegtes Material samt Stücken endgültig löschen,
 **damit** Fehler bei der Erfassung keine Leichen im Bestand hinterlassen.
-**Priorität:** Should · **Regeln:** R18 · **Abhängig von:** US-MA-03
+**Priorität:** Should · **Regeln:** R18, R32 (ab Iteration 1a) · **Abhängig von:** US-MA-03
 
 **Akzeptanzkriterien**
 - AK1: Gegeben Gerd, wenn er bei „Kindergurt (doppelt)“ „löschen“ wählt und „Material und alle Stücke endgültig löschen?“ bestätigt, dann sind Material, Stücke, Verlauf, Zusatzfelder und Foto gelöscht.
 - AK2: Gegeben Mia (bearbeiten), dann sieht sie keine Schaltfläche „löschen“; die Datenbank lehnt ab (Rechte-Fall).
 - AK3: Gegeben Gerd bricht die Bestätigung ab, dann bleibt alles erhalten (Fehlerfall).
-
-**Nicht Teil dieser Story:** Löschen, sobald es Ausleihen gibt (Regel ab Iteration 1).
+- AK4 (ab Iteration 1a): Gegeben ein Stück von „Helm Test“ war schon ausgeliehen, wenn Gerd das Material löschen will, dann erscheint „Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.“ und alles bleibt erhalten (Fehlerfall).
 
 ### US-MA-12: Rechte und Startwerte
 **Als** Admin
@@ -232,7 +234,198 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 
 **Nicht Teil dieser Story:** Fotos im Seed (Platzhalter genügt).
 
-## Annahmen (bestätigt vom Product Owner 22.12.2026)
+---
+
+## Iteration 1a – Belegungsplan und Ausleihen (abgestimmt v0.4)
+
+Quellen: 00-steckbrief.md v1.4 (Iteration 1), 01-erhebung.md v0.9 (R19–R26). Weitere fiktive Personen: **Erik Ehrenamt** (Aktiver, Ehrenamtsstatus aktiv, ohne Zugang), **Paula Probe** (Mitglied, paula.probe@example.test).
+
+### Zusätzliche Regeln Iteration 1a (Ergänzung zu R19–R26)
+
+- **R27 – Belegt:** Ein Stück ist an einem Tag belegt, wenn eine nicht abgesagte Ausleihe es von Ausgabedatum bis Rückgabedatum (einschließlich) enthält. Am Rückgabetag einer Ausleihe darf eine neue Ausleihe beginnen (Q-MA31); die Überschneidung prüft die Datenbank („Stück Nr. 3 ist vom 13.01. bis 20.01. schon ausgeliehen.“).
+- **R28 – Ändern und absagen:** Eine Ausleihe lässt sich ändern und absagen, solange ihr Rückgabedatum nicht vorbei ist [ANNAHME]; danach bleibt sie unverändert (bis Iteration 1b sie als zurückgegeben führt). Abgesagte Ausleihen bleiben im Verlauf sichtbar, blocken aber nichts.
+- **R29 – Namen:** Name und E-Mail-Adresse der Ausleihenden sehen nur Nutzer mit MA bearbeiten oder verwalten; mit MA lesen zeigt der Belegungsplan „belegt“ ohne Namen (Q-MA33). Die Datenbank liefert die Namen nicht aus (nicht nur die Oberfläche).
+- **R30 – Aktive wählen:** Zur Auswahl stehen Personen mit Ehrenamtsstatus „aktiv“ (R1), mit Name und Funktion; die Auswahl geht über eine Datenbankfunktion, die nur Name und Funktion liefert, auch ohne Recht auf das Ehrenamtsmanagement [ANNAHME].
+- **R31 – Zählung:** Eine Ausleihe zählt in der Häufigkeit (R25), sobald ihr Ausgabedatum erreicht und sie nicht abgesagt ist [ANNAHME, ab Iteration 1b: sobald ausgegeben]. Ausgeliehene Tage = Rückgabedatum − Ausgabedatum + 1.
+- **R32 – Löschen mit Ausleihen:** Ein Material, das schon Ausleihen hat, lässt sich nicht löschen, auch nicht durch die Geschäftsstelle. Seine Stücke werden ausgesondert (Product Owner 23.12.2026; ergänzt R18).
+
+### Übersicht Iteration 1a
+
+| ID | Titel | Priorität | Rechtevorlage | Regeln |
+|---|---|---|---|---|
+| US-MA-14 | Belegungsplan ansehen | Must | alle mit MA lesen (Namen nur bearbeiten) | R27, R29 |
+| US-MA-15 | Freie Stücke für einen Zeitraum finden | Must | alle mit MA lesen | R20, R27 |
+| US-MA-16 | Ausleihe anlegen | Must | Materialausleihe, Geschäftsstelle | R19–R21, R23, R27, R30 |
+| US-MA-17 | Ausleihe ändern | Must | Materialausleihe, Geschäftsstelle | R21, R27, R28 |
+| US-MA-18 | Ausleihe absagen | Must | Materialausleihe, Geschäftsstelle | R28 |
+| US-MA-19 | Ausfall eines gebuchten Stücks erkennen | Must | Materialausleihe, Geschäftsstelle | R22 |
+| US-MA-20 | Anschaffungspreis erfassen | Should | Materialausleihe, Geschäftsstelle | R26 |
+| US-MA-21 | Häufigkeit der Ausleihen sehen | Should | alle mit MA lesen | R25, R31 |
+| US-MA-22 | Personendaten nach 6 Monaten unkenntlich machen | Must | – (täglicher Job) | R24 |
+| US-MA-23 | Rechte und Testdaten Iteration 1a | Must | Admin (Migration), Seed | R29 |
+
+### US-MA-14: Belegungsplan ansehen
+**Als** Nutzer mit MA lesen (Ehrenamtliche, Geschäftsstelle, übrige Nutzer)
+**möchte ich** einen Belegungsplan mit den Stücken als Zeilen und den Tagen als Spalten sehen und zwischen Wochen und Monaten wechseln,
+**damit** ich ohne den Excel-Kalender sehe, wann welches Stück ausgeliehen ist.
+**Priorität:** Must · **Regeln:** R27, R29 · **Abhängig von:** US-MA-16
+
+**Akzeptanzkriterien**
+- AK1: Gegeben „LVS-Gerät Test“ mit Stücken Nr. 1–4 und einer Ausleihe von Nr. 3 vom Mi 13.01. bis Mi 20.01.2027 für Paula Probe, wenn Mia die Monatsansicht Januar 2027 öffnet, dann ist bei Nr. 3 der Balken vom 13. bis 20. mit „Paula Probe“ zu sehen.
+- AK2: Gegeben die Monatsansicht, wenn Mia „vor“ oder „zurück“ wählt, dann springt der Plan einen Monat weiter bzw. zurück; „Heute“ springt zurück; über ein Datumsfeld springt sie zu einem beliebigen Tag; Wechsel auf „Woche“ zeigt 7 Tage ab Montag.
+- AK3: Gegeben Filter Kategorie „LVS-Gerät“ oder Auswahl einzelner Materialien, dann zeigt der Plan nur deren Stücke; defekte und ausgesonderte Stücke sind als solche gekennzeichnet, ausgesonderte nur mit Schalter „ausgesonderte zeigen“.
+- AK4: Gegeben Rita (nur lesen), dann sieht sie den Balken bei Nr. 3 als „belegt“ ohne Namen; ein direkter Abruf über die API liefert keine Namen oder E-Mail-Adressen (Rechte-Fall).
+- AK5: Gegeben ein Klick auf einen Balken (mit MA bearbeiten), dann öffnet sich die Ausleihe mit Ausleihender:m, allen Stücken und Zeitraum.
+- AK6: Gegeben 375 px Breite, dann zeigt der Plan standardmäßig die Woche, ohne waagrechtes Scrollen der ganzen Seite [ANNAHME].
+- AK7: Gegeben keine Ausleihe im Zeitraum, dann sind alle Stücke frei; gegeben kein Material, dann „Es ist noch kein Material angelegt.“ (leerer Zustand).
+
+**Nicht Teil dieser Story:** Pakete (Iteration 1c), Ausgabe und Rücknahme (Iteration 1b), Anzeige auf der Homepage (Iteration 2).
+
+### US-MA-15: Freie Stücke für einen Zeitraum finden
+**Als** Nutzer mit MA lesen
+**möchte ich** einen Zeitraum wählen und je Material sehen, welche Stücke darin frei sind,
+**damit** ich eine Anfrage per E-Mail schnell beantworten kann.
+**Priorität:** Must · **Regeln:** R20, R27 · **Abhängig von:** US-MA-14
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Nr. 3 ist vom 13.01. bis 20.01. ausgeliehen, wenn Mia den Zeitraum 15.01.–17.01. wählt, dann zeigt „LVS-Gerät Test“ „frei 3 von 4“ (Nr. 1, 2, 4); bei Größen je Größe (z. B. Kindergurt S „2 von 3“).
+- AK2: Gegeben Zeitraum 20.01.–27.01., dann ist Nr. 3 frei (Rückgabetag = Ausgabetag, Q-MA31).
+- AK3: Gegeben Nr. 2 defekt, dann zählt Nr. 2 nie als frei.
+- AK4: Gegeben Rückgabe vor Ausgabe, dann „Die Rückgabe kann nicht vor der Ausgabe liegen.“ (Fehlerfall).
+- AK5: Gegeben ein gewählter Zeitraum mit freien Stücken und MA bearbeiten, dann führt „Ausleihe anlegen“ mit Zeitraum und gewählten Stücken zu US-MA-16.
+
+**Nicht Teil dieser Story:** Pakete, Vorschlag von Alternativen bei keinem freien Stück.
+
+### US-MA-16: Ausleihe anlegen
+**Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
+**möchte ich** eine Ausleihe mit ausleihender Person, einem oder mehreren bestimmten Stücken und Zeitraum anlegen,
+**damit** die Stücke in dem Zeitraum geblockt sind und niemand sie doppelt vergibt.
+**Priorität:** Must · **Regeln:** R19, R20, R21, R23, R27, R30 · **Abhängig von:** US-MA-15
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Mia wählt Mitglied mit Name „Paula Probe“ und E-Mail „paula.probe@example.test“, Zeitraum Mi 13.01.–Mi 20.01.2027 und die Stücke LVS-Gerät Test Nr. 3, Lawinenschaufel Test Nr. 1, Lawinensonde Test Nr. 2, wenn sie speichert, dann entsteht eine Ausleihe „reserviert“ und alle drei Stücke erscheinen im Belegungsplan belegt.
+- AK2: Gegeben Mia wählt „Aktive:r“, wenn sie „Erik“ tippt, dann schlägt das Modul Erik Ehrenamt (mit Funktion) vor; Name und E-Mail werden nicht von Hand erfasst. Personen ohne Ehrenamtsstatus „aktiv“ erscheinen nicht.
+- AK3: Gegeben Nr. 3 ist vom 13.01. bis 20.01. ausgeliehen, wenn Gerd eine zweite Ausleihe mit Nr. 3 vom 18.01. bis 25.01. speichert, dann „Stück Nr. 3 ist vom 13.01. bis 20.01. schon ausgeliehen.“ und nichts wird gespeichert; auch zwei gleichzeitige Speichervorgänge führen nie zu einer Doppelbelegung (Prüfung in der Datenbank) (Fehlerfall).
+- AK4: Gegeben fehlende Angaben, dann „Bitte gib an, für wen die Ausleihe ist.“, „Bitte wähle mindestens ein Stück.“, „Bitte gib eine gültige E-Mail-Adresse ein.“, „Die Ausgabe kann nicht in der Vergangenheit liegen.“ (Fehlerfälle).
+- AK5: Gegeben ein defektes oder ausgesondertes Stück, dann lässt es sich nicht wählen.
+- AK6: Gegeben ein Ausgabedatum an einem anderen Tag als Mittwoch, dann ist das erlaubt (Q-MA24); vorgeschlagen ist der nächste Mittwoch, von Hand auf jedes andere Datum änderbar (A18).
+- AK7: Gegeben Rita (nur lesen), dann gibt es keine Schaltfläche „Ausleihe anlegen“; die Datenbank lehnt ab („Dafür fehlt dir das Recht.“) (Rechte-Fall).
+- AK8: Gegeben 375 px Breite, dann ist das Anlegen in einer Spalte bedienbar.
+
+**Nicht Teil dieser Story:** Gebühr und Kaution (Iteration 1b), Pakete (Iteration 1c), Bestätigung per E-Mail an das Mitglied, Prüfung der Mitgliedschaft.
+
+### US-MA-17: Ausleihe ändern
+**Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
+**möchte ich** Zeitraum, Stücke, Bemerkung und ausleihende Person einer Ausleihe ändern,
+**damit** ich Verschiebungen oder einen Tausch (z. B. anderes LVS-Gerät) abbilden kann.
+**Priorität:** Must · **Regeln:** R21, R27, R28 · **Abhängig von:** US-MA-16
+
+**Akzeptanzkriterien**
+- AK1: Gegeben die Ausleihe von Paula vom 13.01. bis 20.01., wenn Mia das Rückgabedatum auf 27.01. verschiebt und Nr. 3 frei ist, dann ist Nr. 3 bis 27.01. belegt.
+- AK2: Gegeben Nr. 3 ist ab 22.01. für eine andere Ausleihe belegt, wenn Mia auf 27.01. verlängert, dann „Stück Nr. 3 ist vom 22.01. bis … schon ausgeliehen.“ (Fehlerfall); sie kann Nr. 3 gegen das freie Nr. 4 tauschen.
+- AK3: Gegeben eine Ausleihe mit vergangenem Rückgabedatum, dann ist „Ändern“ nicht möglich (R28) [ANNAHME].
+- AK4: Gegeben Rita (nur lesen), dann keine Schaltfläche, Datenbank lehnt ab (Rechte-Fall).
+
+**Nicht Teil dieser Story:** Verlauf der Änderungen einer Ausleihe [ANNAHME: nur „geändert am / von“].
+
+### US-MA-18: Ausleihe absagen
+**Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
+**möchte ich** eine Ausleihe absagen,
+**damit** die Stücke wieder frei sind, die Absage aber nachvollziehbar bleibt.
+**Priorität:** Must · **Regeln:** R28 · **Abhängig von:** US-MA-16
+
+**Akzeptanzkriterien**
+- AK1: Gegeben die Ausleihe von Paula, wenn Mia „Absagen“ wählt und bestätigt („Ausleihe absagen? Die Stücke werden wieder frei.“), optional mit Grund, dann ist sie „abgesagt“ und Nr. 3 ist im Zeitraum frei.
+- AK2: Gegeben eine abgesagte Ausleihe, dann erscheint sie nicht im Belegungsplan, aber in einer Liste der Ausleihen mit Filter „abgesagte zeigen“ [ANNAHME].
+- AK3: Gegeben Rita (nur lesen), dann keine Schaltfläche, Datenbank lehnt ab (Rechte-Fall).
+
+**Nicht Teil dieser Story:** endgültiges Löschen einer Ausleihe (nur über US-MA-22).
+
+### US-MA-19: Ausfall eines gebuchten Stücks erkennen
+**Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
+**möchte ich** sehen, wenn ein Stück einer künftigen Ausleihe defekt oder ausgesondert wurde,
+**damit** ich rechtzeitig ein anderes Stück einplane.
+**Priorität:** Must · **Regeln:** R22 · **Abhängig von:** US-MA-16, US-MA-07
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Nr. 3 ist ab 13.01. ausgeliehen, wenn Mia Nr. 3 am 05.01. auf „defekt“ setzt, dann zeigt der Belegungsplan die Ausleihe mit dem Hinweis „Stück fällt aus“, und die Ausleihe zeigt ihn beim betroffenen Stück.
+- AK2: Gegeben mindestens eine solche Ausleihe, dann zeigt die Startseite bei MA bearbeiten „1 Ausleihe mit ausgefallenem Stück“ mit Link; nach dem Tausch (US-MA-17) verschwindet der Hinweis.
+- AK3: Gegeben Mia setzt ein Stück mit künftiger Ausleihe auf defekt, dann weist der Dialog vorher darauf hin („Stück Nr. 3 ist ab 13.01. ausgeliehen.“), verhindert es aber nicht [ANNAHME].
+- AK4: Gegeben Rita (nur lesen), dann kein Hinweis auf der Startseite.
+
+**Nicht Teil dieser Story:** automatischer Tausch, Benachrichtigung des Mitglieds.
+
+### US-MA-20: Anschaffungspreis erfassen
+**Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
+**möchte ich** je Stück den Anschaffungspreis erfassen,
+**damit** ich später die Wirtschaftlichkeit berechnen kann.
+**Priorität:** Should · **Regeln:** R26 · **Abhängig von:** US-MA-08
+
+**Akzeptanzkriterien**
+- AK1: Gegeben „Helm Test“ mit 5 Stücken, wenn Mia bei Nr. 1 „40,00“ einträgt, dann zeigt das Stück 40,00 €.
+- AK2: Gegeben Mia legt ein Material an oder erhöht die Anzahl, dann kann sie einen Anschaffungspreis für alle neuen Stücke vorgeben [ANNAHME].
+- AK3: Gegeben „-5“ oder „abc“, dann „Bitte gib einen Betrag ab 0 ein.“ (Fehlerfall).
+- AK4: Gegeben Rita (nur lesen), dann sieht sie den Preis [ANNAHME], kann ihn aber nicht ändern (Rechte-Fall).
+
+**Nicht Teil dieser Story:** Abschreibung, Buchhaltung (DATEV).
+
+### US-MA-21: Häufigkeit der Ausleihen sehen
+**Als** Nutzer mit MA lesen (z. B. Product Owner, Geschäftsstelle)
+**möchte ich** je Stück, Material und Kategorie sehen, wie oft und wie viele Tage ausgeliehen wurde,
+**damit** ich erkenne, welche Kategorien sich lohnen, und später die Wirtschaftlichkeit rechne.
+**Priorität:** Should · **Regeln:** R25, R31 · **Abhängig von:** US-MA-16
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Helm Nr. 1 war 10-mal je 3 Tage ausgeliehen (davon 1 abgesagt), dann zeigt das Stück „9 Ausleihen, 27 Tage“.
+- AK2: Gegeben eine Auswertungsseite mit Zeitraum (Standard: laufendes Jahr), dann zeigt sie je Kategorie und Material Anzahl Ausleihen, ausgeliehene Tage, Anzahl Stücke im Bestand und Summe der Anschaffungspreise; sortierbar [ANNAHME].
+- AK3: Gegeben eine Ausleihe, deren Personendaten unkenntlich sind (US-MA-22), dann zählt sie weiter mit.
+- AK4: Gegeben Stücke ohne Anschaffungspreis, dann zeigt die Summe einen Hinweis „Preis fehlt bei 2 Stücken“.
+
+**Nicht Teil dieser Story:** Einnahmen aus Gebühren und Überschuss (Iteration 1b), Export.
+
+### US-MA-22: Personendaten nach 6 Monaten unkenntlich machen
+**Als** Geschäftsstelle (Datenschutz)
+**möchte ich**, dass Name, E-Mail-Adresse und der Verweis auf die Person 6 Monate nach dem Rückgabedatum automatisch entfernt werden,
+**damit** wir nicht länger als nötig Personendaten speichern.
+**Priorität:** Must · **Regeln:** R24 · **Abhängig von:** US-MA-16
+
+**Akzeptanzkriterien**
+- AK1: Gegeben eine Ausleihe mit Rückgabedatum 20.01.2027, wenn der tägliche Job am 21.07.2027 läuft, dann sind Name, E-Mail und Personenverweis leer; im Plan steht „unkenntlich“; Stücke, Zeitraum und Zustand bleiben.
+- AK2: Gegeben eine abgesagte Ausleihe, dann gilt dieselbe Frist ab dem geplanten Rückgabedatum.
+- AK3: Gegeben eine Bemerkung, dann wird sie ebenfalls geleert [ANNAHME], weil sie Personendaten enthalten kann.
+- AK4: Der Job läuft auch, wenn niemand angemeldet ist (pg_cron), und wird mit pgTAP geprüft.
+
+**Nicht Teil dieser Story:** Löschung der Personen im Vereins OS (AD).
+
+### US-MA-23: Rechte und Testdaten Iteration 1a
+**Als** Admin bzw. Entwickler:in
+**möchte ich** die Rechte der Ausleihen nach den bestehenden Rechtevorlagen und fiktive Ausleihen im Seed,
+**damit** alles ohne neue Vorlage und ohne Echtdaten prüfbar ist.
+**Priorität:** Must · **Regeln:** R29 · **Abhängig von:** US-MA-12, US-MA-13
+
+**Akzeptanzkriterien**
+- AK1: Keine neue Rechtevorlage: MA bearbeiten legt Ausleihen an, ändert, sagt ab und sieht Namen; MA lesen sieht den Plan ohne Namen; neue Tabellen (`ma_loans`, `ma_loan_pieces` o. ä.) mit RLS, Rechte nur an `authenticated`.
+- AK2: Der Seed (SEED_WITH_MA=1) enthält fiktive Ausleihen relativ zum Datum des Seed-Laufs: eine laufende, eine künftige, eine abgesagte, eine mit ausgefallenem Stück, eine Rückgabe-gleich-Ausgabe-Kette, eine mit Erik Ehrenamt; Anschaffungspreise bei einigen Stücken.
+- AK3: Der Seed bricht bei PROD ab (Fehlerfall).
+
+---
+
+## Annahmen Iteration 1a (bestätigt vom Product Owner 22.12.2026)
+
+| Nr. | Annahme | Story |
+|---|---|---|
+| A15 | Pakete insgesamt erst in Iteration 1c; 1a = mehrere einzelne Stücke je Ausleihe. | alle 1a |
+| A16 | Ändern und Absagen nur, solange das Rückgabedatum nicht vorbei ist. | US-MA-17, 18 |
+| A17 | Aktive werden über eine Datenbankfunktion gewählt, die nur Name und Funktion liefert (kein Recht auf EA nötig). | US-MA-16 |
+| A18 | Ausgabe darf beim Anlegen nicht in der Vergangenheit liegen; Vorschlag für das Datum ist der nächste Mittwoch, von Hand auf jedes andere Datum änderbar (Product Owner 22.12.2026). | US-MA-16 |
+| A19 | Ein Stück mit künftiger Ausleihe darf auf defekt gesetzt werden (mit Hinweis); der Plan markiert „Stück fällt aus“. | US-MA-19 |
+| A20 | Anschaffungspreis optional, beim Anlegen/Erhöhen für alle neuen Stücke vorgebbar; alle mit MA lesen sehen ihn. | US-MA-20 |
+| A21 | Gezählt wird eine Ausleihe ab Ausgabedatum, wenn nicht abgesagt (ab 1b: sobald ausgegeben). | US-MA-21 |
+| A22 | Auswertungsseite je Kategorie und Material mit Zeitraum; ohne Export. | US-MA-21 |
+| A23 | Bei der Löschung nach 6 Monaten wird auch die Bemerkung geleert. | US-MA-22 |
+| A24 | Mobil (375 px) zeigt der Belegungsplan standardmäßig die Woche; abgesagte Ausleihen in einer Liste mit Filter. | US-MA-14, 18 |
+
+## Annahmen MVP (bestätigt vom Product Owner 22.12.2026)
 
 | Nr. | Annahme | Story |
 |---|---|---|

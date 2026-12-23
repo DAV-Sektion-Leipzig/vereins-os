@@ -41,3 +41,18 @@ Legende: **erledigt** = von Claude Code geprüft · **offen (PO)** = mit Testzug
 | 11 | Admin | gültigen Key wieder hinterlegen, Test | wieder „aktiv“ | offen (PO) |
 | 12 | Admin | Protokoll | Einträge zu Key, Test, Versand, Vorlage; Key und Inhalt nie sichtbar | offen (PO) |
 | 13 | alle | 375 px | Seiten ohne waagerechtes Scrollen bedienbar | offen (PO) |
+
+## 4. Bezahldienst Stripe (Testmodus)
+
+Automatisch geprüft: pgTAP `930_sc_payments` (65), Deno-Tests `sc-pay` (11) und `sc-stripe-webhook` (6), Ablauf im Browser gegen den lokalen Stack mit simuliertem Stripe. **Nicht geprüft:** ein Aufruf gegen das echte Stripe (Konto fehlt noch).
+
+Voraussetzungen: `supabase/setup/README.md` Abschnitt 2b, Stripe-Konto im Testmodus.
+
+| # | Testzugang | Schritt | Erwartet | Ergebnis |
+|---|---|---|---|---|
+| 14 | Admin | Anbindung „Bezahldienst (Stripe)“, Key `rk_test_…`, Meldungen einrichten, „Verbindung testen“ | „Test erfolgreich“, Testmodus | offen (PO) |
+| 15 | Admin | „aktivieren“, Modul Schnittstellen freigeben, „Testzahlung anlegen“ | Zahlungslink führt zu Stripe, 1,00 € | offen (PO) |
+| 16 | Admin | mit Testkarte bezahlen | Seite „Danke!“; Zahlung wird ohne Zutun „bezahlt“ | offen (PO) |
+| 17 | Admin | Testzahlung in Stripe teilweise, dann ganz erstatten | „teilweise erstattet“, dann „erstattet“ | offen (PO) |
+| 18 | Admin | weitere Testzahlung „stornieren“, alten Link öffnen | Link ungültig | offen (PO) |
+| 19 | Geschäftsstelle | `/schnittstellen/zahlungen` | Liste ohne Schaltflächen | offen (PO) |

@@ -123,12 +123,14 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Einsatz** | Ein Training, eine Fahrt, ein Arbeitseinsatz, ein Kurs oder eine Tour. |
 | **Stück** | In der Materialausleihe ein einzelnes Teil eines Materials mit eigener Nummer, zum Beispiel Klettergurt Nr. 3. |
 | **Aussondern** | Ein Stück aus dem Bestand der Materialausleihe nehmen, zum Beispiel weil es kaputt ist. |
+| **Ausleihe** | Bestimmte Stücke der Materialausleihe, die für eine Person von einem Tag bis zu einem anderen Tag reserviert sind. |
+| **Belegungsplan** | Kalender der Materialausleihe: welches Stück wann ausgeliehen ist. |
 | **Abrechnung** | Die Vergütung einer Person für ein Halbjahr, berechnet aus den Einsätzen. |
 | **Budgetposten** | Eine Zeile im Finanzplan des Vereins, zum Beispiel „Vergütung Aktive“, mit dem geplanten Betrag. |
 | **Gesamtbudget** | Mehrere Budgetposten zusammen, zum Beispiel alle Posten von Kinder und Jugend. |
 | **Datenstand** | Datum der letzten Buchung im DATEV-Export. Bis dahin sind die Zahlen im Dashboard vollständig. |
 | **Umschichtung** | Geld zwischen zwei Budgetposten desselben Gesamtbudgets verschieben. Die Summe bleibt gleich. |
 | **Umschlüsselung** | Eine Buchung einem anderen Budgetposten zuordnen. |
-| **Schnittstellen** | Verbindung des Vereins OS zu anderen Diensten, zum Beispiel Brevo für E-Mails. |
+| **Schnittstellen** | Verbindung des Vereins OS zu anderen Diensten, zum Beispiel Brevo für E-Mails und Stripe für Zahlungen. |
 | **Anlass** | Der Grund für eine E-Mail aus dem Vereins OS, zum Beispiel „Anmeldung des Notfall-Admins“. Jeder Anlass hat eine eigene Vorlage. |
 | **Postausgang** | Liste der E-Mails, die das Vereins OS verschickt oder verschicken will. |

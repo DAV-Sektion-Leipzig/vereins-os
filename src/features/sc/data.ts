@@ -2,6 +2,7 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
 import { callFunction } from '@/lib/functions'
+import { PAYMENT_LABELS, type PaymentState } from '@/lib/payments'
 import { hasLevel, requireLevel } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
 
@@ -10,6 +11,7 @@ export type OutboxState = 'waiting' | 'sent' | 'failed' | 'discarded'
 export type LogKind =
   | 'connection_created' | 'connection_changed' | 'key_changed' | 'state_changed' | 'modules_changed'
   | 'template_changed' | 'test' | 'send' | 'enqueue_rejected' | 'retry' | 'discard' | 'limit_reached'
+  | 'payment' | 'webhook_changed'
 export type LogResult = 'ok' | 'error' | 'rejected'
 
 export const STATE_LABELS: Record<ConnectionState, string> = {
@@ -33,26 +35,35 @@ export const LOG_KIND_LABELS: Record<LogKind, string> = {
   state_changed: 'Zustand geändert',
   modules_changed: 'Module freigegeben',
   template_changed: 'Vorlage geändert',
-  test: 'Test-E-Mail',
+  test: 'Test',
   send: 'Versand',
   enqueue_rejected: 'abgelehnt',
   retry: 'erneut senden',
   discard: 'verworfen',
   limit_reached: 'Grenze erreicht',
+  payment: 'Zahlung',
+  webhook_changed: 'Signaturschlüssel gewechselt',
 }
 
 export const LOG_RESULT_LABELS: Record<LogResult, string> = { ok: 'erfolgreich', error: 'Fehler', rejected: 'abgelehnt' }
 
-export const KIND_LABELS: Record<string, string> = { email_brevo: 'E-Mail (Brevo)' }
+export type ConnectionKind = 'email_brevo' | 'payment_stripe'
+
+export const KIND_LABELS: Record<ConnectionKind, string> = {
+  email_brevo: 'E-Mail (Brevo)',
+  payment_stripe: 'Bezahldienst (Stripe)',
+}
 
 export type Connection = {
   id: string
-  kind: string
+  kind: ConnectionKind
   name: string
   state: ConnectionState
-  sender_email: string
+  sender_email: string | null
   sender_name: string
   key_last4: string | null
+  key_mode: 'test' | 'live' | null
+  webhook_set_at: string | null
   key_expires_on: string | null
   key_changed_at: string | null
   last_success_at: string | null
@@ -85,7 +96,7 @@ export async function loadConnections(): Promise<ConnectionsData> {
   const [connections, freigaben, modules, sent, hints] = await Promise.all([
     supabase
       .from('sc_connections')
-      .select('id, kind, name, state, sender_email, sender_name, key_last4, key_expires_on, key_changed_at, last_success_at, last_error_at, last_error, hourly_limit, daily_limit')
+      .select('id, kind, name, state, sender_email, sender_name, key_last4, key_mode, webhook_set_at, key_expires_on, key_changed_at, last_success_at, last_error_at, last_error, hourly_limit, daily_limit')
       .order('name'),
     supabase.from('sc_connection_modules').select('connection_id, module_code'),
     supabase.from('ad_modules').select('code, name').order('sort_order'),
@@ -112,8 +123,9 @@ export async function loadConnections(): Promise<ConnectionsData> {
 
 export type ConnectionInput = {
   id: string | null
+  kind: ConnectionKind
   name: string
-  sender_email: string
+  sender_email: string | null
   sender_name: string
   key_expires_on: string | null
   hourly_limit: number
@@ -123,7 +135,7 @@ export type ConnectionInput = {
 export async function saveConnection(input: ConnectionInput) {
   return supabase.rpc('sc_save_connection', {
     p_id: input.id,
-    p_kind: 'email_brevo',
+    p_kind: input.kind,
     p_name: input.name,
     p_sender_email: input.sender_email,
     p_sender_name: input.sender_name,
@@ -148,6 +160,23 @@ export async function setModules(id: string, modules: string[]) {
 /** Test-E-Mail an die eigene Login-Adresse über die Edge Function sc-send (US-SC-03). */
 export async function sendTestMail(connectionId: string) {
   return callFunction<{ ok: boolean; message: string | null }>('sc-send', { connection_id: connectionId })
+}
+
+/** Verbindung zu Stripe prüfen: Zahlungslink erzeugen und sofort ungültig machen (spec.md SC Abschnitt 12). */
+export async function testStripe(connectionId: string) {
+  return callFunction<{ ok: boolean; message: string | null }>('sc-pay', { action: 'test', connection_id: connectionId })
+}
+
+export async function setWebhookSecret(id: string, secret: string) {
+  return supabase.rpc('sc_set_webhook_secret', { p_id: id, p_secret: secret })
+}
+
+/** Adresse für den Webhook im Stripe-Konto. */
+export const webhookUrl = (id: string) => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sc-stripe-webhook?anbindung=${id}`
+
+/** Testzahlung über 1,00 € anlegen (nur Testmodus); Rückgabe: id der Zahlung. */
+export async function createTestPayment() {
+  return supabase.rpc('sc_payment_create_test')
 }
 
 // Vorlagen (US-SC-07)
@@ -330,4 +359,54 @@ export async function loadLog({ request }: LoaderFunctionArgs): Promise<LogData>
     for (const row of (data ?? []) as { user_id: string; name: string }[]) actors[row.user_id] = row.name
   }
   return { rows: logRows, total: rows.count ?? 0, page, filter, connections: connections.data as { id: string; name: string }[], actors, failed: false }
+}
+
+/** Zustände im Protokoll („active → disturbed“) mit den Wörtern der Oberfläche. */
+export function logMessage(row: Pick<LogRow, 'kind' | 'message'>): string | null {
+  const labels: Record<string, string> | null =
+    row.kind === 'payment' ? PAYMENT_LABELS : row.kind === 'state_changed' ? STATE_LABELS : null
+  if (!row.message || !labels) return row.message
+  return row.message.replace(/^(\w+) → (\w+)/, (_, from: string, to: string) => `${labels[from] ?? from} → ${labels[to] ?? to}`)
+}
+
+// Zahlungen (spec.md SC Abschnitt 12)
+export type PaymentRow = {
+  id: string
+  module_code: string
+  reference: string
+  description: string
+  amount_cents: number
+  refunded_cents: number
+  state: PaymentState
+  last_error: string | null
+  created_at: string
+  paid_at: string | null
+}
+
+export type PaymentsData = {
+  rows: PaymentRow[]
+  total: number
+  page: number
+  filter: { state: string; module: string }
+  modules: ModuleOption[]
+  failed: boolean
+}
+
+export async function loadPayments({ request }: LoaderFunctionArgs): Promise<PaymentsData> {
+  await requireLevel('SC', 'read')
+  const url = new URL(request.url)
+  const filter = { state: url.searchParams.get('zustand') ?? '', module: url.searchParams.get('modul') ?? '' }
+  const page = pageFrom(url)
+  const from = (page - 1) * PAGE_SIZE
+  let query = supabase
+    .from('sc_payments')
+    .select('id, module_code, reference, description, amount_cents, refunded_cents, state, last_error, created_at, paid_at', { count: 'exact' })
+  if (filter.state) query = query.eq('state', filter.state)
+  if (filter.module) query = query.eq('module_code', filter.module)
+  const [rows, modules] = await Promise.all([
+    query.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1),
+    supabase.from('ad_modules').select('code, name').order('sort_order'),
+  ])
+  if (rows.error || modules.error) return { rows: [], total: 0, page, filter, modules: [], failed: true }
+  return { rows: rows.data as PaymentRow[], total: rows.count ?? 0, page, filter, modules: modules.data as ModuleOption[], failed: false }
 }

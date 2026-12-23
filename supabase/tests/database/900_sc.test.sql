@@ -260,7 +260,7 @@ select ok(public.sc_check_dispatch_secret('dispatch-geheim'), 'Geheimnis passt')
 select ok(not public.sc_check_dispatch_secret('falsch'), 'falsches Geheimnis');
 select ok(not public.sc_check_dispatch_secret(''), 'leeres Geheimnis');
 
-select results_eq($$ select jobname, schedule from cron.job where jobname like 'sc-%' order by jobname $$,
+select results_eq($$ select jobname, schedule from cron.job where jobname in ('sc-dispatch', 'sc-daily') order by jobname $$,
   $$ values ('sc-daily'::text, '40 2 * * *'::text), ('sc-dispatch', '*/5 * * * *') $$, 'Jobs geplant (T8)');
 
 -- Täglicher Job (R6, R12)

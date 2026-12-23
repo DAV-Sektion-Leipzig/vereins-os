@@ -266,7 +266,7 @@ spec.md SC v0.2 Abschnitt 5; Datenbank und Edge Function `sc-send` umgesetzt (`2
 | `SC_KEY_MISSING` | Bitte zuerst einen API-Key hinterlegen. | R3 | umgesetzt |
 | `SC_KEY_EXPIRED` | Der API-Key ist abgelaufen. Bitte hinterlege einen neuen Key. | R6 | umgesetzt |
 | `SC_TEST_REQUIRED` | Bitte zuerst einen erfolgreichen Test durchführen. | R3 | umgesetzt |
-| `SC_ALREADY_ACTIVE` / `sc_connections_one_active` | Es ist schon eine E-Mail-Anbindung aktiv. | R4 | umgesetzt |
+| `SC_ALREADY_ACTIVE` / `sc_connections_one_active` | Es ist schon eine Anbindung dieser Art aktiv. | R4 | umgesetzt |
 | `SC_STATE_INVALID` | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt (nur bei Umgehung der Oberfläche) |
 | `SC_MODULE_UNKNOWN` | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt (nur bei Umgehung der Oberfläche) |
 | `SC_OCCASION_UNKNOWN` | Diesen Anlass gibt es nicht. | – | umgesetzt |
@@ -278,11 +278,21 @@ spec.md SC v0.2 Abschnitt 5; Datenbank und Edge Function `sc-send` umgesetzt (`2
 | `SC_MODULE_NOT_ALLOWED` | Die Schnittstelle ist für dieses Modul nicht freigegeben. | R2 | umgesetzt (an das aufrufende Modul) |
 | `SC_NO_EMAIL` | Für diese Person ist keine E-Mail-Adresse hinterlegt. | R5 | umgesetzt (an das aufrufende Modul) |
 | `SC_DEDUPE_KEY_REQUIRED` | – (Programmierfehler eines Moduls) | R10 | umgesetzt |
-| `SC_UNAUTHENTICATED`, `SC_BAD_REQUEST`, `SC_UNEXPECTED` (Edge Function `sc-send`) | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt |
+| `SC_STRIPE_KEY_INVALID` | Das ist kein geheimer Key von Stripe. Er beginnt mit rk_test_, rk_live_, sk_test_ oder sk_live_. | R19 | umgesetzt |
+| `SC_MODE_FIXED` | Test und Livebetrieb sind getrennt. Bitte lege für den anderen Modus eine eigene Anbindung an. | R21 | umgesetzt |
+| `SC_WEBHOOK_MISSING` | Bitte zuerst den Signaturschlüssel für die Meldungen von Stripe hinterlegen. | R22 | umgesetzt |
+| `SC_WEBHOOK_INVALID` | Der Signaturschlüssel beginnt mit whsec_. Du findest ihn in Stripe beim Webhook. | R22 | umgesetzt |
+| `SC_PAYMENT_UNAVAILABLE` | Zahlungen sind gerade nicht möglich. Es ist kein Bezahldienst aktiv. | R19 | umgesetzt (auch an das aufrufende Modul) |
+| `SC_PAYMENT_CONFLICT` | Für diesen Vorgang gibt es schon eine Zahlung mit einem anderen Betrag. Bitte storniere sie zuerst. | R20 | umgesetzt (an das aufrufende Modul) |
+| `SC_AMOUNT_INVALID` | Der Betrag muss zwischen 0,50 € und 1.000 € liegen. | R20 | umgesetzt (an das aufrufende Modul) |
+| `SC_PAYMENT_STATE` | Das geht bei diesem Stand der Zahlung nicht. Bitte lade die Seite neu. | R24 | umgesetzt |
+| `SC_TEST_MODE_ONLY` | Testzahlungen gibt es nur im Testmodus. | R21 | umgesetzt |
+| `SC_PROVIDER_ERROR` (Edge Function `sc-pay`) | Stripe hat nicht wie erwartet geantwortet. Bitte versuche es später erneut. | R24 | umgesetzt |
+| `SC_UNAUTHENTICATED`, `SC_BAD_REQUEST`, `SC_UNEXPECTED` (Edge Functions `sc-send`, `sc-pay`) | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt |
 
 ## Materialausleihe (MA)
 
-spec.md MA v0.2 Abschnitt 2.3; Datenbank umgesetzt (`20261223000100`–`…0500`), Oberfläche folgt (Pull Request 2). `MA_FORBIDDEN` gilt für alle Funktionen der MA (R16).
+spec.md MA v0.2 Abschnitt 2.3; Datenbank umgesetzt (`20261223000100`–`…0500`), Iteration 1a `20261225000100`–`…0300`; Oberfläche umgesetzt. `MA_FORBIDDEN` gilt für alle Funktionen der MA (R16).
 
 | Code | Meldung | Regel | Status |
 |---|---|---|---|
@@ -299,6 +309,17 @@ spec.md MA v0.2 Abschnitt 2.3; Datenbank umgesetzt (`20261223000100`–`…0500`
 | `MA_FIELD_TYPE_LOCKED` | Die Art kannst du nicht mehr ändern, weil schon Werte eingetragen sind. | R14, A7 | umgesetzt |
 | `MA_VALUE_INVALID` | Bitte gib ein Datum ein. / Bitte gib eine Zahl ein. / Bitte gib einen gültigen Betrag ein. (je nach Feld) | R7, R8 | umgesetzt |
 | `MA_NOT_FOUND` | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt (nur bei Umgehung der Oberfläche oder gleichzeitiger Löschung) |
+| `MA_BORROWER_REQUIRED` | Bitte gib an, für wen die Ausleihe ist. | R23 | umgesetzt |
+| `MA_EMAIL_INVALID` | Bitte gib eine gültige E-Mail-Adresse ein. | R23 | umgesetzt |
+| `MA_PERSON_NOT_ACTIVE` | Diese Person ist nicht als aktiv geführt. | R30 | umgesetzt |
+| `MA_PIECES_REQUIRED` | Bitte wähle mindestens ein Stück. | R20 | umgesetzt |
+| `MA_DATE_ORDER` | Die Rückgabe kann nicht vor der Ausgabe liegen. | R19 | umgesetzt |
+| `MA_DATE_PAST` | Die Ausgabe kann nicht in der Vergangenheit liegen. | A18 | umgesetzt |
+| `MA_PIECE_UNAVAILABLE` | Stück Nr. {n} ist defekt oder ausgesondert. (`details`: `material`, `number`) | R20 | umgesetzt |
+| `MA_PIECE_TAKEN` | Stück Nr. {n} ist vom {von} bis {bis} schon ausgeliehen. (`details`: `material`, `number`, `starts_on`, `ends_on`) | R21, R27 | umgesetzt |
+| `MA_LOAN_LOCKED` | Diese Ausleihe kannst du nicht mehr ändern. | R28 | umgesetzt |
+| `MA_RANGE_TOO_LONG` | Bitte wähle höchstens drei Monate. | A31 | umgesetzt |
+| `MA_HAS_LOANS` | Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen. | R32, A33 | umgesetzt |
 
 Hinweis: `MA_SIZE_REQUIRED` (Text aus plan.md MA / tasks.md T010) und `MA_NOT_FOUND` (allgemeine Meldung) stehen nicht in spec.md MA 2.3; die Oberfläche bietet beide Fälle nicht an.
 

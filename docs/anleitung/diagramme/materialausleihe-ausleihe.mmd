@@ -1,0 +1,10 @@
+%% Materialausleihe: von der Anfrage zur Ausleihe
+flowchart LR
+  A["Anfrage<br/><small>per E-Mail</small>"] --> B["Zeitraum prüfen<br/><small>im Belegungsplan</small>"]
+  B --> C["freie Stücke<br/>auswählen"]
+  C --> D["Ausleihe anlegen<br/><small>für wen, wann, was</small>"]
+  D --> E["reserviert<br/><small>Stücke sind belegt</small>"]
+  E -. "Termin oder Stück ändert sich" .-> F["ändern"]
+  F -.-> E
+  E -- "wird nicht gebraucht" --> G["abgesagt<br/><small>Stücke sind wieder frei</small>"]
+  E -- "6 Monate nach der Rückgabe" --> H["Name und E-Mail<br/>werden unkenntlich"]

@@ -8,8 +8,11 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Anbindungen, API-Keys, E-Mail über Brevo)." }]
+      "version": "1.1.0",
+      "aenderungen": [
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Bezahldienst Stripe: Anbindung einrichten, Reiter „Zahlungen“, Testzahlung, Zahlungen für Fachmodule." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Anbindungen, API-Keys, E-Mail über Brevo)." }
+      ]
     },
     "EA": {
       "name": "Ehrenamtsmanagement",
@@ -43,8 +46,12 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Bestand)." }]
+      "version": "2.0.0",
+      "aenderungen": [
+        { "version": "2.0.0", "datum": "2026-12-23", "text": "Ausleihen anlegen, ändern und absagen, Belegungsplan mit freien Stücken, Hinweis „Stück fällt aus“, Anschaffungspreis und Auswertung." },
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Vorbereitung für Ausleihen und Belegungsplan in der Datenbank; in der Oberfläche noch nicht sichtbar. Material mit Ausleihen lässt sich nur aussondern, nicht löschen." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Bestand)." }
+      ]
     }
   }
 }

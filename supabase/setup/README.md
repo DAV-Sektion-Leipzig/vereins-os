@@ -66,6 +66,16 @@ Einmal je Umgebung, nachdem die Migrationen `20261109000100`–`…0400` angekom
 4. **In der Oberfläche „Schnittstellen“** (als Admin): Anbindung „E-Mail Sektion“ anlegen (Absender wie oben, Absendername „Vereins OS“, in TEST höchstens 50 E-Mails am Tag), Key hinterlegen, Module AD und SC freigeben, Test-E-Mail senden, aktivieren.
 5. **Zustellungstest:** Test-E-Mail an eine DAV-Adresse muss im Posteingang liegen (nicht Junk, nicht Quarantäne).
 
+## 2b. Schnittstellen: Bezahldienst Stripe (spec.md SC Abschnitt 12, je Umgebung TEST und PROD)
+
+Nach den Migrationen `20261224000100`–`…0300`. TEST nur mit dem Testmodus von Stripe. Werte nie ins Repository.
+
+1. **Edge Functions bereitstellen** (Weg nach O1): `sc-pay` **mit** JWT-Prüfung des Gateways, `sc-stripe-webhook` **ohne** (`--no-verify-jwt`; Stripe hat kein JWT, die Funktion prüft die Signatur).
+2. **Vault:** `sc_app_url` muss gesetzt sein (Abschnitt 2a); darauf zeigt der Rücksprung nach der Zahlung.
+3. **Stripe-Konto:** Zahlarten im Dashboard wählen; eingeschränkten Key nur mit „Checkout Sessions: Write“ erzeugen.
+4. **In der Oberfläche „Schnittstellen“** (als Admin): Anbindung anlegen, Key hinterlegen, „Meldungen einrichten“ (Adresse und Ereignisse in Stripe als Webhook eintragen, Signaturschlüssel zurück ins Vereins OS), „Verbindung testen“, aktivieren, Module freigeben.
+5. **Testzahlung** nach `docs/specs/sc-schnittstellen/abnahme-test.md` Abschnitt 4.
+
 ## 3. GitHub-Secret für die Datenbanktests
 
 Die Action `.github/workflows/db-tests.yml` braucht das Repository-Secret `SEED_TEST_PASSWORD` (Passwort der fiktiven Testzugänge im lokalen Stack). Anlegen: GitHub → Repository → Settings → Secrets and variables → Actions → „New repository secret“, Name `SEED_TEST_PASSWORD`.

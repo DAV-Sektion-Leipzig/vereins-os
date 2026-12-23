@@ -9,11 +9,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
 import type { DetailData, FieldValue, Piece } from '@/features/ma/data'
 import { DatumDialog, type DateKind } from '@/features/ma/DatumDialog'
+import { PreisDialog } from '@/features/ma/PreisDialog'
 import { removePhotoFile } from '@/features/ma/photo'
 import { maRpc } from '@/features/ma/rpc'
 import { checkboxClassName, ConditionBadge, HintBadge, HintBadges, Photo } from '@/features/ma/ui'
 import { VerlaufDialog } from '@/features/ma/VerlaufDialog'
-import { fieldText, formatEuro } from '@/features/ma/labels'
+import { fieldText, formatEuro, loanCountText } from '@/features/ma/labels'
 import { ZusatzfeldZelle } from '@/features/ma/ZusatzfeldZelle'
 import { ZustandDialog, type ConditionMode } from '@/features/ma/ZustandDialog'
 import type { MaAccess } from '@/features/ma/access'
@@ -23,7 +24,7 @@ import { cn } from '@/lib/utils'
 // US-MA-06, -07, -08, -10, -11 (spec.md MA 6.4): Kopf mit Kennzahlen, Stücke mit Mehrfachauswahl und Aktionen,
 // Zusatzfelder je Stück, Verlauf; mobil aufklappbare Liste und feste Aktionsleiste unten.
 export function DetailPage() {
-  const { material: m, pieces, fields, values, photoUrl, access } = useLoaderData() as DetailData & { access: MaAccess }
+  const { material: m, pieces, fields, values, photoUrl, stats, access } = useLoaderData() as DetailData & { access: MaAccess }
   const { canEdit, canManage } = access
   const revalidator = useRevalidator()
   const navigate = useNavigate()
@@ -34,6 +35,7 @@ export function DetailPage() {
   const [dateKind, setDateKind] = useState<DateKind | null>(null)
   const [history, setHistory] = useState<{ id: string; number: number } | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
+  const [priceOpen, setPriceOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -43,6 +45,11 @@ export function DetailPage() {
     for (const v of values) map.set(`${v.piece_id}:${v.field_id}`, v)
     return (pieceId: string, fieldId: string) => map.get(`${pieceId}:${fieldId}`)
   }, [values])
+
+  const loansOf = useMemo(() => {
+    const map = new Map(stats.map((s) => [s.piece_id, s]))
+    return (pieceId: string) => loanCountText(map.get(pieceId)?.loan_count ?? 0, map.get(pieceId)?.loan_days ?? 0)
+  }, [stats])
 
   const sizeOptions = useMemo(() => {
     const seen = new Map<string, { name: string; sort: number }>()
@@ -69,6 +76,7 @@ export function DetailPage() {
   function done() {
     setConditionMode(null)
     setDateKind(null)
+    setPriceOpen(false)
     setSelected(new Set())
     revalidator.revalidate()
   }
@@ -168,6 +176,9 @@ export function DetailPage() {
               <Button size="sm" variant="outline" className="h-11 sm:h-7" disabled={chosenActive.length === 0} onClick={() => setDateKind('purchase')}>
                 Anschaffung eintragen
               </Button>
+              <Button size="sm" variant="outline" className="h-11 leading-tight whitespace-normal sm:h-7" disabled={chosenActive.length === 0} onClick={() => setPriceOpen(true)}>
+                Anschaffungspreis eintragen
+              </Button>
               <Button size="sm" variant="outline" className="h-11 sm:h-7" disabled={chosenActive.length === 0} onClick={() => setConditionMode('retire')}>
                 Aussondern
               </Button>
@@ -211,8 +222,10 @@ export function DetailPage() {
                     {hasSizes && <TableHead>Größe</TableHead>}
                     <TableHead>Zustand</TableHead>
                     <TableHead>Anschaffung</TableHead>
+                    <TableHead className="text-right">Anschaffungspreis</TableHead>
                     <TableHead>Letzte Prüfung</TableHead>
                     <TableHead>Nächste Prüfung</TableHead>
+                    <TableHead>Ausleihen dieses Jahr</TableHead>
                     {fields.map((f) => (
                       <TableHead key={f.id}>{f.name}</TableHead>
                     ))}
@@ -235,10 +248,12 @@ export function DetailPage() {
                         <ConditionBadge condition={p.condition} />
                       </TableCell>
                       <TableCell className="tabular-nums">{p.purchased_on ? formatDate(p.purchased_on) : '–'}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatEuro(p.purchase_price)}</TableCell>
                       <TableCell className="tabular-nums">{p.last_inspection_on ? formatDate(p.last_inspection_on) : '–'}</TableCell>
                       <TableCell>
                         <NextInspection p={p} />
                       </TableCell>
+                      <TableCell className="tabular-nums">{loansOf(p.id)}</TableCell>
                       {fields.map((f) => (
                         <TableCell key={f.id}>
                           {canEdit && p.condition !== 'retired' ? (
@@ -299,6 +314,10 @@ export function DetailPage() {
                       <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 px-3 pb-3 text-sm">
                         <dt className="text-muted-foreground">Anschaffung</dt>
                         <dd className="tabular-nums">{p.purchased_on ? formatDate(p.purchased_on) : '–'}</dd>
+                        <dt className="text-muted-foreground">Anschaffungspreis</dt>
+                        <dd className="tabular-nums">{formatEuro(p.purchase_price)}</dd>
+                        <dt className="text-muted-foreground">Dieses Jahr</dt>
+                        <dd className="tabular-nums">{loansOf(p.id)}</dd>
                         <dt className="text-muted-foreground">Letzte Prüfung</dt>
                         <dd className="tabular-nums">{p.last_inspection_on ? formatDate(p.last_inspection_on) : '–'}</dd>
                         <dt className="text-muted-foreground">Nächste Prüfung</dt>
@@ -342,6 +361,7 @@ export function DetailPage() {
         onDone={done}
       />
       <DatumDialog key={`datum-${dateKind ?? ''}`} kind={dateKind} pieceIds={chosenActive.map((p) => p.id)} numbers={chosenActive.map((p) => p.number)} onClose={() => setDateKind(null)} onDone={done} />
+      {chosenActive.length > 0 && <PreisDialog key={`preis-${priceOpen}`} open={priceOpen} pieces={chosenActive} onClose={() => setPriceOpen(false)} onDone={done} />}
       <VerlaufDialog key={`verlauf-${history?.id ?? ''}`} piece={history} onClose={() => setHistory(null)} />
 
       <Dialog open={deleteOpen} onOpenChange={(o) => (setDeleteOpen(o), setDeleteError(null))}>

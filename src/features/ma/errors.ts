@@ -1,6 +1,7 @@
 // Fehlercodes der Materialausleihe → Meldungen nach docs/specs/ad-administration/contracts/error-codes.md
-// (Abschnitt MA; spec.md MA v0.2 Abschnitt 2.3). Codes anderer Module übernimmt toMessage.
+// (Abschnitt MA; spec.md MA 2.3 und B2.3). Codes anderer Module übernimmt toMessage.
 import { MESSAGES, toMessage } from '@/lib/errors'
+import { formatDate } from '@/lib/format'
 
 /** Wofür der Aufruf war: bestimmt die Meldung bei MA_NAME_TAKEN, MA_DATE_FUTURE und MA_VALUE_INVALID. */
 export type MaContext = 'material' | 'category' | 'field' | 'size' | 'inspection' | 'purchase' | 'date' | 'number' | 'amount'
@@ -24,6 +25,17 @@ export const MA_MESSAGES = {
   invalidDate: 'Bitte gib ein Datum ein.',
   invalidNumber: 'Bitte gib eine Zahl ein.',
   invalidAmount: 'Bitte gib einen gültigen Betrag ein.',
+  // Ausleihen (spec.md B2.3)
+  borrowerRequired: 'Bitte gib an, für wen die Ausleihe ist.',
+  emailInvalid: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+  personNotActive: 'Diese Person ist nicht als aktiv geführt.',
+  piecesRequired: 'Bitte wähle mindestens ein Stück.',
+  dateOrder: 'Die Rückgabe kann nicht vor der Ausgabe liegen.',
+  datePast: 'Die Ausgabe kann nicht in der Vergangenheit liegen.',
+  loanLocked: 'Diese Ausleihe kannst du nicht mehr ändern.',
+  rangeTooLong: 'Bitte wähle höchstens drei Monate.',
+  hasLoans: 'Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.',
+  invalidPrice: 'Bitte gib einen Betrag ab 0 ein.',
   // Nur Frontend (spec.md 5, 6)
   photoInvalid: 'Bitte lade ein Foto (JPG, PNG oder WebP) bis 10 MB hoch.',
   photoFailed: 'Das Foto konnte nicht hochgeladen werden. Bitte versuche es erneut.',
@@ -49,6 +61,34 @@ const SIMPLE: Record<string, string> = {
   MA_RETIRED_LOCKED: MA_MESSAGES.retiredLocked,
   MA_FIELD_TYPE_LOCKED: MA_MESSAGES.fieldTypeLocked,
   MA_NOT_FOUND: MESSAGES.unexpected,
+  MA_BORROWER_REQUIRED: MA_MESSAGES.borrowerRequired,
+  MA_EMAIL_INVALID: MA_MESSAGES.emailInvalid,
+  MA_PERSON_NOT_ACTIVE: MA_MESSAGES.personNotActive,
+  MA_PIECES_REQUIRED: MA_MESSAGES.piecesRequired,
+  MA_DATE_ORDER: MA_MESSAGES.dateOrder,
+  MA_DATE_PAST: MA_MESSAGES.datePast,
+  MA_LOAN_LOCKED: MA_MESSAGES.loanLocked,
+  MA_RANGE_TOO_LONG: MA_MESSAGES.rangeTooLong,
+  MA_HAS_LOANS: MA_MESSAGES.hasLoans,
+}
+
+/** Tag und Monat, z. B. „13.01.“. */
+export const formatDayMonth = (iso: string): string => formatDate(iso).slice(0, 6)
+
+/** Einzelheiten zu einem Stück aus `details` (MA_PIECE_TAKEN, MA_PIECE_UNAVAILABLE), ohne Namen. */
+export type PieceDetail = { material: string; number: number; starts_on?: string; ends_on?: string }
+
+export function pieceDetail(error: unknown): PieceDetail | null {
+  try {
+    const d = JSON.parse(field(error, 'details')) as PieceDetail
+    return typeof d.material === 'string' && typeof d.number === 'number' ? d : null
+  } catch {
+    return null
+  }
+}
+
+export function takenMessage(number: number, startsOn: string, endsOn: string): string {
+  return `Stück Nr. ${number} ist vom ${formatDayMonth(startsOn)} bis ${formatDayMonth(endsOn)} schon ausgeliehen.`
 }
 
 export function maMessage(error: unknown, context?: MaContext): string {
@@ -65,6 +105,12 @@ export function maMessage(error: unknown, context?: MaContext): string {
     if (context === 'number') return MA_MESSAGES.invalidNumber
     if (context === 'amount' || context === 'material') return MA_MESSAGES.invalidAmount
     return MESSAGES.unexpected
+  }
+  if (code === 'MA_PIECE_TAKEN' || code === 'MA_PIECE_UNAVAILABLE') {
+    const d = pieceDetail(error)
+    if (!d) return MESSAGES.unexpected
+    if (code === 'MA_PIECE_UNAVAILABLE') return `Stück Nr. ${d.number} ist defekt oder ausgesondert.`
+    return d.starts_on && d.ends_on ? takenMessage(d.number, d.starts_on, d.ends_on) : MESSAGES.unexpected
   }
   if (code in SIMPLE) return SIMPLE[code]
   return toMessage(error).text

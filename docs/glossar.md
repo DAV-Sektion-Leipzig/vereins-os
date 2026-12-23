@@ -1,6 +1,9 @@
 # Glossar: Vereins OS
 
-Stand: 22.12.2026 · Version 1.14
+Stand: 23.12.2026 · Version 1.17
+Änderungen v1.17: Materialausleihe: Paket aufgenommen; „Set“ für eine Zusammenstellung nicht verwenden (Product Owner 22.12.2026).
+Änderungen v1.16: Materialausleihe Iteration 1: Ausleihe präzisiert (bestimmte Stücke, Zeitraum, ausleihende Person; „Buchung“ nicht verwenden), neu Ausleihende:r und Belegungsplan, Übergabezeit als Regelfall (Product Owner 22.12.2026).
+Änderungen v1.15: Stripe, Zahlung und Zahlungslink aufgenommen (Auftrag Product Owner 22.12.2026) [ANNAHME: Definitionen].
 Änderungen v1.14: Testsystem, Produktiv, Modulversion, Gesamtversion, Übergabe nach Produktiv aufgenommen (Product Owner 22.12.2026).
 Änderungen v1.13: Abschnitt „Materialausleihe“ mit Material, Stück, Kategorie (Material), Größe, Zustand, Prüfung, Prüfabstand, Zusatzfeld, Gebühr (Ausleihe), Kaution, Ausleihe, Übergabezeit; „Gegenstand“ nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.12: Begriffe des Schnittstellen-Connectors aufgenommen: Dienst, Anbindung, Aufruf, Postausgang, Anlass (Product Owner 27.10.2026).
@@ -151,6 +154,9 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Dashboard | Modul (DS [ANNAHME]), das Sichten mit Kennzahlen aus allen Modulen und die Budget-Sicht zeigt; nur lesen, eigenes Recht „Dashboard lesen“ mit Reichweite „alle“ oder „Referat“. Name in der Oberfläche „Dashboard“ (Product Owner 26.10.2026). | Startseite; Auswertung in einem Fachmodul | Dashboard des Referats Kinder und Jugend |
 | Schnittstellen-Connector | Basismodul (SC), das externe Dienste zentral anbindet (MVP: E-Mail-Versand über Brevo; später DATEV, Instagram); Fachmodule nutzen die Anbindungen über serverseitige Funktionen, API-Keys nur im Supabase Vault. Name in der Oberfläche „Schnittstellen“ (Product Owner 27.10.2026). | Schnittstelle eines Fachmoduls zu einem anderen Modul; Login-Mails (Supabase Auth) | Erinnerung vor Ablauf einer Lizenz per E-Mail über den Schnittstellen-Connector |
 | Brevo | Externer Dienst für transaktionale E-Mails aus dem Vereins OS (Erinnerungen, Hinweise aus Abläufen); angebunden über den Schnittstellen-Connector (Product Owner 27.10.2026). | Login-Mails über Supabase Auth; Newsletter | Erinnerung vor Ablauf eines API-Keys über Brevo |
+| Stripe | Externer Bezahldienst für Online-Zahlungen an die Sektion, angebunden über den Schnittstellen-Connector (Product Owner 22.12.2026). | Bank der Sektion; SEPA-Lastschrift aus Finanzen | Leihgebühr |
+| Zahlung | Betrag, den ein Fachmodul über den Bezahldienst anfordert, mit Zweck, Referenz und Zustand (z. B. offen, bezahlt, erstattet); ohne Personendaten. | Auszahlung und Lastschrift in Finanzen; Buchung | 12,00 € „Leihgebühr Klettersteigset“, bezahlt |
+| Zahlungslink | Adresse der Bezahlseite von Stripe für eine Zahlung, höchstens 24 Stunden gültig. | Link ins Vereins OS | – |
 | Dienst | Externer Anbieter, mit dem das Vereins OS über den Schnittstellen-Connector Daten austauscht. | Modul; Fachmodul | Brevo, DATEV, Instagram |
 | Anbindung | Konfigurierte Verbindung zu einem Dienst im Schnittstellen-Connector mit Art, Name, Zustand (aktiv, abgeschaltet, gestört, abgelaufen), API-Key und freigegebenen Modulen. | Dienst; API-Key | Anbindung „E-Mail Sektion“ (Brevo), aktiv, freigegeben für AD und SC |
 | Aufruf | Einzelne Anfrage über eine Anbindung mit Ergebnis (erfolgreich, fehlgeschlagen); steht im Protokoll des Schnittstellen-Connectors. | Protokoll der Administration | Versand einer E-Mail an Brevo am 27.10.2026 10:15, erfolgreich |
@@ -218,8 +224,11 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Zusatzfeld | Frei benannte weitere Angabe eines Materials (Art Text, Datum oder Zahl), wie eine zusätzliche Spalte; der Wert wird am Stück gepflegt. | Eigenschaftsart (Personen) | Seriennummer |
 | Gebühr (Ausleihe) | Betrag für die Ausleihe eines Materials je Tag und je Woche; für alle Mitglieder gleich; Aktive zahlen keine. | Teilnahmebeitrag; Vergütung | 3,00 € je Tag |
 | Kaution | Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird; Aktive zahlen keine. | Gebühr | 100 € für ein LVS-Gerät |
-| Ausleihe | Ausgabe eines oder mehrerer Stücke an ein Mitglied oder eine:n Aktive:n für einen Zeitraum, mit Rücknahme (ab Iteration 1). | Reservierung (Material für eine Planung, [OFFEN]) | Wochenende 2 LVS-Geräte |
-| Übergabezeit | Feste Zeit für Ausgabe und Rücknahme in der Geschäftsstelle. | Öffnungszeit | mittwochs |
+| Ausleihe | Ein oder mehrere bestimmte Stücke für eine:n Ausleihende:n von einem Ausgabedatum bis zu einem Rückgabedatum; die Stücke sind in dem Zeitraum geblockt (ab Iteration 1). „Ausleihe anlegen“ statt „buchen“. | Buchung (nicht verwenden); Reservierung (Material für eine Planung, [OFFEN]) | LVS-Gerät Nr. 13 und Schaufel Nr. 2 vom 13.01. bis 20.01. |
+| Ausleihende:r | Person, für die eine Ausleihe angelegt ist: Aktive:r aus den Personen oder Mitglied mit Name und E-Mail-Adresse. | Nutzer (mit Zugang) | Mia Fiktiv |
+| Paket | Feste Zusammenstellung von Materialien, die nur vollständig ausgeliehen wird; mit eigener Gebühr und Kaution (ab Iteration 1c). | Set (nicht verwenden, Teil von Materialnamen wie „Klettersteigset“); Material | Paket „Lawine“: LVS-Gerät, Schaufel, Sonde |
+| Belegungsplan | Ansicht der Ausleihen je Stück über Tage, Wochen und Monate; zeigt, welche Stücke in einem Zeitraum frei sind. | Kalender (Termine) | LVS-Geräte im Januar |
+| Übergabezeit | Übliche Zeit für Ausgabe und Rücknahme in der Geschäftsstelle; in Ausnahmefällen an einem anderen Tag. | Öffnungszeit | mittwochs |
 
 ## Offene Punkte
 
