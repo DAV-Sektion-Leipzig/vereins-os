@@ -14,3 +14,15 @@ Umsetzungsdatei zu [plan.md](../plan.md). Screens nach [spec.md](../spec.md) Abs
 - Schaltflächen nach Stufe: bearbeiten (anlegen, ändern, Zustand, Prüfung, Anschaffung, aussondern, Zusatzfelder, Foto, Kategorien); verwalten zusätzlich „zurückholen“, „löschen“.
 - Startseite: Kachel „Materialausleihe“; mit bearbeiten zusätzlich „x Stücke überfällig zur Prüfung“, Link auf `/materialausleihe?pruefung=1` (A13).
 - Mobil (< 768 px): Übersicht als Karten, Stücke als aufklappbare Liste; Aktionen für ausgewählte Stücke als feste Leiste unten.
+
+## Teil B: Iteration 1a
+
+| Route | Seite | Mindeststufe | Loader lädt |
+|---|---|---|---|
+| `/materialausleihe/belegung` | Belegungsplan (`?ansicht=woche\|monat&datum=…&kategorie=…&material=…`), Zeitraum prüfen | lesen | `ma_pieces_v`, `ma_materials_v`, `ma_occupancy` |
+| `/materialausleihe/ausleihen` | Liste (`?zeit=…&abgesagt=1&q=…`) | bearbeiten | `ma_loans`, `ma_loan_pieces`, `ma_loan_labels`, `ma_failed_loans` |
+| `/materialausleihe/ausleihen/neu` | Ausleihe anlegen (`?von=…&bis=…&stueck=…`) | bearbeiten | Bestand, `ma_occupancy` |
+| `/materialausleihe/ausleihen/:loanId` | Ausleihe ansehen, ändern, absagen | bearbeiten | wie Liste, eine Ausleihe |
+| `/materialausleihe/auswertung` | Auswertung (`?von=…&bis=…`) | lesen | `ma_piece_stats`, `ma_pieces_v`, `ma_materials_v` |
+
+Diese festen Pfade stehen in `src/App.tsx` vor `/:id`. Reiter „Ausleihen“ nur mit bearbeiten; Namen stehen nie in der Adresszeile außer als eigene Sucheingabe.

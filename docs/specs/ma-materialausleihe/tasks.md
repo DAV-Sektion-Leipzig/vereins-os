@@ -1,6 +1,6 @@
 # Tasks: Materialausleihe (MA) – MVP Bestand
 
-Stand: 22.12.2026 (Datenbank umgesetzt) · Grundlage: spec.md v0.2 (Ready), 02-stories.md v0.2, [plan.md](plan.md), [data-model.md](data-model.md), [contracts/](contracts/) · Umsetzungsdatei (pflegt Claude Code)
+Stand: 22.12.2026 (Teil A umgesetzt; Teil B Iteration 1a am Ende) · Grundlage: spec.md v0.2 (Ready), 02-stories.md v0.2, [plan.md](plan.md), [data-model.md](data-model.md), [contracts/](contracts/) · Umsetzungsdatei (pflegt Claude Code)
 
 Story-Kürzel: [US1] = US-MA-01 … [US13] = US-MA-13. In Klammern der Spec-Task (T1–T15 aus spec.md Abschnitt 10). Tests sind gefordert (spec.md T6, Constitution Arbeitsablauf 4): pgTAP je Story vor der Funktion.
 
@@ -186,3 +186,62 @@ Beispiel US7: `T026` (pgTAP) und `T028` (Detailseite) gleichzeitig beginnen; `T0
 - Neue Kategorien beim Anlegen eines Materials werden beim Speichern über `ma_save_category` angelegt; Foto und Zusatzfelder eines neuen Materials werden nach dem Speichern hochgeladen bzw. angelegt.
 - Mobil (< 640 px) zeigt die Übersicht Karten (Umschaltpunkt von `ResponsiveTable`), die Detailseite die aufklappbare Liste unter 768 px.
 - Bilder der Anleitung (`ma-*` in `scripts/anleitung/screenshots.ts`) konnten in dieser Umgebung nicht erzeugt werden (kein lokaler Stack); sie folgen über den Workflow „Anleitung: Bilder erzeugen“, sobald TEST Migrationen und `SEED_WITH_MA=1` hat.
+
+---
+
+# Teil B: Tasks Iteration 1a – Belegungsplan und Ausleihen
+
+Stand: 23.12.2026 · Grundlage: spec.md v0.4 Teil B (Ready), 02-stories.md v0.4, [plan.md](plan.md) Teil B (P15–P27), [data-model.md](data-model.md) Teil B, [contracts/](contracts/)
+
+Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Task (B-T1 bis B-T13). Die Regeln für alle Tasks aus Teil A gelten weiter; Begriffe nach glossar.md v1.17.
+
+## Pull Request 1: Datenbank
+
+**Voraussetzung:** #120 ist gemergt (plan.md P27); [OFFEN] „Material mit Ausleihen löschen“ ist für T108 entschieden.
+
+### Grundlage
+
+- [ ] T101 [US23] pgTAP `supabase/tests/database/940_ma_loans.test.sql` anlegen (930 belegt #120): Struktur, RLS an, nichts für `anon`; `ma_loans` mit lesen leer, mit bearbeiten lesbar; `ma_loan_pieces` mit lesen lesbar
+- [ ] T102 (B-T1) [US16] [US20] Migration `supabase/migrations/20261225000100_ma_loans.sql`: Typen `ma_loan_status`, `ma_borrower_kind`; `ma_pieces.purchase_price` mit Check; `ma_pieces_v` um `purchase_price` ergänzt (P21); Tabellen `ma_loans`, `ma_loan_pieces` mit Checks, Ausschlussbedingung (P16), Indizes, RLS, Grants
+- [ ] T103 Trigger in derselben Migration: Stempel; Unkenntlich beim Löschen der Person (P18), mit pgTAP
+
+### Funktionen (Migration `20261225000200_ma_loan_functions.sql`, B-T2; pgTAP jeweils vor der Funktion)
+
+- [ ] T104 [US16] `ma_active_persons`: nur Ehrenamtsstatus aktiv und Menschen, ab 2 Zeichen, höchstens 20 Treffer, nur Name und Funktion; mit lesen `MA_FORBIDDEN`
+- [ ] T105 [US16] [US17] `ma_save_loan`: anlegen und ändern; alle Fehlercodes aus Spec B2.3; Rückgabetag = Ausgabetag erlaubt; eintägige Ausleihe; defektes Stück nur bei neuen Stücken abgelehnt; `MA_PIECE_TAKEN` mit `detail` (P17); vergangene und abgesagte Ausleihe `MA_LOAN_LOCKED`
+- [ ] T106 [US18] `ma_cancel_loan`: Stücke wieder frei; zweite Absage und vergangene Ausleihe `MA_LOAN_LOCKED`
+- [ ] T107 [US14] [US19] `ma_occupancy` (ohne bearbeiten `borrower_label` null, „unkenntlich“, über 93 Tage `MA_RANGE_TOO_LONG`), `ma_failed_loans`, `ma_loan_labels` (P19)
+- [ ] T108 [US20] `ma_set_purchase_price`, `ma_add_pieces` mit Preis, `ma_save_material` liest `purchase_price` (P20); `ma_delete_material` nach Entscheidung zum [OFFEN]
+- [ ] T109 [US21] `ma_piece_stats`: abgesagte und künftige zählen nicht, unkenntliche zählen, Tage = Rückgabe − Ausgabe + 1
+
+### Job, Seed, Abschluss
+
+- [ ] T110 (B-T3) [US22] Migration `20261225000300_ma_daily_loans.sql`: `ma_daily()` erweitert (P22); pgTAP mit festem Datum: genau 6 Monate bleibt, ein Tag mehr wird unkenntlich, auch abgesagte
+- [ ] T111 (B-T5) [US23] `supabase/seed-ma.sql`: Ausleihen L1–L8 nach Spec B9, Erik Ehrenamt, Anschaffungspreise; wiederholbar, unabhängig vom Wochentag
+- [ ] T112 [P] Fehlercodes in `docs/specs/ad-administration/contracts/error-codes.md` ergänzen
+- [ ] T113 `versionen.json`: MA 1.1.0 mit Zeile in „aenderungen“; gesamte pgTAP-Suite und `versionen-pruefen` grün
+
+**Checkpoint:** Product Owner spielt die Migrationen in TEST ein und lädt den Seed neu.
+
+## Pull Request 2: Oberfläche
+
+- [ ] T114 [P] Reine Logik `src/features/ma/zeitraum.ts` mit `scripts/ma/zeitraum.test.ts`: Woche ab Montag, Monat, vor und zurück, nächster Mittwoch, Überschneidung wie in der Datenbank, freie Stücke je Material und Größe, Lage der Balken
+- [ ] T115 Daten und Texte: `ausleihen.ts` (Loader, Aufrufe), `errors.ts` (neue Codes, `MA_PIECE_TAKEN` mit Stück und Zeitraum), `labels.ts`
+- [ ] T116 (B-T6) Reiter in `MaLayout.tsx` und Routen aus contracts/routes.md in `src/App.tsx`; „Ausleihen“ nur mit bearbeiten
+- [ ] T117 (B-T6) [US14] `BelegungsplanPage.tsx`: Woche und Monat, „‹“, „Heute“, „›“, Datum, Filter, Balken, defekte und ausgesonderte Stücke, Tastatur, 375 px
+- [ ] T118 (B-T7) [US15] „Zeitraum prüfen“ mit „frei x von y“, Auswahl freier Stücke, weiter zu „Ausleihe anlegen“
+- [ ] T119 (B-T8) [US16] `AusleiheForm.tsx`: Für wen, Wann (Vorschlag nächster Mittwoch, frei änderbar), Was, Bemerkung; Fehler am Feld bzw. Stück
+- [ ] T120 (B-T8) [US17] [US18] Ausleihe ansehen, ändern, Stück tauschen, absagen; abgesagte und vergangene nur lesend
+- [ ] T121 (B-T8) Liste `AusleihenPage.tsx` mit Filtern und Suche
+- [ ] T122 (B-T9) [US19] „Stück fällt aus“ in Plan, Liste und Ausleihe; Hinweis im Zustand-Dialog; Hinweis auf der Startseite
+- [ ] T123 (B-T10) [US20] Anschaffungspreis in Detail und Materialformular
+- [ ] T124 (B-T11) [US21] `AuswertungPage.tsx` und Zählung je Stück im Detail
+- [ ] T125 (B-T12) Anleitung Teil Materialausleihe, Bilder, Ablaufbild, neue Unterversion
+- [ ] T126 (B-T13) `abnahme-test.md` Teil Iteration 1a
+- [ ] T127 `versionen.json`: MA 2.0.0, AD-Korrektur für den Hinweis auf der Startseite, falls `src/features/start/` geändert wird; `npm run build`, `npm run lint`, `npm test`, Ansicht bei 375 px
+
+## Reihenfolge (Teil B)
+
+- T101 → T102, T103 → T104 bis T109 nacheinander (eine Migration) → T110 → T111 → T113; T112 parallel.
+- T114 kann parallel zu Pull Request 1 beginnen. T115 → T116 → T117 → T118 → T119 → T120 → T121; danach T122, T123, T124 parallel; zuletzt T125 bis T127.
+- Früh vorzeigbar: nach T121 lassen sich Ausleihen anlegen, ändern, absagen und im Plan sehen.

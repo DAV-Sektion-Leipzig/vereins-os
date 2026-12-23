@@ -49,3 +49,14 @@ Erwartet: 8 Materialien nach spec.md Abschnitt 9, Testzugang „Mia Ausleihe“ 
 | 12 | Admin | Rechtevorlagen ansehen | Vorlage „Materialausleihe“ (MA bearbeiten); übrige Vorlagen MA lesen, Geschäftsstelle verwalten | US-MA-12 |
 
 Die vollständige Abnahme folgt in `abnahme-test.md` (T15).
+
+---
+
+# Teil B: Iteration 1a prüfen
+
+1. **Lokal/CI:** `db-tests` (Datei `940_ma_loans.test.sql`), `npm test`, `npm run build`.
+2. **TEST:** Migrationen einspielen, danach `SEED_WITH_MA=1 supabase/seed.sh` (beides Product Owner).
+3. **Mia Ausleihe:** Belegungsplan öffnen, LVS-Gerät Test Nr. 1 ist belegt; Ausleihe für ein Mitglied mit drei Stücken anlegen; dieselbe Nummer im selben Zeitraum noch einmal → Meldung mit Zeitraum; am Rückgabetag neu ausleihen → geht; Zeitraum verlängern, Stück tauschen, absagen.
+4. **Mia Ausleihe:** ein gebuchtes Stück auf „defekt“ setzen → „Stück fällt aus“ im Plan und Hinweis auf der Startseite.
+5. **Rita Referentin (nur lesen):** Plan zeigt „belegt“ ohne Namen; kein Reiter „Ausleihen“; Auswertung sichtbar.
+6. **375 px:** Plan startet mit der Woche, die Seite scrollt nicht waagrecht.

@@ -121,3 +121,60 @@ docs/anleitung/             neuer Teil „Materialausleihe“ (T14)
 ## Complexity Tracking
 
 Keine Verstöße gegen die Constitution; keine Begründung nötig.
+
+---
+
+# Teil B: Iteration 1a – Belegungsplan und Ausleihen
+
+Umsetzungsdatei zu [spec.md](spec.md) v0.4 Teil B (Ready, 22.12.2026); Tasks in [tasks.md](tasks.md) Teil B. Stand: 23.12.2026. Teil A (MVP) ist umgesetzt und in Produktiv (Gesamtversion 2026.12.1).
+
+## Summary
+
+Zwei neue Tabellen (`ma_loans`, `ma_loan_pieces`), eine Spalte (`ma_pieces.purchase_price`), acht neue und vier geänderte Funktionen. Doppelbelegung verhindert eine Ausschlussbedingung in Postgres. Namen der Ausleihenden liefert die Datenbank nur mit MA bearbeiten. `ma_daily` macht Personendaten nach 6 Monaten unkenntlich. Oberfläche: Reiter Bestand, Belegungsplan, Ausleihen, Auswertung unter `/materialausleihe`.
+
+**Technik:** wie Teil A, keine neue Bibliothek. Der Belegungsplan ist ein eigenes CSS-Raster; Datumsrechnung als reine Funktionen in `src/features/ma/zeitraum.ts` mit `node:test`. `btree_gist` ist schon installiert (Schema `extensions`, Migration `20261027000100`).
+
+## Constitution Check (Teil B)
+
+| Prinzip | Prüfung | Ergebnis |
+|---|---|---|
+| I Fachliche Quelle | nach spec.md Teil B; Begriffe nach glossar.md v1.17 (Ausleihe = `loan`, Ausleihende:r = `borrower`) | ✅ |
+| II Offene Punkte | eine Lücke gefunden und nicht entschieden: Material mit Ausleihen löschen (siehe [OFFEN] unten) | ✅ gemeldet |
+| III Sicherheit in der Datenbank | RLS auf beiden Tabellen; `ma_loans` nur mit MA bearbeiten lesbar; Schreiben nur über Funktionen; nichts an `anon` | ✅ |
+| IV Personenmodell, Historie | Aktive als Verweis auf `ea_persons`, keine Kopie des Namens; Mitglieder mit Name und E-Mail (Q-MA28); Löschung nach 6 Monaten statt 5 Jahren (Entscheidung Product Owner) | ✅ |
+| V Daten, Umgebungen | Seed fiktiv, nur mit `SEED_WITH_MA=1`; PROD nur über „Produktiv ausrollen“ | ✅ |
+| VI, VII | Zählung berechnet statt gepflegt; keine neuen Dienste, keine Kosten; ab 375 px | ✅ |
+
+## Phasen
+
+| Phase | Inhalt | Spec-Tasks | Modulversion | Merge |
+|---|---|---|---|---|
+| 1 | Datenbank: Tabellen, Funktionen, Job, pgTAP, Seed | B-T1 bis B-T5 | MA 1.1.0 (Vorbereitung, in der Oberfläche noch nicht sichtbar) | nach CLAUDE.md Auto-Merge möglich; erst nach #120 (P27) |
+| 2 | Oberfläche, Anleitung, Abnahme-Test | B-T6 bis B-T13 | MA 2.0.0 (Iteration 1) | Product Owner nach Prüfung der Vorschau |
+
+Danach entscheidet der Product Owner über die Übergabe `main → produktiv`. Phase 1 darf ohne Phase 2 nach Produktiv: Alle Änderungen sind mit der heutigen Oberfläche verträglich (P20).
+
+## Entscheidungen (Fortsetzung)
+
+| # | Thema | Entscheidung | Grund |
+|---|---|---|---|
+| P15 | Migrationen | `20261225000100_ma_loans.sql`, `…0200_ma_loan_functions.sql`, `…0300_ma_daily_loans.sql` | Nummern hinter #120 (`20261224…`), siehe P27 |
+| P16 | Ausschlussbedingung | `exclude using gist (piece_id extensions.gist_uuid_ops with =, daterange(starts_on, greatest(ends_on, starts_on + 1), '[)') with &&) where (is_active)` | Muster `gr_training_times`; Rückgabetag = nächster Ausgabetag erlaubt (Q-MA31). Folge laut Spec B2.2: Eine eintägige Ausleihe belegt ihren Tag ganz |
+| P17 | Meldung bei Belegung | `ma_save_loan` prüft zuerst selbst und nennt Stück und Zeitraum (`detail` als JSON); die Ausschlussbedingung fängt gleichzeitiges Speichern ab, `exclusion_violation` wird zu `MA_PIECE_TAKEN` | genaue Meldung und sichere Prüfung |
+| P18 | Person wird gelöscht | Trigger auf `ma_loans`: Wird `person_id` durch `on delete set null` leer, gilt die Ausleihe als unkenntlich (`anonymized_at`, Bemerkung und Grund leer) | sonst verletzt die Löschung den Check aus Spec B2.2 und die Person ließe sich nicht löschen |
+| P19 | Namen für Liste und Ausleihe | zusätzliche Funktion `ma_loan_labels(p_loans uuid[])` (bearbeiten): Name der Ausleihenden, angelegt von, geändert von | Mit der Vorlage Materialausleihe ist `ea_persons` nicht lesbar; Liste (B6.2) und Ausleihe (B6.4) brauchen den Namen auch außerhalb des Plans |
+| P20 | Anschaffungspreis beim Anlegen | `ma_add_pieces` erhält einen vierten Parameter mit Standardwert (alte Signatur vorher löschen, sonst sind Aufrufe mehrdeutig); `ma_save_material` behält die Signatur und liest optional `purchase_price` je Eintrag in `p_sizes` | heutige Oberfläche läuft unverändert weiter |
+| P21 | Views | `ma_pieces_v` mit `create or replace view`, neue Spalte am Ende | keine abhängigen Objekte neu anlegen |
+| P22 | Unkenntlich | in `ma_daily()` ergänzt: `ends_on < ma_today() - interval '6 months'`; Rückgabewert bleibt die Zahl gelöschter Stücke | bestehender Job und Test bleiben gültig |
+| P23 | Belegungsplan | Raster mit `position: sticky` für den Zeilenkopf; je Stück eine Zeile, Balken über Rasterspalten; Rückgabetag und neuer Ausgabetag am selben Tag je zur Hälfte | beide Ausleihen bleiben sichtbar |
+| P24 | Daten des Plans | Loader lädt Stücke und `ma_occupancy` für den sichtbaren Zeitraum; Filter im Browser | eine Abfrage je Zeitraum (B8) |
+| P25 | Freie Stücke | im Browser aus Bestand und `ma_occupancy` berechnet (`zeitraum.ts`, dieselbe Regel wie P16); für Zeiträume über 93 Tage Hinweis `MA_RANGE_TOO_LONG` | keine zusätzliche Funktion |
+| P26 | Auswertung | `ma_piece_stats` je Stück, Summen je Material und Kategorie im Browser | klein genug (A14, A31) |
+| P27 | Reihenfolge mit #120 | #120 (Stripe, Migrationen `20261224…`) zuerst mergen. Kommt #120 später, müssen dessen Migrationen neue Nummern erhalten | `supabase db push` lehnt Migrationen ab, die älter sind als die letzte eingespielte; „Produktiv ausrollen“ würde abbrechen |
+
+## [OFFEN] Lücke in der Spec: Material mit Ausleihen löschen
+
+- **Quelle:** spec.md Teil A 2.3 (`ma_delete_material`) und Teil B B2.2 (`ma_loan_pieces`, `on delete cascade`, A26). A26 behandelt nur Stücke, die nach 5 Jahren gelöscht werden.
+- **Problem:** Löscht die Geschäftsstelle ein Material mit Ausleihen, verschwinden dessen Stücke still aus laufenden und künftigen Ausleihen, und die Häufigkeit für die Auswertung geht verloren.
+- **Vorschlag:** Material, das schon einmal ausgeliehen war, lässt sich nicht löschen, nur aussondern: `MA_HAS_LOANS` „Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.“ Das passt zu R18 (Löschen nur für falsch angelegtes Material).
+- **Entscheidung:** Product Owner, vor Task T108.
