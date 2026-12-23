@@ -1,7 +1,7 @@
 # Anleitung Vereins OS
 
 Stand: 23.12.2026 · Version 5.7
-Änderungen v5.7: Ehrenamtsmanagement „Aktive“: Liste über die ganze Breite, am Anfang nur Status „aktiv“, Anzahl der Personen über der Tabelle, eigene Spalten „Führungszeugnis“ und „Erste Hilfe“.
+Änderungen v5.7: Ehrenamtsmanagement „Aktive“: Liste über die ganze Breite, am Anfang nur Status „aktiv“, Anzahl der Personen über der Tabelle, eigene Spalten „Führungszeugnis“ und „Erste Hilfe“; beim Führungszeugnis gilt ein eingetragenes „gültig bis“.
 Änderungen v5.6: Gruppen: Nummer und NoLimit-Nummer beim Anlegen und Ändern einer Gruppe eintragen (Geschäftsstelle).
 Änderungen v5.5: Gruppen: Nummer und NoLimit-Nummer in der Übersicht und auf der Seite der Gruppe, Suche nach der Nummer (Geschäftsstelle).
 Änderungen v5.4: Materialausleihe: Belegungsplan, freie Stücke finden, Ausleihen anlegen, ändern und absagen, „Stück fällt aus“, Anschaffungspreis, Auswertung; Ablaufbild Ausleihe, neue Wörter, Bilder der Materialausleihe erneuert.

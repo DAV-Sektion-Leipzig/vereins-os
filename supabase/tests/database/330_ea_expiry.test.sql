@@ -61,6 +61,21 @@ select results_eq(
 select is((select qualification_type_id from public.ea_v_expiry where kind = 'police_clearance'), null::uuid,
   'Führungszeugnis ohne Qualifikationsart');
 
+-- Führungszeugnis mit von Hand gesetztem „gültig bis“ (valid_to): dieses Datum statt Ausstellungsdatum + 3 Jahre
+select pg_temp.as_owner();
+update public.ea_properties p set valid_to = current_date + 10
+  from public.ea_property_types t
+ where t.id = p.property_type_id and t.system_key = 'police_clearance'
+   and p.person_id = 'a0000000-0000-4000-8000-000000000020';
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
+select results_eq($$ select valid_until, expiry_status from public.ea_v_expiry where kind = 'police_clearance' $$,
+  $$ values ((current_date + 10)::date, 'expiring'::text) $$, 'Führungszeugnis: gesetztes „gültig bis“ gilt');
+select pg_temp.as_owner();
+update public.ea_properties p set valid_to = null
+  from public.ea_property_types t
+ where t.id = p.property_type_id and t.system_key = 'police_clearance'
+   and p.person_id = 'a0000000-0000-4000-8000-000000000020';
+
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
 select results_eq($$ select * from pg_temp.expiry() $$,
   $$ values (4, 'license'::text, 'valid'::text), (5, 'license', 'expired'), (16, 'license', 'valid'),

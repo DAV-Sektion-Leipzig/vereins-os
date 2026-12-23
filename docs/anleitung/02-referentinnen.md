@@ -103,7 +103,7 @@ Hier findest du alle Aktiven deines Referats mit ihren Funktionen, Ämtern, Lize
 
 Über der Tabelle steht, wie viele Personen zu deiner Suche und deinen Filtern passen, zum Beispiel „37 Personen“. Die Zahl gilt für alle Seiten der Liste.
 
-Die Spalten **„Führungszeugnis“** (nur Geschäftsstelle) und **„Erste Hilfe“** zeigen den Nachweis mit „gültig“, „läuft in ≤ 3 Monaten ab“ oder „abgelaufen“ und darunter das Datum, bis wann er gilt. Steht dort „–“, ist kein Nachweis eingetragen.
+Die Spalten **„Führungszeugnis“** (nur Geschäftsstelle) und **„Erste Hilfe“** zeigen den Nachweis mit „gültig“, „läuft in ≤ 3 Monaten ab“ oder „abgelaufen“ und darunter das Datum, bis wann er gilt. Steht dort „–“, ist kein Nachweis eingetragen. Erste Hilfe trägst du als Eigenschaft **„Qualifikation“** mit der Qualifikationsart **„Erste Hilfe (mind. 9 UE)“** und „gültig bis“ ein. Das Führungszeugnis gilt 3 Jahre ab Ausstellungsdatum; trägt die Geschäftsstelle bei der Einsicht ein „gültig bis“ ein, gilt dieses Datum.
 
 Die Spalte **„Ablauf Lizenzen und Qualifikationen“** zeigt, ob eine Lizenz oder eine andere Qualifikation abgelaufen ist oder in den nächsten 3 Monaten abläuft. Darunter steht, was es ist, mit Datum, zum Beispiel „Lizenz TCSPI · 31.03.2026“. Hat jemand die Funktion Trainer:in, aber keine gültige Lizenz, steht dort statt des Hinweises das rote Kennzeichen **„ohne gültige Lizenz“** mit der abgelaufenen Lizenz, zum Beispiel „ohne gültige Lizenz · TCSPI bis 31.12.2025“.
 
