@@ -24,7 +24,6 @@ Erfolg nach 12 Monaten:
 - Die Excel-Liste der ca. 250 Aktiven ist abgelöst.
 - Der monatliche Buchungslauf für Verträge dauert ca. 1 statt ca. 30 Minuten.
 - Die Aufgaben der Geschäftsstelle laufen mit Erinnerungen im System.
-- Der Betrieb verursacht 0 € laufende Kosten.
 
 ## Positioning
 
@@ -51,8 +50,8 @@ Kein System am Markt bildet die Kernbereiche der Sektion flexibel ab. Das Verein
 - **Vertrauliche Eigenschaften** (z. B. Hauptamt) sieht nur, wer Rechte auf AD hat.
 - **Datensparsam und DSGVO:** nur Daten speichern, die ein konkreter Ablauf braucht. Beim Anlegen einer Eigenschaftsart ist ein Zweck Pflicht, und ein Hinweis warnt vor besonderen Kategorien (Art. 9 DSGVO). Die Führungszeugnis-Einsicht speichert nur Daten, nie den Inhalt. Einträge werden 5 Jahre nach Ende ihrer Gültigkeit gelöscht.
 - **Dublettenwarnung** beim Anlegen einer Person; das Anlegen bleibt trotzdem möglich.
-- **Technik:** React, TypeScript und Vite als statische SPA; shadcn/ui mit Tailwind CSS; Supabase (Auth, Postgres mit RLS, Edge Functions); Cloudflare Workers mit Static Assets. Nur kostenfreie Pläne, keine Serverlogik bei Cloudflare. Produktiv unter `vereins-os-leipzig.de`, Testsystem unter `vereins-os.sektion-leipzig.workers.dev`; die Domain dav-leipzig.de ist nicht nutzbar.
-- **Nicht-Ziele:** keine Finanzbuchhaltung (nur Übergabe von Daten), keine Mitgliederverwaltung, im MVP keine Anmeldung von Aktiven, keine kostenpflichtigen Dienste in den ersten 6 Monaten.
+- **Technik:** React, TypeScript und Vite als statische SPA; shadcn/ui mit Tailwind CSS; Supabase (Auth, Postgres mit RLS, Edge Functions); Cloudflare Workers mit Static Assets. So kostensparsam wie möglich, keine Serverlogik bei Cloudflare. Produktiv unter `vereins-os-leipzig.de`, Testsystem unter `vereins-os.sektion-leipzig.workers.dev`; die Domain dav-leipzig.de ist nicht nutzbar.
+- **Nicht-Ziele:** keine Finanzbuchhaltung (nur Übergabe von Daten), keine Mitgliederverwaltung, im MVP keine Anmeldung von Aktiven.
 - **Offen:** siehe docs/offene-punkte.md (u. a. Rollout an weitere Personen mit Amt, Messgröße für Aufgaben, Vertrag und Buchungslauf).
 
 ## Brand Commitments

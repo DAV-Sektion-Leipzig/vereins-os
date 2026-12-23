@@ -37,7 +37,7 @@ Umsetzungsdatei zu [spec.md](spec.md) v0.2 (Ready, 27.10.2026); Tasks in [tasks.
 | P17 | Zugriff der Module | Datenbankfunktion `sc_payment_request` (nicht für `authenticated`), Aufruf aus einer Funktion des Moduls: [contracts/zahlungen.md](contracts/zahlungen.md) | Rechte und Betrag prüft das Modul |
 | P18 | Erstattung | im Stripe-Konto, gespiegelt über `charge.refunded`; eine später fehlgeschlagene Erstattung wird nicht gespiegelt | kein Recht zum Erstatten im Key nötig |
 
-Zu klären: Constitution VII (keine kostenpflichtigen Dienste in den ersten 6 Monaten) gegenüber den Gebühren von Stripe je Zahlung [OFFEN, Product Owner, vor dem Livebetrieb].
+Constitution VII: Gebühren von Stripe je Zahlung sind zulässig (Product Owner 23.12.2026). Wer sie trägt, ist offen (Q-SC12, vor dem Livebetrieb).
 
 ## Offene Punkte für die Abnahme
 

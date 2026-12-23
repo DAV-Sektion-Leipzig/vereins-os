@@ -1,6 +1,7 @@
 # Tech-Stack: Vereins OS
 
-Stand: 23.12.2026 · Version 0.13 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Stand: 23.12.2026 · Version 0.14 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.14: Supabase im Pro-Plan mit täglicher Sicherung durch Supabase; ersetzt „kein Backup von PROD“ (Product Owner 23.12.2026).
 Änderungen v0.13: Bezahldienst Stripe über SC (Auftrag Product Owner 22.12.2026).
 Änderungen v0.12: Modulversionen und Gesamtversion, Anzeige der Umgebung (Product Owner 22.12.2026); Gesamtversion, Tag und Release vergibt der Workflow „Produktiv ausrollen“; Benennung Testsystem statt Test/Abnahme (glossar.md) (Product Owner 23.12.2026).
 Änderungen v0.11: Eigene Domain `vereins-os-leipzig.de` für Produktiv; workers.dev-Adresse dauerhaft Test/Abnahme; Weg nach PROD über Branch `produktiv` und Workflow „Produktiv ausrollen“ (O1, Product Owner 22.12.2026; Abschnitt 3).
@@ -24,16 +25,19 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 
 ## 1. Datenbank & Auth
 
-- **Supabase, Free-Plan**, zwei Projekte:
+- **Supabase, Pro-Plan** (Product Owner 23.12.2026, vorher Free-Plan), zwei Projekte:
 
 | Projekt | Zweck | Daten |
 |---|---|---|
 | vereins-os-test | Entwicklung, Tests, Abnahme, Testzugänge | nur fiktive Daten (Seed) |
 | vereins-os-prod | Produktivbetrieb Geschäftsstelle | Echtdaten |
 
-- Free-Plan erlaubt genau 2 aktive Projekte; damit ist das Kontingent ausgeschöpft.
-- **Pausierung:** Free-Projekte werden nach 7 Tagen geringer Aktivität pausiert. PROD ist durch tägliche Nutzung der Geschäftsstelle geschützt; TEST wird bei Bedarf im Dashboard wieder gestartet. [ANNAHME: kein Keep-alive-Job nötig]
-- **Backups:** Im Free-Plan gibt es keine herunterladbaren Backups. Eine eigene Sicherung von PROD ist bewusst nicht im Scope (Entscheidung Product Owner, 19.10.2026). Akzeptiertes Risiko: Datenverlust in PROD ist nicht wiederherstellbar; TEST enthält nur fiktive Daten und ersetzt kein Backup.
+- **Pausierung:** Das Pausieren nach 7 Tagen geringer Aktivität betrifft nur Free-Projekte. Ein Keep-alive-Job ist nicht nötig.
+- **Backups:** Supabase sichert die Datenbank im Pro-Plan täglich; die letzten 7 Tage sind abrufbar (Dashboard → Database → Backups). Eine eigene Sicherung gibt es nicht (Product Owner 23.12.2026, ersetzt die Entscheidung vom 19.10.2026). Wiederherstellen in PROD nur durch den Product Owner. Nicht abgedeckt:
+  - Änderungen seit der letzten Sicherung (bis zu einem Tag)
+  - Dateien im Storage (Fotos der Materialausleihe); gesichert sind nur die Angaben dazu
+  - Fehler, die erst nach mehr als 7 Tagen auffallen
+  - Löschen des ganzen Projekts; dabei gehen auch die Sicherungen verloren
 - **Region:** EU (Frankfurt). [ANNAHME]
 - **Auth:** E-Mail und Passwort. Benutzername ist immer die DAV-E-Mail-Adresse der Person (gepflegt über das Portal „DAV 360 Mitarbeiter“). SSO später prüfen.
 - **Selbstregistrierung aus.** Nutzer legt nur der Admin an (Einladung). [ANNAHME]
@@ -166,7 +170,7 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 
 - Spec Kit wie oben beschrieben.
 - Tabellen-Präfix nach Modulkürzel, kein eigenes Schema.
-- Kein eigenes Backup von PROD (Risiko akzeptiert).
+- ~~Kein eigenes Backup von PROD (Risiko akzeptiert).~~ Ersetzt am 23.12.2026: tägliche Sicherung durch Supabase im Pro-Plan (Abschnitt 1).
 - Auftragsverarbeitungsvertrag mit Cloudflare: schließt der Product Owner ab.
 - Seed über `seed.sh`, pgTAP in GitHub Action mit lokalem Stack, Abnahme in TEST.
 - Änderungen nur per Pull Request, Branch-Schutz für `main` (Product Owner, 19.10.2026); Auto-Merge für Datenbank, Tests und Umsetzungsdateien (Product Owner, 23.10.2026); Branch `produktiv` ebenso geschützt, nie Auto-Merge (Product Owner, 22.12.2026).
