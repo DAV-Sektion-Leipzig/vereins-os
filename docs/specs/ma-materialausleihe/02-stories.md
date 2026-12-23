@@ -1,7 +1,7 @@
 # Stories: Materialausleihe
 
 Stand: 22.12.2026 · Version 0.4 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
-Quellen: 00-steckbrief.md (v1.3), 01-erhebung.md (v0.8, Regeln R1–R7, R19–R26), rollen.md (v1.4), glossar.md (v1.15, Abschnitt „Materialausleihe“), tech-stack.md.
+Quellen: 00-steckbrief.md (v1.3), 01-erhebung.md (v0.8, Regeln R1–R7, R19–R26), rollen.md (v1.4), glossar.md (v1.16, Abschnitt „Materialausleihe“), tech-stack.md.
 Umfang: Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
 Änderungen v0.4: Annahmen A15 bis A24 bestätigt (Product Owner 22.12.2026); A18 ergänzt: Der Vorschlag „nächster Mittwoch“ lässt sich von Hand auf ein anderes Datum legen.
 Änderungen v0.3: Stories Iteration 1a (US-MA-14 bis US-MA-23, Regeln R27–R31, Annahmen A15–A24) nach der Anforderungsaufnahme vom 22.12.2026 (Steckbrief v1.3, Erhebung v0.8).

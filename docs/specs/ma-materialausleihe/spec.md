@@ -312,7 +312,7 @@ Hinweis (Rechte-Matrix): Für den Vorstand gilt sonst „Startwerte ohne Rechte�
 
 Version: 0.4 · Status: Ready (freigegeben 22.12.2026, Annahmen A25–A32 bestätigt) · Stand: 22.12.2026
 Stories: 02-stories.md v0.4 (US-MA-14 bis US-MA-23, Regeln R27–R31, Annahmen A15–A24 bestätigt am 22.12.2026)
-Grundlage: 00-steckbrief.md v1.3, 01-erhebung.md v0.8 (R19–R26), glossar.md v1.15 (Ausleihe, Ausleihende:r, Belegungsplan, Paket), Teil A dieser Spec (umgesetzt, Migrationen `20261223000100`–`…0600`), spec.md EA (`ea_persons.volunteer_status`).
+Grundlage: 00-steckbrief.md v1.3, 01-erhebung.md v0.8 (R19–R26), glossar.md v1.16 (Ausleihe, Ausleihende:r, Belegungsplan, Paket), Teil A dieser Spec (umgesetzt, Migrationen `20261223000100`–`…0600`), spec.md EA (`ea_persons.volunteer_status`).
 
 Regelverweise: R19–R26 = 01-erhebung.md, R27–R31 = 02-stories.md. Es gelten alle Festlegungen aus Teil A (Schema `public`, Präfix `ma_`, RLS, Schreiben nur über Funktionen, Fehler `MA_…`, „heute“ in `Europe/Berlin`).
 

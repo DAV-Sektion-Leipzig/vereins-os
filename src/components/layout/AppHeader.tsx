@@ -4,25 +4,29 @@ import logoUrl from '@/assets/brand/DAVLogo-lg_Leipzig-1378_RGB.svg'
 import { Button } from '@/components/ui/button'
 import { personName } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { Me } from '@/lib/rights'
+import type { Me, ModuleCode } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
+import { BUILD, modulversion, umgebung } from '@/lib/version'
 
 export type RouteHandle = {
   moduleName?: string
+  moduleCode?: ModuleCode
 }
 
-function useModuleName(): string | undefined {
+function useModule(): RouteHandle {
   const matches = useMatches()
   for (let i = matches.length - 1; i >= 0; i--) {
     const handle = matches[i].handle as RouteHandle | undefined
-    if (handle?.moduleName) return handle.moduleName
+    if (handle?.moduleName) return handle
   }
-  return undefined
+  return {}
 }
 
 export function AppHeader({ me }: { me: Me | null }) {
   const navigate = useNavigate()
-  const moduleName = useModuleName()
+  const { moduleName, moduleCode } = useModule()
+  const version = moduleCode ? modulversion(moduleCode) : undefined
+  const produktiv = umgebung() === 'produktiv'
 
   async function signOut() {
     await supabase.auth.signOut()
@@ -47,7 +51,26 @@ export function AppHeader({ me }: { me: Me | null }) {
             <span className="ml-3 truncate font-semibold sm:ml-2 sm:text-sm sm:font-normal sm:text-muted-foreground">
               <span className="hidden sm:inline">· </span>
               {moduleName}
+              {version && (
+                <Link
+                  to="/ueber"
+                  title="Versionen und Umgebung"
+                  className="ml-2 hidden rounded-sm text-xs font-normal text-muted-foreground tabular-nums sm:inline underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  {version}
+                </Link>
+              )}
             </span>
+          )}
+          {/* Produktiv: ruhiges Kennzeichen statt Band; im Testsystem steht das Band über dem Header */}
+          {produktiv && (
+            <Link
+              to="/ueber"
+              title={BUILD.release ? `Vereins OS ${BUILD.release.version}` : 'Versionen und Umgebung'}
+              className="ml-3 hidden shrink-0 rounded-md border border-status-active/30 bg-status-active-bg px-2 py-0.5 text-xs font-medium text-status-active outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid sm:inline"
+            >
+              Produktiv
+            </Link>
           )}
         </div>
         {/* Mobil Name über „Abmelden“, damit keine zweite Zeile in die Schutzzone rückt */}

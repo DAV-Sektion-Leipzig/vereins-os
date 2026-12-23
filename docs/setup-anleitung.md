@@ -185,23 +185,24 @@ Cloudflare führt die Builds in zwei Konfigurationen (Einstellungen → Builds, 
 - `npx wrangler versions upload` funktioniert mit der Vorschau-Basis nicht mehr (Fehler „The name in your wrangler.json file (vereins-os) must match the name of your Worker“), weil jede Vorschau ein eigener Worker ist. Die frühere Einstellung „Builds for non-production branches“ bietet Cloudflare für diesen Worker nicht mehr an.
 - Neue Vorschauen übernehmen Befehl und Variablen aus der Vorschau-Basis. Wird ein Branch gelöscht, löscht Cloudflare seine Vorschau („Automatisches Löschen“ an).
 - Domänen: workers.dev an, Vorschau-URLs an.
+- Seit 22.12.2026 ist dieser Worker das **Testsystem**. Produktiv läuft als eigener Worker `vereins-os-produktiv` auf `https://vereins-os-leipzig.de` und wird nicht über Workers Builds, sondern per GitHub Action ausgerollt (`supabase/setup/README.md` Abschnitt 4).
 
 ### 6.2 Umgebungsvariablen für den Build [DU]
 Vite schreibt `VITE_*`-Werte beim Build in das Bundle. Sie stehen deshalb unter **Builds → Variablen und geheime Schlüssel** (Build-Variablen), nicht als Laufzeitvariablen, und zwar in **beiden** Konfigurationen:
 
 | Variable | Produktion | Vorschau-Basis |
 |---|---|---|
-| `VITE_SUPABASE_URL` | bis zum Go-live TEST (`https://zskpywhanbthaytmiqxe.supabase.co`), danach PROD | immer TEST |
-| `VITE_SUPABASE_ANON_KEY` | bis zum Go-live Publishable Key von TEST, danach von PROD | immer Publishable Key von TEST |
+| `VITE_SUPABASE_URL` | immer TEST (`https://zskpywhanbthaytmiqxe.supabase.co`) | immer TEST |
+| `VITE_SUPABASE_ANON_KEY` | immer Publishable Key von TEST | immer Publishable Key von TEST |
 
 URL ohne Anführungszeichen, ohne Leerzeichen, ohne `/rest/v1` und ohne Schrägstrich am Ende. Fehlen die Werte, bricht die App beim Start mit „Supabase-Konfiguration fehlt“ ab.
 
-Damit sind PROD- und TEST-Werte getrennt: Beim Go-live werden nur die Werte unter **Produktion** auf PROD umgestellt; Vorschauen bleiben auf TEST.
+Die Werte für PROD stehen nicht bei Cloudflare, sondern in der GitHub-Umgebung „produktiv“ (`supabase/setup/README.md` Abschnitt 4.2). Beim Go-live wird hier nichts umgestellt.
 
 Anon-/Publishable Key ist öffentlich (Schutz nur über RLS). Der Service-Schlüssel kommt **nie** zu Cloudflare.
 
 ### 6.3 Redirect-URLs nachtragen [DU]
-`https://vereins-os.sektion-leipzig.workers.dev` (PROD) und das Muster der Vorschau-URLs `https://*-vereins-os.sektion-leipzig.workers.dev/**` (TEST) in Supabase → URL Configuration eintragen (Checkliste `supabase/setup/README.md`, Punkte 5 und 6).
+`https://vereins-os-leipzig.de` (PROD), `https://vereins-os.sektion-leipzig.workers.dev` (TEST) und das Muster der Vorschau-URLs `https://*-vereins-os.sektion-leipzig.workers.dev/**` (TEST) in Supabase → URL Configuration eintragen (Checkliste `supabase/setup/README.md`, Punkte 5 und 6).
 
 ---
 

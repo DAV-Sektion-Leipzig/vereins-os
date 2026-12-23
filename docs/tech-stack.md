@@ -1,6 +1,8 @@
 # Tech-Stack: Vereins OS
 
-Stand: 27.10.2026 · Version 0.10 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Stand: 23.12.2026 · Version 0.12 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.12: Modulversionen und Gesamtversion, Anzeige der Umgebung (Product Owner 22.12.2026); Gesamtversion, Tag und Release vergibt der Workflow „Produktiv ausrollen“; Benennung Testsystem statt Test/Abnahme (glossar.md) (Product Owner 23.12.2026).
+Änderungen v0.11: Eigene Domain `vereins-os-leipzig.de` für Produktiv; workers.dev-Adresse dauerhaft Test/Abnahme; Weg nach PROD über Branch `produktiv` und Workflow „Produktiv ausrollen“ (O1, Product Owner 22.12.2026; Abschnitt 3).
 Änderungen v0.10: Brevo-Absender, Tarif und Login-Mails entschieden (Product Owner 27.10.2026).
 Änderungen v0.9: E-Mails aus Abläufen über Brevo (SC) statt Google-Konto (Product Owner 27.10.2026); Login-Mails offen.
 Änderungen v0.8: Metadaten der API-Keys im Modul SC statt AD (Q-SC9, Product Owner 27.10.2026).
@@ -11,8 +13,10 @@ Stand: 27.10.2026 · Version 0.10 · Vorbild: Architektur eines vergleichbaren P
 ```
 Entwicklung (lokal)                     Versionsverwaltung            Betrieb
 VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──▶ Cloudflare (Frontend, statisch)
-   │  lokales Frontend ──▶ Supabase TEST     │                       ├─ Produktion   ──▶ Supabase PROD
-   └─ Skills: shadcn/ui, Impeccable,         │                       └─ Vorschau je Branch ──▶ Supabase TEST
+   │  lokales Frontend ──▶ Supabase TEST     │                       ├─ Vorschau je Branch ──▶ Supabase TEST
+   │                                         │                       ├─ Testsystem (main)   ──▶ Supabase TEST
+   │                                         │                       └─ Produktiv (produktiv) ──▶ Supabase PROD
+   └─ Skills: shadcn/ui, Impeccable,         │
       Spec Kit, Supabase CLI,                └──▶ Supabase CLI: Migrationen, Edge Functions
       Excalidraw, Claude Design
 ```
@@ -51,15 +55,20 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 | Umgebung | Frontend | Backend |
 |---|---|---|
 | Lokal | `npm run dev` auf dem Entwicklungsrechner | Supabase TEST |
-| Vorschau / Abnahme | Cloudflare-Vorschau-Deployment je Branch bzw. Pull Request | Supabase TEST |
-| Produktion | Cloudflare, automatisches Deployment bei Push auf `main` | Supabase PROD |
+| Vorschau | Cloudflare-Vorschau-Deployment je Branch bzw. Pull Request, `https://<branch>-vereins-os.sektion-leipzig.workers.dev` | Supabase TEST |
+| Testsystem | Worker `vereins-os`, automatisches Deployment (Workers Builds) bei Merge auf `main`, `https://vereins-os.sektion-leipzig.workers.dev` | Supabase TEST |
+| Produktiv | Worker `vereins-os-produktiv`, Deployment per GitHub Action „Produktiv ausrollen“ bei Merge `main → produktiv`, `https://vereins-os-leipzig.de` | Supabase PROD |
+
+- **Gestaffelter Go-live (O1, Product Owner 22.12.2026):** Entwicklung auf Branch → Vorschau → Merge auf `main` → Testsystem → Freigabe durch den Product Owner per Pull Request `main → produktiv` → Produktiv. Die Action läuft in der GitHub-Umgebung „produktiv“ (Bestätigung durch den Product Owner, Schlüssel nur dort) und spielt zuerst Migrationen und Edge Functions in PROD ein, danach das Frontend. Nach erfolgreichem Ausrollen legt sie Tag und Release `vereins-os-<Version>` mit den geänderten Modulen an. Migrationen laufen nur vorwärts; das Frontend lässt sich in Cloudflare zurückrollen. Einrichtung und Ablauf: `supabase/setup/README.md` Abschnitt 4.
+- **Versionen** (Product Owner 22.12.2026): Jedes Modul hat eine Version Haupt.Unter.Korrektur in `versionen.json` (Hauptversion = Ausbaustufe, MVP = 1, Iteration 1 = 2; Unterversion = neue Story oder Funktion; Korrektur = Fehlerbehebung; Startwert 1.0.0). Der Pull Request, der ein Modul ändert, erhöht dessen Version; der Check `versionen-pruefen` prüft das. Das Vereins OS als Ganzes hat eine Kalenderversion Jahr.Monat.Lauf (z. B. 2026.12.1), die mit jeder Übergabe nach Produktiv steigt.
+- **Anzeige der Umgebung:** Das Frontend erkennt Produktiv an der Supabase-Adresse (Project Ref von PROD). Testsystem, Vorschau und lokale Entwicklung zeigen oben ein Band „Testsystem: nur erfundene Testdaten“ mit Stand (Commit, Datum) und „[TEST]“ im Browser-Tab; Produktiv zeigt nur das Kennzeichen „Produktiv“ im Header. Widersprüche (Produktiv-Datenbank ohne Produktiv-Build, Produktiv-Build mit Test-Datenbank, Produktiv ohne Gesamtversion) zeigen ein rotes Band. Die Version des Moduls steht neben dem Modulnamen, alle Versionen auf der Seite „Über Vereins OS“ (`/ueber`).
 
 - **Anbieter:** Cloudflare, kostenfrei. Free-Plan: 500 Builds pro Monat, ein Build gleichzeitig, unbegrenzt viele Vorschau-Deployments. Für ein Projekt dieser Größe ausreichend.
 - **Pages oder Workers:** Cloudflare empfiehlt für neue Projekte Workers mit Static Assets; Pages wird weiter unterstützt, bekommt aber keine neuen Funktionen mehr. Für eine reine statische App sind beide gleichwertig. Entscheidung: Workers mit Static Assets. [ANNAHME]
 - **Keine Serverlogik bei Cloudflare.** Cloudflare liefert nur das Frontend aus; Logik, Daten und Jobs liegen ausschließlich in Supabase. So gibt es nur ein Backend.
 - **Repository:** öffentliches Repository der Sektion auf GitHub (Organisationskonto). Unkritisch, solange keine Daten, Keys oder Passwörter im Repo liegen.
 - **Änderungen nur per Pull Request:** Arbeit auf eigenem Branch je Story bzw. Aufgabe; Claude Code legt den Pull Request an. Oberfläche, Edge Functions und fachliche Dokumente gibt der Product Owner per Merge nach Prüfung der Cloudflare-Vorschau frei. Pull Requests mit ausschließlich Migrationen, Tests, Seed oder Umsetzungsdateien werden automatisch gemergt, sobald die Pflicht-Checks (Datenbanktests, Cloudflare-Build) grün sind. `main` ist per Ruleset geschützt (Pull Request erforderlich, Pflicht-Checks, kein Force-Push, kein Löschen).
-- **Domain:** Die eigene Domain dav-leipzig.de ist nicht nutzbar (kein DNS-Zugriff). Adresse vorerst die Standard-Adresse von Cloudflare (`*.workers.dev`).
+- **Domain:** Produktiv unter `vereins-os-leipzig.de` (registriert bei INWX auf die Sektion, DNS bei Cloudflare, Product Owner 22.12.2026). Die Domain dav-leipzig.de bleibt nicht nutzbar (kein DNS-Zugriff). Testsystem und Vorschauen behalten die Adressen unter `*.workers.dev`.
 - **Datenschutz:** Cloudflare verarbeitet beim Ausliefern IP-Adressen der Nutzer. Den Auftragsverarbeitungsvertrag mit Cloudflare schließt der Product Owner ab.
 
 ## 4. E-Mail und externe Dienste
@@ -158,7 +167,7 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 - Kein eigenes Backup von PROD (Risiko akzeptiert).
 - Auftragsverarbeitungsvertrag mit Cloudflare: schließt der Product Owner ab.
 - Seed über `seed.sh`, pgTAP in GitHub Action mit lokalem Stack, Abnahme in TEST.
-- Änderungen nur per Pull Request, Branch-Schutz für `main` (Product Owner, 19.10.2026); Auto-Merge für Datenbank, Tests und Umsetzungsdateien (Product Owner, 23.10.2026).
+- Änderungen nur per Pull Request, Branch-Schutz für `main` (Product Owner, 19.10.2026); Auto-Merge für Datenbank, Tests und Umsetzungsdateien (Product Owner, 23.10.2026); Branch `produktiv` ebenso geschützt, nie Auto-Merge (Product Owner, 22.12.2026).
 - Supabase MCP vorerst nicht nutzen; Datenbankarbeit über die Supabase CLI (Merkposten: erneut prüfen).
 
 Keine offenen Punkte in dieser Datei.
