@@ -111,7 +111,7 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - Q-SC4 – **zurückgestellt 27.10.2026:** DATEV-Schnittstelle, Vertragspartner und Kosten klärt der Product Owner zu gegebener Zeit, spätestens vor Iteration 1; kein Hindernis für den MVP.
 - [OFFEN] **Q-SC5** Instagram (Iteration 2) und Umfrage-Dienst (Merkposten): Gibt es ein Business-Konto der Sektion? Welcher Umfrage-Dienst (mit AV-Vertrag, EU-Server)? Klärt: Öffentlichkeitsarbeit, vor Iteration 2.
 - Q-SC6 – **entschieden 27.10.2026:** Die Texte der E-Mail-Vorlagen pflegt der Admin.
-- [OFFEN] **Q-SC7** Braucht das Vereins OS eingehende Schnittstellen (z. B. Ergebnisse einer Umfrage per Webhook, Anfragen von Dritten)? Vorschlag: nein im MVP. Teilweise geklärt 22.12.2026: Der Bezahldienst braucht signierte Meldungen von Stripe [ANNAHME: nur diese].
+- [OFFEN] **Q-SC7** Braucht das Vereins OS eingehende Schnittstellen (z. B. Ergebnisse einer Umfrage per Webhook, Anfragen von Dritten)? Vorschlag: nein im MVP. Teilweise geklärt 22.12.2026: Der Bezahldienst braucht signierte Meldungen von Stripe (nur diese, A18).
 - Q-SC8 – **entschieden 27.10.2026:** Der Admin gibt je Anbindung frei, welche Module sie nutzen dürfen.
 - Q-SC9 – **entschieden 27.10.2026:** Tabellen der API-Keys im Modul SC (Präfix `sc_`), nicht `ad_api_keys`.
 - Q-SC10 – **entschieden 27.10.2026:** Erinnerung 30 Tage vor Ablauf eines Keys; Protokoll und Postausgang werden nach 90 Tagen gelöscht.
@@ -119,4 +119,4 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - [OFFEN] **Q-SC11** Reihenfolge: Bezahldienst vor DATEV (Iteration 1)? Klärt: Product Owner.
 - [OFFEN] **Q-SC12** Gebühren von Stripe trotz Constitution VII? Wer trägt sie, Sektion oder zahlende Person? Klärt: Product Owner, vor dem Livebetrieb.
 - [OFFEN] **Q-SC13** Stripe-Konto der Sektion, Auftragsverarbeitung, Datenschutzhinweis. Entschieden (Q-MA16): eigenes Konto der Sektion, Zahlarten Karte und PayPal. Klärt: Product Owner, vor dem Livebetrieb.
-- [OFFEN] **Q-SC14** Annahmen A11, A12, A14, A15 und A17 bis A19 in spec.md Abschnitt 12 bestätigen (A13 und A16 sind mit Q-MA16 entschieden). Klärt: Product Owner.
+- Q-SC14 – **entschieden 23.12.2026:** Annahmen A11, A12, A14, A15 und A17 bis A19 in spec.md Abschnitt 12 bestätigt (A13 und A16 mit Q-MA16 entschieden). [OFFEN] Reichen 5 Jahre bis zur Löschung für die Aufbewahrung von Belegen? Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.

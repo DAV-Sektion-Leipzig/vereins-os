@@ -273,9 +273,9 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 27.10.2026 (Product Owner): **E2** Anrede ohne Namen; **E3** Anlässe des MVP: Test-E-Mail, Ablauf eines API-Keys, Anmeldung des Notfall-Admins; **E4** Login-Adresse, sonst Kontakt-E-Mail; **E5** transaktionale E-Mails über **Brevo** statt Google-Konto; **E6** kein Abbestellen im MVP; **E7** Zahlen bestätigt.
   - Entschieden 27.10.2026 (Product Owner): **E8** Absender `noreply@vereinsos.dav-leipzig.de`, Domain richtet Brevo ein; **E9** Brevo-Konto angelegt; **E10** kostenloser Tarif, höchstens 300 E-Mails am Tag; **E11** Login-Mails nicht im Scope (bleiben bei Supabase Auth, entfallen mit SSO).
   - [OFFEN] Q-SC5 Instagram (Business-Konto) und Umfrage-Dienst (AV-Vertrag, EU-Server) (Öffentlichkeitsarbeit).
-  - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP. Ausnahme [ANNAHME]: signierte Meldungen von Stripe.
-  - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2).
-  - [OFFEN] Q-SC11 Reihenfolge Bezahldienst und DATEV; Q-SC12 Gebühren von Stripe gegenüber Constitution VII und wer sie trägt; Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis; Q-SC14 Annahmen A11, A12, A14, A15, A17 bis A19 bestätigen; Stufe 2: Gebühr und Kaution als eine oder zwei Zahlungen.
+  - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP. Ausnahme (Product Owner 23.12.2026): signierte Meldungen von Stripe.
+  - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2). **Q-SC14** (23.12.2026): Annahmen zum Bezahldienst bestätigt.
+  - [OFFEN] Q-SC11 Reihenfolge Bezahldienst und DATEV; Q-SC12 Gebühren von Stripe gegenüber Constitution VII und wer sie trägt; Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis; Aufbewahrungspflicht für Zahlungen (Löschung nach 5 Jahren) mit der Buchhaltung; Stufe 2: Gebühr und Kaution als eine oder zwei Zahlungen.
 
 ## PM, GS, AM – Projekt-, Geschäftsstellen-, Aufgabenmanagement (Priorität 5)
 
