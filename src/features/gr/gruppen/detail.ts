@@ -11,6 +11,8 @@ export type GroupDetail = {
   referat_id: string
   referat_name: string
   dissolved_on: string | null
+  group_number: string | null
+  nolimit_number: string | null
 }
 
 export type TrainingTime = {
@@ -96,7 +98,7 @@ export async function loadGroupDetail({ params }: LoaderFunctionArgs): Promise<G
   if (!UUID.test(id)) return { state: 'not_found' }
 
   const [group, times, memberships, functions] = await Promise.all([
-    supabase.from('gr_groups').select('id, name, referat_id, dissolved_on, referat:ea_referate(name)').eq('id', id).maybeSingle(),
+    supabase.from('gr_groups').select('id, name, referat_id, dissolved_on, group_number, nolimit_number, referat:ea_referate(name)').eq('id', id).maybeSingle(),
     supabase
       .from('gr_training_times')
       .select('id, weekday, starts_at, ends_at, valid_from, valid_to')
@@ -121,7 +123,15 @@ export async function loadGroupDetail({ params }: LoaderFunctionArgs): Promise<G
   const g = group.data as unknown as GroupDetail & { referat: { name: string } | null }
   return {
     state: 'ok',
-    group: { id: g.id, name: g.name, referat_id: g.referat_id, referat_name: g.referat?.name ?? '', dissolved_on: g.dissolved_on },
+    group: {
+      id: g.id,
+      name: g.name,
+      referat_id: g.referat_id,
+      referat_name: g.referat?.name ?? '',
+      dissolved_on: g.dissolved_on,
+      group_number: g.group_number,
+      nolimit_number: g.nolimit_number,
+    },
     trainingTimes: (times.data ?? []) as TrainingTime[],
     memberships: ((memberships.data ?? []) as MembershipRow[]).sort(
       (a, b) =>

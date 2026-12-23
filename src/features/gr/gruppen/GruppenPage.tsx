@@ -80,7 +80,7 @@ function FilterForm({ filter, referate }: { filter: GroupFilter; referate: Group
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Name der Gruppe"
+          placeholder="Name oder Nummer der Gruppe"
           autoComplete="off"
         />
       </div>
@@ -151,9 +151,16 @@ function Hints({ group }: { group: GroupOverviewRow }) {
   )
 }
 
+/** Leerer Wert als Strich, wie bei den Hinweisen. */
+function OrDash({ value }: { value: string | null }) {
+  return value ? <span>{value}</span> : <span className="text-muted-foreground">–</span>
+}
+
 const COLUMNS: Column<GroupOverviewRow>[] = [
+  { key: 'number', header: 'Nr.', cell: (g) => <OrDash value={g.group_number} />, className: 'tabular-nums' },
   { key: 'name', header: 'Gruppe', cell: (g) => <GroupName group={g} />, className: 'whitespace-normal' },
   { key: 'referat', header: 'Referat', cell: (g) => g.referat_name },
+  { key: 'nolimit', header: 'NoLimit', cell: (g) => <OrDash value={g.nolimit_number} />, className: 'tabular-nums' },
   { key: 'times', header: 'Trainingszeiten', cell: (g) => <TrainingTimes group={g} />, className: 'whitespace-normal' },
   { key: 'active', header: 'Teilnehmer:innen', cell: (g) => g.active_count, className: 'tabular-nums' },
   { key: 'hints', header: 'Hinweise', cell: (g) => <Hints group={g} />, className: 'whitespace-normal' },
@@ -176,7 +183,11 @@ function GroupCard({ group }: { group: GroupOverviewRow }) {
     <>
       <div className="flex flex-col gap-1">
         <GroupName group={group} />
-        <span className="text-sm text-muted-foreground">{group.referat_name}</span>
+        <span className="text-sm text-muted-foreground">
+          {group.group_number && `Nr. ${group.group_number} · `}
+          {group.referat_name}
+          {group.nolimit_number && ` · NoLimit ${group.nolimit_number}`}
+        </span>
         <span className="text-sm">
           <TrainingTimes group={group} />
         </span>

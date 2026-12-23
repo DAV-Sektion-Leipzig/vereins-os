@@ -72,13 +72,15 @@ Hier verwaltest du die Gruppen im Kinder-, Jugend- und Erwachsenenbereich mit ih
 
 ![Liste der Gruppen mit Referat, Trainingszeiten, Anzahl Teilnehmer:innen und Hinweisen](bilder/gr-gruppen.png)
 
-In der Spalte **„Hinweise“** siehst du, wo etwas fehlt, zum Beispiel „kein Notfallkontakt“ oder „Teilnahme klären“. Mit **„Gruppe anlegen“** legst du eine neue Gruppe an.
+Die Gruppen stehen nach ihrer **Nummer** („Nr.“, zum Beispiel 1, 5a). Gruppen ohne Nummer stehen am Ende. In der Spalte **„NoLimit“** steht die Nummer des Kontos der Gruppe im NoLimit; ein Strich heißt: kein Konto. In der Suche kannst du den Namen oder die Nummer der Gruppe eingeben.
+
+In der Spalte **„Hinweise“** siehst du, wo etwas fehlt, zum Beispiel „kein Notfallkontakt“ oder „Teilnahme klären“. Mit **„Gruppe anlegen“** legst du eine neue Gruppe an. Nummer und NoLimit-Nummer kannst du im Vereins OS noch nicht eintragen oder ändern.
 
 ### Eine Gruppe ansehen
 
 ![Gruppe mit Trainingszeiten, Betreuung und Teilnehmerliste](bilder/gr-gruppe.png)
 
-Eine Gruppe hat drei Reiter:
+Oben unter dem Namen stehen die Nummer der Gruppe, das Referat und die NoLimit-Nummer. Eine Gruppe hat drei Reiter:
 
 - **Teilnehmer:innen:** die Liste der Kinder mit Alter, Eintritt, Vertrag, Fotoerlaubnis und Hinweisen.
 - **Betreuung:** Gruppenleitung, Trainer:innen und Helfer:innen. Mit **„Funktion hinzufügen“** trägst du jemanden ein, mit **„Beenden“** trägst du jemanden aus.
