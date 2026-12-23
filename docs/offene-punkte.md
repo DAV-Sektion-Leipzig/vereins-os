@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 22.12.2026 · Version 5.36
+Stand: 23.12.2026 · Version 5.37
+Änderungen v5.37: Materialausleihe – Q-MA16 entschieden (Stripe mit eigenem Konto, Kaution als Zahlung mit Erstattung); neue Fragen Q-MA38 bis Q-MA41 (in v5.36 des Entwurfs Q-MA24 bis Q-MA27, wegen doppelter Vergabe umbenannt); Q-MA40 teilweise entschieden (Product Owner 23.12.2026); Übergabe MA → SC und FI v1.1; Steckbrief v1.1, Erhebung v0.6.
 Änderungen v5.36: Schnittstellen-Connector – Bezahldienst Stripe (Auftrag Product Owner 22.12.2026); Q-SC3 geändert, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16.
 Änderungen v5.35: Materialausleihe – Annahmen A8 bis A14 bestätigt, Spec v0.2 Ready (Product Owner 22.12.2026).
 Änderungen v5.34: Materialausleihe – Annahmen A1 bis A7 bestätigt; Spec v0.1 (Entwurf) mit Annahmen A8 bis A14 zur Bestätigung; rollen.md v1.5.
@@ -220,6 +221,7 @@ Steckbrief: docs/specs/fi-finanzen/00-steckbrief.md (Version 0.5, abgeschlossen 
 - Hinweis aus EA: Bankverbindung der Aktiven und Trainervereinbarung liegen im Ehrenamtsmanagement.
 - **Übergabe aus EZ (v1.6): eingearbeitet am 24.10.2026** in 00-steckbrief.md v0.1 und 01-erhebung.md v0.1 (F1–F9).
 - **Übergabe aus der Planungshilfe Touren und Kurse (v1.3): eingearbeitet am 24.10.2026** in 00-steckbrief.md v0.1 (Punkte 1–7; Antworten in uebergabe-planungshilfe.md v1.0).
+- **Übergabe aus der Materialausleihe (v1.1, offen):** Gebühren und Kautionen über Stripe (Iteration 2 der Materialausleihe): Verrechnungskonto für Kautionen, Weg der Stripe-Daten nach DATEV (Export oder von Hand, ohne DATEV Datenservice Zahlungsdienstleister) (specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md, F1–F3).
 
 ## DS – Dashboard (Priorität offen)
 
@@ -245,7 +247,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## MA – Materialausleihe (Priorität offen)
 
-- Steckbrief v1.0 (abgestimmt für den MVP, 22.12.2026), Erhebung v0.5, Stories v0.2 (US-MA-01 bis US-MA-13), Spec v0.2 Ready: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
+- Steckbrief v1.1 (abgestimmt für den MVP, 22.12.2026), Erhebung v0.6, Stories v0.2 (US-MA-01 bis US-MA-13), Spec v0.2 Ready: specs/ma-materialausleihe/00-steckbrief.md. Offene Fragen dort im Detail:
   - Entschieden 22.12.2026 (Product Owner): **Q-MA1** Ablauf heute (Excel-Liste mit Kalender, E-Mail, Übergabe mittwochs durch Ehrenamtliche); **Q-MA4** Aktive (ohne Gebühr und Kaution) und Mitglieder leihen, Externe nicht, Prüfung der Mitgliedschaft optional; **Q-MA5** MVP Bestand, Iteration 2 Homepage mit Buchung.
   - Entschieden 22.12.2026 (Product Owner): **Q-MA3** alle Nutzer lesen den Bestand; **Q-MA17** Erfassung von Hand, keine Übernahme per Skript; **Q-MA18** Gebühr je Tag und je Woche, gleich für alle Mitglieder; **Q-MA19** Zustand neu, gut, gebraucht, defekt, ausgesondert; Größen je Material mit Anzahl (Teil von Q-MA14).
   - Entschieden 22.12.2026 (Product Owner): **Q-MA2** Erfolg = Excel-Liste abgelöst; **Q-MA10** Prüfdatum und Anschaffungsdatum im MVP; **Q-MA11** Kürzel MA; **Q-MA12** Ehrenamtliche mit Login-Adresse @dav-leipzig.de; **Q-MA13** Iteration 1 = Ausleihen mit Kalender; **Q-MA14** Zustand je Stück.
@@ -253,7 +255,8 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 22.12.2026 (Product Owner): **Q-MA23** Begriffe Material und Stück („Gegenstand“ nicht verwenden), Prüfabstand beim Material.
   - Entschieden 22.12.2026 (Product Owner): Annahmen A1 bis A7 der Stories; rollen.md v1.5 (Rechtevorlage „Materialausleihe“, Spalte MA).
   - Entschieden 22.12.2026 (Product Owner): Annahmen A8 bis A14 der Spec (Schreiben nur über Funktionen, Löschung ausgesonderter Stücke nach 5 Jahren, Fotos, Anzeigename im Verlauf, Größenwechsel, Startseiten-Kachel, Mengengerüst); Spec v0.2 Ready.
-  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA20 Berechnung gemischter Zeiträume.
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA20 Berechnung gemischter Zeiträume; Q-MA38 wer trägt die Zahlungsgebühr der Kaution; Q-MA39 SEPA-Lastschrift zusätzlich; Q-MA40 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA41 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
+  - Entschieden 22.12.2026 (Product Owner): **Q-MA16** Zahlungsdienstleister **Stripe** mit eigenem Konto der Sektion (das Subkonto bei Yolawo ist nicht nutzbar), Iteration 2; Kaution als Zahlung mit automatischer Erstattung statt Kartenreservierung; PayPal Pflicht; mehr als 200 Ausleihen im Jahr. Begründung: specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md v1.1.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 
@@ -264,6 +267,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 - API-Key-Verwaltung: im Modul SC statt als Erweiterung von AD (Q-SC9, Product Owner 27.10.2026); Felder und Erinnerung in 01-erhebung.md SC.
 - Weitere Anforderungen kommen aus EA (E-Mail vor Ablauf einer Qualifikation, Geburtstagserinnerung), FI (DATEV/Sparkasse) und OA (Instagram, Umfragen); ggf. TK (Schreib-Schnittstelle Yolawo, falls vorhanden [OFFEN]).
+- **Übergabe aus der Materialausleihe (v1.1, offen):** Anbindung **Stripe** (eigenes Konto der Sektion) für Gebühr und Kaution mit Erstattung, Zahlarten Karte und PayPal, Webhooks; Stufe 1 und 2 nach spec.md SC Abschnitt 12, Kaution vor Iteration 2 der Materialausleihe (specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md, S1–S7).
 - DATEV-Schnittstelle für den Import der Buchungen in den Bereich Budget von Finanzen statt CSV (Dashboard Q-DS7, Product Owner 26.10.2026); [OFFEN] welche DATEV-Schnittstelle (z. B. DATEVconnect, Datenservice) und Kosten.
 - Steckbrief v0.6 (Entwurf, 27.10.2026), Erhebung v0.4, Stories v0.2 (US-SC-01 bis US-SC-16), Spec v0.2 Ready (Annahmen A1 bis A10 bestätigt, Product Owner 27.10.2026): specs/sc-schnittstellen/00-steckbrief.md. Offene Fragen dort im Detail:
   - Entschieden 27.10.2026 (Product Owner): **Q-SC1** Name in der Oberfläche „Schnittstellen“, Code `SC`; **Q-SC2** MVP = E-Mail-Versand, Iteration 1 DATEV, Iteration 2 Instagram; **Q-SC3** vorerst keine weiteren Dienste (geändert 22.12.2026: zusätzlich Bezahldienst Stripe).
@@ -274,7 +278,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 27.10.2026 (Product Owner): **E8** Absender `noreply@vereinsos.dav-leipzig.de`, Domain richtet Brevo ein; **E9** Brevo-Konto angelegt; **E10** kostenloser Tarif, höchstens 300 E-Mails am Tag; **E11** Login-Mails nicht im Scope (bleiben bei Supabase Auth, entfallen mit SSO).
   - [OFFEN] Q-SC5 Instagram (Business-Konto) und Umfrage-Dienst (AV-Vertrag, EU-Server) (Öffentlichkeitsarbeit).
   - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP. Ausnahme (Product Owner 23.12.2026): signierte Meldungen von Stripe.
-  - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2). **Q-SC14** (23.12.2026): Annahmen zum Bezahldienst bestätigt. **Q-SC11** (23.12.2026): Bezahldienst vor DATEV; ohne DATEV Datenservice Zahlungsdienstleister, Weg in die Buchhaltung (Export oder von Hand) [OFFEN] Q-MA26.
+  - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2). **Q-SC14** (23.12.2026): Annahmen zum Bezahldienst bestätigt. **Q-SC11** (23.12.2026): Bezahldienst vor DATEV; ohne DATEV Datenservice Zahlungsdienstleister, Weg in die Buchhaltung (Export oder von Hand) [OFFEN] Q-MA40.
   - [OFFEN] Q-SC12 Gebühren von Stripe gegenüber Constitution VII und wer sie trägt; Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis; Aufbewahrungspflicht für Zahlungen (Löschung nach 5 Jahren) mit der Buchhaltung; Stufe 2: Gebühr und Kaution als eine oder zwei Zahlungen.
 
 ## PM, GS, AM – Projekt-, Geschäftsstellen-, Aufgabenmanagement (Priorität 5)

@@ -116,7 +116,7 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - Q-SC9 – **entschieden 27.10.2026:** Tabellen der API-Keys im Modul SC (Präfix `sc_`), nicht `ad_api_keys`.
 - Q-SC10 – **entschieden 27.10.2026:** Erinnerung 30 Tage vor Ablauf eines Keys; Protokoll und Postausgang werden nach 90 Tagen gelöscht.
 - Fragen zu Einzelheiten des MVP: 01-erhebung.md, „Offene Fragen“ (alle entschieden, 27.10.2026).
-- Q-SC11 – **entschieden 23.12.2026:** Der Bezahldienst kommt vor DATEV (Iteration 1). Der DATEV Datenservice Zahlungsdienstleister wird nicht genutzt; Stripe-Zahlungen kommen per Export oder von Hand in die Buchhaltung [OFFEN: welcher Weg, Q-MA26]. Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.
+- Q-SC11 – **entschieden 23.12.2026:** Der Bezahldienst kommt vor DATEV (Iteration 1). Der DATEV Datenservice Zahlungsdienstleister wird nicht genutzt; Stripe-Zahlungen kommen per Export oder von Hand in die Buchhaltung [OFFEN: welcher Weg, Q-MA40]. Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.
 - [OFFEN] **Q-SC12** Gebühren von Stripe trotz Constitution VII? Wer trägt sie, Sektion oder zahlende Person? Klärt: Product Owner, vor dem Livebetrieb.
 - [OFFEN] **Q-SC13** Stripe-Konto der Sektion, Auftragsverarbeitung, Datenschutzhinweis. Entschieden (Q-MA16): eigenes Konto der Sektion, Zahlarten Karte und PayPal. Klärt: Product Owner, vor dem Livebetrieb.
 - Q-SC14 – **entschieden 23.12.2026:** Annahmen A11, A12, A14, A15 und A17 bis A19 in spec.md Abschnitt 12 bestätigt (A13 und A16 mit Q-MA16 entschieden). [OFFEN] Reichen 5 Jahre bis zur Löschung für die Aufbewahrung von Belegen? Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.
