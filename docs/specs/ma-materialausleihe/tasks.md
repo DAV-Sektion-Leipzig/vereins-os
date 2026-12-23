@@ -225,21 +225,21 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 
 ## Pull Request 2: Oberfläche
 
-- [ ] T114 [P] Reine Logik `src/features/ma/zeitraum.ts` mit `scripts/ma/zeitraum.test.ts`: Woche ab Montag, Monat, vor und zurück, nächster Mittwoch, Überschneidung wie in der Datenbank, freie Stücke je Material und Größe, Lage der Balken
-- [ ] T115 Daten und Texte: `ausleihen.ts` (Loader, Aufrufe), `errors.ts` (neue Codes, `MA_PIECE_TAKEN` mit Stück und Zeitraum), `labels.ts`
-- [ ] T116 (B-T6) Reiter in `MaLayout.tsx` und Routen aus contracts/routes.md in `src/App.tsx`; „Ausleihen“ nur mit bearbeiten
-- [ ] T117 (B-T6) [US14] `BelegungsplanPage.tsx`: Woche und Monat, „‹“, „Heute“, „›“, Datum, Filter, Balken, defekte und ausgesonderte Stücke, Tastatur, 375 px
-- [ ] T118 (B-T7) [US15] „Zeitraum prüfen“ mit „frei x von y“, Auswahl freier Stücke, weiter zu „Ausleihe anlegen“
-- [ ] T119 (B-T8) [US16] `AusleiheForm.tsx`: Für wen, Wann (Vorschlag nächster Mittwoch, frei änderbar), Was, Bemerkung; Fehler am Feld bzw. Stück
-- [ ] T120 (B-T8) [US17] [US18] Ausleihe ansehen, ändern, Stück tauschen, absagen; abgesagte und vergangene nur lesend
-- [ ] T121 (B-T8) Liste `AusleihenPage.tsx` mit Filtern und Suche
-- [ ] T122 (B-T9) [US19] „Stück fällt aus“ in Plan, Liste und Ausleihe; Hinweis im Zustand-Dialog; Hinweis auf der Startseite
-- [ ] T123 (B-T10) [US20] Anschaffungspreis in Detail und Materialformular
-- [ ] T123a [US11] Meldung `MA_HAS_LOANS` beim Löschen im Detail (`DetailPage.tsx`, `errors.ts`)
-- [ ] T124 (B-T11) [US21] `AuswertungPage.tsx` und Zählung je Stück im Detail
-- [ ] T125 (B-T12) Anleitung Teil Materialausleihe, Bilder, Ablaufbild, neue Unterversion
-- [ ] T126 (B-T13) `abnahme-test.md` Teil Iteration 1a
-- [ ] T127 `versionen.json`: MA 2.0.0, AD-Korrektur für den Hinweis auf der Startseite, falls `src/features/start/` geändert wird; `npm run build`, `npm run lint`, `npm test`, Ansicht bei 375 px
+- [x] T114 [P] Reine Logik `src/features/ma/zeitraum.ts` mit `scripts/ma/zeitraum.test.ts`: Woche ab Montag, Monat, vor und zurück, nächster Mittwoch, Überschneidung wie in der Datenbank, freie Stücke je Material und Größe, Lage der Balken
+- [x] T115 Daten und Texte: `ausleihen.ts` (Loader, Aufrufe), `errors.ts` (neue Codes, `MA_PIECE_TAKEN` mit Stück und Zeitraum), `labels.ts`
+- [x] T116 (B-T6) Reiter in `MaLayout.tsx` und Routen aus contracts/routes.md in `src/App.tsx`; „Ausleihen“ nur mit bearbeiten
+- [x] T117 (B-T6) [US14] `BelegungsplanPage.tsx`: Woche und Monat, „‹“, „Heute“, „›“, Datum, Filter, Balken, defekte und ausgesonderte Stücke, Tastatur, 375 px
+- [x] T118 (B-T7) [US15] „Zeitraum prüfen“ mit „frei x von y“, Auswahl freier Stücke, weiter zu „Ausleihe anlegen“
+- [x] T119 (B-T8) [US16] `AusleiheForm.tsx`: Für wen, Wann (Vorschlag nächster Mittwoch, frei änderbar), Was, Bemerkung; Fehler am Feld bzw. Stück
+- [x] T120 (B-T8) [US17] [US18] Ausleihe ansehen, ändern, Stück tauschen, absagen; abgesagte und vergangene nur lesend
+- [x] T121 (B-T8) Liste `AusleihenPage.tsx` mit Filtern und Suche
+- [x] T122 (B-T9) [US19] „Stück fällt aus“ in Plan, Liste und Ausleihe; Hinweis im Zustand-Dialog; Hinweis auf der Startseite
+- [x] T123 (B-T10) [US20] Anschaffungspreis in Detail und Materialformular
+- [x] T123a [US11] Meldung `MA_HAS_LOANS` beim Löschen im Detail (`DetailPage.tsx`, `errors.ts`)
+- [x] T124 (B-T11) [US21] `AuswertungPage.tsx` und Zählung je Stück im Detail
+- [x] T125 (B-T12) Anleitung Teil Materialausleihe, Bilder, Ablaufbild, neue Unterversion
+- [x] T126 (B-T13) `abnahme-test.md` Teil Iteration 1a
+- [x] T127 `versionen.json`: MA 2.0.0, AD-Korrektur für den Hinweis auf der Startseite, falls `src/features/start/` geändert wird; `npm run build`, `npm run lint`, `npm test`, Ansicht bei 375 px
 
 ## Reihenfolge (Teil B)
 
@@ -253,3 +253,13 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - Funktionen zum Lesen (`ma_occupancy`, `ma_piece_stats`) melden ohne Recht `MA_FORBIDDEN`; `ma_piece_stats` liefert jedes Stück, auch mit 0 Ausleihen.
 - Wird eine wegen gelöschter Person unkenntliche, noch laufende Ausleihe geändert, bekommt sie wieder eine:n Ausleihende:n und zählt nicht mehr als unkenntlich.
 - Seed: Ausleihen stehen direkt in den Tabellen, weil die Funktionen Ausgaben in der Vergangenheit ablehnen. „Nächster Mittwoch“ ist immer ein Tag nach heute.
+
+## Abweichungen bei der Umsetzung (Teil B, Pull Request 2)
+
+- Belegungsplan (P23): Balken liegen in Prozent der sichtbaren Tage statt in CSS-Rasterspalten; Wochenenden, Mittwoch und heute sind ein gemeinsamer Hintergrund. So bleibt der Plan auch mit 300 Stücken schnell (gemessen 0,4 Sekunden).
+- Freie Tage im Plan lassen sich nur mit Maus oder Finger anklicken. Mit der Tastatur führt „Zeitraum prüfen“ mit Auswahlkästchen zum selben Ergebnis; Balken sind Links und mit der Tastatur erreichbar.
+- Adresse des Plans zusätzlich mit `von`, `bis` (geprüfter Zeitraum) und `ausgesondert`; Liste zusätzlich mit `ausfall=1` (Link von der Startseite).
+- Im Formular wird die Belegung für Zeiträume über 93 Tage in Abschnitten geladen; „Bitte wähle höchstens drei Monate.“ gilt nur für „Zeitraum prüfen“.
+- Auswertung: Bestand, Preise und „Preis fehlt“ ohne ausgesonderte Stücke; Ausleihen zählen auch für inzwischen ausgesonderte Stücke (R25). Gezählt wird je Stück.
+- Liste „vergangen“ zeigt die letzten 500 Ausleihen.
+- Anschaffungspreis im Formular: ein Feld für alle neuen Stücke, auch bei mehreren Größen.

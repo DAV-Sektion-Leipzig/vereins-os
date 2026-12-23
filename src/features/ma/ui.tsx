@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { CalendarClockIcon, CircleAlertIcon, CircleDashedIcon, PackageIcon } from 'lucide-react'
+import { CalendarClockIcon, CircleAlertIcon, CircleDashedIcon, PackageIcon, TriangleAlertIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { CONDITION_LABELS, HINT_LABELS, type Condition, type InspectionHint } from '@/features/ma/labels'
+import { CONDITION_LABELS, HINT_LABELS, PIECE_FAILS, type Condition, type InspectionHint } from '@/features/ma/labels'
 import { cn } from '@/lib/utils'
 
 // Gemeinsame Bausteine der Materialausleihe (spec.md MA 6, DESIGN.md): Badges mit Text, nicht nur Farbe (spec.md 8).
@@ -74,3 +74,45 @@ export const inputClassName =
 
 export const textareaClassName =
   'min-h-24 w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 sm:text-sm'
+
+/** Kategorien als Schalter zum Filtern (Übersicht, Belegungsplan). */
+export function CategoryChips({ categories, active, onToggle }: { categories: { id: string; name: string }[]; active: string[]; onToggle: (id: string) => void }) {
+  if (categories.length === 0) return null
+  return (
+    <div role="group" aria-label="Kategorien" className="flex flex-wrap gap-2">
+      {categories.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          aria-pressed={active.includes(c.id)}
+          onClick={() => onToggle(c.id)}
+          className={cn(
+            'inline-flex h-11 items-center rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-7',
+            active.includes(c.id) ? 'border-primary bg-accent font-medium text-accent-foreground' : 'hover:bg-muted',
+          )}
+        >
+          {c.name}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 sm:min-h-0">
+      <input type="checkbox" className={checkboxClassName} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  )
+}
+
+/** Ausleihe mit defektem oder ausgesondertem Stück (R22, US-MA-19). */
+export function FailsBadge() {
+  return (
+    <Badge className="border-transparent bg-destructive/10 text-destructive">
+      <TriangleAlertIcon data-icon="inline-start" aria-hidden="true" />
+      {PIECE_FAILS}
+    </Badge>
+  )
+}
