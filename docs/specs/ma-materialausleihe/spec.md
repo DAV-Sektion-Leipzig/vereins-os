@@ -2,9 +2,10 @@
 
 Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen
 
-Version: 0.5 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
+Version: 0.6 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.6: Nummer eines Stücks frei wählbar statt fortlaufend (R10 neu gefasst): Text mit 1–20 Zeichen, z. B. „KG-01“, beim Anlegen und Ergänzen je Stück eingegeben, im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung, nachträglich änderbar (`ma_set_piece_number`, `MA_NUMBER_TAKEN`); `next_piece_number` entfällt; Testdaten mit Kürzeln (Product Owner 23.12.2026, umgesetzt mit Migration `20261229000100`).
 Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt. Testdaten L2 berichtigt: Kindergurt Nr. 3 hat Größe S (B9).
 Änderungen v0.4: Teil B Ready; Annahmen A25 bis A32 bestätigt (Product Owner 22.12.2026).
 Änderungen v0.3: Teil B – Iteration 1a (US-MA-14 bis US-MA-23) mit Annahmen A25 bis A32 zur Bestätigung; bisheriger Inhalt = Teil A.
@@ -67,7 +68,6 @@ Alle Tabellen im Schema `public`, Präfix `ma_`, RLS auf jeder Tabelle, `select`
 | deposit | numeric(8,2) | nein | – | Kaution, ≥ 0; null = keine (A6) |
 | inspection_interval_months | int | nein | – | Prüfabstand 1–120; null = keine Prüfung (R13, Q-MA23) |
 | photo_path | text | nein | – | Pfad im Bucket `ma-photos` (R15) |
-| next_piece_number | int | ja | 1 | nächste Nummer eines Stücks (R10) |
 | created_at, created_by, updated_at, updated_by | | | | Stempel |
 
 **`ma_sizes`** – Größe
@@ -86,7 +86,7 @@ Alle Tabellen im Schema `public`, Präfix `ma_`, RLS auf jeder Tabelle, `select`
 | id | uuid | ja | gen_random_uuid() | PK |
 | material_id | uuid | ja | – | FK `ma_materials`, `on delete cascade` |
 | size_id | uuid | nein | – | FK `ma_sizes`, `on delete restrict`; Pflicht, wenn das Material Größen hat (Trigger) |
-| number | int | ja | – | fortlaufend je Material, eindeutig `(material_id, number)` (R10) |
+| number | text | ja | – | frei gewählt, 1–20 Zeichen, ohne Leerzeichen am Rand; im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung (R10). Die Tabelle sichert hart `unique (material_id, lower(number))`, bestandsweit prüfen die Funktionen; Stücke von vor v0.6 dürfen materialübergreifend dieselbe Zahl tragen, bis sie umbenannt werden |
 | condition | ma_condition | ja | `new` | aktueller Zustand (A3) |
 | condition_changed_at | timestamptz | ja | now() | |
 | retired_at | timestamptz | nein | – | gesetzt mit `retired`, geleert beim Zurückholen |
@@ -144,8 +144,9 @@ Alle `security definer`, `set search_path = ''`, `revoke all … from public, an
 |---|---|---|
 | `ma_save_category(p_id uuid, p_name text) returns uuid` | edit | anlegen oder umbenennen; `MA_NAME_TAKEN` |
 | `ma_delete_category(p_id uuid)` | edit | nur ohne Material, sonst `MA_CATEGORY_IN_USE` (R18) |
-| `ma_save_material(p_id uuid, p_category uuid, p_name text, p_description text, p_fee_day numeric, p_fee_week numeric, p_deposit numeric, p_interval int, p_sizes jsonb) returns uuid` | edit | anlegen oder ändern. `p_sizes` = Liste `{id?, name, add_count}`; ohne Größen ein Eintrag mit `name = null`. Beim Anlegen muss jede Größe `add_count ≥ 1` haben (`MA_COUNT_REQUIRED`). Neue Stücke über `ma_add_pieces`. Größe entfernen nur ohne Stücke im Bestand (`MA_SIZE_IN_USE`); ausgesonderte Stücke einer entfernten Größe behalten die Größe [ANNAHME: Größe wird nur ausgeblendet, `sort_order = -1`]. Wechsel von „ohne Größen“ zu „mit Größen“ nur, solange alle Stücke ausgesondert sind (`MA_SIZES_LOCKED`) [ANNAHME]. `MA_NAME_TAKEN`, `MA_VALUE_INVALID` |
-| `ma_add_pieces(p_material uuid, p_size uuid, p_count int) returns int[]` | edit | legt `p_count` (1–200) Stücke mit Zustand `new` und Verlaufseintrag an; Nummern aus `next_piece_number` (Zeilensperre) (R10) |
+| `ma_save_material(p_id uuid, p_category uuid, p_name text, p_description text, p_fee_day numeric, p_fee_week numeric, p_deposit numeric, p_interval int, p_sizes jsonb) returns uuid` | edit | anlegen oder ändern. `p_sizes` = Liste `{id?, name, numbers}` (`numbers` = Nummern der neuen Stücke); ohne Größen ein Eintrag mit `name = null`. Beim Anlegen muss jede Größe mindestens eine Nummer haben (`MA_COUNT_REQUIRED`). Neue Stücke über `ma_add_pieces`. Größe entfernen nur ohne Stücke im Bestand (`MA_SIZE_IN_USE`); ausgesonderte Stücke einer entfernten Größe behalten die Größe [ANNAHME: Größe wird nur ausgeblendet, `sort_order = -1`]. Wechsel von „ohne Größen“ zu „mit Größen“ nur, solange alle Stücke ausgesondert sind (`MA_SIZES_LOCKED`) [ANNAHME]. `MA_NAME_TAKEN`, `MA_VALUE_INVALID` |
+| `ma_add_pieces(p_material uuid, p_size uuid, p_numbers text[]) returns text[]` | edit | legt je Nummer (1–200 Nummern, je 1–20 Zeichen, getrimmt) ein Stück mit Zustand `new` und Verlaufseintrag an; doppelt in der Liste oder im Bestand vergeben → `MA_NUMBER_TAKEN` mit `detail` (JSON: `number`, `material`; `material` leer bei doppelter Eingabe), Prüfung unter Sperre (R10) |
+| `ma_set_piece_number(p_piece uuid, p_number text) returns text` | edit | ändert die Nummer eines Stücks, auch eines ausgesonderten; gleiche Prüfungen wie `ma_add_pieces` ohne das Stück selbst (R10) |
 | `ma_set_photo(p_material uuid, p_path text) returns text` | edit | setzt den Pfad (Präfix `<material_id>/` Pflicht) oder null; gibt den alten Pfad zurück, damit die Oberfläche die alte Datei löscht (R15) |
 | `ma_set_condition(p_pieces uuid[], p_condition ma_condition, p_note text)` | edit | Zustand für ein oder mehrere Stücke desselben Materials; `retired` setzt `retired_at`; Bemerkung nach R12 (`MA_NOTE_REQUIRED`); ein `retired` Stück ändern nur mit manage (`MA_RETIRED_LOCKED`, A3) – das ist das Zurückholen, Bemerkung Pflicht, `retired_at` wird geleert; je Stück ein Verlaufseintrag |
 | `ma_set_dates(p_pieces uuid[], p_purchased_on date, p_last_inspection_on date, p_set_purchase boolean, p_set_inspection boolean)` | edit | setzt Anschaffung und/oder letzte Prüfung für mehrere Stücke; `retired` werden übersprungen; Datum in der Zukunft → `MA_DATE_FUTURE` (R13) |
@@ -155,7 +156,7 @@ Alle `security definer`, `set search_path = ''`, `revoke all … from public, an
 | `ma_delete_material(p_id uuid) returns text` | manage | löscht Material mit Größen, Stücken, Verlauf, Feldern, Werten; gibt `photo_path` zurück, damit die Oberfläche das Foto löscht (R18, A1); ab Iteration 1a nicht bei Material mit Ausleihen (B2.3, R32) |
 | `ma_piece_history(p_piece uuid) returns table(condition, note, recorded_at, recorded_by_name)` | read | Verlauf mit Anzeigename der erfassenden Person (Rufname, sonst Vorname, und Nachname aus dem Personenmodell; „unbekannt“, wenn gelöscht) – nur dieser Name, keine weiteren Personendaten |
 
-Fehlercodes in der Oberfläche (deutsch, „du“): `MA_FORBIDDEN` „Dafür fehlt dir das Recht.“ · `MA_NAME_TAKEN` „Dieses Material gibt es in der Kategorie schon.“ bzw. „Diese Kategorie gibt es schon.“ bzw. „Dieses Zusatzfeld gibt es schon.“ (je nach Funktion) · `MA_CATEGORY_IN_USE` „Der Kategorie ist noch Material zugeordnet.“ · `MA_COUNT_REQUIRED` „Bitte gib eine Anzahl von mindestens 1 an.“ · `MA_SIZE_IN_USE` „Zu dieser Größe gibt es noch Stücke.“ · `MA_SIZES_LOCKED` „Größen kannst du nur ergänzen, wenn das Material schon Größen hat.“ · `MA_NOTE_REQUIRED` „Bitte beschreibe kurz, was los ist.“ · `MA_RETIRED_LOCKED` „Ausgesonderte Stücke kann nur die Geschäftsstelle zurückholen.“ · `MA_DATE_FUTURE` „Die letzte Prüfung kann nicht in der Zukunft liegen.“ bzw. „Das Anschaffungsdatum kann nicht in der Zukunft liegen.“ · `MA_FIELD_TYPE_LOCKED` „Die Art kannst du nicht mehr ändern, weil schon Werte eingetragen sind.“ · `MA_VALUE_INVALID` „Bitte gib ein Datum ein.“ / „Bitte gib eine Zahl ein.“ / „Bitte gib einen gültigen Betrag ein.“
+Fehlercodes in der Oberfläche (deutsch, „du“): `MA_FORBIDDEN` „Dafür fehlt dir das Recht.“ · `MA_NAME_TAKEN` „Dieses Material gibt es in der Kategorie schon.“ bzw. „Diese Kategorie gibt es schon.“ bzw. „Dieses Zusatzfeld gibt es schon.“ (je nach Funktion) · `MA_CATEGORY_IN_USE` „Der Kategorie ist noch Material zugeordnet.“ · `MA_COUNT_REQUIRED` „Bitte gib jedem neuen Stück eine Nummer.“ · `MA_NUMBER_TAKEN` „Die Nummer {n} gibt es schon bei {Material}.“ bzw. „Die Nummer {n} steht doppelt in deiner Eingabe.“ · `MA_SIZE_IN_USE` „Zu dieser Größe gibt es noch Stücke.“ · `MA_SIZES_LOCKED` „Größen kannst du nur ergänzen, wenn das Material schon Größen hat.“ · `MA_NOTE_REQUIRED` „Bitte beschreibe kurz, was los ist.“ · `MA_RETIRED_LOCKED` „Ausgesonderte Stücke kann nur die Geschäftsstelle zurückholen.“ · `MA_DATE_FUTURE` „Die letzte Prüfung kann nicht in der Zukunft liegen.“ bzw. „Das Anschaffungsdatum kann nicht in der Zukunft liegen.“ · `MA_FIELD_TYPE_LOCKED` „Die Art kannst du nicht mehr ändern, weil schon Werte eingetragen sind.“ · `MA_VALUE_INVALID` „Bitte gib ein Datum ein.“ / „Bitte gib eine Zahl ein.“ / „Bitte gib einen gültigen Betrag ein.“
 
 **Job (pg_cron, Eigentümer postgres):** `ma_daily()` täglich 03:10: löscht Stücke mit `retired_at` älter als 5 Jahre samt Verlauf und Werten (Projektregel Historie und Löschung; [ANNAHME]); Materialien ohne verbleibende Stücke bleiben bestehen.
 
@@ -188,7 +189,7 @@ Fehlercodes in der Oberfläche (deutsch, „du“): `MA_FORBIDDEN` „Dafür feh
 
 | Von | Nach | Wer | Bedingung |
 |---|---|---|---|
-| – | neu | MA bearbeiten | Anlegen bzw. Anzahl erhöhen (R10) |
+| – | neu | MA bearbeiten | Anlegen bzw. Stücke ergänzen (R10) |
 | neu, gut, gebraucht, defekt | neu, gut, gebraucht, defekt | MA bearbeiten | Bemerkung Pflicht bei defekt (R12) |
 | neu, gut, gebraucht, defekt | ausgesondert | MA bearbeiten | Bemerkung Pflicht; setzt `retired_at` |
 | ausgesondert | neu, gut, gebraucht, defekt | MA verwalten | Bemerkung Pflicht; leert `retired_at` (A3) |
@@ -204,7 +205,7 @@ Fehlercodes in der Oberfläche (deutsch, „du“): `MA_FORBIDDEN` „Dafür feh
 - R6/R13: Nächste Prüfung = letzte Prüfung + Prüfabstand in Monaten (Monatsende: 31.01. + 1 Monat = 28./29.02., Postgres-`interval`); letzte Prüfung in der Zukunft → „Die letzte Prüfung kann nicht in der Zukunft liegen.“
 - R7/R14: Wenn ein Wert nicht zur Art des Zusatzfelds passt, dann „Bitte gib ein Datum ein.“ bzw. „Bitte gib eine Zahl ein.“; wenn ein Feld Werte hat, dann ist die Art gesperrt.
 - R9: Wenn ein Material Größen hat, dann gehört jedes Stück im Bestand zu genau einer Größe; Größen je Material eindeutig.
-- R10: Wenn die Anzahl steigt, dann entstehen Stücke mit den nächsten Nummern; Nummern werden nie wieder vergeben; die Anzahl sinkt nur durch Aussondern („Weniger Stücke? Sondere das Stück aus.“).
+- R10: Wenn Stücke dazukommen, dann wird je Stück die Nummer eingegeben (frei, z. B. „KG-01“, wie sie auf dem Stück steht); eine Nummer gibt es im ganzen Bestand nur einmal, auch bei ausgesonderten Stücken, ohne Groß-/Kleinschreibung („Die Nummer KG-01 gibt es schon bei Kindergurt.“); die Nummer lässt sich ändern; die Anzahl sinkt nur durch Aussondern („Weniger Stücke? Sondere das Stück aus.“).
 - R12: Wenn der Zustand defekt oder ausgesondert wird oder ein Stück zurückgeholt wird, dann ist die Bemerkung Pflicht; jede Änderung kommt in den Verlauf.
 - R15: Wenn die Datei kein JPG, PNG oder WebP ist oder größer als 10 MB, dann „Bitte lade ein Foto (JPG, PNG oder WebP) bis 10 MB hoch.“
 - R16: Wenn das Recht fehlt, dann sind Schaltflächen nicht sichtbar und die Datenbank lehnt ab („Dafür fehlt dir das Recht.“).
@@ -223,15 +224,15 @@ Route `/materialausleihe`, Menüpunkt „Materialausleihe“ (nur mit MA lesen, 
 - Liste mit Anzahl der Materialien; anlegen, umbenennen (inline), löschen (nur leere, mit Bestätigung).
 
 **6.3 Material anlegen / bearbeiten (Seite `/materialausleihe/neu` bzw. `/materialausleihe/:id/bearbeiten`)**
-- Felder: Name, Kategorie (Auswahl, mit „neue Kategorie“), Beschreibung, Gebühr je Tag, Gebühr je Woche, Kaution (optional), Prüfabstand in Monaten (optional, Hinweis „leer = keine Prüfung“), Schalter „hat Größen“; ohne Größen: Anzahl; mit Größen: Liste Größe + Anzahl, „Größe hinzufügen“, Reihenfolge per Pfeilen.
-- Beim Bearbeiten: je Größe „im Bestand x“ und Feld „Anzahl erhöhen um“; Hinweis „Weniger Stücke? Sondere das Stück aus.“; Größe entfernen nur ohne Stücke im Bestand.
+- Felder: Name, Kategorie (Auswahl, mit „neue Kategorie“), Beschreibung, Gebühr je Tag, Gebühr je Woche, Kaution (optional), Prüfabstand in Monaten (optional, Hinweis „leer = keine Prüfung“), Schalter „hat Größen“; ohne Größen: „Nummern der Stücke“ (je Stück ein Feld, „Stück hinzufügen“, Enter legt das nächste Feld an, eine eingefügte Liste verteilt sich auf mehrere Felder, Anzeige „x neue Stücke“); mit Größen: je Größe Name und darunter die Nummern ihrer Stücke, „Größe hinzufügen“, Reihenfolge per Pfeilen. Eine doppelte Nummer in der Eingabe oder bei diesem Material meldet schon das Formular.
+- Beim Bearbeiten: je Größe „im Bestand x“ und „Neue Stücke“ mit „Stück hinzufügen“; Hinweis „Weniger Stücke? Sondere das Stück aus.“; Größe entfernen nur ohne Stücke im Bestand.
 - Foto: hochladen (Datei oder Kamera, `accept="image/*" capture="environment"`), ersetzen, entfernen.
 - Zusatzfelder: Liste Name + Art, hinzufügen, umbenennen, sortieren, löschen (Bestätigung „Feld und alle Werte löschen?“).
 - Speichern zeigt Fehler am Feld.
 
 **6.4 Detail (`/materialausleihe/:id`)**
 - Kopf: Foto, Name, Kategorie, Beschreibung, Gebühren, Kaution, Prüfabstand, Kennzahlen (im Bestand, verfügbar, Hinweise zur Prüfung). Aktionen „bearbeiten“ (MA bearbeiten), „löschen“ (MA verwalten, Bestätigung „Material und alle Stücke endgültig löschen?“).
-- Stücke: Tabelle mit Auswahlkästchen, Nummer, Größe, Zustand, Anschaffung, letzte Prüfung, nächste Prüfung (mit Hinweis), Spalten der Zusatzfelder. Filter nach Größe; „ausgesonderte Stücke anzeigen“. Mobil: Liste mit Nummer, Größe, Zustand; Rest im aufgeklappten Stück.
+- Stücke: Tabelle mit Auswahlkästchen, Nummer, Größe, Zustand, Anschaffung, letzte Prüfung, nächste Prüfung (mit Hinweis), Spalten der Zusatzfelder; sortiert nach Nummer in natürlicher Reihenfolge (KG-2 vor KG-10). Je Stück „Nummer ändern“ (Stift, MA bearbeiten; mobil im aufgeklappten Stück). Filter nach Größe; „ausgesonderte Stücke anzeigen“. Mobil: Liste mit Nummer, Größe, Zustand; Rest im aufgeklappten Stück.
 - Aktionen für ausgewählte Stücke (MA bearbeiten): „Zustand ändern“ (Dialog: Zustand, Bemerkung), „Prüfung eintragen“ (Datum, Standard heute), „Anschaffung eintragen“, „aussondern“ (Dialog: Grund). „Zurückholen“ nur MA verwalten.
 - Zusatzfelder je Stück inline bearbeitbar (Desktop) bzw. im aufgeklappten Stück (mobil); Eingabe nach Art (Text, Datumsauswahl, Zahl).
 - Verlauf je Stück (Seitenleiste): Zustand, Bemerkung, Datum, erfasst von (`ma_piece_history`), neueste oben.
@@ -256,16 +257,16 @@ Route `/materialausleihe`, Menüpunkt „Materialausleihe“ (nur mit MA lesen, 
 
 ## 9. Testdaten (supabase/seed.sql, Abschnitt MA, nur fiktiv, nur TEST und lokal)
 
-| Nr. | Material | Kategorie | Größen / Anzahl | Gebühr Tag / Woche, Kaution | Prüfabstand | Besonderheit |
+| Nr. | Material | Kategorie | Größen / Nummern | Gebühr Tag / Woche, Kaution | Prüfabstand | Besonderheit |
 |---|---|---|---|---|---|---|
-| 1 | Kindergurt | Klettergurt | S: 3, L: 5 | 2,00 / 8,00 €, 30,00 € | 12 | Stück 2 defekt („Schnalle klemmt“); Stück 4 letzte Prüfung heute − 11,5 Monate (bald fällig) |
-| 2 | Erwachsenengurt | Klettergurt | S: 2, M: 4, L: 4 | 2,00 / 8,00 €, 30,00 € | 12 | Stück 1 letzte Prüfung heute − 13 Monate (überfällig); übrige geprüft heute − 2 Monate |
-| 3 | Helm Test | Helm | ohne Größen: 5 | 1,00 / 4,00 €, 20,00 € | 12 | Stück 3 ausgesondert („Riss in der Schale“); Stück 5 ohne Prüfung (nicht geprüft) |
-| 4 | LVS-Gerät Test | LVS-Gerät | ohne Größen: 4 | 5,00 / 20,00 €, 100,00 € | 12 | Zusatzfeld „Seriennummer“ (Text) mit SN-TEST-0001 bis -0004; Zusatzfeld „Batterie gewechselt“ (Datum) bei Stück 1 |
-| 5 | Lawinenschaufel Test | Lawinenschaufel | ohne Größen: 4 | 1,00 / 4,00 €, keine | – | keine Prüfung |
-| 6 | Lawinensonde Test | Lawinensonde | ohne Größen: 4 | 1,00 / 4,00 €, keine | – | |
-| 7 | Steigeisen Test | Steigeisen | ohne Größen: 3 | 3,00 / 12,00 €, 50,00 € | 24 | Zusatzfeld „Bindung“ (Text) |
-| 8 | Klettersteigset Test | Klettersteigset | ohne Größen: 4 | 3,00 / 12,00 €, 50,00 € | 12 | Anschaffung heute − 3 Jahre |
+| 1 | Kindergurt | Klettergurt | S: KIG-01–03, L: KIG-04–08 | 2,00 / 8,00 €, 30,00 € | 12 | KIG-02 defekt („Schnalle klemmt“); KIG-04 letzte Prüfung heute − 11,5 Monate (bald fällig) |
+| 2 | Erwachsenengurt | Klettergurt | S: EG-01–02, M: EG-03–06, L: EG-07–10 | 2,00 / 8,00 €, 30,00 € | 12 | EG-01 letzte Prüfung heute − 13 Monate (überfällig); übrige geprüft heute − 2 Monate |
+| 3 | Helm Test | Helm | ohne Größen: HE-01–05 | 1,00 / 4,00 €, 20,00 € | 12 | HE-03 ausgesondert („Riss in der Schale“); HE-05 ohne Prüfung (nicht geprüft) |
+| 4 | LVS-Gerät Test | LVS-Gerät | ohne Größen: LVS-01–04 | 5,00 / 20,00 €, 100,00 € | 12 | Zusatzfeld „Seriennummer“ (Text) mit SN-TEST-0001 bis -0004; Zusatzfeld „Batterie gewechselt“ (Datum) bei LVS-01 |
+| 5 | Lawinenschaufel Test | Lawinenschaufel | ohne Größen: LS-01–04 | 1,00 / 4,00 €, keine | – | keine Prüfung |
+| 6 | Lawinensonde Test | Lawinensonde | ohne Größen: SO-01–04 | 1,00 / 4,00 €, keine | – | |
+| 7 | Steigeisen Test | Steigeisen | ohne Größen: ST-01–03 | 3,00 / 12,00 €, 50,00 € | 24 | Zusatzfeld „Bindung“ (Text) |
+| 8 | Klettersteigset Test | Klettersteigset | ohne Größen: KS-01–04 | 3,00 / 12,00 €, 50,00 € | 12 | Anschaffung heute − 3 Jahre |
 
 Kategorien zusätzlich: „Bibliothek (Test)“ ohne Material (zum Löschen in US-MA-02). Datumsangaben relativ zu `current_date` des Seed-Laufs. Testzugang „Mia Ausleihe“ (Vorlage Materialausleihe, Testadresse `@dav-leipzig.de` nach dem Muster der übrigen Testzugänge); „Gerd Geschäftsstelle“ und „Rita Referentin“ bestehen. Seed bricht bei PROD ab (seed.sh).
 
@@ -276,11 +277,11 @@ Kategorien zusätzlich: „Bibliothek (Test)“ ohne Material (zum Löschen in U
 - [ ] T3: Migration `ma_functions` – Funktionen aus 2.3 mit Fehlercodes (US-MA-02 bis 08, 10, 11)
 - [ ] T4: Migration `ma_storage` – Bucket `ma-photos`, Policies auf `storage.objects`; lokaler Stack: Bucket auch in `supabase/config.toml` (US-MA-05)
 - [ ] T5: Migration `ma_daily` – pg_cron-Job Löschung ausgesonderter Stücke nach 5 Jahren; `is_available = true` für MA (US-MA-10, 12)
-- [ ] T6: pgTAP `supabase/tests/database/9xx_ma_*.test.sql` – RLS je Vorlage (lesen, bearbeiten, verwalten, ohne Recht, anon), alle Fehlercodes, Nummernvergabe, Prüfhinweise mit festem Datum, Zusatzfeld-Typen, Zurückholen nur manage, Storage-Policies (US-MA-01 bis 12)
+- [ ] T6: pgTAP `supabase/tests/database/9xx_ma_*.test.sql` – RLS je Vorlage (lesen, bearbeiten, verwalten, ohne Recht, anon), alle Fehlercodes, Nummern (frei, eindeutig im Bestand, ändern), Prüfhinweise mit festem Datum, Zusatzfeld-Typen, Zurückholen nur manage, Storage-Policies (US-MA-01 bis 12)
 - [ ] T7: Seed nach Abschnitt 9 inkl. Testzugang Mia Ausleihe (US-MA-13)
 - [ ] T8: Frontend Übersicht mit Suche, Filtern, Karten mobil, leere Zustände (US-MA-01, 09)
 - [ ] T9: Frontend Kategorien-Dialog (US-MA-02)
-- [ ] T10: Frontend Material anlegen/bearbeiten mit Größen, Anzahl erhöhen, Zusatzfeld-Definitionen (US-MA-03, 04, 06)
+- [ ] T10: Frontend Material anlegen/bearbeiten mit Größen, Stücke mit Nummern ergänzen, Zusatzfeld-Definitionen (US-MA-03, 04, 06)
 - [ ] T11: Frontend Foto: Verkleinern im Browser, Upload, signierte URLs, altes Foto löschen (US-MA-05)
 - [ ] T12: Frontend Detail mit Stücken, Mehrfachauswahl, Zustand, Prüfung, Anschaffung, Aussondern, Zurückholen, Zusatzfeld-Werte, Verlauf (US-MA-06, 07, 08, 10)
 - [ ] T13: Frontend Material löschen (US-MA-11); Menüpunkt und Startseiten-Kachel (US-MA-12)
@@ -389,7 +390,7 @@ Alle wie in Teil A 2.3 (`security definer`, `set search_path = ''`, nur `authent
 | `ma_occupancy(p_from date, p_to date) returns table(loan_id uuid, piece_id uuid, starts_on date, ends_on date, borrower_label text, piece_fails boolean)` | read | Alle aktiven Belegungen, die `[p_from, p_to]` schneiden (höchstens 93 Tage, sonst `MA_RANGE_TOO_LONG`). `borrower_label` = Name der Person bzw. `borrower_name`, „unkenntlich“ nach der Löschung; **null ohne MA bearbeiten** (R29, Q-MA33). `piece_fails` = Stück defekt oder ausgesondert und `ends_on >= heute` (R22) |
 | `ma_failed_loans() returns table(loan_id uuid, starts_on date, pieces text)` | edit | Ausleihen `reserved` mit `ends_on >= heute` und mindestens einem defekten oder ausgesonderten Stück; für Startseite und Hinweis (US-MA-19) |
 | `ma_set_purchase_price(p_pieces uuid[], p_price numeric)` | edit | setzt den Anschaffungspreis (null = leeren) für Stücke desselben Materials; `< 0` oder mehr als 2 Nachkommastellen → `MA_VALUE_INVALID` (R26) |
-| `ma_add_pieces(p_material uuid, p_size uuid, p_count int, p_purchase_price numeric default null) returns int[]` | edit | wie Teil A, zusätzlich Anschaffungspreis für alle neuen Stücke (A20); alte Signatur wird ersetzt |
+| `ma_add_pieces(p_material uuid, p_size uuid, p_numbers text[], p_purchase_price numeric default null) returns text[]` | edit | wie Teil A, zusätzlich Anschaffungspreis für alle neuen Stücke (A20); alte Signatur wird ersetzt |
 | `ma_piece_stats(p_from date, p_to date) returns table(piece_id uuid, loan_count int, loan_days int)` | read | je Stück (auch ausgesonderte) Ausleihen mit `status = 'reserved'`, `starts_on` in `[p_from, p_to]` und `starts_on <= heute` (R31, A21); `loan_days` = Summe `ends_on − starts_on + 1`. Unkenntliche Ausleihen zählen mit (R25) |
 | `ma_delete_material(p_id uuid) returns text` | manage | wie Teil A; steckt ein Stück des Materials in einer Ausleihe (auch künftig, vergangen, unkenntlich oder abgesagt, A33) → `MA_HAS_LOANS`, nichts wird gelöscht (R32) |
 
@@ -422,7 +423,7 @@ Eine abgesagte Ausleihe lässt sich nicht wieder aktivieren [ANNAHME A27: neu an
 
 ## B5. Geschäftsregeln
 
-- R19/R21/R27: Wenn ein Stück in einer anderen nicht abgesagten Ausleihe steckt, deren Zeitraum den neuen schneidet, dann wird nicht gespeichert („Stück Nr. 3 ist vom 13.01. bis 20.01. schon ausgeliehen.“). Rückgabetag = Ausgabetag der nächsten ist erlaubt (Q-MA31). Gilt auch bei gleichzeitigen Speichervorgängen (Ausschlussbedingung).
+- R19/R21/R27: Wenn ein Stück in einer anderen nicht abgesagten Ausleihe steckt, deren Zeitraum den neuen schneidet, dann wird nicht gespeichert („Stück Nr. KIG-03 ist vom 13.01. bis 20.01. schon ausgeliehen.“). Rückgabetag = Ausgabetag der nächsten ist erlaubt (Q-MA31). Gilt auch bei gleichzeitigen Speichervorgängen (Ausschlussbedingung).
 - R20: Wenn ein Stück defekt oder ausgesondert ist, dann ist es nicht wählbar; in einer bestehenden Ausleihe bleibt es und wird als „Stück fällt aus“ markiert (R22, A19).
 - R23/R30: Wenn „Aktive:r“, dann eine Person mit Ehrenamtsstatus „aktiv“; wenn „Mitglied“, dann Name und E-Mail-Adresse.
 - R24: Wenn das Rückgabedatum mehr als 6 Monate zurückliegt, dann werden Personendaten und Bemerkungen geleert.
@@ -444,7 +445,7 @@ Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materia
 - Freie Stücke (US-MA-15): Feld „Zeitraum prüfen“ (von, bis) über dem Raster; dann je Material „frei x von y“ (je Größe) und Auswahlkästchen an freien Stücken; mit Auswahl „Ausleihe anlegen“.
 
 **B6.2 Ausleihen (Liste, MA bearbeiten)**
-- Tabelle bzw. Karten: Zeitraum, Ausleihende:r (mit „Aktive:r“/„Mitglied“), Stücke (z. B. „LVS-Gerät Test Nr. 3, Lawinenschaufel Test Nr. 1“), Status, Hinweis „Stück fällt aus“. Filter: „laufend und künftig“ (Standard), „vergangen“, „abgesagte zeigen“; Suche nach Name. Schaltfläche „Ausleihe anlegen“.
+- Tabelle bzw. Karten: Zeitraum, Ausleihende:r (mit „Aktive:r“/„Mitglied“), Stücke (z. B. „LVS-Gerät Test Nr. LVS-03, Lawinenschaufel Test Nr. LS-01“), Status, Hinweis „Stück fällt aus“. Filter: „laufend und künftig“ (Standard), „vergangen“, „abgesagte zeigen“; Suche nach Name. Schaltfläche „Ausleihe anlegen“.
 
 **B6.3 Ausleihe anlegen / ändern (Seite `/materialausleihe/ausleihen/neu` bzw. `/:id`)**
 - Abschnitt „Für wen?“: Umschalter „Aktive:r“ (Suchfeld mit Vorschlägen aus `ma_active_persons`, Anzeige Name und Funktion) / „Mitglied“ (Name, E-Mail).
@@ -455,7 +456,7 @@ Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materia
 
 **B6.4 Ausleihe ansehen:** Wie B6.3 lesend, mit Hinweis „Stück fällt aus“ beim betroffenen Stück und Schaltfläche „Stück tauschen“ (öffnet B6.3).
 
-**B6.5 Detail eines Materials (Ergänzung Teil A 6.4):** Spalte „Anschaffungspreis“ und Aktion „Anschaffungspreis eintragen“ für ausgewählte Stücke; je Stück „x Ausleihen, y Tage“ (laufendes Jahr) [A30]. Beim Zustand „defekt“/„ausgesondert“ für ein Stück mit künftiger Ausleihe zeigt der Dialog „Stück Nr. 3 ist ab 13.01. ausgeliehen.“ (A19). Formular Material: beim Anlegen und „Anzahl erhöhen“ optional „Anschaffungspreis je Stück“.
+**B6.5 Detail eines Materials (Ergänzung Teil A 6.4):** Spalte „Anschaffungspreis“ und Aktion „Anschaffungspreis eintragen“ für ausgewählte Stücke; je Stück „x Ausleihen, y Tage“ (laufendes Jahr) [A30]. Beim Zustand „defekt“/„ausgesondert“ für ein Stück mit künftiger Ausleihe zeigt der Dialog „Stück Nr. KIG-03 ist ab 13.01. ausgeliehen.“ (A19). Formular Material: beim Anlegen und Ergänzen von Stücken optional „Anschaffungspreis je Stück“.
 
 **B6.6 Auswertung:** Zeitraum (Standard laufendes Kalenderjahr, Auswahl Jahr oder von–bis); Tabelle je Kategorie mit aufklappbaren Materialien: Stücke im Bestand, Ausleihen, ausgeliehene Tage, Ausleihen je Stück, Summe Anschaffungspreise (Hinweis „Preis fehlt bei n Stücken“); sortierbar nach jeder Spalte (A22). Ohne Namen.
 
@@ -470,7 +471,7 @@ Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materia
 ## B8. Nicht-funktionale Anforderungen
 
 - Belegungsplan Monat mit 300 Stücken lädt in unter 2 Sekunden (eine Abfrage `ma_occupancy` + Bestand) [A31].
-- Bedienbar mit Tastatur: Balken als Schaltflächen mit Beschriftung (z. B. „Stück Nr. 3, 13.01. bis 20.01., Paula Probe“); Farben nicht allein bedeutungstragend.
+- Bedienbar mit Tastatur: Balken als Schaltflächen mit Beschriftung (z. B. „Stück Nr. KIG-03, 13.01. bis 20.01., Paula Probe“); Farben nicht allein bedeutungstragend.
 - Datenschutz: Namen nur für MA bearbeiten (RLS und Funktion); Löschung nach 6 Monaten per Job; keine Personendaten in der Auswertung.
 - pgTAP für Ausschlussbedingung (inkl. Rückgabetag = Ausgabetag, eintägige Ausleihe, Absage gibt frei), alle Fehlercodes, Namen für lesen leer, Löschung mit festem Datum, Zählung.
 
@@ -478,14 +479,14 @@ Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materia
 
 | Nr. | Ausleihende:r | Stücke | Zeitraum | Besonderheit |
 |---|---|---|---|---|
-| L1 | Mitglied Paula Probe, paula.probe@example.test | LVS-Gerät Test Nr. 1, Lawinenschaufel Test Nr. 1, Lawinensonde Test Nr. 1 | heute − 2 bis heute + 5 | laufend |
-| L2 | Aktiver Erik Ehrenamt | Kindergurt Nr. 3 (S), Helm Test Nr. 1 | nächster Mittwoch bis Mittwoch danach | künftig |
-| L3 | Mitglied Paul Muster, paul.muster@example.test | LVS-Gerät Test Nr. 2 | heute + 14 bis heute + 21 (Ausgabe am Rückgabetag von L4) | Kette Rückgabe = Ausgabe |
-| L4 | Mitglied Petra Probe, petra.probe@example.test | LVS-Gerät Test Nr. 2 | heute + 7 bis heute + 14 | vor L3 |
-| L5 | Mitglied Paula Probe | Kindergurt Nr. 2 (S, defekt) | heute + 10 bis heute + 12 | Stück fällt aus |
-| L6 | Mitglied Peter Test, peter.test@example.test | Helm Test Nr. 2 | heute + 3 bis heute + 6 | abgesagt („Tour fällt aus“) |
-| L7 | – (unkenntlich) | Steigeisen Test Nr. 1 | heute − 8 Monate bis heute − 7 Monate | bereits unkenntlich |
-| L8 | Mitglied Paula Probe | Helm Test Nr. 4 | heute − 40 bis heute − 33 | vergangen, zählt in der Auswertung |
+| L1 | Mitglied Paula Probe, paula.probe@example.test | LVS-Gerät Test LVS-01, Lawinenschaufel Test LS-01, Lawinensonde Test SO-01 | heute − 2 bis heute + 5 | laufend |
+| L2 | Aktiver Erik Ehrenamt | Kindergurt KIG-03 (S), Helm Test HE-01 | nächster Mittwoch bis Mittwoch danach | künftig |
+| L3 | Mitglied Paul Muster, paul.muster@example.test | LVS-Gerät Test LVS-02 | heute + 14 bis heute + 21 (Ausgabe am Rückgabetag von L4) | Kette Rückgabe = Ausgabe |
+| L4 | Mitglied Petra Probe, petra.probe@example.test | LVS-Gerät Test LVS-02 | heute + 7 bis heute + 14 | vor L3 |
+| L5 | Mitglied Paula Probe | Kindergurt KIG-02 (S, defekt) | heute + 10 bis heute + 12 | Stück fällt aus |
+| L6 | Mitglied Peter Test, peter.test@example.test | Helm Test HE-02 | heute + 3 bis heute + 6 | abgesagt („Tour fällt aus“) |
+| L7 | – (unkenntlich) | Steigeisen Test ST-01 | heute − 8 Monate bis heute − 7 Monate | bereits unkenntlich |
+| L8 | Mitglied Paula Probe | Helm Test HE-04 | heute − 40 bis heute − 33 | vergangen, zählt in der Auswertung |
 
 Erik Ehrenamt: fiktive Person ohne Zugang mit Ehrenamtsstatus „aktiv“ und einer Funktion, falls im Seed keine passende aktive Person besteht. Anschaffungspreise: Helm Test 40,00 €, LVS-Gerät Test 280,00 €, Kindergurt 45,00 €; die übrigen leer (Hinweis „Preis fehlt“).
 

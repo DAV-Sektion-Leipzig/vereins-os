@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 23.12.2026 · Version 0.5 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
+Stand: 23.12.2026 · Version 0.6 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
 Quellen: 00-steckbrief.md (v1.4), 01-erhebung.md (v0.9, Regeln R1–R7, R19–R26), rollen.md (v1.4), glossar.md (v1.17, Abschnitt „Materialausleihe“), tech-stack.md.
 Umfang: Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.6: R10, US-MA-03 und US-MA-04: Nummer eines Stücks frei eingeben (z. B. „KG-01“), im ganzen Bestand eindeutig, änderbar; statt Anzahl und fortlaufender Nummer (Product Owner 23.12.2026).
 Änderungen v0.5: Regel R32 und US-MA-11 AK4: Material mit Ausleihen nur aussondern, nicht löschen (Product Owner 23.12.2026).
 Änderungen v0.4: Annahmen A15 bis A24 bestätigt (Product Owner 22.12.2026); A18 ergänzt: Der Vorschlag „nächster Mittwoch“ lässt sich von Hand auf ein anderes Datum legen.
 Änderungen v0.3: Stories Iteration 1a (US-MA-14 bis US-MA-23, Regeln R27–R31, Annahmen A15–A24) nach der Anforderungsaufnahme vom 22.12.2026 (Steckbrief v1.4, Erhebung v0.9).
@@ -15,7 +16,7 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 
 - **R8 – Material:** Name und Kategorie sind Pflicht; der Name ist innerhalb einer Kategorie eindeutig („Dieses Material gibt es in der Kategorie schon.“). Gebühr je Tag, Gebühr je Woche und Kaution sind Beträge ≥ 0 mit zwei Nachkommastellen; Gebühren sind Pflicht, Kaution optional [ANNAHME].
 - **R9 – Größen und Anzahl:** Größen sind optional. Ohne Größen hat das Material eine Anzahl, mit Größen eine Anzahl je Größe (mindestens 1). Größen sind je Material eindeutig.
-- **R10 – Stücke:** Beim Anlegen und beim Erhöhen der Anzahl entstehen Stücke mit Zustand „neu“ [ANNAHME] und fortlaufender Nummer je Material (über alle Größen); eine Nummer wird nie wieder vergeben. Die Anzahl sinkt nur, indem ein Stück ausgesondert wird; Stücke werden nicht gelöscht (Verlauf bleibt).
+- **R10 – Stücke:** Beim Anlegen und beim Ergänzen wird je neues Stück dessen Nummer eingegeben (frei, 1–20 Zeichen, z. B. „KG-01“, wie sie auf dem Stück steht); das Stück entsteht mit Zustand „neu“ [ANNAHME]. Eine Nummer gibt es im ganzen Bestand nur einmal (auch bei ausgesonderten Stücken, ohne Groß-/Kleinschreibung); sie lässt sich nachträglich ändern (Product Owner 23.12.2026). Die Anzahl sinkt nur, indem ein Stück ausgesondert wird; Stücke werden nicht gelöscht (Verlauf bleibt).
 - **R11 – Verfügbar:** Ein Stück ist verfügbar mit Zustand neu, gut oder gebraucht (R4). „Im Bestand“ = alle Stücke außer ausgesondert.
 - **R12 – Zustand:** Jede Änderung des Zustands wird mit Zustand, Bemerkung, Datum und erfassender Person im Verlauf gespeichert. Bei „defekt“ und „ausgesondert“ ist die Bemerkung Pflicht („Bitte beschreibe kurz, was los ist.“) [ANNAHME]. Ein ausgesondertes Stück kann nur die Geschäftsstelle (MA verwalten) zurückholen [ANNAHME].
 - **R13 – Prüfung:** Die letzte Prüfung liegt nicht in der Zukunft („Die letzte Prüfung kann nicht in der Zukunft liegen.“). Prüfabstand 1 bis 120 Monate oder leer. Nächste Prüfung = letzte Prüfung + Prüfabstand (R6). Hinweis „bald fällig“ ab 30 Tagen vorher, „überfällig“ ab dem Tag nach der nächsten Prüfung; ausgesonderte Stücke ohne Hinweis. Ohne letzte Prüfung, aber mit Prüfabstand: „nicht geprüft“.
@@ -32,7 +33,7 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 | US-MA-01 | Bestand ansehen und suchen | Must | alle mit MA lesen | R4, R11, R13, R16, R17 |
 | US-MA-02 | Kategorien pflegen | Must | Materialausleihe, Geschäftsstelle | R16, R18 |
 | US-MA-03 | Material anlegen | Must | Materialausleihe, Geschäftsstelle | R5, R8, R9, R10, R13 |
-| US-MA-04 | Material ändern und Anzahl erhöhen | Must | Materialausleihe, Geschäftsstelle | R8, R9, R10 |
+| US-MA-04 | Material ändern und Stücke ergänzen | Must | Materialausleihe, Geschäftsstelle | R8, R9, R10 |
 | US-MA-05 | Foto hinterlegen | Must | Materialausleihe, Geschäftsstelle | R15 |
 | US-MA-06 | Zusatzfelder anlegen und am Stück ausfüllen | Must | Materialausleihe, Geschäftsstelle | R7, R14 |
 | US-MA-07 | Stücke ansehen und Zustand erfassen | Must | Materialausleihe, Geschäftsstelle (alle lesen) | R11, R12 |
@@ -77,30 +78,32 @@ Beispiele sind fiktiv (Personen, Materialien, Beträge). Name in der Oberfläche
 
 ### US-MA-03: Material anlegen
 **Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
-**möchte ich** ein Material mit Name, Kategorie, Beschreibung, Größen mit Anzahl, Gebühr je Tag und je Woche, Kaution und Prüfabstand anlegen,
+**möchte ich** ein Material mit Name, Kategorie, Beschreibung, Größen mit den Nummern ihrer Stücke, Gebühr je Tag und je Woche, Kaution und Prüfabstand anlegen,
 **damit** ich den Bestand aus der Excel-Liste von Hand übertragen kann.
 **Priorität:** Must · **Regeln:** R5, R8, R9, R10, R13 · **Abhängig von:** US-MA-02
 
 **Akzeptanzkriterien**
-- AK1: Gegeben Mia, wenn sie „Kindergurt“, Kategorie Klettergurt, Größen S (Anzahl 3) und L (Anzahl 5), Gebühr 2,00 € je Tag und 8,00 € je Woche, Kaution 30,00 €, Prüfabstand 12 Monate speichert, dann gibt es das Material mit 8 Stücken (Nr. 1–3 Größe S, Nr. 4–8 Größe L), alle im Zustand „neu“.
-- AK2: Gegeben „Lawinenschaufel“ ohne Größen mit Anzahl 4, dann entstehen 4 Stücke ohne Größe.
-- AK3: Gegeben ein Material ohne Name, ohne Kategorie, ohne Gebühr oder mit Anzahl 0, dann wird nicht gespeichert und das Feld markiert („Bitte gib … an.“) (Fehlerfall).
+- AK1: Gegeben Mia, wenn sie „Kindergurt“, Kategorie Klettergurt, Größen S (Nummern KG-01 bis KG-03) und L (KG-04 bis KG-08), Gebühr 2,00 € je Tag und 8,00 € je Woche, Kaution 30,00 €, Prüfabstand 12 Monate speichert, dann gibt es das Material mit 8 Stücken mit genau diesen Nummern, alle im Zustand „neu“.
+- AK2: Gegeben „Lawinenschaufel“ ohne Größen mit den Nummern LS-01 bis LS-04, dann entstehen 4 Stücke ohne Größe.
+- AK2a: Gegeben die Nummer KG-01 gibt es schon (bei irgendeinem Material) oder sie steht zweimal in der Eingabe, dann wird nicht gespeichert: „Die Nummer KG-01 gibt es schon bei Kindergurt.“ bzw. „Die Nummer KG-01 steht doppelt in deiner Eingabe.“ (Fehlerfall, R10).
+- AK3: Gegeben ein Material ohne Name, ohne Kategorie, ohne Gebühr oder ohne Nummer eines Stücks, dann wird nicht gespeichert und das Feld markiert („Bitte gib … an.“) (Fehlerfall).
 - AK4: Gegeben „Kindergurt“ in Klettergurt existiert, wenn Mia ein zweites „Kindergurt“ in Klettergurt anlegt, dann erscheint „Dieses Material gibt es in der Kategorie schon.“ (Fehlerfall).
 - AK5: Gegeben Rita (nur lesen), dann lehnt die Datenbank das Anlegen ab (Rechte-Fall).
 
 **Nicht Teil dieser Story:** Foto (US-MA-05), Zusatzfelder (US-MA-06), Übernahme per Skript (nicht im Scope).
 
-### US-MA-04: Material ändern und Anzahl erhöhen
+### US-MA-04: Material ändern und Stücke ergänzen
 **Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
-**möchte ich** die Angaben eines Materials ändern, eine Größe ergänzen und die Anzahl erhöhen,
+**möchte ich** die Angaben eines Materials ändern, eine Größe ergänzen, Stücke ergänzen und die Nummer eines Stücks ändern,
 **damit** der Bestand nach Neuanschaffungen und Preisänderungen stimmt.
 **Priorität:** Must · **Regeln:** R8, R9, R10 · **Abhängig von:** US-MA-03
 
 **Akzeptanzkriterien**
-- AK1: Gegeben „Kindergurt“ mit 8 Stücken, wenn Mia bei Größe L die Anzahl um 2 erhöht, dann entstehen Stück Nr. 9 und 10 (Größe L, Zustand „neu“).
-- AK2: Gegeben Mia ergänzt die Größe M mit Anzahl 2, dann entstehen Stück Nr. 11 und 12 mit Größe M.
+- AK1: Gegeben „Kindergurt“ mit 8 Stücken, wenn Mia bei Größe L die Stücke KG-09 und KG-10 ergänzt, dann entstehen sie mit Größe L und Zustand „neu“.
+- AK2: Gegeben Mia ergänzt die Größe M mit KG-11 und KG-12, dann entstehen die Stücke mit Größe M.
+- AK2a: Gegeben ein Stück mit der Nummer 3, wenn Mia „Nummer ändern“ wählt und KG-03 einträgt, dann trägt das Stück die neue Nummer; eine schon vergebene Nummer wird abgelehnt (R10).
 - AK3: Gegeben Mia ändert die Gebühr je Woche auf 10,00 €, dann zeigt die Übersicht den neuen Betrag.
-- AK4: Gegeben Mia will die Anzahl verringern, dann ist das Feld nicht verkleinerbar und es erscheint der Hinweis „Weniger Stücke? Sondere das Stück aus.“ (Fehlerfall, R10).
+- AK4: Gegeben Mia will weniger Stücke, dann geht das beim Bearbeiten nicht und es erscheint der Hinweis „Weniger Stücke? Sondere das Stück aus.“ (Fehlerfall, R10).
 - AK5: Gegeben eine Größe hat noch Stücke im Bestand, wenn Mia sie entfernen will, dann erscheint „Zu dieser Größe gibt es noch Stücke.“ (Fehlerfall).
 - AK6: Gegeben Rita (nur lesen), dann lehnt die Datenbank Änderungen ab (Rechte-Fall).
 
