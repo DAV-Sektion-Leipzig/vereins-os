@@ -1,7 +1,8 @@
 # Erhebung: Ehrenamtsmanagement (EA)
 
-Datum: 22.10.2026 · Version 0.5 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner), Claude (Requirements Engineer)
+Datum: 23.12.2026 · Version 0.6 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner), Claude (Requirements Engineer)
 Grundlage: 00-steckbrief.md v0.6, migration-aktivenliste.md v0.4, stammdaten-qualifikationsarten.md v0.2, specs/ad-administration/spec.md v0.9 (Kern bis v0.7.1, Nachträge v0.8/v0.9), specs/ez-einsaetze/uebergabe-ehrenamtsmanagement.md v1.2, glossar.md v1.5, tech-stack.md v0.6
+Änderungen v0.6 (Entscheidungen Product Owner 23.12.2026): R1 – die Übersicht zeigt standardmäßig nur „aktiv“, „ruhend“ über den Filter; R10 – ein bei der Führungszeugnis-Einsicht eingetragenes „gültig bis“ gilt vor Ausstellungsdatum + 3 Jahre, eine abgelaufene Einsicht bleibt als „abgelaufen“ markiert, bis eine neuere eingetragen ist.
 Änderungen v0.5: R16 – Lauf in einer Transaktion für die ganze Datei (statt je Person); Testdaten über System-Eigenschaftsarten (Übergabe Ü3 an die Administration); Stories v0.1 erstellt.
 Änderungen v0.4: Qualifikationsarten Erste Hilfe, Rettungsschwimmer (je 2 Jahre) und JDAV-Aufbaumodule (Lehrgang) für die erste Migration entschieden; Annahmen R4, R10, R11 und Lesestufen Nr. 12, 14 bestätigt; Art. 13 DSGVO für Personen aus Arbeitseinsätzen entschieden (Übergabe an die Anwesenheitserfassung).
 Änderungen v0.3: Eigenschaftsart „Vereinbarung ehrenamtliche Tätigkeit“ (C2 Nr. 25); Statusdialog beim Ausscheiden (R7, R8) und Pflegerechte der Referent:innen (R12) bestätigt.
@@ -44,7 +45,7 @@ Testzugänge: aus dem Seed der Administration (Admin, Geschäftsstelle, Rita Ref
 ## B. Abläufe
 
 ### B1 Aktive finden (Übersicht)
-1. Nutzer öffnet „Ehrenamtsmanagement“. Die Übersicht zeigt Personen mit Status „aktiv“ und „ruhend“, die er lesen darf; Referent:innen standardmäßig gefiltert auf ihre Referate (entspricht der „Sicht je Referat“).
+1. Nutzer öffnet „Ehrenamtsmanagement“. Die Übersicht zeigt Personen mit Status „aktiv“, die er lesen darf („ruhend“ über den Filter, v0.6); Referent:innen standardmäßig gefiltert auf ihre Referate (entspricht der „Sicht je Referat“).
 2. Suche über Vor-, Ruf- und Nachname. Filter: Ehrenamtsstatus, Referat, Funktion, Amt, Gremium (nur GST), Qualifikation (Qualifikationsart, optional Sparte), Ablaufstatus, „Trainer:in ohne gültige Lizenz“, „aktiv ohne Funktion oder Amt“ [ANNAHME].
 3. Spalten: Name, Ehrenamtsstatus (mit „seit“), Referate, Funktionen und Ämter, Lizenzen (Kürzel), schlechtester Ablaufstatus.
 4. Geschäftsstelle und Admin können „ausgeschieden“ im Statusfilter dazunehmen.
@@ -223,7 +224,7 @@ Das Skript akzeptiert in `l*_art` und `qualifikationen` jedes Kürzel aus `ad_qu
 
 Regeln der Administration gelten unverändert (R1–R42 AD). Zusätzlich:
 
-- R1: Die Übersicht zeigt standardmäßig Status „aktiv“ und „ruhend“; „ausgeschieden“ nur auf Wunsch und nur mit EA = verwalten (R34 AD).
+- R1: Die Übersicht zeigt standardmäßig Status „aktiv“; „ruhend“ auf Wunsch über den Filter; „ausgeschieden“ nur auf Wunsch und nur mit EA = verwalten (R34 AD). (v0.6, Product Owner 23.12.2026; vorher „aktiv“ und „ruhend“)
 - R2: Anzeige der Namen „Rufname Nachname“, sonst „Vorname Nachname“ (AD).
 - R3: Personen anlegen: Referent:innen nur mit erster Zuordnung (Funktion oder Amt) zu einem eigenen Referat; sonst „Bitte eine Funktion oder ein Amt in deinem Referat angeben.“
 - R4: Neue Personen erhalten Status „aktiv“ ab dem Tag der Anlage (Product Owner 22.10.2026).
@@ -232,7 +233,7 @@ Regeln der Administration gelten unverändert (R1–R42 AD). Zusätzlich:
 - R7: Status „ruhend“ oder „ausgeschieden“ für eine Person, die auch in Referaten außerhalb der eigenen zugeordnet ist: Bestätigung „Die Person ist auch in <Referate> tätig. Der Status gilt für alle Referate.“ (Product Owner 22.10.2026)
 - R8: Beim Setzen auf „ausgeschieden“ werden laufende Funktionen, Ämter und Gremium-Mitgliedschaften, die der Nutzer ändern darf, zum selben Datum beendet (vorausgewählt, abwählbar); nicht zurückgegebene Ausgaben und laufende Zugänge extern werden angezeigt (Product Owner 22.10.2026).
 - R9: Ablaufstatus nach Abschnitt B; Grenze 3 Monate fest im MVP.
-- R10: Führungszeugnis-Einsicht gilt 3 Jahre ab Ausstellungsdatum; Ablaufstatus wie bei Qualifikationen; maßgeblich ist das Ausstellungsdatum, nicht die Einsicht (Product Owner 22.10.2026).
+- R10: Führungszeugnis-Einsicht gilt 3 Jahre ab Ausstellungsdatum; Ablaufstatus wie bei Qualifikationen; maßgeblich ist das Ausstellungsdatum, nicht die Einsicht (Product Owner 22.10.2026). Ist bei der Einsicht „gültig bis“ eingetragen, gilt dieses Datum. Ist es vorbei, bleibt die neueste Einsicht der Person als „abgelaufen“ markiert, bis eine neuere eingetragen ist; das gilt auch nach „Beenden“ (v0.6, Product Owner 23.12.2026).
 - R11: Stichtagsliste: alle aktuellen Lizenzen und Qualifikationen mit „gültig bis“ im gewählten Kalenderjahr von Personen mit Status „aktiv“ oder „ruhend“, die der Nutzer lesen darf; CSV-Export nur mit EA = verwalten (Product Owner 22.10.2026).
 - R12: Eigenschaften pflegen dürfen alle, die sie lesen dürfen und EA ≥ bearbeiten haben (R42 AD); Referent:innen also alle Arten der Lesestufe „alle“ für Personen ihrer Referate, Zuordnungen nur zu eigenen Referaten (R41 AD) (Product Owner 22.10.2026).
 - R13: IBAN: Leerzeichen werden entfernt, Großbuchstaben; Prüfsumme nach ISO 13616; sonst „Die IBAN ist ungültig.“

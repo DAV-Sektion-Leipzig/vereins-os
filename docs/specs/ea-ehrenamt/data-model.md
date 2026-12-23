@@ -68,7 +68,7 @@ Von anderen Modulen genutzte Schlüssel (dürfen sich nicht ändern): `birth_dat
 ### ea_v_expiry (T4)
 
 - `create view … with (security_invoker = true)`; Spalten nach spec.md 2.3 (`person_id`, `property_id`, `property_type_id`, `system_key`, `kind`, `qualification_type_id`, `qualification_code`, `qualification_name`, `discipline`, `valid_until`, `expiry_status`).
-- Zeilen: aktuelle Eigenschaften der Arten `license`, `qualification`, `police_clearance` von Personen mit Status `active` oder `dormant`. Bei `police_clearance` ist `valid_until = issued_on + 3 Jahre` (R10).
+- Zeilen: aktuelle Eigenschaften der Arten `license`, `qualification`, `police_clearance` von Personen mit Status `active` oder `dormant`. Bei `police_clearance` ist `valid_until = coalesce(valid_to, issued_on + 3 Jahre)`; zusätzlich bleibt die neueste Einsicht der Person auch nach `valid_to` in der View, bis eine neuere eingetragen ist (R10, spec.md v0.2.4, Migration `20261228000100_ea_police_clearance_valid_to.sql`).
 - Lesen: `grant select … to authenticated`. Welche Zeilen sichtbar sind, entscheidet die RLS auf `ea_properties` und `ea_persons` (R29 AD, R32 AD).
 
 ## Funktionen
