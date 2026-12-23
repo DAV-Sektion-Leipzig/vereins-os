@@ -206,4 +206,4 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 | E9 | **Entschieden 27.10.2026:** Das Brevo-Konto ist angelegt. Je ein eigener API-Key für TEST und PROD im selben Konto [ANNAHME]. | Product Owner | erledigt |
 | E10 | **Entschieden 27.10.2026:** Kostenloser Tarif; Grenze 300 E-Mails am Tag beachten (R13). | Product Owner | erledigt |
 | E11 | **Entschieden 27.10.2026:** Login-Mails sind nicht im Scope; sie bleiben bei Supabase Auth und entfallen mit SSO. | Product Owner | erledigt |
-| E12 | **Entschieden 22.12.2026:** Bezahldienst ist Stripe. Offen bleiben Q-SC11 bis Q-SC14 (00-steckbrief.md). | Product Owner | vor dem Livebetrieb |
+| E12 | **Entschieden 22.12.2026:** Bezahldienst ist Stripe. Q-SC11 und Q-SC14 entschieden 23.12.2026; offen bleiben Q-SC12 und Q-SC13 (00-steckbrief.md). | Product Owner | vor dem Livebetrieb |
