@@ -50,6 +50,52 @@ function NameReferatFields({
   )
 }
 
+/** Gruppennummer und NoLimit-Nummer, beide optional (spec.md v0.6); leer = keine Nummer. */
+function NumberFields({
+  number,
+  setNumber,
+  nolimit,
+  setNolimit,
+}: {
+  number: string
+  setNumber: (v: string) => void
+  nolimit: string
+  setNolimit: (v: string) => void
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="gr-group-number">Nummer (optional)</Label>
+        <Input
+          id="gr-group-number"
+          value={number}
+          onChange={(e) => setNumber(e.target.value)}
+          maxLength={10}
+          autoComplete="off"
+          aria-describedby="gr-group-number-hint"
+        />
+        <p id="gr-group-number-hint" className="text-sm text-muted-foreground">
+          zum Beispiel 5 oder 5a
+        </p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="gr-group-nolimit">NoLimit-Nummer (optional)</Label>
+        <Input
+          id="gr-group-nolimit"
+          value={nolimit}
+          onChange={(e) => setNolimit(e.target.value)}
+          maxLength={20}
+          autoComplete="off"
+          aria-describedby="gr-group-nolimit-hint"
+        />
+        <p id="gr-group-nolimit-hint" className="text-sm text-muted-foreground">
+          leer lassen, wenn die Gruppe kein Konto hat
+        </p>
+      </div>
+    </div>
+  )
+}
+
 function useReferate() {
   const [referate, setReferate] = useState<ReferatOption[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -65,6 +111,8 @@ export function GruppeNeuPage() {
   const { referate, failed } = useReferate()
   const [name, setName] = useState('')
   const [referat, setReferat] = useState('')
+  const [number, setNumber] = useState('')
+  const [nolimit, setNolimit] = useState('')
   const [weekday, setWeekday] = useState('')
   const [starts, setStarts] = useState('')
   const [ends, setEnds] = useState('')
@@ -81,7 +129,13 @@ export function GruppeNeuPage() {
     if (withTime && ends <= starts) return setError(MESSAGES.grTrainingTimeEnd)
 
     setPending(true)
-    const saved = await grRpc<string>('gr_save_group', { p_id: null, p_name: name, p_referat_id: referat })
+    const saved = await grRpc<string>('gr_save_group', {
+      p_id: null,
+      p_name: name,
+      p_referat_id: referat,
+      p_group_number: number,
+      p_nolimit_number: nolimit,
+    })
     if (saved.error !== null) {
       setPending(false)
       return setError(saved.error)
@@ -108,6 +162,7 @@ export function GruppeNeuPage() {
       <h1 className="text-xl font-semibold">Gruppe anlegen</h1>
       <form onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-4">
         <NameReferatFields name={name} setName={setName} referat={referat} setReferat={setReferat} referate={referate} />
+        <NumberFields number={number} setNumber={setNumber} nolimit={nolimit} setNolimit={setNolimit} />
         <fieldset className="flex flex-col gap-3 rounded-xl border p-4">
           <legend className="px-1 text-sm font-medium">Erste Trainingszeit (optional)</legend>
           <TrainingTimeFields
@@ -190,11 +245,13 @@ export function TrainingTimeFields({
   )
 }
 
-// T028 (US-GR-03): Gruppe ändern (Name, Referat)
+// T028 (US-GR-03): Gruppe ändern (Name, Referat, Nummern)
 export function GruppeAendernDialog({ group, onClose, onDone }: { group: GroupDetail; onClose: () => void; onDone: () => void }) {
   const { referate } = useReferate()
   const [name, setName] = useState(group.name)
   const [referat, setReferat] = useState(group.referat_id)
+  const [number, setNumber] = useState(group.group_number ?? '')
+  const [nolimit, setNolimit] = useState(group.nolimit_number ?? '')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -202,7 +259,13 @@ export function GruppeAendernDialog({ group, onClose, onDone }: { group: GroupDe
     event.preventDefault()
     if (!name.trim() || !referat) return setError(MESSAGES.grGroupFieldsRequired)
     setPending(true)
-    const result = await grRpc('gr_save_group', { p_id: group.id, p_name: name, p_referat_id: referat })
+    const result = await grRpc('gr_save_group', {
+      p_id: group.id,
+      p_name: name,
+      p_referat_id: referat,
+      p_group_number: number,
+      p_nolimit_number: nolimit,
+    })
     setPending(false)
     if (result.error !== null) return setError(result.error)
     onDone()
@@ -213,7 +276,7 @@ export function GruppeAendernDialog({ group, onClose, onDone }: { group: GroupDe
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Gruppe ändern</DialogTitle>
-          <DialogDescription>Name und Referat der Gruppe.</DialogDescription>
+          <DialogDescription>Name, Referat und Nummern der Gruppe.</DialogDescription>
         </DialogHeader>
         <form id="gr-group-edit" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <NameReferatFields
@@ -224,6 +287,7 @@ export function GruppeAendernDialog({ group, onClose, onDone }: { group: GroupDe
             referate={referate}
             currentReferat={group.referat_id}
           />
+          <NumberFields number={number} setNumber={setNumber} nolimit={nolimit} setNolimit={setNolimit} />
         </form>
         <FormError text={error} />
         <DialogFooter>
