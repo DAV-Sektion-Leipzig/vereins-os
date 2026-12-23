@@ -5,7 +5,7 @@ Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Au
 Version: 0.5 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
-Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt.
+Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt. Testdaten L2 berichtigt: Kindergurt Nr. 3 hat Größe S (B9).
 Änderungen v0.4: Teil B Ready; Annahmen A25 bis A32 bestätigt (Product Owner 22.12.2026).
 Änderungen v0.3: Teil B – Iteration 1a (US-MA-14 bis US-MA-23) mit Annahmen A25 bis A32 zur Bestätigung; bisheriger Inhalt = Teil A.
 Änderungen v0.2: Status Ready (Product Owner 22.12.2026); Annahmen A8 bis A14 in Abschnitt 11 bestätigt.
@@ -479,7 +479,7 @@ Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materia
 | Nr. | Ausleihende:r | Stücke | Zeitraum | Besonderheit |
 |---|---|---|---|---|
 | L1 | Mitglied Paula Probe, paula.probe@example.test | LVS-Gerät Test Nr. 1, Lawinenschaufel Test Nr. 1, Lawinensonde Test Nr. 1 | heute − 2 bis heute + 5 | laufend |
-| L2 | Aktiver Erik Ehrenamt | Kindergurt Nr. 3 (L), Helm Test Nr. 1 | nächster Mittwoch bis Mittwoch danach | künftig |
+| L2 | Aktiver Erik Ehrenamt | Kindergurt Nr. 3 (S), Helm Test Nr. 1 | nächster Mittwoch bis Mittwoch danach | künftig |
 | L3 | Mitglied Paul Muster, paul.muster@example.test | LVS-Gerät Test Nr. 2 | heute + 14 bis heute + 21 (Ausgabe am Rückgabetag von L4) | Kette Rückgabe = Ausgabe |
 | L4 | Mitglied Petra Probe, petra.probe@example.test | LVS-Gerät Test Nr. 2 | heute + 7 bis heute + 14 | vor L3 |
 | L5 | Mitglied Paula Probe | Kindergurt Nr. 2 (S, defekt) | heute + 10 bis heute + 12 | Stück fällt aus |

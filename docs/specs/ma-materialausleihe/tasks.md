@@ -253,4 +253,3 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - Funktionen zum Lesen (`ma_occupancy`, `ma_piece_stats`) melden ohne Recht `MA_FORBIDDEN`; `ma_piece_stats` liefert jedes Stück, auch mit 0 Ausleihen.
 - Wird eine wegen gelöschter Person unkenntliche, noch laufende Ausleihe geändert, bekommt sie wieder eine:n Ausleihende:n und zählt nicht mehr als unkenntlich.
 - Seed: Ausleihen stehen direkt in den Tabellen, weil die Funktionen Ausgaben in der Vergangenheit ablehnen. „Nächster Mittwoch“ ist immer ein Tag nach heute.
-- Seed L2: spec.md B9 nennt „Kindergurt Nr. 3 (L)“; nach Teil A hat Stück Nr. 3 die Größe S. Der Seed nimmt Nr. 3.
