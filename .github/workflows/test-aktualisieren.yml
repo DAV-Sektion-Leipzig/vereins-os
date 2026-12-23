@@ -1,0 +1,95 @@
+# TEST aktualisieren: Migrationen und Edge Functions nach Supabase TEST (vereins-os-test).
+#
+# Auslöser: Merge auf main, wenn sich Migrationen, Edge Functions oder supabase/config.toml ändern
+# (Auftrag Product Owner 23.12.2026). Damit hat das Testsystem
+# (https://vereins-os.sektion-leipzig.workers.dev) nach dem Merge Oberfläche und Datenbank auf demselben
+# Stand, ohne dass jemand von Hand `supabase db push` ausführt. Manuell startbar über „Run workflow“.
+#
+# Sicherung: Der Project Ref von TEST steht fest in diesem Workflow; PROD lehnt der Workflow ab, auch wenn
+# die Umgebung falsch eingerichtet ist. PROD erreicht nur „Produktiv ausrollen“.
+#
+# Die GitHub-Umgebung „test“ hält die Schlüssel für TEST (Einrichtung: supabase/setup/README.md, Abschnitt 5).
+# Keine Bestätigung nötig; Migrationen laufen nur vorwärts, ein Fehler wird mit einer neuen Migration behoben.
+name: TEST aktualisieren
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - supabase/migrations/**
+      - supabase/functions/**
+      - supabase/config.toml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-aktualisieren
+  cancel-in-progress: false
+
+jobs:
+  aktualisieren:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+      url: https://vereins-os.sektion-leipzig.workers.dev
+    env:
+      SUPABASE_PROJECT_REF: zskpywhanbthaytmiqxe # vereins-os-test
+      PROD_PROJECT_REF: bihzvargwycqdpdxysvo # vereins-os-prod, nur zur Sicherung
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Werte der Umgebung prüfen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          fehlt=0
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::$v fehlt in der GitHub-Umgebung „test“."; fehlt=1; fi
+          done
+          [ "$fehlt" = 0 ] || exit 1
+          if [[ ! "$SUPABASE_ACCESS_TOKEN" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN enthält Leerzeichen, Zeilenumbrüche oder unsichtbare Zeichen. Wert neu kopieren."; exit 1
+          fi
+          if [ "$SUPABASE_PROJECT_REF" = "$PROD_PROJECT_REF" ]; then
+            echo "::error::Dieser Workflow darf nie auf Supabase PROD zeigen."; exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.121.0
+
+      - name: Mit Supabase TEST verbinden
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          # Doppelte Sicherung: verbunden ist wirklich TEST.
+          verbunden="$(cat supabase/.temp/project-ref)"
+          if [ "$verbunden" != "$SUPABASE_PROJECT_REF" ]; then
+            echo "::error::Verbunden mit $verbunden statt mit TEST."; exit 1
+          fi
+
+      - name: Ausstehende Migrationen anzeigen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --linked --dry-run --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Migrationen einspielen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --linked --yes --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Edge Functions bereitstellen
+        # verify_jwt je Function aus supabase/config.toml (sc-send ohne JWT-Prüfung des Gateways).
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --use-api

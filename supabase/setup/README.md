@@ -146,3 +146,22 @@ npx supabase secrets set --project-ref <Project Ref von TEST> SITE_URL=https://v
 6. Die Gesamtversion (Jahr.Monat.Lauf, z. B. 2026.12.1) steht danach in Produktiv auf der Seite „Über Vereins OS“ und unter GitHub → Releases mit den geänderten Modulen. Ein erneuter Lauf desselben Stands behält seine Version.
 
 **Zurückrollen:** Frontend in Cloudflare → Worker `vereins-os-produktiv` → Bereitstellungen → frühere Version → „Rollback“. Migrationen laufen nur vorwärts; einen Fehler behebt eine neue Migration über denselben Weg.
+
+## 5. TEST aktualisieren: einmalige Einrichtung (Product Owner)
+
+Der Workflow `.github/workflows/test-aktualisieren.yml` spielt nach jedem Merge auf `main` neue Migrationen und Edge Functions in Supabase TEST (`vereins-os-test`) ein, sobald sich unter `supabase/migrations/`, `supabase/functions/` oder `supabase/config.toml` etwas ändert. Ohne Bestätigung; der Project Ref von TEST steht fest im Workflow, PROD lehnt er ab. Manuell: Actions → „TEST aktualisieren“ → „Run workflow“ (Branch `main`).
+
+GitHub → Repository → Settings → Environments → „New environment“, Name `test`:
+
+1. **Required reviewers:** keine.
+2. **Deployment branches and tags:** „Selected branches“, nur `main`.
+3. **Environment secrets:**
+
+   | Name | Wert |
+   |---|---|
+   | `SUPABASE_ACCESS_TOKEN` | Supabase → Account → Access Tokens → neuer Token „GitHub test“ (nicht den Token von „produktiv“ wiederverwenden) |
+   | `SUPABASE_DB_PASSWORD` | Datenbank-Passwort von `vereins-os-test` |
+
+Nach der Einrichtung einmal von Hand starten; der Lauf zeigt unter „Ausstehende Migrationen anzeigen“, was fehlt (sonst „Remote database is up to date“). Das Einspielen von Hand (`supabase db push`) gegen TEST entfällt damit.
+
+Hinweis: Die Vorschau eines Branches läuft weiter gegen TEST ohne die Migrationen dieses Branches; sie kommen erst mit dem Merge auf `main` in TEST.
