@@ -71,16 +71,16 @@ Umsetzungsdatei zu B-T13 (tasks.md T126). Grundlage: spec.md v0.5 Teil B. Stand:
 
 | # | Zugang | Schritt | Erwartet | Story | Ergebnis |
 |---|---|---|---|---|---|
-| B1 | Mia Ausleihe | Belegungsplan, Monat | „LVS-Gerät Test“ Nr. 1 mit Balken „Paula Probe“; Nr. 2 mit zwei Ausleihen, die sich einen Tag teilen | US-MA-14 | offen (PO) |
-| B2 | Mia Ausleihe | „Woche“, „‹“, „Heute“, „›“, Datum, Filter Kategorie und Material, „zurück“ im Browser | Zeitraum und Filter passen; „zurück“ geht einen Schritt zurück | US-MA-14 | offen (PO) |
-| B3 | Rita Referentin | Belegungsplan, Auswertung | „belegt“ ohne Namen; kein Reiter „Ausleihen“, keine Schaltfläche „Ausleihe anlegen“ | US-MA-14, 21 | offen (PO) |
-| B4 | Mia Ausleihe | „Zeitraum prüfen“ heute + 7 bis heute + 14 | „frei x von y“ je Material und Größe; „LVS-Gerät Test“ Nr. 2 nicht wählbar; Rückgabe vor Ausgabe ergibt eine Meldung | US-MA-15 | offen (PO) |
-| B5 | Mia Ausleihe | zwei freie Stücke auswählen, „Ausleihe anlegen“, Mitglied mit `…@example.test` | Ausleihe „reserviert“, beide Stücke im Plan belegt | US-MA-16 | offen (PO) |
-| B6 | Mia Ausleihe | neue Ausleihe für „Aktive:r“, „Erik“ tippen | Vorschlag Erik Ehrenamt mit Funktion | US-MA-16 | offen (PO) |
-| B7 | Mia Ausleihe | Ausleihe öffnen, Rückgabe in eine andere Ausleihe hinein verlängern | Stück markiert „… schon ausgeliehen.“; Speichern nicht möglich; nach Tausch möglich | US-MA-17 | offen (PO) |
-| B8 | Mia Ausleihe | Ausleihe absagen mit Grund | Stücke frei; in der Liste nur mit „abgesagte zeigen“; nicht mehr änderbar | US-MA-18 | offen (PO) |
-| B9 | Mia Ausleihe | Stück einer künftigen Ausleihe auf „defekt“ setzen | Dialog „Stück Nr. … ist ab … ausgeliehen.“; danach „Stück fällt aus“ in Plan, Liste, Ausleihe; Hinweis auf der Startseite; nach Tausch weg | US-MA-19 | offen (PO) |
-| B10 | Mia Ausleihe | „Anschaffungspreis eintragen“ mit 40,00, dann -5 | gespeichert; „Bitte gib einen Betrag ab 0 ein.“ | US-MA-20 | offen (PO) |
-| B11 | Mia Ausleihe | Auswertung: Jahr, von–bis, Kategorie aufklappen, sortieren | Zahlen je Kategorie und Material, „Preis fehlt bei …“ | US-MA-21 | offen (PO) |
-| B12 | Geschäftsstelle | „LVS-Gerät Test“ löschen | „Dieses Material war schon ausgeliehen. …“ | US-MA-11 AK4 | offen (PO) |
-| B13 | Mia Ausleihe | Plan und „Ausleihe anlegen“ auf dem Handy | Plan startet mit der Woche; Zeilenkopf bleibt stehen; Formular einspaltig | US-MA-14, 16 | offen (PO) |
+| B1 | Mia Ausleihe | Belegungsplan, Monat | „LVS-Gerät Test“ Nr. 1 mit Balken „Paula Probe“; Nr. 2 mit zwei Ausleihen, die sich einen Tag teilen | US-MA-14 | erledigt (PO, 23.12.2026) |
+| B2 | Mia Ausleihe | „Woche“, „‹“, „Heute“, „›“, Datum, Filter Kategorie und Material, „zurück“ im Browser | Zeitraum und Filter passen; „zurück“ geht einen Schritt zurück | US-MA-14 | erledigt (PO, 23.12.2026) |
+| B3 | Rita Referentin | Belegungsplan, Auswertung | „belegt“ ohne Namen; kein Reiter „Ausleihen“, keine Schaltfläche „Ausleihe anlegen“ | US-MA-14, 21 | erledigt (PO, 23.12.2026) |
+| B4 | Mia Ausleihe | „Zeitraum prüfen“ heute + 7 bis heute + 14 | „frei x von y“ je Material und Größe; „LVS-Gerät Test“ Nr. 2 nicht wählbar; Rückgabe vor Ausgabe ergibt eine Meldung | US-MA-15 | erledigt (PO, 23.12.2026) |
+| B5 | Mia Ausleihe | zwei freie Stücke auswählen, „Ausleihe anlegen“, Mitglied mit `…@example.test` | Ausleihe „reserviert“, beide Stücke im Plan belegt | US-MA-16 | erledigt (PO, 23.12.2026) |
+| B6 | Mia Ausleihe | neue Ausleihe für „Aktive:r“, „Erik“ tippen | Vorschlag Erik Ehrenamt mit Funktion | US-MA-16 | erledigt (PO, 23.12.2026) |
+| B7 | Mia Ausleihe | Ausleihe öffnen, Rückgabe in eine andere Ausleihe hinein verlängern | Stück markiert „… schon ausgeliehen.“; Speichern nicht möglich; nach Tausch möglich | US-MA-17 | erledigt (PO, 23.12.2026) |
+| B8 | Mia Ausleihe | Ausleihe absagen mit Grund | Stücke frei; in der Liste nur mit „abgesagte zeigen“; nicht mehr änderbar | US-MA-18 | erledigt (PO, 23.12.2026) |
+| B9 | Mia Ausleihe | Stück einer künftigen Ausleihe auf „defekt“ setzen | Dialog „Stück Nr. … ist ab … ausgeliehen.“; danach „Stück fällt aus“ in Plan, Liste, Ausleihe; Hinweis auf der Startseite; nach Tausch weg | US-MA-19 | erledigt (PO, 23.12.2026) |
+| B10 | Mia Ausleihe | „Anschaffungspreis eintragen“ mit 40,00, dann -5 | gespeichert; „Bitte gib einen Betrag ab 0 ein.“ | US-MA-20 | erledigt (PO, 23.12.2026) |
+| B11 | Mia Ausleihe | Auswertung: Jahr, von–bis, Kategorie aufklappen, sortieren | Zahlen je Kategorie und Material, „Preis fehlt bei …“ | US-MA-21 | erledigt (PO, 23.12.2026) |
+| B12 | Geschäftsstelle | „LVS-Gerät Test“ löschen | „Dieses Material war schon ausgeliehen. …“ | US-MA-11 AK4 | erledigt (PO, 23.12.2026) |
+| B13 | Mia Ausleihe | Plan und „Ausleihe anlegen“ auf dem Handy | Plan startet mit der Woche; Zeilenkopf bleibt stehen; Formular einspaltig | US-MA-14, 16 | erledigt (PO, 23.12.2026) |
