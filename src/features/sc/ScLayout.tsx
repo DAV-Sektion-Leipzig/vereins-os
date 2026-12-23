@@ -7,10 +7,11 @@ const NAV: NavItem[] = [
   { to: '/schnittstellen', label: 'Anbindungen' },
   { to: '/schnittstellen/vorlagen', label: 'Vorlagen' },
   { to: '/schnittstellen/postausgang', label: 'Postausgang' },
+  { to: '/schnittstellen/zahlungen', label: 'Zahlungen' },
   { to: '/schnittstellen/protokoll', label: 'Protokoll' },
 ]
 
-// Rahmen der Seite „Schnittstellen“ mit vier Reitern (spec.md SC v0.2 Abschnitt 6).
+// Rahmen der Seite „Schnittstellen“ mit fünf Reitern (spec.md SC v0.2 Abschnitt 6).
 export function ScLayout() {
   const { pathname } = useLocation()
 

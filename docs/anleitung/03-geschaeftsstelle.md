@@ -236,7 +236,7 @@ Die Planungshilfe funktioniert für dich wie für die Referent:innen: [Anleitung
 
 ## Schnittstellen
 
-Über die Schnittstellen verschickt das Vereins OS E-Mails aus Abläufen. Du darfst hier **nur lesen**: Anbindungen mit Zustand, den Postausgang (ohne Betreff und Text) und das Protokoll.
+Über die Schnittstellen verschickt das Vereins OS E-Mails aus Abläufen. Du darfst hier **nur lesen**: Anbindungen mit Zustand, den Postausgang (ohne Betreff und Text), die Zahlungen und das Protokoll.
 
 Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, siehst du einen **roten Hinweis auf der Startseite**. Sag dann dem Admin Bescheid. Wie der Admin den Fehler behebt, steht in der [Anleitung für den Admin](04-admin.md#schnittstellen).
 

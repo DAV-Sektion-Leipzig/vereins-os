@@ -2,7 +2,8 @@ import { useLoaderData, useNavigate } from 'react-router-dom'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
-import { LOG_KIND_LABELS, LOG_RESULT_LABELS, type LogData, type LogFilter, type LogRow } from '@/features/sc/data'
+import { LOG_KIND_LABELS,
+  logMessage, LOG_RESULT_LABELS, type LogData, type LogFilter, type LogRow } from '@/features/sc/data'
 import { FilterDate, FilterSelect, LoadFailed } from '@/features/sc/ui'
 import { formatDateTime } from '@/lib/format'
 
@@ -37,7 +38,7 @@ export function ProtokollPage() {
     { key: 'actor', header: 'Von', cell: actor },
     { key: 'kind', header: 'Art', cell: (r) => LOG_KIND_LABELS[r.kind] ?? r.kind },
     { key: 'result', header: 'Ergebnis', cell: result },
-    { key: 'message', header: 'Meldung', cell: (r) => r.message ?? '–', className: 'whitespace-normal break-words' },
+    { key: 'message', header: 'Meldung', cell: (r) => logMessage(r) ?? '–', className: 'whitespace-normal break-words' },
   ]
 
   return (
@@ -45,7 +46,7 @@ export function ProtokollPage() {
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold">Protokoll</h1>
         <p className="text-sm text-muted-foreground">
-          Versand, Tests und Änderungen an Anbindungen, Freigaben und Vorlagen der letzten 90 Tage.
+          Versand, Zahlungen, Tests und Änderungen an Anbindungen, Freigaben und Vorlagen der letzten 90 Tage.
         </p>
       </div>
 
@@ -90,7 +91,7 @@ export function ProtokollPage() {
             <span className="text-muted-foreground tabular-nums">
               {formatDateTime(r.created_at)} · {actor(r)}
             </span>
-            {r.message && <span className="break-words">{r.message}</span>}
+            {r.message && <span className="break-words">{logMessage(r)}</span>}
           </div>
         )}
       />
