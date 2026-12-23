@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import { Link, useLoaderData, useLocation } from 'react-router-dom'
+import { WideTableBar } from '@/components/WideTableBar'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -18,28 +19,42 @@ import {
   freeGroups,
   isoWeekday,
   isUsable,
+  monthsOf,
   newLoanHref,
   parsePlan,
   periodOf,
   planSearch,
   stepDate,
   takenBy,
+  VIEW_DAYS,
   type Occupancy,
   type Period,
   type PlanQuery,
+  type View,
 } from '@/features/ma/zeitraum'
 import { formatDate, weekdayShort } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 const NONE: Occupancy[] = []
-const monthName = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-/** Name des Stücks bleibt beim waagrechten Scrollen stehen (A24). */
-const nameClassName = 'sticky left-0 z-10 flex w-32 shrink-0 items-center gap-1.5 border-r bg-background px-2 text-sm sm:w-56 sm:px-3'
+const monthName = new Intl.DateTimeFormat('de-DE', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+/** Name des Stücks bleibt beim waagrechten Scrollen stehen (A24); Hintergrund wie die Zeile (Wechsel, Maus). */
+const nameClassName = 'sticky left-0 z-10 flex w-32 shrink-0 items-center gap-1.5 border-r bg-inherit px-2 text-sm sm:w-56 sm:px-3'
+/** Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün wie in den Tabellen (DESIGN.md Tables); deckend wegen der festen Namensspalte. */
+const rowClassName = (zebra: boolean) => cn(zebra ? 'bg-[color-mix(in_srgb,var(--muted)_60%,white)]' : 'bg-background', 'hover:bg-status-active-bg')
+const VIEW_LABELS: Record<View, string> = {
+  woche: '1 Woche',
+  '4-wochen': '4 Wochen',
+  '8-wochen': '8 Wochen',
+}
 
 type Mark = { piece: StockPiece; first: string; last: string | null }
 
-// US-MA-14, -15 (spec.md MA B6.1): Belegungsplan je Stück und Tag, Woche oder Monat; Zeitraum prüfen und freie Stücke
-// auswählen. Ansicht, Datum, Filter und geprüfter Zeitraum stehen in der Adresse (A28).
+// US-MA-14, -15 (spec.md MA B6.1): Belegungsplan je Stück und Tag, 1, 4 oder 8 Wochen fortlaufend ab 3 Tagen vor dem
+// Datum (Product Owner 23.12.2026); Zeitraum prüfen und freie Stücke auswählen. Ansicht, Datum, Filter und geprüfter Zeitraum stehen in der Adresse (A28).
 export function BelegungsplanPage() {
   const { stock, occupancy, checked, today, narrow, failed } = useLoaderData() as PlanData
   const { canEdit } = useMaAccess()
@@ -186,12 +201,10 @@ export function BelegungsplanPage() {
 }
 
 function PeriodNav({ query, visible, today, onGo }: { query: PlanQuery; visible: Period; today: string; onGo: (next: Partial<PlanQuery>) => void }) {
-  const title = dayCount(visible) > 7 ? monthName.format(new Date(`${visible.from}T12:00:00Z`)) : `${formatDayMonth(visible.from)} bis ${formatDate(visible.to)}`
-  const what = query.view === 'monat' ? 'Monat' : 'Woche'
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div role="group" aria-label="Ansicht" className="flex rounded-lg border p-0.5">
-        {(['woche', 'monat'] as const).map((v) => (
+        {(Object.keys(VIEW_LABELS) as View[]).map((v) => (
           <button
             key={v}
             type="button"
@@ -200,20 +213,28 @@ function PeriodNav({ query, visible, today, onGo }: { query: PlanQuery; visible:
             className={cn(
               'h-10 rounded-md px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-7',
               query.view === v ? 'bg-accent font-medium text-accent-foreground' : 'hover:bg-muted',
+              // 8 Wochen passen auf dem Handy nicht sinnvoll
+              v === '8-wochen' && 'hidden sm:block',
             )}
           >
-            {v === 'woche' ? 'Woche' : 'Monat'}
+            {VIEW_LABELS[v]}
           </button>
         ))}
       </div>
       <div className="flex gap-1">
-        <Button variant="outline" size="icon" className="size-11 sm:size-8" aria-label={`${what} zurück`} onClick={() => onGo({ date: stepDate(query.view, query.date, -1) })}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-11 sm:size-8"
+          aria-label="1 Woche zurück"
+          onClick={() => onGo({ date: stepDate(query.date, -1) })}
+        >
           <ChevronLeftIcon aria-hidden="true" />
         </Button>
         <Button variant="outline" className="h-11 sm:h-8" onClick={() => onGo({ date: today })}>
           Heute
         </Button>
-        <Button variant="outline" size="icon" className="size-11 sm:size-8" aria-label={`${what} vor`} onClick={() => onGo({ date: stepDate(query.view, query.date, 1) })}>
+        <Button variant="outline" size="icon" className="size-11 sm:size-8" aria-label="1 Woche vor" onClick={() => onGo({ date: stepDate(query.date, 1) })}>
           <ChevronRightIcon aria-hidden="true" />
         </Button>
       </div>
@@ -224,8 +245,8 @@ function PeriodNav({ query, visible, today, onGo }: { query: PlanQuery; visible:
         value={query.date}
         onChange={(e) => e.target.value && onGo({ date: e.target.value })}
       />
-      <h2 className="font-medium sm:ml-2" aria-live="polite">
-        {title}
+      <h2 className="font-medium tabular-nums sm:ml-2" aria-live="polite">
+        {formatDate(visible.from)} – {formatDate(visible.to)}
       </h2>
     </div>
   )
@@ -354,75 +375,195 @@ type PlanProps = {
   checkbox: Checkbox | null
 }
 
-/** Hintergrund der Tage als ein Verlauf für alle Zeilen: Wochenende, Übergabetag Mittwoch, heute (A29). */
+const pct = (i: number, n: number) => `${(i / n) * 100}%`
+
+/**
+ * Hintergrund der Tage als ein Verlauf für alle Zeilen (A29): Tageslinien, dunkler Strich am Monatswechsel, vergangene
+ * Tage leicht schraffiert, Wochenende, Übergabetag Mittwoch, heute.
+ */
 function dayBackground(days: string[], today: string): string {
   const n = days.length
   const stops = days.map((d, i) => {
     const w = isoWeekday(d)
-    const color = d === today ? 'var(--status-locked-bg)' : w >= 6 ? 'var(--muted)' : w === 3 ? 'color-mix(in srgb, var(--accent) 60%, transparent)' : 'transparent'
-    return `${color} ${(i / n) * 100}% ${((i + 1) / n) * 100}%`
+    const color =
+      d === today
+        ? 'var(--status-locked-bg)'
+        : w >= 6
+          ? 'color-mix(in srgb, var(--muted) 70%, transparent)'
+          : w === 3
+            ? 'color-mix(in srgb, var(--accent) 60%, transparent)'
+            : 'transparent'
+    return `${color} ${pct(i, n)} ${pct(i + 1, n)}`
   })
-  return `repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px calc(100% / ${n})), linear-gradient(to right, ${stops.join(', ')})`
+  const monthLines = days
+    .map((d, i) =>
+      i > 0 && d.endsWith('-01')
+        ? `linear-gradient(to right, transparent calc(${pct(i, n)} - 1px), var(--foreground) calc(${pct(i, n)} - 1px) calc(${pct(i, n)} + 1px), transparent calc(${pct(i, n)} + 1px))`
+        : null,
+    )
+    .filter(Boolean)
+  return [
+    ...monthLines,
+    `repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px calc(100% / ${n}))`,
+    `linear-gradient(to right, ${stops.join(', ')})`,
+  ].join(', ')
+}
+
+/** Vergangene Tage leicht schraffiert, heute mit Strich am linken Rand; liegt über dem Hintergrund, unter den Balken. */
+function PastAndToday({ days, today }: { days: string[]; today: string }) {
+  const n = days.length
+  const past = days.filter((d) => d < today).length
+  const showToday = days.includes(today)
+  return (
+    <>
+      {past > 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--foreground)_6%,transparent)_0_4px,transparent_4px_8px)]"
+          style={{ width: pct(past, n) }}
+        />
+      )}
+      {showToday && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 bg-status-locked/60" style={{ left: pct(past, n) }} />}
+    </>
+  )
 }
 
 function Plan({ rows, visible, today, byPiece, canEdit, mark, onDay, checkbox }: PlanProps) {
   const days = daysOf(visible)
   const background = dayBackground(days, today)
-  const minWidth = `${days.length * (days.length > 7 ? 1.5 : 1.75)}rem`
+  // 8 Wochen: schmale Tage, nur die Tageszahl und im Balken nur der Name
+  const compact = days.length > VIEW_DAYS['4-wochen']
+  const minWidth = `${days.length * (compact ? 1.1 : days.length > 7 ? 1.5 : 1.75)}rem`
+  const pieceCount = rows.length === 1 ? '1 Stück' : `${rows.length} Stücke`
 
   return (
-    <div role="table" aria-label="Belegungsplan" tabIndex={0} className="relative isolate max-h-[75vh] overflow-auto rounded-xl border outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-      <div className="w-max min-w-full">
-        <div role="row" className="sticky top-0 z-20 flex border-b bg-background">
-          <div role="columnheader" className={cn(nameClassName, 'z-20 font-medium')}>
-            Stück
-          </div>
-          <div role="columnheader" aria-label={formatPeriod(visible.from, visible.to)} className="flex flex-1" style={{ minWidth, backgroundImage: background }}>
-            {days.map((d) => (
-              <span key={d} aria-hidden="true" className={cn('flex flex-1 flex-col items-center py-1 text-xs tabular-nums', d === today ? 'font-semibold' : 'text-muted-foreground')}>
-                <span>{weekdayShort(isoWeekday(d))}</span>
-                <span>{Number(d.slice(8))}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-        {rows.map((p, i) => (
-          <div key={p.id} role="rowgroup">
-            {p.category_id !== rows[i - 1]?.category_id && (
-              <div role="row" className="border-b bg-muted">
-                <span role="rowheader" className="sticky left-0 inline-block px-2 py-1 text-xs font-medium text-muted-foreground sm:px-3">
-                  {p.category_name}
-                </span>
-              </div>
-            )}
-            <div role="row" className="flex min-h-11 border-b sm:min-h-9">
-              <div role="rowheader" className={nameClassName}>
-                {checkbox && (
-                  <input
-                    type="checkbox"
-                    className={checkboxClassName}
-                    aria-label={`${p.material_name} ${pieceLabel(p)} auswählen`}
-                    disabled={!checkbox.isFree(p)}
-                    checked={checkbox.selected.has(p.id) && checkbox.isFree(p)}
-                    onChange={() => checkbox.onToggle(p.id)}
-                  />
-                )}
-                <span className="flex min-w-0 flex-col sm:flex-row sm:gap-1.5" title={`${p.material_name} ${pieceLabel(p)}`}>
-                  <span className="truncate">{p.material_name}</span>
-                  <span className="shrink-0 tabular-nums">{pieceLabel(p)}</span>
-                </span>
-                {!isUsable(p.condition) && (
-                  <span className="ml-auto hidden sm:block">
-                    <ConditionBadge condition={p.condition} />
+    <div className="flex flex-col gap-2">
+      <WideTableBar>{pieceCount}</WideTableBar>
+      <div
+        role="table"
+        aria-label="Belegungsplan"
+        tabIndex={0}
+        className="relative isolate max-h-[75vh] overflow-auto rounded-xl border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <div className="w-max min-w-full">
+          <div className="sticky top-0 z-20 border-b bg-background">
+            {/* Monatsband: Monate über den Tagen, der Wechsel mit dunklem Strich wie im Raster */}
+            <div aria-hidden="true" className="flex border-b">
+              <div className={cn(nameClassName, 'z-20 py-1 text-xs text-muted-foreground tabular-nums')}>{days.length} Tage</div>
+              <div className="flex flex-1" style={{ minWidth }}>
+                {monthsOf(visible).map((m, i) => (
+                  <span
+                    key={m.month}
+                    className={cn('truncate px-2 py-1 text-xs font-semibold', i > 0 && 'border-l-2 border-foreground')}
+                    style={{ width: pct(dayCount(m), days.length) }}
+                  >
+                    {monthName.format(new Date(`${m.from}T12:00:00Z`))}
                   </span>
-                )}
+                ))}
               </div>
-              <Timeline piece={p} days={days} visible={visible} today={today} own={byPiece.get(p.id) ?? NONE} background={background} minWidth={minWidth} canEdit={canEdit} mark={mark?.piece.id === p.id ? mark : null} onDay={onDay} />
+            </div>
+            <div role="row" className="flex">
+              <div role="columnheader" className={cn(nameClassName, 'z-20 font-medium')}>
+                Stück
+              </div>
+              <div
+                role="columnheader"
+                aria-label={formatPeriod(visible.from, visible.to)}
+                className="relative flex flex-1"
+                style={{ minWidth, backgroundImage: background }}
+              >
+                <PastAndToday days={days} today={today} />
+                {days.map((d) => (
+                  <span
+                    key={d}
+                    aria-hidden="true"
+                    className={cn(
+                      'relative flex flex-1 flex-col items-center py-1 text-xs tabular-nums',
+                      d === today ? 'font-semibold text-status-locked' : 'text-muted-foreground',
+                    )}
+                  >
+                    {compact ? <span className="h-4 text-[0.625rem]">{d === today ? 'heute' : ''}</span> : <span>{weekdayShort(isoWeekday(d))}</span>}
+                    <span>{Number(d.slice(8))}</span>
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        ))}
+          {rows.map((p, i) => (
+            <div key={p.id} role="rowgroup">
+              {p.category_id !== rows[i - 1]?.category_id && (
+                <div role="row" className="border-b bg-muted">
+                  <span role="rowheader" className="sticky left-0 inline-block px-2 py-1 text-xs font-medium text-muted-foreground sm:px-3">
+                    {p.category_name}
+                  </span>
+                </div>
+              )}
+              <div role="row" className={cn('flex min-h-11 border-b sm:min-h-9', rowClassName(i % 2 === 1))}>
+                <div role="rowheader" className={nameClassName}>
+                  {checkbox && (
+                    <input
+                      type="checkbox"
+                      className={checkboxClassName}
+                      aria-label={`${p.material_name} ${pieceLabel(p)} auswählen`}
+                      disabled={!checkbox.isFree(p)}
+                      checked={checkbox.selected.has(p.id) && checkbox.isFree(p)}
+                      onChange={() => checkbox.onToggle(p.id)}
+                    />
+                  )}
+                  <span className="flex min-w-0 flex-col sm:flex-row sm:gap-1.5" title={`${p.material_name} ${pieceLabel(p)}`}>
+                    <span className="truncate">{p.material_name}</span>
+                    <span className="shrink-0 tabular-nums">{pieceLabel(p)}</span>
+                  </span>
+                  {!isUsable(p.condition) && (
+                    <span className="ml-auto hidden sm:block">
+                      <ConditionBadge condition={p.condition} />
+                    </span>
+                  )}
+                </div>
+                <Timeline
+                  piece={p}
+                  days={days}
+                  visible={visible}
+                  today={today}
+                  own={byPiece.get(p.id) ?? NONE}
+                  background={background}
+                  minWidth={minWidth}
+                  compact={compact}
+                  canEdit={canEdit}
+                  mark={mark?.piece.id === p.id ? mark : null}
+                  onDay={onDay}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
+      <Legend />
     </div>
+  )
+}
+
+function Legend() {
+  const swatch = 'inline-block h-2.5 w-3.5 rounded-sm align-middle'
+  return (
+    <p aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <span>
+        <i className={cn(swatch, 'bg-status-locked-bg')} /> heute
+      </span>
+      <span>
+        <i className={cn(swatch, 'bg-accent')} /> Mittwoch (Übergabetag)
+      </span>
+      <span>
+        <i className={cn(swatch, 'border bg-muted')} /> Wochenende
+      </span>
+      <span>
+        <i className={cn(swatch, 'border bg-[repeating-linear-gradient(135deg,var(--border)_0_3px,transparent_3px_6px)]')} /> vergangen
+      </span>
+      <span>
+        <i className="mr-1 inline-block h-3 w-0.5 bg-foreground align-middle" />
+        Monatswechsel
+      </span>
+    </p>
   )
 }
 
@@ -434,15 +575,22 @@ type TimelineProps = {
   own: Occupancy[]
   background: string
   minWidth: string
+  compact: boolean
   canEdit: boolean
   mark: Mark | null
   onDay: (piece: StockPiece, day: string) => void
 }
 
-function Timeline({ piece, days, visible, today, own, background, minWidth, canEdit, mark, onDay }: TimelineProps) {
+function Timeline({ piece, days, visible, today, own, background, minWidth, compact, canEdit, mark, onDay }: TimelineProps) {
   const clickable = canEdit && isUsable(piece.condition) && visible.to >= today
   const marked = mark && { from: mark.first, to: mark.last ?? mark.first }
-  const markBar = marked && marked.from <= visible.to && marked.to >= visible.from ? { from: marked.from < visible.from ? visible.from : marked.from, to: marked.to > visible.to ? visible.to : marked.to } : null
+  const markBar =
+    marked && marked.from <= visible.to && marked.to >= visible.from
+      ? {
+          from: marked.from < visible.from ? visible.from : marked.from,
+          to: marked.to > visible.to ? visible.to : marked.to,
+        }
+      : null
 
   return (
     <div
@@ -461,9 +609,10 @@ function Timeline({ piece, days, visible, today, own, background, minWidth, canE
           <ConditionBadge condition={piece.condition} />
         </span>
       )}
+      <PastAndToday days={days} today={today} />
       {own.length === 0 && <span className="sr-only">frei</span>}
       {own.map((o) => (
-        <OccupancyBar key={o.loan_id} o={o} own={own} visible={visible} canEdit={canEdit} />
+        <OccupancyBar key={o.loan_id} o={o} own={own} visible={visible} compact={compact} canEdit={canEdit} />
       ))}
       {markBar && (
         <span
@@ -476,7 +625,14 @@ function Timeline({ piece, days, visible, today, own, background, minWidth, canE
   )
 }
 
-function OccupancyBar({ o, own, visible, canEdit }: { o: Occupancy; own: Occupancy[]; visible: Period; canEdit: boolean }) {
+/** Datum im Balken: „von–bis“; angeschnitten „seit …“ bzw. „bis …“, damit die Dauer ohne Blättern zu sehen ist. */
+function barDates(o: Occupancy, cutStart: boolean, cutEnd: boolean): string {
+  if (cutStart && !cutEnd) return `seit ${formatDayMonth(o.starts_on)}`
+  if (cutEnd && !cutStart) return `bis ${formatDayMonth(o.ends_on)}`
+  return o.starts_on === o.ends_on ? formatDayMonth(o.starts_on) : `${formatDayMonth(o.starts_on)}–${formatDayMonth(o.ends_on)}`
+}
+
+function OccupancyBar({ o, own, visible, compact, canEdit }: { o: Occupancy; own: Occupancy[]; visible: Period; compact: boolean; canEdit: boolean }) {
   const bar = barOf(o, own, visible)
   const who = o.borrower_label ?? 'belegt'
   const text = o.piece_fails ? `${PIECE_FAILS} · ${who}` : who
@@ -490,8 +646,12 @@ function OccupancyBar({ o, own, visible, canEdit }: { o: Occupancy; own: Occupan
   const style = { left: `calc(${bar.left}% + 1px)`, width: `calc(${bar.width}% - 1px)` }
   const content = (
     <>
+      {bar.cutStart && <ChevronLeftIcon aria-hidden="true" className="-ml-1 size-3.5 shrink-0" />}
       {o.piece_fails && <TriangleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />}
-      <span className="truncate">{text}</span>
+      <span className="min-w-0 truncate">{text}</span>
+      {/* Datum wird zuerst gekürzt, der Name bleibt */}
+      {!compact && <span className="min-w-0 shrink-[100] truncate font-normal opacity-85 tabular-nums">{barDates(o, bar.cutStart, bar.cutEnd)}</span>}
+      {bar.cutEnd && <ChevronRightIcon aria-hidden="true" className="-mr-1 ml-auto size-3.5 shrink-0" />}
     </>
   )
   if (!canEdit) {

@@ -46,8 +46,9 @@ create temp table ma_ids (key text primary key, id uuid) on commit drop;
 grant all on ma_ids to authenticated;
 create function pg_temp.id(p_key text) returns uuid language sql as $$ select id from ma_ids where key = p_key $$;
 create function pg_temp.piece(p_key text, p_number int) returns uuid language sql as $$
-  select p.id from public.ma_pieces p where p.material_id = pg_temp.id(p_key) and p.number = p_number
+  select p.id from public.ma_pieces p where p.material_id = pg_temp.id(p_key) and p.number = p_key || '-' || p_number
 $$;
+create function pg_temp.n(p_number text) returns int language sql as $$ select split_part(p_number, '-', 2)::int $$;
 -- Ausleihe für ein Mitglied mit Stücken der Helme (Nummern) von heute + a bis heute + b
 create function pg_temp.loan(p_id uuid, p_a int, p_b int, variadic p_numbers int[]) returns uuid language sql as $$
   select public.ma_save_loan(p_id, 'member', null, 'Paula Probe', 'paula.probe@example.test', pg_temp.d(p_a), pg_temp.d(p_b),
@@ -65,7 +66,8 @@ select ok(not has_function_privilege('anon', p.oid, 'EXECUTE'), 'anon führt nic
   from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'ma\_%';
 select ok(not has_function_privilege('authenticated', p.oid, 'EXECUTE'), 'nur intern: ' || p.proname)
   from pg_proc p where p.pronamespace = 'public'::regnamespace
-   and p.proname in ('ma_loan_range', 'ma_person_name', 'ma_borrower_label', 'ma_taken_detail', 'ma_loans_person_removed', 'ma_daily');
+   and p.proname in ('ma_loan_range', 'ma_person_name', 'ma_borrower_label', 'ma_taken_detail', 'ma_loans_person_removed', 'ma_daily',
+                     'ma_check_numbers');
 select is((select count(*)::int from pg_proc where pronamespace = 'public'::regnamespace and proname = 'ma_add_pieces'), 1,
   'ma_add_pieces: nur eine Signatur');
 select ok((select 'security_invoker=true' = any (reloptions) from pg_class where oid = 'public.ma_pieces_v'::regclass),
@@ -75,16 +77,16 @@ select ok((select 'security_invoker=true' = any (reloptions) from pg_class where
 select pg_temp.mia();
 insert into ma_ids values ('cat', public.ma_save_category(null, 'Kategorie 940'));
 insert into ma_ids values ('helm', public.ma_save_material(null, pg_temp.id('cat'), 'Helm 940', null, 1, 4, null, null,
-  '[{"name": null, "add_count": 6, "purchase_price": 40.5}]'));
+  '[{"name": null, "numbers": ["helm-1", "helm-2", "helm-3", "helm-4", "helm-5", "helm-6"], "purchase_price": 40.5}]'));
 insert into ma_ids values ('sonde', public.ma_save_material(null, pg_temp.id('cat'), 'Sonde 940', null, 1, 4, null, null,
-  '[{"name": null, "add_count": 2}]'));
+  '[{"name": null, "numbers": ["sonde-1", "sonde-2"]}]'));
 select is((select count(*)::int from public.ma_pieces_v where material_id = pg_temp.id('helm') and purchase_price = 40.50), 6,
   'Anschaffungspreis beim Anlegen für alle Stücke');
 select is((select count(*)::int from public.ma_pieces where material_id = pg_temp.id('sonde') and purchase_price is null), 2,
   'ohne Angabe leer (bisherige Oberfläche)');
 select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'X', null, 1, 4, null, null,
-  '[{"name": null, "add_count": 1, "purchase_price": -1}]') $$, 'P0001', 'MA_VALUE_INVALID', 'negativer Preis beim Anlegen');
-select is(public.ma_add_pieces(pg_temp.id('sonde'), null, 1, 12.3), array[3], 'Stück mit Preis ergänzt');
+  '[{"name": null, "numbers": ["x-1"], "purchase_price": -1}]') $$, 'P0001', 'MA_VALUE_INVALID', 'negativer Preis beim Anlegen');
+select is(public.ma_add_pieces(pg_temp.id('sonde'), null, array['sonde-3'], 12.3), array['sonde-3'], 'Stück mit Preis ergänzt');
 select is((select purchase_price from public.ma_pieces where id = pg_temp.piece('sonde', 3)), 12.30, 'Preis gespeichert');
 select lives_ok($$ select public.ma_set_purchase_price(array[pg_temp.piece('sonde', 1), pg_temp.piece('sonde', 2)], 20) $$, 'Preis eintragen');
 select is((select sum(purchase_price) from public.ma_pieces where material_id = pg_temp.id('sonde')), 52.30, 'Preise der Stücke');
@@ -146,7 +148,7 @@ exception when others then
   return v::jsonb;
 end $$;
 select is(pg_temp.detail('select pg_temp.loan(null, 13, 20, 4, 2)'),
-  jsonb_build_object('material', 'Helm 940', 'number', 2, 'starts_on', pg_temp.d(7), 'ends_on', pg_temp.d(14)),
+  jsonb_build_object('material', 'Helm 940', 'number', 'helm-2', 'starts_on', pg_temp.d(7), 'ends_on', pg_temp.d(14)),
   'Meldung nennt Stück und Zeitraum, keinen Namen');
 select is((select count(*)::int from public.ma_loans), 2, 'abgelehnte Ausleihe hinterlässt nichts');
 insert into ma_ids values ('l3', pg_temp.loan(null, 14, 21, 2));
@@ -169,7 +171,7 @@ select is((select ends_on from public.ma_loans where id = pg_temp.id('l1')), pg_
 select public.ma_set_condition(array[pg_temp.piece('helm', 4)], 'defective', 'Riss');
 select lives_ok($$ select pg_temp.loan(pg_temp.id('l1'), 6, 14, 1, 2, 4) $$, 'defektes Stück darf in bestehender Ausleihe bleiben');
 select throws_ok($$ select pg_temp.loan(pg_temp.id('l3'), 14, 21, 4) $$, 'P0001', 'MA_PIECE_UNAVAILABLE', 'defektes Stück neu wählen');
-select is(pg_temp.detail('select pg_temp.loan(pg_temp.id(''l3''), 14, 21, 4)'), '{"material": "Helm 940", "number": 4}'::jsonb, 'Meldung nennt das Stück');
+select is(pg_temp.detail('select pg_temp.loan(pg_temp.id(''l3''), 14, 21, 4)'), '{"material": "Helm 940", "number": "helm-4"}'::jsonb, 'Meldung nennt das Stück');
 select throws_ok($$ select pg_temp.loan(gen_random_uuid(), 14, 21, 1) $$, 'P0001', 'MA_NOT_FOUND', 'unbekannte Ausleihe');
 select lives_ok($$ select public.ma_save_loan(pg_temp.id('l2'), 'member', null, 'Paul Muster', 'paul@example.test', pg_temp.d(7), pg_temp.d(9),
   array[pg_temp.piece('helm', 3)], null) $$, 'Wechsel von Aktive:r zu Mitglied');
@@ -214,7 +216,7 @@ select lives_ok($$ select public.ma_occupancy(pg_temp.d(0), pg_temp.d(92)) $$, '
 select throws_ok($$ select public.ma_occupancy(pg_temp.d(0), pg_temp.d(93)) $$, 'P0001', 'MA_RANGE_TOO_LONG', '94 Tage zu lang');
 select throws_ok($$ select public.ma_occupancy(pg_temp.d(1), pg_temp.d(0)) $$, 'P0001', 'MA_DATE_ORDER', 'Zeitraum verdreht');
 select results_eq($$ select loan_id, pieces from public.ma_failed_loans() where loan_id = pg_temp.id('l1') $$,
-  $$ values (pg_temp.id('l1'), 'Helm 940 Nr. 4'::text) $$, 'Ausleihe mit ausgefallenem Stück');
+  $$ values (pg_temp.id('l1'), 'Helm 940 Nr. helm-4'::text) $$, 'Ausleihe mit ausgefallenem Stück');
 select results_eq($$ select borrower_label, created_by_name, updated_by_name from public.ma_loan_labels(array[pg_temp.id('l2')]) $$,
   $$ values ('Fritz Neunvierzig'::text, 'Mia Test'::text, 'Mia Test'::text) $$, 'Namen für Liste und Ansicht');
 
@@ -232,7 +234,7 @@ select throws_ok($$ select public.ma_set_purchase_price(array[pg_temp.piece('hel
 select throws_ok($$ insert into public.ma_loan_pieces values (pg_temp.id('l1'), pg_temp.piece('helm', 6), current_date, current_date) $$, '42501', null, 'kein direktes Schreiben');
 
 -- Zählung (T109, R31)
-select results_eq($$ select p.number, s.loan_count, s.loan_days from public.ma_piece_stats(pg_temp.d(-30), pg_temp.d(60)) s
+select results_eq($$ select pg_temp.n(p.number), s.loan_count, s.loan_days from public.ma_piece_stats(pg_temp.d(-30), pg_temp.d(60)) s
                        join public.ma_pieces p on p.id = s.piece_id where p.material_id = pg_temp.id('helm') order by 1 $$,
   $$ values (1, 0, 0), (2, 1, 7), (3, 0, 0), (4, 0, 0), (5, 1, 2), (6, 1, 10) $$,
   'laufende und vergangene zählen, künftige und abgesagte nicht; alle Stücke gelistet');

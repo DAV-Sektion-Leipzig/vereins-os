@@ -1,6 +1,8 @@
 # Anleitung Vereins OS
 
-Stand: 23.12.2026 · Version 5.7
+Stand: 23.12.2026 · Version 5.9
+Änderungen v5.9: Materialausleihe: Belegungsplan mit 1, 4 oder 8 Wochen am Stück über den Monatswechsel, Beginn 3 Tage vor heute, Monate über den Tagen, Balken mit Datum, „Breiter anzeigen“; Bild Belegungsplan erneuert.
+Änderungen v5.8: Materialausleihe: Nummern der Stücke selbst eingeben (zum Beispiel KG-01) und mit dem Stift ändern, jede Nummer nur einmal im Bestand; Bilder Material anlegen, ansehen und bearbeiten erneuert.
 Änderungen v5.7: Tabellen: Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün; große Tabellen breiter mit Knopf „Breiter anzeigen“ (Erste Schritte). Ehrenamtsmanagement „Aktive“: Liste breiter, am Anfang nur Status „aktiv“, Anzahl der Personen über der Tabelle, eigene Spalten „Führungszeugnis“ und „Erste Hilfe“; beim Führungszeugnis gilt ein eingetragenes „gültig bis“, danach bleibt es als „abgelaufen“ stehen.
 Änderungen v5.6: Gruppen: Nummer und NoLimit-Nummer beim Anlegen und Ändern einer Gruppe eintragen (Geschäftsstelle).
 Änderungen v5.5: Gruppen: Nummer und NoLimit-Nummer in der Übersicht und auf der Seite der Gruppe, Suche nach der Nummer (Geschäftsstelle).

@@ -6,13 +6,14 @@ import { requireMaEdit } from '@/features/ma/access'
 import type { PieceStat, StatPiece } from '@/features/ma/auswertung'
 import { MA_MESSAGES } from '@/features/ma/errors'
 import type { BorrowerKind, Condition, LoanStatus } from '@/features/ma/labels'
+import { compareNumbers } from '@/features/ma/nummern'
 import { maRpc } from '@/features/ma/rpc'
 import { chunks, dayCount, MAX_DAYS, parseIso, parsePlan, periodOf, type Occupancy, type Period } from '@/features/ma/zeitraum'
 import { todayIso } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 
 /** Stück mit Material und Kategorie, sortiert nach Kategorie, Material, Größe, Nummer. */
-export type StockPiece = StatPiece & { number: number; size_name: string | null; size_sort: number | null; condition: Condition }
+export type StockPiece = StatPiece & { number: string; size_name: string | null; size_sort: number | null; condition: Condition }
 
 export async function loadStock(): Promise<StockPiece[] | null> {
   const [pieces, materials] = await Promise.all([
@@ -31,7 +32,7 @@ export async function loadStock(): Promise<StockPiece[] | null> {
         a.category_name.localeCompare(b.category_name, 'de') ||
         a.material_name.localeCompare(b.material_name, 'de') ||
         (a.size_sort ?? 0) - (b.size_sort ?? 0) ||
-        a.number - b.number,
+        compareNumbers(a.number, b.number),
     )
 }
 

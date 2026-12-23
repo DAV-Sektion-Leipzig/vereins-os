@@ -127,7 +127,7 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Ehrenamtsstatus** | aktiv, ruhend oder ausgeschieden. |
 | **Eigenschaft** | Eine Angabe zu einer Person mit Datum, zum Beispiel Funktion, Lizenz oder Kontaktdaten. |
 | **Einsatz** | Ein Training, eine Fahrt, ein Arbeitseinsatz, ein Kurs oder eine Tour. |
-| **Stück** | In der Materialausleihe ein einzelnes Teil eines Materials mit eigener Nummer, zum Beispiel Klettergurt Nr. 3. |
+| **Stück** | In der Materialausleihe ein einzelnes Teil eines Materials mit eigener Nummer, zum Beispiel Klettergurt KG-03. |
 | **Aussondern** | Ein Stück aus dem Bestand der Materialausleihe nehmen, zum Beispiel weil es kaputt ist. |
 | **Ausleihe** | Bestimmte Stücke der Materialausleihe, die für eine Person von einem Tag bis zu einem anderen Tag reserviert sind. |
 | **Belegungsplan** | Kalender der Materialausleihe: welches Stück wann ausgeliehen ist. |

@@ -5,6 +5,7 @@ import { currentYear, loadStats, yearPeriod } from '@/features/ma/ausleihen'
 import type { PieceStat } from '@/features/ma/auswertung'
 import type { FilterableMaterial, SizeSummary } from '@/features/ma/filter'
 import type { Condition, FieldType, InspectionHint } from '@/features/ma/labels'
+import { compareNumbers } from '@/features/ma/nummern'
 import { signedPhotoUrls } from '@/features/ma/photo'
 import { supabase } from '@/lib/supabase'
 
@@ -27,7 +28,7 @@ export type Piece = {
   size_id: string | null
   size_name: string | null
   size_sort: number | null
-  number: number
+  number: string
   condition: Condition
   retired_at: string | null
   purchased_on: string | null
@@ -97,7 +98,7 @@ async function fetchDetail(id: string): Promise<DetailData> {
   if (pieces.error || fields.error || values.error) throw new Response('Fehler', { status: 500 })
   return {
     material,
-    pieces: (pieces.data ?? []) as unknown as Piece[],
+    pieces: ((pieces.data ?? []) as unknown as Piece[]).sort((a, b) => compareNumbers(a.number, b.number)),
     fields: (fields.data ?? []) as Field[],
     values: ((values.data ?? []) as unknown as FieldValue[]).map(({ piece_id, field_id, value_text, value_date, value_number }) => ({
       piece_id,

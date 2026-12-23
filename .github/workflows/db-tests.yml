@@ -1,5 +1,10 @@
 # Datenbanktests (pgTAP) und Tests der Edge Functions mit lokalem Supabase-Stack.
 # Greift nie auf vereins-os-test oder vereins-os-prod zu; braucht nur das Secret SEED_TEST_PASSWORD.
+#
+# Reine Dokumente: Ändert ein Pull Request nur Dateien unter docs/ oder Markdown-Dateien im Hauptordner
+# (PRODUCT.md, CLAUDE.md, DESIGN.md …), wird der Job db-tests übersprungen. GitHub wertet einen übersprungenen
+# Job als bestanden, der Pflicht-Check ist damit nach etwa 20 Sekunden statt nach 3 bis 4 Minuten erfüllt.
+# Sicher in beide Richtungen: Sobald eine andere Datei dabei ist oder die Bestimmung scheitert, laufen alle Tests.
 name: Datenbanktests
 
 on:
@@ -9,7 +14,34 @@ permissions:
   contents: read
 
 jobs:
+  aenderungen:
+    runs-on: ubuntu-latest
+    outputs:
+      nur_dokumente: ${{ steps.bestimmen.outputs.nur_dokumente }}
+    steps:
+      # Ausgecheckt wird der Merge-Commit des Pull Requests; HEAD^1 ist der Stand des Zielbranches.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Geänderte Dateien bestimmen
+        id: bestimmen
+        run: |
+          files="$(git diff --name-only HEAD^1 HEAD)"
+          echo "$files"
+          andere="$(grep -vE '^docs/|^[^/]+\.md$' <<<"$files" || true)"
+          if [[ -n "$files" && -z "$andere" ]]; then
+            echo "Nur Dokumente geändert: Datenbanktests werden übersprungen."
+            echo "nur_dokumente=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "nur_dokumente=false" >> "$GITHUB_OUTPUT"
+          fi
+
   db-tests:
+    needs: aenderungen
+    # Läuft auch, wenn die Bestimmung scheitert; übersprungen nur bei eindeutig reinen Dokumenten.
+    if: ${{ !cancelled() && !(needs.aenderungen.result == 'success' && needs.aenderungen.outputs.nur_dokumente == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

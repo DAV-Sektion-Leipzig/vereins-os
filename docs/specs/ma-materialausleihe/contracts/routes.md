@@ -19,7 +19,7 @@ Umsetzungsdatei zu [plan.md](../plan.md). Screens nach [spec.md](../spec.md) Abs
 
 | Route | Seite | Mindeststufe | Loader lädt |
 |---|---|---|---|
-| `/materialausleihe/belegung` | Belegungsplan (`?ansicht=woche\|monat&datum=…&kategorie=…&material=…&ausgesondert=1&von=…&bis=…`), Zeitraum prüfen | lesen | `ma_pieces_v`, `ma_materials_v`, `ma_occupancy` |
+| `/materialausleihe/belegung` | Belegungsplan (`?ansicht=woche\|4-wochen\|8-wochen&datum=…&kategorie=…&material=…&ausgesondert=1&von=…&bis=…`), Zeitraum prüfen | lesen | `ma_pieces_v`, `ma_materials_v`, `ma_occupancy` |
 | `/materialausleihe/ausleihen` | Liste (`?zeit=vergangen&abgesagt=1&ausfall=1&q=…`) | bearbeiten | `ma_loans`, `ma_loan_pieces`, `ma_loan_labels`, `ma_failed_loans` |
 | `/materialausleihe/ausleihen/neu` | Ausleihe anlegen (`?von=…&bis=…&stueck=…`) | bearbeiten | Bestand, `ma_occupancy` |
 | `/materialausleihe/ausleihen/:loanId` | Ausleihe ansehen, ändern (`?bearbeiten=1`), absagen | bearbeiten | wie Liste, eine Ausleihe |

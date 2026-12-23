@@ -1,7 +1,12 @@
 // Zeiträume, Belegung und freie Stücke (spec.md MA Teil B, B6.1; plan.md P23–P25): rechnet mit Tagen als „JJJJ-MM-TT“.
 // Ohne Abhängigkeiten, damit die Tests unter scripts/ma mit tsx laufen.
 
-export type View = 'woche' | 'monat'
+export type View = 'woche' | '4-wochen' | '8-wochen'
+
+/** Tage je Ansicht (Product Owner 23.12.2026: fortlaufend statt Kalenderwoche bzw. -monat). */
+export const VIEW_DAYS: Record<View, number> = { woche: 7, '4-wochen': 28, '8-wochen': 56 }
+/** So viele Tage vor dem gewählten Datum beginnt der Plan, damit die Zukunft im Blick ist. */
+export const LEAD_DAYS = 3
 export type Period = { from: string; to: string }
 export type Occupancy = {
   loan_id: string
@@ -33,24 +38,26 @@ export const isoWeekday = (iso: string): number => new Date(toMs(iso)).getUTCDay
 /** Zahl der Tage einschließlich Ausgabe- und Rückgabetag (R25). */
 export const dayCount = (p: Period): number => diffDays(p.from, p.to) + 1
 
-/** Woche ab Montag bzw. Kalendermonat, in dem das Datum liegt (US-MA-14 AK2). */
+/** Fortlaufender Zeitraum: beginnt LEAD_DAYS vor dem Datum, 1, 4 oder 8 Wochen lang, über Monatsgrenzen hinweg (US-MA-14 AK2). */
 export function periodOf(view: View, date: string): Period {
-  if (view === 'woche') {
-    const from = addDays(date, 1 - isoWeekday(date))
-    return { from, to: addDays(from, 6) }
+  const from = addDays(date, -LEAD_DAYS)
+  return { from, to: addDays(from, VIEW_DAYS[view] - 1) }
+}
+
+/** Datum nach „‹“ bzw. „›“: in jeder Ansicht eine Woche. */
+export function stepDate(date: string, delta: number): string {
+  return addDays(date, 7 * delta)
+}
+
+/** Monate im Zeitraum mit ihrem ersten und letzten sichtbaren Tag (Monatsband über den Tagen). */
+export function monthsOf(p: Period): { month: string; from: string; to: string }[] {
+  const out: { month: string; from: string; to: string }[] = []
+  for (const day of daysOf(p)) {
+    const last = out.at(-1)
+    if (last && last.month === day.slice(0, 7)) last.to = day
+    else out.push({ month: day.slice(0, 7), from: day, to: day })
   }
-  const from = `${date.slice(0, 7)}-01`
-  return { from, to: addDays(shiftMonth(from, 1), -1) }
-}
-
-function shiftMonth(first: string, delta: number): string {
-  const d = new Date(toMs(first))
-  return toIso(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + delta, 1))
-}
-
-/** Datum nach „‹“ bzw. „›“: eine Woche oder einen Monat (dann der Erste). */
-export function stepDate(view: View, date: string, delta: number): string {
-  return view === 'woche' ? addDays(date, 7 * delta) : shiftMonth(`${date.slice(0, 7)}-01`, delta)
+  return out
 }
 
 export function daysOf(p: Period): string[] {
@@ -81,8 +88,8 @@ export function takenBy(occupancy: Occupancy[], period: Period, except?: string 
   return map
 }
 
-export type StockLike = { id: string; number: number; condition: string; size_name: string | null }
-export type FreeGroup = { size: string | null; free: number[]; total: number }
+export type StockLike = { id: string; number: string; condition: string; size_name: string | null }
+export type FreeGroup = { size: string | null; free: string[]; total: number }
 
 export const isUsable = (condition: string): boolean => condition !== 'defective' && condition !== 'retired'
 
@@ -139,12 +146,14 @@ export type PlanQuery = {
 }
 
 export function parsePlan(params: URLSearchParams, today: string, narrow: boolean): PlanQuery {
-  const view = params.get('ansicht')
+  const raw = params.get('ansicht')
+  // Alte Adressen mit „monat“ (bis MA 2.1) zeigen 4 Wochen
+  const view = raw === 'monat' ? '4-wochen' : raw
   const list = (key: string) => (params.get(key) ?? '').split(',').filter(Boolean)
   const from = parseIso(params.get('von'))
   const to = parseIso(params.get('bis'))
   return {
-    view: view === 'woche' || view === 'monat' ? view : narrow ? 'woche' : 'monat',
+    view: view === 'woche' || view === '4-wochen' || view === '8-wochen' ? view : narrow ? 'woche' : '4-wochen',
     date: parseIso(params.get('datum')) ?? today,
     categories: list('kategorie'),
     materials: list('material'),

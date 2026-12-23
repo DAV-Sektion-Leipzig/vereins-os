@@ -7,7 +7,7 @@ import { normalizeNumber } from '@/features/ma/filter'
 import { fieldInput } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
 
-type Props = { pieceId: string; pieceNumber: number; field: Field; value: FieldValue | undefined; onSaved: () => void }
+type Props = { pieceId: string; pieceNumber: string; field: Field; value: FieldValue | undefined; onSaved: () => void }
 
 // US-MA-06 (spec.md MA 6.4, R7): Wert eines Zusatzfelds am Stück; speichern beim Verlassen des Felds, leer löscht.
 export function ZusatzfeldZelle({ pieceId, pieceNumber, field, value, onSaved }: Props) {

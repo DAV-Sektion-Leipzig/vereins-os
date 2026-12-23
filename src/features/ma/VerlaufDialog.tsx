@@ -9,7 +9,7 @@ import { formatDateTime } from '@/lib/format'
 type Entry = { condition: Condition; note: string | null; recorded_at: string; recorded_by_name: string }
 
 // US-MA-07 (spec.md MA 6.4, A11): Verlauf eines Stücks, neueste oben, mit Anzeigename der erfassenden Person.
-export function VerlaufDialog({ piece, onClose }: { piece: { id: string; number: number } | null; onClose: () => void }) {
+export function VerlaufDialog({ piece, onClose }: { piece: { id: string; number: string } | null; onClose: () => void }) {
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 

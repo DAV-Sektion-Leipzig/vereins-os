@@ -172,7 +172,7 @@ const SHOTS: Shot[] = [
     schritte: async (p) => {
       await link(p, 'Erwachsenengurt')
       await p.getByRole('heading', { name: 'Erwachsenengurt', level: 1 }).waitFor()
-      await p.getByRole('checkbox', { name: 'Stück 1 auswählen' }).first().check()
+      await p.getByRole('checkbox', { name: 'Stück EG-01 auswählen' }).first().check()
       await klick(p, 'Prüfung eintragen')
     },
     dialog: true,
@@ -193,7 +193,7 @@ const SHOTS: Shot[] = [
   {
     name: 'ma-belegungsplan',
     zugang: 'ausleihe',
-    pfad: '/materialausleihe/belegung?ansicht=monat',
+    pfad: '/materialausleihe/belegung?ansicht=4-wochen',
     schritte: async (p) => {
       for (const kategorie of ['LVS-Gerät', 'Lawinenschaufel', 'Lawinensonde']) await p.getByRole('button', { name: kategorie, pressed: false }).click()
       await p.getByText('Helm Test').first().waitFor({ state: 'detached' })

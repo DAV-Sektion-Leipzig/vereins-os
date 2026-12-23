@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
 import type { DetailData, FieldValue, Piece } from '@/features/ma/data'
 import { DatumDialog, type DateKind } from '@/features/ma/DatumDialog'
+import { NummerDialog } from '@/features/ma/NummerDialog'
 import { PreisDialog } from '@/features/ma/PreisDialog'
 import { removePhotoFile } from '@/features/ma/photo'
 import { maRpc } from '@/features/ma/rpc'
@@ -34,7 +35,8 @@ export function DetailPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [conditionMode, setConditionMode] = useState<ConditionMode | null>(null)
   const [dateKind, setDateKind] = useState<DateKind | null>(null)
-  const [history, setHistory] = useState<{ id: string; number: number } | null>(null)
+  const [history, setHistory] = useState<{ id: string; number: string } | null>(null)
+  const [renaming, setRenaming] = useState<{ id: string; number: string } | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [priceOpen, setPriceOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -78,6 +80,7 @@ export function DetailPage() {
     setConditionMode(null)
     setDateKind(null)
     setPriceOpen(false)
+    setRenaming(null)
     setSelected(new Set())
     revalidator.revalidate()
   }
@@ -234,7 +237,7 @@ export function DetailPage() {
                       <TableHead key={f.id}>{f.name}</TableHead>
                     ))}
                     <TableHead className="pr-4">
-                      <span className="sr-only">Verlauf</span>
+                      <span className="sr-only">{canEdit ? 'Nummer ändern, Verlauf' : 'Verlauf'}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -267,7 +270,12 @@ export function DetailPage() {
                           )}
                         </TableCell>
                       ))}
-                      <TableCell className="pr-4 text-right">
+                      <TableCell className="whitespace-nowrap pr-4 text-right">
+                        {canEdit && (
+                          <Button size="icon-sm" variant="ghost" onClick={() => setRenaming({ id: p.id, number: p.number })} aria-label={`Nummer ändern Stück ${p.number}`} title="Nummer ändern">
+                            <PencilIcon aria-hidden="true" />
+                          </Button>
+                        )}
                         <Button size="icon-sm" variant="ghost" onClick={() => setHistory({ id: p.id, number: p.number })} aria-label={`Verlauf Stück ${p.number}`}>
                           <HistoryIcon aria-hidden="true" />
                         </Button>
@@ -307,7 +315,7 @@ export function DetailPage() {
                         onClick={() => setExpanded(open ? null : p.id)}
                         className="flex min-h-12 flex-1 items-center gap-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
-                        <span className="w-8 font-medium tabular-nums">{p.number}</span>
+                        <span className="min-w-8 font-medium tabular-nums">{p.number}</span>
                         {hasSizes && <span className="w-10 text-sm">{p.size_name ?? '–'}</span>}
                         <ConditionBadge condition={p.condition} />
                         <HintBadge hint={p.inspection_hint} />
@@ -340,7 +348,13 @@ export function DetailPage() {
                             </dd>
                           </Fragment>
                         ))}
-                        <dd className="col-span-2">
+                        <dd className="col-span-2 flex flex-wrap gap-2">
+                          {canEdit && (
+                            <Button variant="outline" size="sm" className="h-11" onClick={() => setRenaming({ id: p.id, number: p.number })}>
+                              <PencilIcon data-icon="inline-start" aria-hidden="true" />
+                              Nummer ändern
+                            </Button>
+                          )}
                           <Button variant="outline" size="sm" className="h-11" onClick={() => setHistory({ id: p.id, number: p.number })}>
                             <HistoryIcon data-icon="inline-start" aria-hidden="true" />
                             Verlauf
@@ -367,6 +381,7 @@ export function DetailPage() {
       <DatumDialog key={`datum-${dateKind ?? ''}`} kind={dateKind} pieceIds={chosenActive.map((p) => p.id)} numbers={chosenActive.map((p) => p.number)} onClose={() => setDateKind(null)} onDone={done} />
       {chosenActive.length > 0 && <PreisDialog key={`preis-${priceOpen}`} open={priceOpen} pieces={chosenActive} onClose={() => setPriceOpen(false)} onDone={done} />}
       <VerlaufDialog key={`verlauf-${history?.id ?? ''}`} piece={history} onClose={() => setHistory(null)} />
+      <NummerDialog key={`nummer-${renaming?.id ?? ''}`} piece={renaming} onClose={() => setRenaming(null)} onDone={done} />
 
       <Dialog open={deleteOpen} onOpenChange={(o) => (setDeleteOpen(o), setDeleteError(null))}>
         <DialogContent>
