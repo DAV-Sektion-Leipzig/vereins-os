@@ -1,10 +1,11 @@
 # Erhebung: Materialausleihe
 
-Datum: 22.12.2026 · Version 0.8 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.3.
-Änderungen v0.8: Pakete (Q-MA34, Q-MA36, Q-MA37, Product Owner 22.12.2026), Iteration 1c [ANNAHME].
-Änderungen v0.7: Q-MA31 bis Q-MA33 entschieden, Annahmen zur Ausleihe bestätigt (Product Owner 22.12.2026); Anschaffungspreis je Stück; Sets mit Fragen Q-MA34 bis Q-MA37.
-Änderungen v0.6: Iteration 1 (Anforderungsaufnahme Product Owner 22.12.2026, Q-MA24 bis Q-MA30): Rechte, Abläufe und Zustände der Ausleihe, Daten (Ausleihe, Ausleihende:r), Regeln R19 bis R25, Datenschutz; neue Fragen Q-MA31 bis Q-MA33.
+Datum: 23.12.2026 · Version 0.9 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.4.
+Änderungen v0.9: Pakete (Q-MA34, Q-MA36, Q-MA37, Product Owner 22.12.2026), Iteration 1c [ANNAHME].
+Änderungen v0.8: Q-MA31 bis Q-MA33 entschieden, Annahmen zur Ausleihe bestätigt (Product Owner 22.12.2026); Anschaffungspreis je Stück; Sets mit Fragen Q-MA34 bis Q-MA37.
+Änderungen v0.7: Iteration 1 (Anforderungsaufnahme Product Owner 22.12.2026, Q-MA24 bis Q-MA30): Rechte, Abläufe und Zustände der Ausleihe, Daten (Ausleihe, Ausleihende:r), Regeln R19 bis R25, Datenschutz; neue Fragen Q-MA31 bis Q-MA33.
+Änderungen v0.6: Zahlungsdienstleister Stripe entschieden (Q-MA16, Product Owner 22.12.2026).
 Änderungen v0.5: Prüfabstand beim Material (Q-MA23); Rechte der Vorlage Materialausleihe präzisiert [ANNAHME] (Product Owner 22.12.2026).
 Änderungen v0.4: Zusatzfelder am Stück (Text, Datum, Zahl), Prüfung mit Prüfabstand (Product Owner 22.12.2026).
 Änderungen v0.3: Zustand je Stück, Anschaffungs- und Prüfdatum, Zusatzfelder, Zugang der Ehrenamtlichen, Iteration 1 (Product Owner 22.12.2026).
@@ -136,7 +137,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 - AD: Rechte, Rechtevorlage, Personen.
 - EA: Ehrenamtsstatus (R1); Schlüssel Materiallager (Q-MA8).
 - TK: Reservierung aus einer Planung (Q-MA7).
-- SC: E-Mail-Erinnerung (Iteration 1) [ANNAHME]; Zahlungsdienstleister Mollie oder Stripe (Iteration 2, Q-MA16).
+- SC: E-Mail-Erinnerung (Iteration 1) [ANNAHME]; Zahlungsdienstleister Stripe mit eigenem Konto (Iteration 2, Q-MA16 entschieden 22.12.2026; uebergabe-zahlungsdienstleister.md).
 - Homepage: Verfügbarkeit und Buchung (Iteration 2, Q-MA15); ohne Rechte für `anon`, nur serverseitig [ANNAHME].
 - FI / DS: Gesamtbudget „Ausleihe/Bibliothek“ (Q-MA9).
 
