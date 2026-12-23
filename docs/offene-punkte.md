@@ -1,7 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
 Stand: 22.12.2026 · Version 5.36
-Änderungen v5.36: Schnittstellen-Connector – Bezahldienst Stripe (Auftrag Product Owner 22.12.2026); Q-SC3 geändert, neue Fragen Q-SC11 bis Q-SC14; Q-MA16 teilweise entschieden.
+Änderungen v5.36: Schnittstellen-Connector – Bezahldienst Stripe (Auftrag Product Owner 22.12.2026); Q-SC3 geändert, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16.
 Änderungen v5.35: Materialausleihe – Annahmen A8 bis A14 bestätigt, Spec v0.2 Ready (Product Owner 22.12.2026).
 Änderungen v5.34: Materialausleihe – Annahmen A1 bis A7 bestätigt; Spec v0.1 (Entwurf) mit Annahmen A8 bis A14 zur Bestätigung; rollen.md v1.5.
 Änderungen v5.33: Materialausleihe – Q-MA23 entschieden, Steckbrief v1.0, Stories v0.1 mit Annahmen A1 bis A7 zur Bestätigung (Product Owner 22.12.2026).
@@ -253,7 +253,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 22.12.2026 (Product Owner): **Q-MA23** Begriffe Material und Stück („Gegenstand“ nicht verwenden), Prüfabstand beim Material.
   - Entschieden 22.12.2026 (Product Owner): Annahmen A1 bis A7 der Stories; rollen.md v1.5 (Rechtevorlage „Materialausleihe“, Spalte MA).
   - Entschieden 22.12.2026 (Product Owner): Annahmen A8 bis A14 der Spec (Schreiben nur über Funktionen, Löschung ausgesonderter Stücke nach 5 Jahren, Fotos, Anzeigename im Verlauf, Größenwechsel, Startseiten-Kachel, Mengengerüst); Spec v0.2 Ready.
-  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA16 Stripe entschieden (Product Owner 22.12.2026), offen ab wann und ob Kaution online; Q-MA20 Berechnung gemischter Zeiträume.
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA20 Berechnung gemischter Zeiträume.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
 
@@ -274,8 +274,8 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 27.10.2026 (Product Owner): **E8** Absender `noreply@vereinsos.dav-leipzig.de`, Domain richtet Brevo ein; **E9** Brevo-Konto angelegt; **E10** kostenloser Tarif, höchstens 300 E-Mails am Tag; **E11** Login-Mails nicht im Scope (bleiben bei Supabase Auth, entfallen mit SSO).
   - [OFFEN] Q-SC5 Instagram (Business-Konto) und Umfrage-Dienst (AV-Vertrag, EU-Server) (Öffentlichkeitsarbeit).
   - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP. Ausnahme [ANNAHME]: signierte Meldungen von Stripe.
-  - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12.
-  - [OFFEN] Q-SC11 Reihenfolge Bezahldienst und DATEV; Q-SC12 Gebühren von Stripe gegenüber Constitution VII und wer sie trägt; Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis, Zahlarten; Q-SC14 Annahmen A11 bis A19 bestätigen.
+  - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2).
+  - [OFFEN] Q-SC11 Reihenfolge Bezahldienst und DATEV; Q-SC12 Gebühren von Stripe gegenüber Constitution VII und wer sie trägt; Q-SC13 Stripe-Konto, Auftragsverarbeitung, Datenschutzhinweis; Q-SC14 Annahmen A11, A12, A14, A15, A17 bis A19 bestätigen; Stufe 2: Gebühr und Kaution als eine oder zwei Zahlungen.
 
 ## PM, GS, AM – Projekt-, Geschäftsstellen-, Aufgabenmanagement (Priorität 5)
 

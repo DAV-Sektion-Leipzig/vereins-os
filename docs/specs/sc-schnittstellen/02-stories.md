@@ -1,6 +1,6 @@
 # Stories: Schnittstellen-Connector
 
-Stand: 22.12.2026 · Version 0.3 · Kürzel: SC · Status: Entwurf
+Stand: 23.12.2026 · Version 0.3 · Kürzel: SC · Status: Entwurf
 Quellen: 00-steckbrief.md (v0.5), 01-erhebung.md (v0.3, Regeln R1–R16), rollen.md (v1.4), glossar.md (v1.11), tech-stack.md (v0.9).
 Umfang: MVP – Rahmen für Anbindungen, API-Key-Verwaltung, E-Mail-Versand über Brevo mit Postausgang und Vorlagen, Protokoll, Erinnerung vor Ablauf eines Keys, Anlass „Anmeldung des Notfall-Admins“ (AD). Nicht: DATEV (Iteration 1), Instagram (Iteration 2), Anlässe der Fachmodule EA und FI (eigene Stories dort).
 Änderungen v0.3: US-SC-17 bis US-SC-20 Bezahldienst Stripe (Auftrag Product Owner 22.12.2026), Entwurf.
@@ -271,6 +271,8 @@ Beispiele sind fiktiv (Personen, Adressen, Keys). Name in der Oberfläche: „Sc
 **Nicht Teil dieser Story:** Echter Brevo-Key in TEST (hinterlegt der Admin in der Oberfläche, Erhebung E9).
 
 ## Bezahldienst Stripe (Entwurf, Auftrag Product Owner 22.12.2026)
+
+US-SC-17 bis US-SC-20 decken Stufe 1 ab (spec.md Abschnitt 12). Kaution mit automatischer Erstattung (Stufe 2, Q-MA16) bekommt eigene Stories vor Iteration 2 der Materialausleihe.
 
 ### US-SC-17: Bezahldienst anbinden
 **Als** Admin

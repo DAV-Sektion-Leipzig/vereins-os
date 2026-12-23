@@ -1,8 +1,8 @@
 # Steckbrief: Schnittstellen-Connector
 
-Stand: 22.12.2026 · Version 0.7 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
+Stand: 23.12.2026 · Version 0.7 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
 Grundlage: vision.md (Basis: Administration und Schnittstellen-Connector), modul-landkarte.md v2.18, tech-stack.md (Abschnitte 1 und 4), rollen.md (Rechte-Matrix), glossar.md v1.8 („Basismodul“, „API-Key“), offene-punkte.md v5.19 (Abschnitt SC), querschnitt-administration.md (P8, P9, P10, P16), Anforderungen aus den Steckbriefen und Specs von AD, EA, FI, DS, TK, AM (siehe „Abhängigkeiten“).
-Änderungen v0.7: Bezahldienst **Stripe** aufgenommen (Auftrag Product Owner 22.12.2026); Q-SC3 dafür geändert, Q-SC7 teilweise entschieden, neue Fragen Q-SC11 bis Q-SC14.
+Änderungen v0.7: Bezahldienst **Stripe** aufgenommen (Auftrag Product Owner 22.12.2026); Q-SC3 dafür geändert, Q-SC7 teilweise entschieden, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16 (bestätigt 23.12.2026).
 Änderungen v0.6.2: Spec v0.2 Ready (Product Owner 27.10.2026).
 Änderungen v0.6.1: Spec v0.1 (Entwurf, Tasks T1–T19).
 Änderungen v0.6: Erhebung E8 bis E11 entschieden (Product Owner 27.10.2026): Absender `noreply@vereinsos.dav-leipzig.de`, Brevo-Konto angelegt, kostenloser Tarif mit höchstens 300 E-Mails am Tag, Login-Mails nicht im Scope (entfallen mit SSO).
@@ -62,7 +62,9 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 **Bezahldienst Stripe** (Auftrag Product Owner 22.12.2026; Reihenfolge gegenüber DATEV [OFFEN], Q-SC11):
 - Fachmodule legen Zahlungen über SC an; zuerst die Materialausleihe (Q-MA16). Mitglieder zahlen über einen Zahlungslink auf der Bezahlseite von Stripe.
 - SC führt den Stand jeder Zahlung (offen, bezahlt, erstattet …) und erhält ihn über signierte Meldungen von Stripe.
-- Nicht enthalten: Kaution online, Kartenterminal, Abos, Erstattung aus dem Vereins OS [ANNAHME].
+- Stufe 2, vor Iteration 2 der Materialausleihe: Kaution online als Zahlung mit automatischer Erstattung, bei Schaden teilweise (Q-MA16, Product Owner 22.12.2026; specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md). Bis dahin Erstattung nur im Stripe-Konto.
+- Zahlarten: Karte und PayPal sind Pflicht (Q-MA16).
+- Nicht enthalten: Kartenterminal, Abos [ANNAHME].
 - Regeln: spec.md Abschnitt 12.
 
 **Sonst vorerst keine weiteren Dienste** (Q-SC3, Product Owner 27.10.2026). Merkposten ohne Reihenfolge, nur nach eigener Entscheidung:
@@ -87,7 +89,7 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - SC → DS: indirekt über FI (DATEV-Import, Datenstand); Kennzahlen der Öffentlichkeitsarbeit später (sichten.md, „C“).
 - SC → OA: Instagram, Umfrage-Dienst.
 - SC → AM: E-Mail-Versand für Erinnerungen an Aufgaben, auch an Personen ohne Zugang (querschnitt P8, Q7).
-- SC → MA: Zahlungen über Stripe (Q-MA16).
+- SC → MA: Zahlungen über Stripe ab Iteration 2 der Materialausleihe (Q-MA16).
 - SC → TK: keine im MVP (Yolawo nur manuell).
 - Extern: Brevo (API-Key), Supabase Vault, Edge Functions, pg_cron; später DATEV, Meta (Instagram), Umfrage-Dienst, ggf. Microsoft Graph.
 
@@ -116,5 +118,5 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - Fragen zu Einzelheiten des MVP: 01-erhebung.md, „Offene Fragen“ (alle entschieden, 27.10.2026).
 - [OFFEN] **Q-SC11** Reihenfolge: Bezahldienst vor DATEV (Iteration 1)? Klärt: Product Owner.
 - [OFFEN] **Q-SC12** Gebühren von Stripe trotz Constitution VII? Wer trägt sie, Sektion oder zahlende Person? Klärt: Product Owner, vor dem Livebetrieb.
-- [OFFEN] **Q-SC13** Stripe-Konto der Sektion, Auftragsverarbeitung, Datenschutzhinweis, zugelassene Zahlarten. Klärt: Product Owner, vor dem Livebetrieb.
-- [OFFEN] **Q-SC14** Annahmen A11 bis A19 in spec.md Abschnitt 12 bestätigen. Klärt: Product Owner.
+- [OFFEN] **Q-SC13** Stripe-Konto der Sektion, Auftragsverarbeitung, Datenschutzhinweis. Entschieden (Q-MA16): eigenes Konto der Sektion, Zahlarten Karte und PayPal. Klärt: Product Owner, vor dem Livebetrieb.
+- [OFFEN] **Q-SC14** Annahmen A11, A12, A14, A15 und A17 bis A19 in spec.md Abschnitt 12 bestätigen (A13 und A16 sind mit Q-MA16 entschieden). Klärt: Product Owner.
