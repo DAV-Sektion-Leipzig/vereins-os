@@ -183,7 +183,7 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 →
 
 ## Offene Punkte
 
-- [OFFEN] **O1** Weg der Migrationen und Edge Functions nach PROD (manuell oder GitHub Action beim Merge auf `main`); bis zur Klärung wird PROD nicht angefasst (spec.md Abschnitt 11). Kein Blocker für den Kern in TEST.
+- **O1** Weg der Migrationen und Edge Functions nach PROD: entschieden (Product Owner 22.12.2026). GitHub Action „Produktiv ausrollen“ beim Merge eines Pull Requests `main → produktiv`, mit Bestätigung in der GitHub-Umgebung „produktiv“; Frontend auf `https://vereins-os-leipzig.de` (`supabase/setup/README.md` Abschnitt 4).
 - Übernommen aus spec.md Abschnitt 11 (kein Blocker): [OFFEN] Vertretung des Admin-Zugangs; [OFFEN] Löschlauf nach 5 Jahren über alle Pfade.
 - Gemeldet an den Product Owner (22.10.2026): neuere Fassung `arbeitsplan.md` v0.2 liegt in OneDrive unter `Claude outputs/`, nicht unter `docs/` (CLAUDE.md, Abschnitt Fachliche Dokumente).
 

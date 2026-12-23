@@ -68,3 +68,6 @@ scripts/ea-migrate/*.csv
 !scripts/ea-migrate/beispiel-fehler.csv
 *.pruefbericht.md
 *.abschlussbericht.md
+
+# Gesamtversion, erzeugt der Workflow „Produktiv ausrollen“ vor dem Bauen
+release.json

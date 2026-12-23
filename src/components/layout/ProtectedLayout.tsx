@@ -1,7 +1,8 @@
-import { Outlet, useLoaderData, useNavigation } from 'react-router-dom'
+import { Link, Outlet, useLoaderData, useNavigation } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
 import type { Me } from '@/lib/rights'
 import { cn } from '@/lib/utils'
+import { BUILD, UMGEBUNG_NAME, umgebung } from '@/lib/version'
 
 // Gemeinsamer Rahmen der geschützten Seiten; der Loader prüft die Sitzung und lädt die eigene Person.
 export function ProtectedLayout() {
@@ -10,7 +11,7 @@ export function ProtectedLayout() {
   const loading = navigation.state === 'loading'
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="flex flex-1 flex-col">
       <AppHeader me={me} />
       {/* Beim Seitenwechsel bleibt der alte Inhalt gedämpft stehen, bis die neuen Daten da sind */}
       <main
@@ -24,6 +25,14 @@ export function ProtectedLayout() {
         )}
         <Outlet />
       </main>
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-6 text-xs text-muted-foreground">
+        <Link
+          to="/ueber"
+          className="rounded-sm tabular-nums underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        >
+          Vereins OS {BUILD.release?.version ?? ''} · {UMGEBUNG_NAME[umgebung()]} · Versionen
+        </Link>
+      </footer>
     </div>
   )
 }
