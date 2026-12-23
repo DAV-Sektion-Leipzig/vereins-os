@@ -312,7 +312,7 @@ Hinweis (Rechte-Matrix): Für den Vorstand gilt sonst „Startwerte ohne Rechte�
 
 # Teil B: Iteration 1a – Belegungsplan und Ausleihen
 
-Version: 0.5 · Status: Ready (freigegeben 22.12.2026, Annahmen A25–A33 bestätigt) · Stand: 23.12.2026
+Version: 0.6 · Status: Ready (freigegeben 22.12.2026, Annahmen A25–A33 bestätigt) · Stand: 23.12.2026
 Stories: 02-stories.md v0.5 (US-MA-14 bis US-MA-23, US-MA-11 AK4, Regeln R27–R32, Annahmen A15–A24 bestätigt am 22.12.2026)
 Grundlage: 00-steckbrief.md v1.4, 01-erhebung.md v0.9 (R19–R26), glossar.md v1.17 (Ausleihe, Ausleihende:r, Belegungsplan, Paket), Teil A dieser Spec (umgesetzt, Migrationen `20261223000100`–`…0600`), spec.md EA (`ea_persons.volunteer_status`).
 
