@@ -1,10 +1,11 @@
 import { PlusIcon, SearchIcon } from 'lucide-react'
-import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { Link, useLoaderData } from 'react-router-dom'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { LoadFailed } from '@/features/gr/shared/ui'
+import { useSearchDraft } from '@/features/ma/adresse'
 import { LIST_LIMIT, pieceFails, type Loan, type LoanListData } from '@/features/ma/ausleihen'
 import { BORROWER_LABELS, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
 import { FailsBadge, Toggle } from '@/features/ma/ui'
@@ -21,21 +22,18 @@ const href = (l: Loan) => `/materialausleihe/ausleihen/${l.id}`
 // US-MA-18 AK2, US-MA-19 (spec.md MA B6.2): Liste der Ausleihen mit Filtern in der Adresse und Suche nach Name.
 export function AusleihenPage() {
   const { loans, failed } = useLoaderData() as LoanListData
-  const [params, setParams] = useSearchParams()
+  const [draft, goTo] = useSearchDraft()
+  const params = new URLSearchParams(draft)
   const time = params.get('zeit') === 'vergangen' ? 'vergangen' : ''
   const cancelled = params.get('abgesagt') === '1'
   const onlyFailing = params.get('ausfall') === '1'
   const search = params.get('q') ?? ''
 
   function set(key: string, value: string) {
-    setParams(
-      (p) => {
-        if (value) p.set(key, value)
-        else p.delete(key)
-        return p
-      },
-      { replace: true, preventScrollReset: true },
-    )
+    const next = new URLSearchParams(draft)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    goTo(next.size > 0 ? `?${next}` : '')
   }
 
   const needle = search.trim().toLocaleLowerCase('de-DE')

@@ -1,11 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
-import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLoaderData, useLocation } from 'react-router-dom'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { FormError, LoadFailed } from '@/features/gr/shared/ui'
 import { useMaAccess } from '@/features/ma/access'
+import { useSearchDraft } from '@/features/ma/adresse'
 import { checkProblem, type PlanData, type StockPiece } from '@/features/ma/ausleihen'
 import { formatDayMonth, MA_MESSAGES } from '@/features/ma/errors'
 import { formatPeriod, PIECE_FAILS, pieceLabel } from '@/features/ma/labels'
@@ -42,16 +43,18 @@ type Mark = { piece: StockPiece; first: string; last: string | null }
 export function BelegungsplanPage() {
   const { stock, occupancy, checked, today, narrow, failed } = useLoaderData() as PlanData
   const { canEdit } = useMaAccess()
-  const [params] = useSearchParams()
-  const navigate = useNavigate()
-  const query = parsePlan(params, today, narrow)
-  const visible = periodOf(query.view, query.date)
+  const location = useLocation()
+  const [draft, goTo] = useSearchDraft()
+  // Zeitraum des Rasters wie geladen, Schalter und Filter sofort nach dem Klick
+  const loaded = parsePlan(new URLSearchParams(location.search), today, narrow)
+  const query = { ...parsePlan(new URLSearchParams(draft), today, narrow), check: loaded.check }
+  const visible = periodOf(loaded.view, loaded.date)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [mark, setMark] = useState<Mark | null>(null)
 
   /** Zeitraum und Ansicht als neuer Schritt im Verlauf („zurück“), Filter ohne. */
   function go(next: Partial<PlanQuery>, replace = false) {
-    navigate(`/materialausleihe/belegung${planSearch({ ...query, ...next })}`, { replace, preventScrollReset: true })
+    goTo(planSearch({ ...parsePlan(new URLSearchParams(draft), today, narrow), ...next }), { replace })
   }
 
   const categories = useMemo(() => [...new Map(stock.map((p) => [p.category_id, { id: p.category_id, name: p.category_name }])).values()], [stock])
@@ -183,7 +186,7 @@ export function BelegungsplanPage() {
 }
 
 function PeriodNav({ query, visible, today, onGo }: { query: PlanQuery; visible: Period; today: string; onGo: (next: Partial<PlanQuery>) => void }) {
-  const title = query.view === 'monat' ? monthName.format(new Date(`${visible.from}T12:00:00Z`)) : `${formatDayMonth(visible.from)} bis ${formatDate(visible.to)}`
+  const title = dayCount(visible) > 7 ? monthName.format(new Date(`${visible.from}T12:00:00Z`)) : `${formatDayMonth(visible.from)} bis ${formatDate(visible.to)}`
   const what = query.view === 'monat' ? 'Monat' : 'Woche'
   return (
     <div className="flex flex-wrap items-center gap-2">

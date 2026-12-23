@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { FolderTreeIcon, PlusIcon, SearchIcon } from 'lucide-react'
-import { Link, useLoaderData, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLoaderData } from 'react-router-dom'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { LoadFailed } from '@/features/gr/shared/ui'
 import { useMaAccess } from '@/features/ma/access'
+import { useSearchDraft } from '@/features/ma/adresse'
 import type { MaterialRow, OverviewData } from '@/features/ma/data'
 import { MA_MESSAGES } from '@/features/ma/errors'
 import { filterMaterials, overviewSearch, parseOverviewFilter, type OverviewFilter } from '@/features/ma/filter'
@@ -17,14 +18,13 @@ import { CategoryChips, HintBadges, Photo, Toggle } from '@/features/ma/ui'
 export function UebersichtPage() {
   const { materials, categories, photos, failed } = useLoaderData() as OverviewData
   const { canEdit } = useMaAccess()
-  const location = useLocation()
-  const navigate = useNavigate()
-  const filter = parseOverviewFilter(new URLSearchParams(location.search))
+  const [search, goTo] = useSearchDraft()
+  const filter = parseOverviewFilter(new URLSearchParams(search))
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const rows = filterMaterials(materials, filter)
 
   function go(next: Partial<OverviewFilter>) {
-    navigate(`/materialausleihe${overviewSearch({ ...filter, ...next })}`, { replace: true })
+    goTo(overviewSearch({ ...filter, ...next }))
   }
 
   function toggleCategory(id: string) {
