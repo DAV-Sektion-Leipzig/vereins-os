@@ -2,9 +2,10 @@
 
 Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen
 
-Version: 0.6 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
+Version: 0.7 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.7: Belegungsplan (B6, B6.1, US-MA-14 AK2/AK8): fortlaufender Zeitraum „1 Woche“, „4 Wochen“ (Standard) oder „8 Wochen“, Beginn 3 Tage vor heute bzw. dem gewählten Tag, „‹“/„›“ je eine Woche; Monatsband über den Tagen, Strich am Monatswechsel, vergangene Tage schraffiert; angeschnittene Balken mit Pfeil und „seit …“/„bis …“; breite Ansicht mit „Breiter anzeigen“ und Zeilen im Wechsel wie die Tabellen. Ersetzt Woche ab Montag und Kalendermonat (Product Owner 23.12.2026). Nur Oberfläche, `ma_occupancy` (höchstens 93 Tage) bleibt.
 Änderungen v0.6: Nummer eines Stücks frei wählbar statt fortlaufend (R10 neu gefasst): Text mit 1–20 Zeichen, z. B. „KG-01“, beim Anlegen und Ergänzen je Stück eingegeben, im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung, nachträglich änderbar (`ma_set_piece_number`, `MA_NUMBER_TAKEN`); `next_piece_number` entfällt; Testdaten mit Kürzeln (Product Owner 23.12.2026, umgesetzt mit Migration `20261229000100`).
 Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt. Testdaten L2 berichtigt: Kindergurt Nr. 3 hat Größe S (B9).
 Änderungen v0.4: Teil B Ready; Annahmen A25 bis A32 bestätigt (Product Owner 22.12.2026).
@@ -435,13 +436,13 @@ Eine abgesagte Ausleihe lässt sich nicht wieder aktivieren [ANNAHME A27: neu an
 
 ## B6. Screens und Interaktionen
 
-Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materialausleihe`, Teil A), **Belegungsplan** (`/materialausleihe/belegung`), **Ausleihen** (`/materialausleihe/ausleihen`, nur MA bearbeiten), **Auswertung** (`/materialausleihe/auswertung`). Zeitraum und Ansicht stehen in der URL (`?ansicht=monat&datum=2027-01-13`), damit „zurück“ und Links funktionieren [A28].
+Unterseiten im Bereich „Materialausleihe“ mit Reitern **Bestand** (`/materialausleihe`, Teil A), **Belegungsplan** (`/materialausleihe/belegung`), **Ausleihen** (`/materialausleihe/ausleihen`, nur MA bearbeiten), **Auswertung** (`/materialausleihe/auswertung`). Zeitraum und Ansicht stehen in der URL (`?ansicht=4-wochen&datum=2027-01-13`; ältere Links mit `ansicht=monat` zeigen 4 Wochen), damit „zurück“ und Links funktionieren [A28].
 
 **B6.1 Belegungsplan**
-- Kopf: Umschalter „Woche“ / „Monat“; „‹“, „Heute“, „›“; Datumsfeld zum Springen; Filter Kategorie (Mehrfachauswahl) und Material (Suche, Mehrfachauswahl); Schalter „ausgesonderte zeigen“.
-- Raster: Zeilen = Stücke gruppiert nach Kategorie → Material (→ Größe), Zeilenkopf „Material Nr. n (Größe)“ fixiert; Spalten = Tage mit Wochentag, Wochenenden schwach hinterlegt, heute markiert, Mittwoch (Übergabezeit) dezent hervorgehoben [A29]. Belegungen als Balken über die Tage, beschriftet mit `borrower_label` bzw. „belegt“; ausgefallene mit Warnsymbol und Text „Stück fällt aus“. Defekte Stücke mit Badge „defekt“.
+- Kopf: Umschalter „1 Woche“ / „4 Wochen“ (Standard) / „8 Wochen“; „‹“, „Heute“, „›“ (je eine Woche); Datumsfeld zum Springen; Anzeige des Zeitraums („21.12.2026 – 17.01.2027“); Filter Kategorie (Mehrfachauswahl) und Material (Suche, Mehrfachauswahl); Schalter „ausgesonderte zeigen“.
+- Raster: Zeilen = Stücke gruppiert nach Kategorie → Material (→ Größe), Zeilenkopf „Material Nr. n (Größe)“ fixiert; Spalten = fortlaufende Tage ab 3 Tagen vor heute bzw. dem gewählten Tag, über Monatsgrenzen hinweg; darüber ein Monatsband („Dezember 2026 | Januar 2027“), am Monatswechsel ein Strich durch alle Zeilen; Tage mit Wochentag (bei 8 Wochen nur Tageszahl), Wochenenden schwach hinterlegt, heute markiert, vergangene Tage leicht schraffiert, Mittwoch (Übergabezeit) dezent hervorgehoben [A29]. Breite Ansicht wie die Tabellen (bis 1280 px, „Breiter anzeigen“ bis 1512 px), Zeilen im Wechsel hinterlegt, Zeile unter der Maus hervorgehoben. Belegungen als Balken über die Tage, beschriftet mit `borrower_label` bzw. „belegt“ und dem Zeitraum („13.01.–20.01.“, bei 8 Wochen nur im Tooltip); reicht ein Balken über den Rand, mit Pfeil und „seit …“ bzw. „bis …“; ausgefallene mit Warnsymbol und Text „Stück fällt aus“. Defekte Stücke mit Badge „defekt“.
 - Klick auf einen Balken (MA bearbeiten): Ausleihe öffnen (B6.4). Klick auf freie Tage (MA bearbeiten): Zeitraum markieren (erster und letzter Tag) und „Ausleihe anlegen“ mit diesem Stück und Zeitraum.
-- Mobil (375 px): Standard „Woche“; das Raster scrollt innerhalb seines Rahmens waagrecht, der Zeilenkopf bleibt stehen (A24).
+- Mobil (375 px): Standard „1 Woche“, „8 Wochen“ nicht angeboten; das Raster scrollt innerhalb seines Rahmens waagrecht, der Zeilenkopf bleibt stehen (A24).
 - Freie Stücke (US-MA-15): Feld „Zeitraum prüfen“ (von, bis) über dem Raster; dann je Material „frei x von y“ (je Größe) und Auswahlkästchen an freien Stücken; mit Auswahl „Ausleihe anlegen“.
 
 **B6.2 Ausleihen (Liste, MA bearbeiten)**

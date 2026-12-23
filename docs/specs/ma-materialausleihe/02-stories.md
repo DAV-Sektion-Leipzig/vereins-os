@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 23.12.2026 · Version 0.6 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
+Stand: 23.12.2026 · Version 0.7 · Kürzel: MA · Status: MVP abgestimmt und umgesetzt; Iteration 1a abgestimmt (Annahmen A15–A24 bestätigt 22.12.2026)
 Quellen: 00-steckbrief.md (v1.4), 01-erhebung.md (v0.9, Regeln R1–R7, R19–R26), rollen.md (v1.4), glossar.md (v1.17, Abschnitt „Materialausleihe“), tech-stack.md.
 Umfang: Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.7: US-MA-14: Belegungsplan zeigt einen fortlaufenden Zeitraum von 1, 4 (Standard) oder 8 Wochen, der 3 Tage vor heute bzw. dem gewählten Tag beginnt; „vor“/„zurück“ blättern um eine Woche; Monate stehen über den Tagen, Ausleihen laufen über den Monatswechsel durch (Product Owner 23.12.2026, ersetzt Woche ab Montag und Kalendermonat).
 Änderungen v0.6: R10, US-MA-03 und US-MA-04: Nummer eines Stücks frei eingeben (z. B. „KG-01“), im ganzen Bestand eindeutig, änderbar; statt Anzahl und fortlaufender Nummer (Product Owner 23.12.2026).
 Änderungen v0.5: Regel R32 und US-MA-11 AK4: Material mit Ausleihen nur aussondern, nicht löschen (Product Owner 23.12.2026).
 Änderungen v0.4: Annahmen A15 bis A24 bestätigt (Product Owner 22.12.2026); A18 ergänzt: Der Vorschlag „nächster Mittwoch“ lässt sich von Hand auf ein anderes Datum legen.
@@ -269,13 +270,14 @@ Quellen: 00-steckbrief.md v1.4 (Iteration 1), 01-erhebung.md v0.9 (R19–R26). W
 
 ### US-MA-14: Belegungsplan ansehen
 **Als** Nutzer mit MA lesen (Ehrenamtliche, Geschäftsstelle, übrige Nutzer)
-**möchte ich** einen Belegungsplan mit den Stücken als Zeilen und den Tagen als Spalten sehen und zwischen Wochen und Monaten wechseln,
+**möchte ich** einen Belegungsplan mit den Stücken als Zeilen und den Tagen als Spalten sehen und über Wochen und Monate hinweg blättern,
 **damit** ich ohne den Excel-Kalender sehe, wann welches Stück ausgeliehen ist.
 **Priorität:** Must · **Regeln:** R27, R29 · **Abhängig von:** US-MA-16
 
 **Akzeptanzkriterien**
-- AK1: Gegeben „LVS-Gerät Test“ mit Stücken Nr. 1–4 und einer Ausleihe von Nr. 3 vom Mi 13.01. bis Mi 20.01.2027 für Paula Probe, wenn Mia die Monatsansicht Januar 2027 öffnet, dann ist bei Nr. 3 der Balken vom 13. bis 20. mit „Paula Probe“ zu sehen.
-- AK2: Gegeben die Monatsansicht, wenn Mia „vor“ oder „zurück“ wählt, dann springt der Plan einen Monat weiter bzw. zurück; „Heute“ springt zurück; über ein Datumsfeld springt sie zu einem beliebigen Tag; Wechsel auf „Woche“ zeigt 7 Tage ab Montag.
+- AK1: Gegeben „LVS-Gerät Test“ mit Stücken Nr. 1–4 und einer Ausleihe von Nr. 3 vom Mi 13.01. bis Mi 20.01.2027 für Paula Probe, wenn Mia den Plan in der Ansicht „4 Wochen“ zum 10.01.2027 öffnet, dann ist bei Nr. 3 der Balken vom 13. bis 20. mit „Paula Probe“ und „13.01.–20.01.“ zu sehen.
+- AK2: Gegeben heute Do 24.12.2026 und die Ansicht „4 Wochen“ (Standard), dann zeigt der Plan fortlaufend 28 Tage vom 21.12.2026 bis 17.01.2027 (Beginn 3 Tage vor heute); „1 Woche“ zeigt 7 Tage, „8 Wochen“ 56 Tage, jeweils ab 3 Tagen vor dem gewählten Tag. „vor“ und „zurück“ verschieben den Plan um eine Woche; „Heute“ springt zurück; über ein Datumsfeld springt sie zu einem beliebigen Tag, der dann an 4. Stelle steht.
+- AK8: Gegeben eine Ausleihe vom 23.12.2026 bis 05.01.2027, dann läuft der Balken über den Monatswechsel durch; über den Tagen stehen die Monate („Dezember 2026“, „Januar 2027“), der Monatswechsel ist mit einem Strich markiert. Reicht eine Ausleihe über den Rand des Plans hinaus, zeigt der Balken einen Pfeil und „seit 14.12.“ bzw. „bis 22.01.“.
 - AK3: Gegeben Filter Kategorie „LVS-Gerät“ oder Auswahl einzelner Materialien, dann zeigt der Plan nur deren Stücke; defekte und ausgesonderte Stücke sind als solche gekennzeichnet, ausgesonderte nur mit Schalter „ausgesonderte zeigen“.
 - AK4: Gegeben Rita (nur lesen), dann sieht sie den Balken bei Nr. 3 als „belegt“ ohne Namen; ein direkter Abruf über die API liefert keine Namen oder E-Mail-Adressen (Rechte-Fall).
 - AK5: Gegeben ein Klick auf einen Balken (mit MA bearbeiten), dann öffnet sich die Ausleihe mit Ausleihender:m, allen Stücken und Zeitraum.
