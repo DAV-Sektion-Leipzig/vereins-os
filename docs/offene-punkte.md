@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 23.12.2026 · Version 5.43
+Stand: 23.12.2026 · Version 5.44
+Änderungen v5.44: Backup PROD – tägliche Sicherung durch Supabase im Pro-Plan statt „nicht im Scope“ (Product Owner 23.12.2026); neuer Punkt unter „Übergreifend“: Kostenregel (vision.md Z4, Constitution VII) passt nicht mehr zum Pro-Plan.
 Änderungen v5.43: Materialausleihe – Material mit Ausleihen lässt sich nur aussondern, nicht löschen (Product Owner 23.12.2026; Spec v0.5, R32); Annahme A33 bestätigt.
 Änderungen v5.42: Materialausleihe – Annahmen A25 bis A32 bestätigt, Spec Teil B (Iteration 1a) Ready (Product Owner 22.12.2026).
 Änderungen v5.41: Materialausleihe – Annahmen A15 bis A24 bestätigt; Spec Teil B (Iteration 1a) v0.3 Entwurf mit Annahmen A25 bis A32 zur Bestätigung (Product Owner 22.12.2026).
@@ -299,6 +300,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## Übergreifend
 
+- [OFFEN] **Kostenregel und Supabase Pro-Plan:** vision.md (Z4, Nicht-Ziele, Rahmenbedingungen) und Constitution VII verlangen nur kostenfreie Pläne (0 € im Monat in den ersten 6 Monaten). Supabase läuft seit 23.12.2026 im Pro-Plan (kostenpflichtig). Vorschlag: Ausnahme für Supabase aufnehmen (Product Owner entscheidet).
 - [OFFEN] Fragen aus dem Querschnitts-Check Administration (claude/querschnitt-administration.md v0.1, mit Vorschlägen; Antwort im Chat „Überblick“):
   - Q1 Freigaben: Muster „Modul ohne Seiten“ (TKF) als Regel oder eigene Aktion „freigeben“? Vor Umsetzung des Nachtrags v0.8 entscheiden.
   - Q2 Namenszugriff weiterer Module: `ea_person_names` je Modul erweitern oder verallgemeinern? Vor Umsetzung des Nachtrags v0.8 entscheiden.
@@ -364,7 +366,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 |---|---|
 | Spec Kit und `docs/specs/<modul>/` | bestätigt: `docs/specs/<modul>/` führend, Spec Kit erzeugt plan.md und tasks.md |
 | Tabellen-Präfix oder Schema | Präfix nach Modulkürzel, kein eigenes Schema |
-| Backup PROD | nicht im Scope, Risiko akzeptiert |
+| Backup PROD | ~~nicht im Scope, Risiko akzeptiert~~ ersetzt am 23.12.2026: tägliche Sicherung durch Supabase im Pro-Plan, 7 Tage abrufbar (tech-stack.md Abschnitt 1) |
 | Auftragsverarbeitungsvertrag Cloudflare | schließt der Product Owner ab |
 | Zuständig für Datenschutz | Toni Werner |
 | Vorstand vs. Geschäftsstelle | unterschiedliche, konfigurierbare Rechtevorlagen; Vorstand grundsätzlich weniger Rechte |
