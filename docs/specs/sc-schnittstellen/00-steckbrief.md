@@ -1,7 +1,8 @@
 # Steckbrief: Schnittstellen-Connector
 
-Stand: 23.12.2026 · Version 0.7 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
+Stand: 23.12.2026 · Version 0.8 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
 Grundlage: vision.md (Basis: Administration und Schnittstellen-Connector), modul-landkarte.md v2.18, tech-stack.md (Abschnitte 1 und 4), rollen.md (Rechte-Matrix), glossar.md v1.8 („Basismodul“, „API-Key“), offene-punkte.md v5.19 (Abschnitt SC), querschnitt-administration.md (P8, P9, P10, P16), Anforderungen aus den Steckbriefen und Specs von AD, EA, FI, DS, TK, AM (siehe „Abhängigkeiten“).
+Änderungen v0.8: Q-SC12 teilweise entschieden: Gebühren von Stripe sind zulässig (Product Owner 23.12.2026).
 Änderungen v0.7: Bezahldienst **Stripe** aufgenommen (Auftrag Product Owner 22.12.2026); Q-SC3 dafür geändert, Q-SC7 teilweise entschieden, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16 (bestätigt 23.12.2026).
 Änderungen v0.6.2: Spec v0.2 Ready (Product Owner 27.10.2026).
 Änderungen v0.6.1: Spec v0.1 (Entwurf, Tasks T1–T19).
@@ -99,7 +100,7 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - **Datenschutz DATEV:** Buchungstexte enthalten Namen von Personen; gleiche Regeln wie beim CSV-Import des Bereichs Budget (ds-dashboard/00-steckbrief.md, Risiken). Auftragsverarbeitung mit DATEV klären.
 - **Grenzen der Dienste:** kostenloser Brevo-Tarif mit höchstens **300 E-Mails am Tag** (Erhebung E10, R13), TEST und PROD im selben Konto; Supabase Free-Plan begrenzt Aufrufe von Edge Functions. Für ca. 4 bis 30 Nutzer und einige Dutzend Erinnerungen im Monat ausreichend [ANNAHME].
 - **Zustellung:** Absender `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo eingerichtet (Erhebung E8); Zustellung an DAV-Adressen (Microsoft-Tenant) vor Go-live in TEST prüfen.
-- **Kosten Stripe:** Gebühr je Zahlung, sonst keine Grundgebühr [ANNAHME, im Vertrag prüfen]. Widerspruch zu Constitution VII (keine kostenpflichtigen Dienste in den ersten 6 Monaten) [OFFEN] (Q-SC12).
+- **Kosten Stripe:** Gebühr je Zahlung, sonst keine Grundgebühr [ANNAHME, im Vertrag prüfen]. Zulässig nach Constitution VII (Product Owner 23.12.2026); wer die Gebühren trägt: [OFFEN] (Q-SC12).
 - **Datenschutz Stripe:** Das Vereins OS übergibt nur Modul, Referenz, Zweck und Betrag, keine Namen. Name, E-Mail und Zahlungsdaten gibt die zahlende Person direkt bei Stripe ein; Vertrag zur Auftragsverarbeitung und Datenschutzhinweis klärt der Product Owner (Q-SC13).
 - **Kosten:** Brevo im kostenlosen Tarif (Erhebung E10); DATEV-Schnittstelle, Instagram-Freigabe und Umfrage-Dienst ggf. kostenpflichtig [OFFEN].
 - **Nie gegen PROD testen:** Testaufrufe und Seeds nur in TEST; der Seed legt keine echten Keys an.
@@ -117,6 +118,6 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - Q-SC10 – **entschieden 27.10.2026:** Erinnerung 30 Tage vor Ablauf eines Keys; Protokoll und Postausgang werden nach 90 Tagen gelöscht.
 - Fragen zu Einzelheiten des MVP: 01-erhebung.md, „Offene Fragen“ (alle entschieden, 27.10.2026).
 - Q-SC11 – **entschieden 23.12.2026:** Der Bezahldienst kommt vor DATEV (Iteration 1). Der DATEV Datenservice Zahlungsdienstleister wird nicht genutzt; Stripe-Zahlungen kommen per Export oder von Hand in die Buchhaltung [OFFEN: welcher Weg, Q-MA40]. Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.
-- [OFFEN] **Q-SC12** Gebühren von Stripe trotz Constitution VII? Wer trägt sie, Sektion oder zahlende Person? Klärt: Product Owner, vor dem Livebetrieb.
+- [OFFEN] **Q-SC12** Teilweise entschieden 23.12.2026: Gebühren von Stripe sind zulässig (Constitution VII, kostensparsam statt kostenfrei). Offen: Wer trägt sie, Sektion oder zahlende Person? Klärt: Product Owner, vor dem Livebetrieb.
 - [OFFEN] **Q-SC13** Stripe-Konto der Sektion, Auftragsverarbeitung, Datenschutzhinweis. Entschieden (Q-MA16): eigenes Konto der Sektion, Zahlarten Karte und PayPal. Klärt: Product Owner, vor dem Livebetrieb.
 - Q-SC14 – **entschieden 23.12.2026:** Annahmen A11, A12, A14, A15 und A17 bis A19 in spec.md Abschnitt 12 bestätigt (A13 und A16 mit Q-MA16 entschieden). [OFFEN] Reichen 5 Jahre bis zur Löschung für die Aufbewahrung von Belegen? Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.

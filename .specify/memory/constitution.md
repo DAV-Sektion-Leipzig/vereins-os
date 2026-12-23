@@ -1,9 +1,9 @@
 <!--
 Sync Impact Report
 - Version: 1.0.2 → 1.1.0 → 1.1.1 (20.10.2026) → 1.2.0 (23.10.2026) → 1.3.0 (23.12.2026) → 1.4.0 (23.12.2026)
-  → 1.4.1 (23.12.2026)
-  - 1.4.1 (PATCH): Prinzip V (Begründung) und Stack – Supabase im Pro-Plan mit täglicher Sicherung;
-    Regeln unverändert. Prinzip VII (nur kostenfreie Pläne) dazu [OFFEN], siehe offene-punkte.md
+  → 2.0.0 (23.12.2026)
+  - 2.0.0 (MAJOR): Prinzip VII umgedeutet – kostensparsam statt kostenfrei (Entscheidung Product Owner
+    23.12.2026); Prinzip V (Begründung) und Stack – Supabase im Pro-Plan mit täglicher Sicherung
   - 1.4.0 (MINOR): Arbeitsablauf Nr. 6 und Governance – Modulversion in `versionen.json` steigt mit
     jeder Änderung am Modul (Check `versionen-pruefen`); Gesamtversion nur über „Produktiv ausrollen“
   - 1.3.0 (MINOR): Prinzip V und Arbeitsablauf Nr. 5 – `main` ist das Testsystem, PROD nur über den
@@ -16,7 +16,7 @@ Sync Impact Report
     Dashboard)
   - 1.1.1 (PATCH): Prinzip III – Klarstellung für Tabellen ohne Nutzerzugriff (RLS + revoke,
     keine Policy, kein Grant); Prinzip V – Aufräumen umfasst die Protokolleinträge der Testpersonen
-- Geänderte Prinzipien: III, V
+- Geänderte Prinzipien: III, V, VII
 - Frühere Änderungen: 1.0.2 (19.10.2026) – Arbeitsablauf Nr. 4: pgTAP in GitHub Action mit
   lokalem Stack und Seed, fachliche Abnahme in TEST; Prinzip V: Seed über seed.sh
 - Hinzugefügte/entfernte Abschnitte: keine
@@ -118,15 +118,17 @@ und enthält keine Dateien (tech-stack.md); ein Fehler dort ist nur teilweise wi
 
 Begründung: Das Vereins OS ersetzt unverknüpfte Excel-Listen und manuelle Läufe.
 
-### VII. Kostenfrei, einfach, mobil
+### VII. Kostensparsam, einfach, mobil
 
-- Nur kostenfreie Pläne (Supabase, Cloudflare, GitHub, Gmail), solange kein Budget
-  freigegeben ist; keine kostenpflichtigen Dienste in den ersten 6 Monaten.
+- So kostensparsam wie möglich. Kostenpflichtige Dienste (z. B. Supabase Pro-Plan, Stripe) sind
+  erlaubt, wenn sie das Vereins OS besser nutzbar oder sicherer machen und die Kosten
+  wirtschaftlich vertretbar sind.
 - Bedienbar ohne Schulung durch die Geschäftsstelle.
 - Alle Screens mobil nutzbar ab 375 px Breite.
 - UI-Texte deutsch, Ansprache mit „du“.
 
-Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schulungsaufwand.
+Begründung: Geld, das sonst in andere Tools fließt, ist im Vereins OS besser eingesetzt; kleine
+Nutzergruppe ohne Schulungsaufwand.
 
 ## Technische Konventionen
 
@@ -185,4 +187,4 @@ Begründung: Betrieb mit 0 €/Monat (Ziel Z4) und kleine Nutzergruppe ohne Schu
 - Jeder Plan (Constitution Check) und jeder Pull Request MUSS die Einhaltung prüfen.
 - Laufende Arbeitsanweisungen für den Agenten stehen in [CLAUDE.md](../../CLAUDE.md).
 
-**Version**: 1.4.1 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-23
+**Version**: 2.0.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-23

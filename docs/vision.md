@@ -1,6 +1,7 @@
 # Vision: Vereins OS
 
-Stand: 19.10.2026 · Version 0.4 · Product Owner: Toni Werner
+Stand: 23.12.2026 · Version 0.5 · Product Owner: Toni Werner
+Änderungen v0.5: kostensparsam statt kostenfrei; Ziel Z4 und Nicht-Ziel „keine kostenpflichtigen Dienste“ gestrichen; Supabase im Pro-Plan (Product Owner 23.12.2026).
 
 ## Leitsatz
 
@@ -42,14 +43,13 @@ Schwerpunkte: Ehrenamtsmanagement, Gruppen, Finanzen, Öffentlichkeitsarbeit, Pr
 | Z1 | Excel-Liste der Aktiven abgelöst | Alle ca. 250 Aktiven im Vereins OS gepflegt, Excel-Liste wird nicht mehr fortgeführt [ANNAHME: Ziel bestätigt] |
 | Z2 | Monatlicher Buchungslauf für Verträge automatisiert | Aufwand pro Lauf von ca. 30 Min. auf ca. 1 Min. |
 | Z3 | Aufgaben der Geschäftsstelle mit Erinnerungen im System | [OFFEN] Messgröße. Risiko: AM hat Priorität 5 |
-| Z4 | Betrieb ohne laufende Kosten | 0 €/Monat in den ersten 6 Monaten |
 
 ## Prinzipien für alle Module
 
 - Automatisieren vor manuell erfassen: wiederkehrende Abläufe laufen per Knopfdruck oder zeitgesteuert.
 - Daten einmal pflegen, modulübergreifend nutzen (Verknüpfung statt Einzellisten).
 - Flexibel auf der Person: neue Eigenschaftsarten ohne Änderung der Datenstruktur, mit Gültigkeit und Historie.
-- Geringe Kosten: nur kostenfreie Pläne, solange kein Budget freigegeben ist.
+- Kostensparsam: so wenig Kosten wie möglich; kostenpflichtige Dienste, wenn sie Nutzen oder Sicherheit verbessern und wirtschaftlich vertretbar sind.
 - Einfach: bedienbar ohne Schulung durch die Geschäftsstelle.
 - Mobil nutzbar (ab 375 px Breite).
 - Datensparsam: nur Daten speichern, die ein konkreter Ablauf braucht.
@@ -59,14 +59,13 @@ Schwerpunkte: Ehrenamtsmanagement, Gruppen, Finanzen, Öffentlichkeitsarbeit, Pr
 - Keine Finanzbuchhaltung (das Vereins OS übergibt Daten, bucht aber nicht).
 - Keine Mitgliederverwaltung („Mitglied ja/nein“ ist nur eine Eigenschaft der Person).
 - Im MVP keine Anmeldung von Aktiven.
-- Keine kostenpflichtigen Dienste in den ersten 6 Monaten.
 
 ## Rahmenbedingungen
 
-- Budget: 0 € laufend; nur kostenfreie Pläne (Supabase, Cloudflare, GitHub, Gmail). Nach ca. 6 Monaten ggf. zusätzliches Budget.
+- Budget: so kostensparsam wie möglich, aber nicht kostenfrei. Geld für andere Tools wird in das Vereins OS umgelenkt, wo es dort besser genutzt ist (Product Owner 23.12.2026).
 - Umsetzung mit Claude Code; das Projekt ist zugleich Testprojekt für diese Arbeitsweise.
 - Betrieb und Pflege: Product Owner (Toni Werner) [ANNAHME]; Vertretung als Admin später durch ein:e Mitarbeiter:in der Geschäftsstelle.
-- Supabase Free-Plan pausiert Projekte nach 7 Tagen geringer Aktivität und bietet keine herunterladbaren Backups.
+- Supabase läuft im Pro-Plan mit täglicher Sicherung der Datenbank (Details in tech-stack.md).
 - Kein Zugriff auf DNS der Domain dav-leipzig.de und keinen Mailversand über den Microsoft-Tenant (verwaltet vom Bundesverband).
 - Mit Echtdaten ist die Sektion Verantwortliche im Sinne der DSGVO: Auftragsverarbeitungsverträge, EU-Region, Eintrag im Verarbeitungsverzeichnis nötig (Details in tech-stack.md).
 - Zuständig für Datenschutz im Vereins OS: Toni Werner (Product Owner, 1. Vorsitzender).
