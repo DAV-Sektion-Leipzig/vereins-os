@@ -2,6 +2,7 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY und SUPABASE_SERVICE_ROLE_KEY stellt die Edge-Laufzeit bereit (kein Secret im Repo).
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import type { AccessRow, AuthAdmin, Caller, Deps, ServiceDb } from './types.ts'
+import { PRODUKTIV_URL } from './cors.ts'
 
 const url = Deno.env.get('SUPABASE_URL') ?? ''
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
@@ -107,6 +108,7 @@ export function makeDeps(): Deps {
     caller: makeCaller,
     db: makeServiceDb(service),
     auth: makeAuthAdmin(service),
-    siteUrl: (Deno.env.get('SITE_URL') ?? 'https://vereins-os.sektion-leipzig.workers.dev').replace(/\/$/, ''),
+    // SITE_URL setzt der Workflow „Produktiv ausrollen“ in PROD; in TEST per `supabase secrets set` auf TEST_URL.
+    siteUrl: (Deno.env.get('SITE_URL') ?? PRODUKTIV_URL).replace(/\/$/, ''),
   }
 }

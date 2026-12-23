@@ -87,11 +87,9 @@ Antworte immer auf Deutsch.
 
 ### Umgebungen
 
-- **Nie gegen PROD arbeiten.** Lokale Entwicklung, Vorschau-Deployments und `main` nutzen ausschließlich Supabase TEST (`vereins-os-test`).
-- **`main` ist das Testsystem** (Cloudflare `*.workers.dev`, Supabase TEST). **Produktiv** ist der Branch `produktiv` mit
-  eigenem Cloudflare-Worker und Supabase PROD. Den Branch `produktiv` setzt nur der Workflow „Übergabe nach Produktiv“
-  (`uebergabe-produktiv.yml`), den der Product Owner von Hand startet; Claude Code startet ihn nicht und pusht nie auf `produktiv`.
-- Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen `vereins-os-prod`. PROD wird nur über den Branch `produktiv` angesprochen.
+- **Nie gegen PROD arbeiten.** Lokale Entwicklung, Vorschau-Deployments und das Testsystem nutzen ausschließlich Supabase TEST (`vereins-os-test`).
+- **Stufen** (Product Owner 22.12.2026): Vorschau je Branch und Testsystem (`main`, `https://vereins-os.sektion-leipzig.workers.dev`) gegen TEST; Produktiv (`https://vereins-os-leipzig.de`) gegen PROD.
+- Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen `vereins-os-prod`. PROD wird nur über den Workflow „Produktiv ausrollen“ angesprochen, ausgelöst durch den Merge eines Pull Requests `main → produktiv` und bestätigt vom Product Owner (`supabase/setup/README.md` Abschnitt 4). Claude Code legt diesen Pull Request nur auf Auftrag an, mergt ihn nie und bestätigt keinen Lauf.
 - **Kein `supabase config push` und kein `supabase config diff`**, weder gegen TEST noch gegen PROD. `supabase/config.toml` gilt nur für den lokalen Stack (CI); Auth-Einstellungen in TEST und PROD stellt der Product Owner manuell im Dashboard ein (Checkliste in `supabase/setup/README.md`).
 
 ## Git-Workflow
@@ -108,7 +106,7 @@ Antworte immer auf Deutsch.
   Iteration 1 = 2; Unterversion = neue Story oder Funktion; Korrektur = Fehlerbehebung) und ergänzt oben in „aenderungen“
   eine Zeile (Version, Datum, Text in einfacher Sprache). Je PR höchstens eine Erhöhung je Modul. Der Check
   `versionen-pruefen` prüft das. Die Gesamtversion (Jahr.Monat.Lauf, z. B. 2026.12.1) vergibt nur der Workflow
-  „Übergabe nach Produktiv“.
+  „Produktiv ausrollen“.
 - **Pull Requests legt Claude Code selbst an** (`gh pr create`, GitHub CLI unter `~/.local/bin/gh`).
   Der PR nennt Stories, Tasks und die vollständige Cloudflare-Vorschau-URL.
 - **Mergen** (Entscheidung Product Owner 23.10.2026):
@@ -119,6 +117,7 @@ Antworte immer auf Deutsch.
   - **Kein Auto-Merge**, sobald der PR die Oberfläche (`src/`), Edge Functions, fachliche
     Dokumente (`docs/` außer Umsetzungsdateien, `PRODUCT.md`), `CLAUDE.md`, die Constitution
     oder `.github/` ändert. Dann mergt der Product Owner nach Prüfung der Vorschau.
+  - **Nie Auto-Merge** für Pull Requests nach `produktiv`; die mergt nur der Product Owner.
   - Ist ein Check rot, nicht erneut anstoßen, sondern Ursache melden.
 
 ## Repo-Struktur

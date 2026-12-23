@@ -1,6 +1,6 @@
 // Modulversionen, Gesamtversion und Umgebung (Testsystem oder Produktiv).
 // Modulversionen stehen in versionen.json; die Gesamtversion (Jahr.Monat.Lauf) setzt der Workflow
-// „Übergabe nach Produktiv“ (release.json, nur auf dem Branch „produktiv“).
+// „Produktiv ausrollen“ (release.json, entsteht nur dort beim Bauen).
 import versionen from '../../versionen.json'
 import type { ModuleCode } from '@/lib/rights'
 
@@ -52,7 +52,7 @@ export function umgebung(): Umgebung {
 
 /**
  * Widerspruch in der Einrichtung, den alle sehen sollen (rotes Band), oder null.
- * Der Worker für Produktiv setzt VITE_UMGEBUNG=produktiv und baut den Branch „produktiv“ (mit release.json).
+ * Der Workflow „Produktiv ausrollen“ baut mit VITE_UMGEBUNG=produktiv und release.json.
  */
 export function umgebungsfehler(): string | null {
   const build = import.meta.env.VITE_UMGEBUNG === 'produktiv'

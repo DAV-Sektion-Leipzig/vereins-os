@@ -33,8 +33,8 @@ const BASE = (process.env.ANLEITUNG_URL ?? 'http://localhost:5173').replace(/\/$
 const PASSWORD = process.env.SEED_TEST_PASSWORD
 const OUT = new URL('../../docs/anleitung/bilder/', import.meta.url)
 
-if (new URL(BASE).host === 'vereins-os.sektion-leipzig.workers.dev') {
-  // PROD; Vorschau-Deployments haben ein Präfix (…-vereins-os.sektion-leipzig.workers.dev).
+if (['vereins-os-leipzig.de', 'www.vereins-os-leipzig.de'].includes(new URL(BASE).host)) {
+  // PROD. Test (vereins-os.sektion-leipzig.workers.dev) und Vorschauen (…-vereins-os.sektion-leipzig.workers.dev) laufen gegen TEST.
   console.error('Screenshots nicht gegen PROD.')
   process.exit(1)
 }
@@ -149,14 +149,20 @@ const SHOTS: Shot[] = [
     name: 'ma-material',
     zugang: 'ausleihe',
     pfad: '/materialausleihe',
-    schritte: (p) => link(p, 'Erwachsenengurt'),
+    schritte: async (p) => {
+      await link(p, 'Erwachsenengurt')
+      await p.getByRole('heading', { name: 'Erwachsenengurt', level: 1 }).waitFor()
+    },
     hoehe: 1100,
   },
   {
     name: 'ma-zusatzfelder',
     zugang: 'ausleihe',
     pfad: '/materialausleihe',
-    schritte: (p) => link(p, 'LVS-Gerät Test'),
+    schritte: async (p) => {
+      await link(p, 'LVS-Gerät Test')
+      await p.getByRole('heading', { name: 'LVS-Gerät Test', level: 1 }).waitFor()
+    },
   },
   {
     name: 'ma-pruefung',
@@ -164,6 +170,7 @@ const SHOTS: Shot[] = [
     pfad: '/materialausleihe',
     schritte: async (p) => {
       await link(p, 'Erwachsenengurt')
+      await p.getByRole('heading', { name: 'Erwachsenengurt', level: 1 }).waitFor()
       await p.getByRole('checkbox', { name: 'Stück 1 auswählen' }).first().check()
       await klick(p, 'Prüfung eintragen')
     },
@@ -175,7 +182,9 @@ const SHOTS: Shot[] = [
     pfad: '/materialausleihe',
     schritte: async (p) => {
       await link(p, 'Kindergurt')
+      await p.getByRole('heading', { name: 'Kindergurt', level: 1 }).waitFor()
       await p.getByRole('link', { name: 'Bearbeiten' }).first().click()
+      await p.getByRole('heading', { name: 'Kindergurt bearbeiten', level: 1 }).waitFor()
     },
     hoehe: 1400,
   },

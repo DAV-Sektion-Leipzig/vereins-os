@@ -32,7 +32,7 @@ function git(...args: string[]): string {
 
 /** Stand des Builds für Umgebungsband und „Über Vereins OS“ (src/lib/version.ts). */
 function buildInfo() {
-  // release.json legt nur der Workflow „Übergabe nach Produktiv“ auf dem Branch „produktiv“ an.
+  // release.json erzeugt nur der Workflow „Produktiv ausrollen“ vor dem Bauen.
   const release = existsSync('release.json')
     ? (JSON.parse(readFileSync('release.json', 'utf8')) as { version: string; datum: string })
     : null

@@ -1,6 +1,7 @@
-// Übergabe nach Produktiv (Workflow uebergabe-produktiv.yml): nächste Gesamtversion und Text des Releases.
+// Übergabe nach Produktiv (Workflow produktiv-ausrollen.yml): nächste Gesamtversion und Text des Releases.
 // Aufruf: tsx scripts/versionen/release.ts <Ausgabeordner>
-// Schreibt release.json (liest vite.config.ts beim Build auf dem Branch „produktiv“) und release-text.md.
+// Schreibt release.json (liest vite.config.ts beim Build für Produktiv, wird nicht eingecheckt) und release-text.md.
+// Hat der Stand schon einen Tag (erneuter Lauf), bleibt seine Version.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -15,9 +16,10 @@ const [jahr, monat, tag] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/
   .split('-')
   .map(Number)
 const tags = git('tag', '--list', 'vereins-os-*').split('\n').filter(Boolean)
-const version = naechsteGesamtversion(tags, jahr, monat)
+const vorhanden = git('tag', '--list', 'vereins-os-*', '--points-at', 'HEAD', '--sort=-creatordate').split('\n').find(Boolean)
+const version = vorhanden?.replace('vereins-os-', '') ?? naechsteGesamtversion(tags, jahr, monat)
 
-const letzter = git('tag', '--list', 'vereins-os-*', '--sort=-creatordate').split('\n').find(Boolean)
+const letzter = git('tag', '--list', 'vereins-os-*', '--sort=-creatordate').split('\n').find((t) => t && t !== vorhanden)
 let vorher: Versionen | null = null
 if (letzter) {
   try {

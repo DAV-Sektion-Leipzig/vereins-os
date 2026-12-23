@@ -111,7 +111,7 @@ Ersetzt durch R-25 (spec.md v0.7, R40): Die Funktion sucht modulübergreifend un
 ## R-12 Migrationen nach PROD
 
 - Für TEST: `supabase db push --linked`, ohne Docker.
-- [OFFEN] **O1** Wie kommen Migrationen und Edge Functions nach PROD? (Auth-Einstellungen setzt der Product Owner manuell im Dashboard, R-13.) Das betrifft auch das Einrichtungsskript und den Zustellungstest (US-AD-01 AK5). Quelle: spec.md Abschnitt 11. Der Agent führt nichts gegen PROD aus.
+- **O1** (entschieden, Product Owner 22.12.2026: Workflow „Produktiv ausrollen“ beim Merge `main → produktiv`) Wie kommen Migrationen und Edge Functions nach PROD? (Auth-Einstellungen setzt der Product Owner manuell im Dashboard, R-13.) Das betrifft auch das Einrichtungsskript und den Zustellungstest (US-AD-01 AK5). Quelle: spec.md Abschnitt 11. Der Agent führt nichts gegen PROD aus.
 
 ## R-13 Auth-Konfiguration als Code
 
