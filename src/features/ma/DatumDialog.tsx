@@ -11,7 +11,7 @@ import { todayIso } from '@/lib/format'
 
 export type DateKind = 'inspection' | 'purchase'
 
-type Props = { kind: DateKind | null; pieceIds: string[]; numbers: number[]; onClose: () => void; onDone: () => void }
+type Props = { kind: DateKind | null; pieceIds: string[]; numbers: string[]; onClose: () => void; onDone: () => void }
 
 // US-MA-08 (spec.md MA 6.4, R13): Prüfung (Standard heute) bzw. Anschaffung für ausgewählte Stücke.
 export function DatumDialog({ kind, pieceIds, numbers, onClose, onDone }: Props) {

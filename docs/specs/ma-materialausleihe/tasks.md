@@ -263,3 +263,12 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - Auswertung: Bestand, Preise und „Preis fehlt“ ohne ausgesonderte Stücke; Ausleihen zählen auch für inzwischen ausgesonderte Stücke (R25). Gezählt wird je Stück.
 - Liste „vergangen“ zeigt die letzten 500 Ausleihen.
 - Anschaffungspreis im Formular: ein Feld für alle neuen Stücke, auch bei mehreren Größen.
+
+## Nachtrag: Nummern frei wählbar (Product Owner 23.12.2026, plan.md P28–P32)
+
+- [x] T130 Migration `20261229000100_ma_piece_numbers.sql`: `number` als Text, `next_piece_number` entfernt, Views neu, `ma_check_numbers`, `ma_add_pieces` mit Nummern, `ma_set_piece_number`, `ma_save_material` mit `numbers`
+- [x] T131 pgTAP `910`, `920`, `940` auf Nummern umgestellt; neue Fälle: doppelt in der Eingabe, bei anderem Material, ausgesondertes Stück, Länge, leer, alte Form `add_count`, Nummer ändern mit Rechten
+- [x] T132 Seed `seed-ma.sql` mit Kürzeln (KIG-01, EG-01, HE-01, LVS-01 …)
+- [x] T133 Oberfläche: `NummernEingabe` im Formular, `NummerDialog` auf der Detailseite, Meldung `MA_NUMBER_TAKEN`, natürliche Sortierung; Unit-Tests `scripts/ma/nummern.test.ts`
+- [x] T134 Anleitung Materialausleihe (v5.8) mit neuen Bildern
+- Außerdem: Content-Security-Policy erlaubt Bilder der eigenen Supabase-Instanz (`img-src`), sonst lädt der Browser die Fotos der Materialien über signierte URLs nicht.

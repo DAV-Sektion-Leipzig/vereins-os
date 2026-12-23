@@ -172,7 +172,7 @@ const SHOTS: Shot[] = [
     schritte: async (p) => {
       await link(p, 'Erwachsenengurt')
       await p.getByRole('heading', { name: 'Erwachsenengurt', level: 1 }).waitFor()
-      await p.getByRole('checkbox', { name: 'Stück 1 auswählen' }).first().check()
+      await p.getByRole('checkbox', { name: 'Stück EG-01 auswählen' }).first().check()
       await klick(p, 'Prüfung eintragen')
     },
     dialog: true,

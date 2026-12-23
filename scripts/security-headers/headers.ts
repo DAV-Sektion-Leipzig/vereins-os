@@ -22,8 +22,11 @@ export function supabaseOrigin(url: string | undefined): string | null {
 
 export function contentSecurityPolicy(origin: string | null): string {
   const connect = ["'self'"]
+  // data:/blob: für Logo im PDF und Downloads (CSV, PDF, XML); Supabase für Fotos über signierte URLs (Storage).
+  const img = ["'self'", 'data:', 'blob:']
   if (origin) {
     connect.push(origin)
+    img.push(origin)
     // Realtime nutzt die App derzeit nicht; der Websocket bleibt trotzdem auf dieselbe Instanz begrenzt.
     connect.push(origin.replace(/^http/, 'ws'))
   }
@@ -32,8 +35,7 @@ export function contentSecurityPolicy(origin: string | null): string {
     "script-src 'self'",
     // Radix UI, sonner und Tailwind setzen Inline-Styles.
     "style-src 'self' 'unsafe-inline'",
-    // data:/blob: für Logo im PDF und Downloads (CSV, PDF, XML).
-    "img-src 'self' data: blob:",
+    `img-src ${img.join(' ')}`,
     "font-src 'self' data:",
     `connect-src ${connect.join(' ')}`,
     "worker-src 'self' blob:",

@@ -20,8 +20,9 @@ Umsetzungsdatei zu [plan.md](../plan.md). Was das Frontend von der Datenbank lie
 |---|---|---|---|
 | `ma_save_category` | `p_id` (uuid \| null), `p_name` | uuid | bearbeiten |
 | `ma_delete_category` | `p_id` | – | bearbeiten |
-| `ma_save_material` | `p_id`, `p_category`, `p_name`, `p_description`, `p_fee_day`, `p_fee_week`, `p_deposit`, `p_interval`, `p_sizes` (`[{id?, name \| null, add_count}]`) | uuid | bearbeiten |
-| `ma_add_pieces` | `p_material`, `p_size` (uuid \| null), `p_count` | int[] (neue Nummern) | bearbeiten |
+| `ma_save_material` | `p_id`, `p_category`, `p_name`, `p_description`, `p_fee_day`, `p_fee_week`, `p_deposit`, `p_interval`, `p_sizes` (`[{id?, name \| null, numbers: text[], purchase_price?}]`) | uuid | bearbeiten |
+| `ma_add_pieces` | `p_material`, `p_size` (uuid \| null), `p_numbers` (text[], 1–200), `p_purchase_price` (numeric \| null) | text[] (neue Nummern, getrimmt) | bearbeiten |
+| `ma_set_piece_number` | `p_piece`, `p_number` (text, 1–20 Zeichen) | text (neue Nummer) | bearbeiten |
 | `ma_set_photo` | `p_material`, `p_path` (text \| null) | text \| null (alter Pfad) | bearbeiten |
 | `ma_set_condition` | `p_pieces` (uuid[]), `p_condition`, `p_note` | – | bearbeiten (zurückholen: verwalten) |
 | `ma_set_dates` | `p_pieces`, `p_purchased_on`, `p_last_inspection_on`, `p_set_purchase`, `p_set_inspection` | – | bearbeiten |
@@ -31,7 +32,9 @@ Umsetzungsdatei zu [plan.md](../plan.md). Was das Frontend von der Datenbank lie
 | `ma_delete_material` | `p_id` | text \| null (Foto-Pfad) | verwalten |
 | `ma_piece_history` | `p_piece` | `[{condition, note, recorded_at, recorded_by_name}]` | lesen |
 
-`ma_save_material` legt beim Anlegen die Stücke der `add_count`-Angaben selbst an (ruft intern `ma_add_pieces`); beim Bearbeiten ebenso für `add_count > 0`. So genügt ein Aufruf je Speichern.
+`ma_save_material` legt beim Anlegen die Stücke der `numbers`-Angaben selbst an (ruft intern `ma_add_pieces`); beim Bearbeiten ebenso für nicht leere `numbers`. So genügt ein Aufruf je Speichern. `add_count` (bis Migration `20261229000100`) wird mit `MA_VALUE_INVALID` abgelehnt.
+
+Nummern (Product Owner 23.12.2026, Migration `20261229000100`): frei wählbarer Text, 1–20 Zeichen, getrimmt, im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung. Geprüft in der internen Funktion `ma_check_numbers` unter `pg_advisory_xact_lock` (`MA_NUMBER_TAKEN`, `detail` = `{"number", "material"}`, `material` null bei doppelter Eingabe). Die Tabelle sichert hart nur `unique (material_id, lower(number))`, weil Stücke von vorher materialübergreifend dieselben Zahlen haben dürfen, bis sie umbenannt werden.
 
 ## Fehlercodes
 

@@ -11,18 +11,21 @@ import { MA_MESSAGES } from '@/features/ma/errors'
 import { FormField, Section } from '@/features/ma/formular'
 import { FotoUpload } from '@/features/ma/FotoUpload'
 import { euroInput } from '@/features/ma/labels'
+import { enteredNumbers, findDuplicate, newEntry, type NumberEntry } from '@/features/ma/nummern'
+import { NummernEingabe } from '@/features/ma/NummernEingabe'
 import { uploadPhoto } from '@/features/ma/photo'
 import { maRpc } from '@/features/ma/rpc'
 import { checkboxClassName, textareaClassName } from '@/features/ma/ui'
 import { ZusatzfelderEditor, type PendingField } from '@/features/ma/ZusatzfelderEditor'
 import { parseEuro } from '@/lib/money'
 
-type SizeRow = { key: string; id: string | null; name: string; inStock: number; addCount: string }
+type SizeRow = { key: string; id: string | null; name: string; inStock: number; numbers: NumberEntry[] }
 type Errors = Partial<Record<'name' | 'category' | 'newCategory' | 'feeDay' | 'feeWeek' | 'deposit' | 'interval' | 'sizes' | 'count' | 'price' | 'form', string>>
 
 const NEW_CATEGORY = '__neu'
 
-// US-MA-03, -04 (spec.md MA 6.3): Material anlegen bzw. bearbeiten mit Größen, Anzahl erhöhen, Foto, Zusatzfeldern.
+// US-MA-03, -04 (spec.md MA 6.3): Material anlegen bzw. bearbeiten mit Größen, Stücke ergänzen, Foto, Zusatzfeldern.
+// Nummern der neuen Stücke gibst du selbst ein (Product Owner 23.12.2026), statt einer Anzahl.
 export function MaterialForm() {
   const { categories, detail } = useLoaderData() as EditData
   const navigate = useNavigate()
@@ -44,11 +47,11 @@ export function MaterialForm() {
   const [deposit, setDeposit] = useState(euroInput(m?.deposit))
   const [interval, setInterval] = useState(m?.inspection_interval_months ? String(m.inspection_interval_months) : '')
   const [hasSizes, setHasSizes] = useState(initialHasSizes)
-  const [count, setCount] = useState(editing ? '' : '1')
+  const [numbers, setNumbers] = useState<NumberEntry[]>(editing ? [] : [newEntry()])
   const [price, setPrice] = useState('')
   const [sizes, setSizes] = useState<SizeRow[]>(
-    detail?.sizes.map((s) => ({ key: s.id, id: s.id, name: s.name, inStock: stockBySize.get(s.id) ?? 0, addCount: '' })) ?? [
-      { key: crypto.randomUUID(), id: null, name: '', inStock: 0, addCount: '1' },
+    detail?.sizes.map((s) => ({ key: s.id, id: s.id, name: s.name, inStock: stockBySize.get(s.id) ?? 0, numbers: [] })) ?? [
+      { key: crypto.randomUUID(), id: null, name: '', inStock: 0, numbers: [newEntry()] },
     ],
   )
   const [photo, setPhoto] = useState<File | null>(null)
@@ -72,10 +75,12 @@ export function MaterialForm() {
     })
   }
 
-  function toCount(text: string): number | null {
-    if (text.trim() === '') return 0
-    const n = Number(text)
-    return Number.isInteger(n) && n >= 0 && n <= 200 ? n : null
+  /** Doppelte Nummer in der Eingabe oder bei einem Stück dieses Materials; den ganzen Bestand prüft die Datenbank. */
+  function numberProblem(all: string[]): string | null {
+    if (all.length > 200) return 'Bitte lege höchstens 200 Stücke auf einmal an.'
+    const dup = findDuplicate(all, (detail?.pieces ?? []).map((p) => p.number))
+    if (!dup) return null
+    return dup.inInput ? `Die Nummer ${dup.number} steht doppelt in deiner Eingabe.` : `Die Nummer ${dup.number} gibt es schon bei ${m!.name}.`
   }
 
   function validate(): { errors: Errors; payload?: Record<string, unknown> } {
@@ -103,13 +108,20 @@ export function MaterialForm() {
       if (sizes.length === 0) e.sizes = 'Bitte lege mindestens eine Größe an.'
       else if (names.some((n) => !n)) e.sizes = 'Bitte gib jeder Größe einen Namen.'
       else if (new Set(names).size !== names.length) e.sizes = 'Diese Größe gibt es schon.'
-      else if (sizes.some((s) => toCount(s.addCount) === null)) e.sizes = MA_MESSAGES.countRequired
-      else if (!editing && sizes.some((s) => (toCount(s.addCount) ?? 0) < 1)) e.sizes = MA_MESSAGES.countRequired
-      pSizes = sizes.map((s) => ({ ...(s.id ? { id: s.id } : {}), name: s.name.trim(), add_count: toCount(s.addCount) ?? 0, purchase_price: purchasePrice }))
+      else if (!editing && sizes.some((s) => enteredNumbers(s.numbers).length < 1)) e.sizes = MA_MESSAGES.numberRequired
+      else {
+        const problem = numberProblem(sizes.flatMap((s) => enteredNumbers(s.numbers)))
+        if (problem) e.sizes = problem
+      }
+      pSizes = sizes.map((s) => ({ ...(s.id ? { id: s.id } : {}), name: s.name.trim(), numbers: enteredNumbers(s.numbers), purchase_price: purchasePrice }))
     } else {
-      const n = toCount(count)
-      if (n === null || (!editing && n < 1)) e.count = MA_MESSAGES.countRequired
-      pSizes = [{ name: null, add_count: n ?? 0, purchase_price: purchasePrice }]
+      const list = enteredNumbers(numbers)
+      if (!editing && list.length < 1) e.count = MA_MESSAGES.numberRequired
+      else {
+        const problem = numberProblem(list)
+        if (problem) e.count = problem
+      }
+      pSizes = [{ name: null, numbers: list, purchase_price: purchasePrice }]
     }
     if (Object.keys(e).length > 0) return { errors: e }
     return {
@@ -148,7 +160,7 @@ export function MaterialForm() {
       setSaving(false)
       const key: keyof Errors =
         res.code === 'MA_NAME_TAKEN' ? 'name'
-        : res.code === 'MA_COUNT_REQUIRED' ? (hasSizes ? 'sizes' : 'count')
+        : res.code === 'MA_COUNT_REQUIRED' || res.code === 'MA_NUMBER_TAKEN' ? (hasSizes ? 'sizes' : 'count')
         : res.code === 'MA_SIZE_IN_USE' || res.code === 'MA_SIZES_LOCKED' ? 'sizes'
         : 'form'
       return setErrors({ [key]: res.error })
@@ -237,7 +249,7 @@ export function MaterialForm() {
         <label className="inline-flex min-h-11 items-center gap-2 sm:min-h-0">
           <input type="checkbox" className={checkboxClassName} checked={hasSizes} disabled={sizesSwitchLocked} onChange={(e) => {
               setHasSizes(e.target.checked)
-              if (e.target.checked && sizes.length === 0) setSizes([{ key: crypto.randomUUID(), id: null, name: '', inStock: 0, addCount: '1' }])
+              if (e.target.checked && sizes.length === 0) setSizes([{ key: crypto.randomUUID(), id: null, name: '', inStock: 0, numbers: [newEntry()] }])
             }}
           />
           hat Größen
@@ -252,42 +264,40 @@ export function MaterialForm() {
           <div className="flex flex-col gap-2">
             <ul className="flex flex-col gap-2">
               {sizes.map((s, index) => (
-                <li key={s.key} className="flex flex-wrap items-end gap-2 rounded-xl border p-3">
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor={`ma-size-${s.key}`}>Größe</Label>
-                    <Input id={`ma-size-${s.key}`} maxLength={20} className="w-28" value={s.name} onChange={(e) => setSize(s.key, { name: e.target.value })} />
+                <li key={s.key} className="flex flex-col gap-3 rounded-xl border p-3">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="flex flex-col gap-1">
+                      <Label htmlFor={`ma-size-${s.key}`}>Größe</Label>
+                      <Input id={`ma-size-${s.key}`} maxLength={20} className="w-28" value={s.name} onChange={(e) => setSize(s.key, { name: e.target.value })} />
+                    </div>
+                    {editing && s.id && <span className="pb-1.5 text-sm text-muted-foreground tabular-nums">im Bestand {s.inStock}</span>}
+                    <span className="ml-auto flex gap-1">
+                      <Button type="button" size="icon" variant="ghost" disabled={index === 0} onClick={() => moveSize(index, -1)} aria-label={`Größe ${s.name} nach oben`}>
+                        <ArrowUpIcon aria-hidden="true" />
+                      </Button>
+                      <Button type="button" size="icon" variant="ghost" disabled={index === sizes.length - 1} onClick={() => moveSize(index, 1)} aria-label={`Größe ${s.name} nach unten`}>
+                        <ArrowDownIcon aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        disabled={s.inStock > 0}
+                        title={s.inStock > 0 ? MA_MESSAGES.sizeInUse : undefined}
+                        onClick={() => setSizes((rows) => rows.filter((r) => r.key !== s.key))}
+                        aria-label={`Größe ${s.name} entfernen`}
+                      >
+                        <Trash2Icon aria-hidden="true" />
+                      </Button>
+                    </span>
                   </div>
-                  {editing && s.id && <span className="pb-1.5 text-sm text-muted-foreground tabular-nums">im Bestand {s.inStock}</span>}
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor={`ma-size-count-${s.key}`}>{editing && s.id ? 'Anzahl erhöhen um' : 'Anzahl'}</Label>
-                    <Input
-                      id={`ma-size-count-${s.key}`}
-                      inputMode="numeric"
-                      className="w-24"
-                      placeholder="0"
-                      value={s.addCount}
-                      onChange={(e) => setSize(s.key, { addCount: e.target.value })}
-                    />
-                  </div>
-                  <span className="ml-auto flex gap-1">
-                    <Button type="button" size="icon" variant="ghost" disabled={index === 0} onClick={() => moveSize(index, -1)} aria-label={`Größe ${s.name} nach oben`}>
-                      <ArrowUpIcon aria-hidden="true" />
-                    </Button>
-                    <Button type="button" size="icon" variant="ghost" disabled={index === sizes.length - 1} onClick={() => moveSize(index, 1)} aria-label={`Größe ${s.name} nach unten`}>
-                      <ArrowDownIcon aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      disabled={s.inStock > 0}
-                      title={s.inStock > 0 ? MA_MESSAGES.sizeInUse : undefined}
-                      onClick={() => setSizes((rows) => rows.filter((r) => r.key !== s.key))}
-                      aria-label={`Größe ${s.name} entfernen`}
-                    >
-                      <Trash2Icon aria-hidden="true" />
-                    </Button>
-                  </span>
+                  <NummernEingabe
+                    id={`ma-size-numbers-${s.key}`}
+                    label={editing && s.id ? `Neue Stücke in Größe ${s.name.trim() || '…'}` : `Nummern der Stücke in Größe ${s.name.trim() || '…'}`}
+                    entries={s.numbers}
+                    onChange={(entries) => setSize(s.key, { numbers: entries })}
+                    invalid={Boolean(errors.sizes)}
+                  />
                 </li>
               ))}
             </ul>
@@ -295,7 +305,7 @@ export function MaterialForm() {
               type="button"
               variant="outline"
               className="self-start"
-              onClick={() => setSizes((rows) => [...rows, { key: crypto.randomUUID(), id: null, name: '', inStock: 0, addCount: editing ? '' : '1' }])}
+              onClick={() => setSizes((rows) => [...rows, { key: crypto.randomUUID(), id: null, name: '', inStock: 0, numbers: [newEntry()] }])}
             >
               <PlusIcon data-icon="inline-start" aria-hidden="true" />
               Größe hinzufügen
@@ -303,11 +313,10 @@ export function MaterialForm() {
             <FormError text={errors.sizes ?? null} />
           </div>
         ) : (
-          <div className="flex flex-wrap items-end gap-3">
-            {editing && <span className="pb-1.5 text-sm text-muted-foreground tabular-nums">im Bestand {stockWithoutSizes}</span>}
-            <FormField id="ma-count" label={editing ? 'Anzahl erhöhen um' : 'Anzahl'} error={errors.count}>
-              <Input id="ma-count" inputMode="numeric" className="w-24" placeholder="0" value={count} onChange={(e) => setCount(e.target.value)} aria-invalid={Boolean(errors.count)} />
-            </FormField>
+          <div className="flex flex-col gap-2">
+            {editing && <span className="text-sm text-muted-foreground tabular-nums">im Bestand {stockWithoutSizes}</span>}
+            <NummernEingabe id="ma-numbers" label={editing ? 'Neue Stücke' : 'Nummern der Stücke'} entries={numbers} onChange={setNumbers} invalid={Boolean(errors.count)} />
+            <FormError text={errors.count ?? null} />
           </div>
         )}
         <FormField id="ma-price-new" label="Anschaffungspreis je Stück (€, optional)" hint={editing ? 'gilt nur für die neuen Stücke' : undefined} error={errors.price}>

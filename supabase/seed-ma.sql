@@ -82,64 +82,67 @@ begin
 
   -- 1 Kindergurt: S 3, L 5; Stück 2 defekt; Stück 4 bald fällig, übrige geprüft vor 2 Monaten
   m := public.ma_save_material(null, c_gurt, 'Kindergurt', 'Hüftgurt für Kinder, fiktiver Testbestand.', 2.00, 8.00,
-                               30.00, 12, '[{"name": "S", "add_count": 3}, {"name": "L", "add_count": 5}]');
+                               30.00, 12, '[{"name": "S", "numbers": ["KIG-01", "KIG-02", "KIG-03"]},
+                                 {"name": "L", "numbers": ["KIG-04", "KIG-05", "KIG-06", "KIG-07", "KIG-08"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m), null,
                               (v_today - interval '2 months')::date, false, true);
-  perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m and number = 4), null,
+  perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m and number = 'KIG-04'), null,
                               (v_today - interval '11 months 15 days')::date, false, true);
-  perform public.ma_set_condition(array(select id from public.ma_pieces where material_id = m and number = 2),
+  perform public.ma_set_condition(array(select id from public.ma_pieces where material_id = m and number = 'KIG-02'),
                                   'defective', 'Schnalle klemmt');
 
   -- 2 Erwachsenengurt: S 2, M 4, L 4; Stück 1 überfällig, übrige geprüft vor 2 Monaten
   m := public.ma_save_material(null, c_gurt, 'Erwachsenengurt', 'Hüftgurt für Erwachsene, fiktiver Testbestand.', 2.00,
                                8.00, 30.00, 12,
-                               '[{"name": "S", "add_count": 2}, {"name": "M", "add_count": 4}, {"name": "L", "add_count": 4}]');
+                               '[{"name": "S", "numbers": ["EG-01", "EG-02"]},
+                                 {"name": "M", "numbers": ["EG-03", "EG-04", "EG-05", "EG-06"]},
+                                 {"name": "L", "numbers": ["EG-07", "EG-08", "EG-09", "EG-10"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m), null,
                               (v_today - interval '2 months')::date, false, true);
-  perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m and number = 1), null,
+  perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m and number = 'EG-01'), null,
                               (v_today - interval '13 months')::date, false, true);
 
   -- 3 Helm Test: 5 Stück; Stück 3 ausgesondert; Stück 5 ohne Prüfung
   m := public.ma_save_material(null, c_helm, 'Helm Test', null, 1.00, 4.00, 20.00, 12,
-                               '[{"name": null, "add_count": 5}]');
-  perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m and number < 5), null,
+                               '[{"name": null, "numbers": ["HE-01", "HE-02", "HE-03", "HE-04", "HE-05"]}]');
+  perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m and number <> 'HE-05'), null,
                               (v_today - interval '3 months')::date, false, true);
-  perform public.ma_set_condition(array(select id from public.ma_pieces where material_id = m and number = 3),
+  perform public.ma_set_condition(array(select id from public.ma_pieces where material_id = m and number = 'HE-03'),
                                   'retired', 'Riss in der Schale');
 
   -- 4 LVS-Gerät Test: 4 Stück; Seriennummer (Text), Batterie gewechselt (Datum) bei Stück 1
   m := public.ma_save_material(null, c_lvs, 'LVS-Gerät Test', 'Lawinenverschüttetensuchgerät, fiktiver Testbestand.',
-                               5.00, 20.00, 100.00, 12, '[{"name": null, "add_count": 4}]');
+                               5.00, 20.00, 100.00, 12, '[{"name": null, "numbers": ["LVS-01", "LVS-02", "LVS-03", "LVS-04"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m), null,
                               (v_today - interval '4 months')::date, false, true);
   v_field := public.ma_save_field(null, m, 'Seriennummer', 'text', 0);
   v_date_field := public.ma_save_field(null, m, 'Batterie gewechselt', 'date', 1);
   for v_piece in select id, number from public.ma_pieces where material_id = m order by number loop
-    perform public.ma_set_field_value(v_piece.id, v_field, 'SN-TEST-' || lpad(v_piece.number::text, 4, '0'));
+    perform public.ma_set_field_value(v_piece.id, v_field, 'SN-TEST-00' || right(v_piece.number, 2));
   end loop;
-  perform public.ma_set_field_value((select id from public.ma_pieces where material_id = m and number = 1),
+  perform public.ma_set_field_value((select id from public.ma_pieces where material_id = m and number = 'LVS-01'),
                                     v_date_field, to_char(v_today - interval '1 month', 'YYYY-MM-DD'));
 
   -- 5 Lawinenschaufel Test, 6 Lawinensonde Test: ohne Kaution, ohne Prüfung
   perform public.ma_save_material(null, c_schaufel, 'Lawinenschaufel Test', null, 1.00, 4.00, null, null,
-                                  '[{"name": null, "add_count": 4}]');
+                                  '[{"name": null, "numbers": ["LS-01", "LS-02", "LS-03", "LS-04"]}]');
   perform public.ma_save_material(null, c_sonde, 'Lawinensonde Test', null, 1.00, 4.00, null, null,
-                                  '[{"name": null, "add_count": 4}]');
+                                  '[{"name": null, "numbers": ["SO-01", "SO-02", "SO-03", "SO-04"]}]');
 
   -- 7 Steigeisen Test: 3 Stück, Prüfabstand 24 Monate, Zusatzfeld Bindung (Text)
   m := public.ma_save_material(null, c_eisen, 'Steigeisen Test', null, 3.00, 12.00, 50.00, 24,
-                               '[{"name": null, "add_count": 3}]');
+                               '[{"name": null, "numbers": ["ST-01", "ST-02", "ST-03"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m), null,
                               (v_today - interval '6 months')::date, false, true);
   v_field := public.ma_save_field(null, m, 'Bindung', 'text', 0);
-  perform public.ma_set_field_value((select id from public.ma_pieces where material_id = m and number = 1), v_field,
+  perform public.ma_set_field_value((select id from public.ma_pieces where material_id = m and number = 'ST-01'), v_field,
                                     'Kipphebel');
-  perform public.ma_set_field_value((select id from public.ma_pieces where material_id = m and number = 2), v_field,
+  perform public.ma_set_field_value((select id from public.ma_pieces where material_id = m and number = 'ST-02'), v_field,
                                     'Riemen');
 
   -- 8 Klettersteigset Test: 4 Stück, Anschaffung vor 3 Jahren
   m := public.ma_save_material(null, c_ks, 'Klettersteigset Test', null, 3.00, 12.00, 50.00, 12,
-                               '[{"name": null, "add_count": 4}]');
+                               '[{"name": null, "numbers": ["KS-01", "KS-02", "KS-03", "KS-04"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m),
                               (v_today - interval '3 years')::date, (v_today - interval '1 month')::date, true, true);
 
@@ -199,15 +202,15 @@ begin
     select ('f8000000-0000-4000-8000-00000000000' || x.n)::uuid as id, x.*
       from (values
         (1, 'Paula Probe', 'paula.probe@example.test', v_today - 2, v_today + 5, '',
-         '{"LVS-Gerät Test": 1, "Lawinenschaufel Test": 1, "Lawinensonde Test": 1}'::jsonb),
-        (2, null, null, v_wed, v_wed + 7, 'active', '{"Kindergurt": 3, "Helm Test": 1}'),
-        (3, 'Paul Muster', 'paul.muster@example.test', v_today + 14, v_today + 21, '', '{"LVS-Gerät Test": 2}'),
-        (4, 'Petra Probe', 'petra.probe@example.test', v_today + 7, v_today + 14, '', '{"LVS-Gerät Test": 2}'),
-        (5, 'Paula Probe', 'paula.probe@example.test', v_today + 10, v_today + 12, '', '{"Kindergurt": 2}'),
-        (6, 'Peter Test', 'peter.test@example.test', v_today + 3, v_today + 6, 'cancelled', '{"Helm Test": 2}'),
+         '{"LVS-Gerät Test": "LVS-01", "Lawinenschaufel Test": "LS-01", "Lawinensonde Test": "SO-01"}'::jsonb),
+        (2, null, null, v_wed, v_wed + 7, 'active', '{"Kindergurt": "KIG-03", "Helm Test": "HE-01"}'),
+        (3, 'Paul Muster', 'paul.muster@example.test', v_today + 14, v_today + 21, '', '{"LVS-Gerät Test": "LVS-02"}'),
+        (4, 'Petra Probe', 'petra.probe@example.test', v_today + 7, v_today + 14, '', '{"LVS-Gerät Test": "LVS-02"}'),
+        (5, 'Paula Probe', 'paula.probe@example.test', v_today + 10, v_today + 12, '', '{"Kindergurt": "KIG-02"}'),
+        (6, 'Peter Test', 'peter.test@example.test', v_today + 3, v_today + 6, 'cancelled', '{"Helm Test": "HE-02"}'),
         (7, null, null, (v_today - interval '8 months')::date, (v_today - interval '7 months')::date, 'anonymized',
-         '{"Steigeisen Test": 1}'),
-        (8, 'Paula Probe', 'paula.probe@example.test', v_today - 40, v_today - 33, '', '{"Helm Test": 4}')
+         '{"Steigeisen Test": "ST-01"}'),
+        (8, 'Paula Probe', 'paula.probe@example.test', v_today - 40, v_today - 33, '', '{"Helm Test": "HE-04"}')
       ) x(n, name, email, starts, ends, special, pieces)
   loop
     insert into public.ma_loans (id, borrower_kind, person_id, borrower_name, borrower_email, starts_on, ends_on, status,
@@ -223,7 +226,7 @@ begin
     for v_piece in
       select e.key as material, (select p.id from public.ma_pieces p
                                    join public.ma_materials m on m.id = p.material_id
-                                  where m.name = e.key and p.number = e.value::int
+                                  where m.name = e.key and p.number = e.value
                                   order by m.created_at limit 1) as id
         from jsonb_each_text(v_loan.pieces) e
     loop

@@ -12,7 +12,7 @@ import { textareaClassName } from '@/features/ma/ui'
 
 export type ConditionMode = 'change' | 'retire' | 'restore'
 
-type Props = { mode: ConditionMode | null; pieceIds: string[]; numbers: number[]; onClose: () => void; onDone: () => void }
+type Props = { mode: ConditionMode | null; pieceIds: string[]; numbers: string[]; onClose: () => void; onDone: () => void }
 
 const TITLES: Record<ConditionMode, string> = { change: 'Zustand ändern', retire: 'Aussondern', restore: 'Zurückholen' }
 

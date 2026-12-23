@@ -175,3 +175,15 @@ Danach entscheidet der Product Owner über die Übergabe `main → produktiv`. P
 ## Entschieden: Material mit Ausleihen löschen
 
 Beim Planen als Lücke gemeldet, vom Product Owner am 23.12.2026 entschieden: nur aussondern, nicht löschen (spec.md v0.5 R32, `MA_HAS_LOANS`). `ma_delete_material` sperrt das Material, prüft `ma_loan_pieces` über die Stücke und bricht vor dem Löschen ab. Annahme A33 (auch künftige und abgesagte Ausleihen sperren) ist bestätigt.
+
+## Nachtrag: Nummern frei wählbar (Product Owner 23.12.2026)
+
+Auftrag im Chat: Nummern der Stücke beim Anlegen selbst bestimmen (Kürzel wie „KG-01“), je neues Stück ein Feld; eindeutig im ganzen Bestand; nachträglich änderbar. Ersetzt P3.
+
+| # | Thema | Entscheidung | Grund |
+|---|---|---|---|
+| P28 | Datentyp | `ma_pieces.number` wird `text` (1–20 Zeichen, getrimmt); `ma_materials.next_piece_number` entfällt; Views `ma_pieces_v`, `ma_materials_v` unverändert neu angelegt (Migration `20261229000100`) | Spalte mit abhängigen Views |
+| P29 | Eindeutigkeit | im ganzen Bestand ohne Groß-/Kleinschreibung, geprüft in `ma_check_numbers` unter `pg_advisory_xact_lock`; hart in der Tabelle nur je Material | bestehende Stücke tragen materialübergreifend dieselben Zahlen (1, 2, 3 …), bis sie umbenannt werden |
+| P30 | Schnittstelle | `ma_add_pieces(p_material, p_size, p_numbers text[], p_purchase_price)`, `p_sizes[].numbers` statt `add_count`, neue Funktion `ma_set_piece_number`; Fehler `MA_NUMBER_TAKEN` mit `detail` | Meldung nennt Nummer und Material |
+| P31 | Sortierung | im Browser natürlich (`compareNumbers`, KG-2 vor KG-10) | Datenbank sortiert Text nur alphabetisch |
+| P32 | Oberfläche | Formular: je Größe bzw. ohne Größen eine Liste von Feldern (`NummernEingabe`, Enter = nächstes Feld, eingefügte Liste wird aufgeteilt); Detailseite: Stift je Stück öffnet „Nummer ändern“ | Vorgabe „jede Nummer frei eintippen“ |
