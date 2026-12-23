@@ -544,16 +544,18 @@ async function main() {
         } else if (shot.mobil) {
           await page.screenshot({ path })
         } else {
-          // Inhalt ist 976 px breit und zentriert; seitlichen Leerraum abschneiden
+          // Seitlichen Leerraum abschneiden: Ausschnitt = Breite des Inhalts (64rem, bei breiten Tabellen 80rem) − 8 px je Seite
           // Unten nur bis zum Ende des Inhalts, damit kurze Seiten keinen weißen Rand bekommen
-          const { scrollY, end } = await page.evaluate(() => ({
+          const { scrollY, end, left, width } = await page.evaluate(() => ({
             scrollY: window.scrollY,
+            left: Math.max(0, Math.floor(document.querySelector('main')!.getBoundingClientRect().left) + 8),
+            width: Math.min(window.innerWidth, Math.ceil(document.querySelector('main')!.getBoundingClientRect().width) - 16),
             end: Math.ceil(
               Math.max(...[...document.body.querySelectorAll('*')].filter((el) => !el.children.length && el.tagName !== 'SECTION').map((el) => el.getBoundingClientRect().bottom)) + window.scrollY + 24,
             ),
           }))
           const clip = shot.hoehe ? { y: 0, height: Math.min(shot.hoehe, end) } : { y: scrollY, height: Math.min(800, end - scrollY) }
-          await page.screenshot({ path, fullPage: true, clip: { x: 136, width: 1008, ...clip } })
+          await page.screenshot({ path, fullPage: true, clip: { x: left, width, ...clip } })
         }
         console.log(`✓ ${shot.name}`)
       } catch (error) {

@@ -15,8 +15,14 @@ export const VOLUNTEER_STATUS_LABELS: Record<VolunteerStatus, string> = {
   left: 'ausgeschieden',
 }
 
-/** Ohne Statusfilter: „aktiv“ und „ruhend“ (R1). */
-export const DEFAULT_STATUS: VolunteerStatus[] = ['active', 'dormant']
+/** Ohne Statusfilter: nur „aktiv“ (Product Owner 23.12.2026, weicht von R1 ab: dort „aktiv“ und „ruhend“). */
+export const DEFAULT_STATUS: VolunteerStatus[] = ['active']
+
+/** Wählbar ohne EA = verwalten: „aktiv“ und „ruhend“; „ausgeschieden“ nur mit verwalten (R1). */
+const BASE_STATUSES: VolunteerStatus[] = ['active', 'dormant']
+
+/** Kürzel der Qualifikationsart Erste Hilfe (Migration ea_qualification_types); eigene Spalte in der Übersicht. */
+export const FIRST_AID_CODE = 'EH'
 
 export const EXPIRY_FILTERS: Record<ExpiryStatus, string> = {
   expired: 'abgelaufen',
@@ -39,8 +45,14 @@ export type VolunteerRow = {
   worst_expiry: ExpiryStatus
   trainer_without_license: boolean
   total_count: number
-  /** Abgelaufene und bald ablaufende Eigenschaften aus ea_v_expiry, abgelaufene zuerst */
+  /** Abgelaufene und bald ablaufende Lizenzen und Qualifikationen außer Erste Hilfe, abgelaufene zuerst */
   expiries: ExpiryItem[]
+  /** Schlechtester Status dieser Lizenzen und Qualifikationen (ohne Führungszeugnis und Erste Hilfe) */
+  otherExpiry: ExpiryStatus
+  /** Führungszeugnis-Einsicht mit „gültig bis“ (Ausstellung + 3 Jahre); null ohne (oder ohne Leserecht) */
+  policeClearance: ExpiryItem | null
+  /** Erste-Hilfe-Nachweis mit „gültig bis“; null ohne */
+  firstAid: ExpiryItem | null
 }
 
 export type ExpiryKind = 'license' | 'qualification' | 'police_clearance'
@@ -51,7 +63,7 @@ export type ExpiryItem = {
   /** Kürzel, sonst Bezeichnung der Qualifikationsart; beim Führungszeugnis null */
   code: string | null
   validUntil: string
-  status: 'expired' | 'expiring'
+  status: 'expired' | 'expiring' | 'valid'
 }
 
 export type VolunteerFilter = {
@@ -100,7 +112,7 @@ export function restrictedReferate(access: EaAccess): string[] | null {
 
 export function readFilter(url: URL, access?: EaAccess): VolunteerFilter {
   const p = url.searchParams
-  const allowedStatus: VolunteerStatus[] = access?.canManage ? ['active', 'dormant', 'left'] : DEFAULT_STATUS
+  const allowedStatus: VolunteerStatus[] = access?.canManage ? ['active', 'dormant', 'left'] : BASE_STATUSES
   const status = p.getAll('status').filter((s): s is VolunteerStatus => (allowedStatus as string[]).includes(s))
   const own = access ? restrictedReferate(access) : null
   const referate = p.getAll('referat').filter((id) => !own || own.includes(id))
@@ -198,7 +210,7 @@ async function loadOptions(access: EaAccess, selectedQualification: string): Pro
     positions: choices(typeRows, 'position'),
     qualificationTypes,
     disciplines: [...new Set(qualificationTypes.map((q) => q.discipline))],
-    statuses: access.canManage ? ['active', 'dormant', 'left'] : DEFAULT_STATUS,
+    statuses: access.canManage ? ['active', 'dormant', 'left'] : BASE_STATUSES,
   }
 }
 
@@ -227,10 +239,10 @@ export async function loadVolunteers({ request }: LoaderFunctionArgs): Promise<V
   ])
 
   if (list.error || !Array.isArray(list.data)) return { filter, options, rows: [], total: 0, failed: true }
-  const listed = list.data as Omit<VolunteerRow, 'expiries'>[]
+  const listed = list.data as Omit<VolunteerRow, keyof PersonExpiries>[]
   const expiries = await loadExpiries(listed.map((r) => r.id))
   if (!expiries) return { filter, options, rows: [], total: 0, failed: true }
-  const rows = listed.map((r) => ({ ...r, expiries: expiries.get(r.id) ?? [] }))
+  const rows = listed.map((r) => ({ ...r, ...(expiries.get(r.id) ?? NO_EXPIRIES) }))
   return { filter, options, rows, total: rows[0]?.total_count ?? 0, failed: false }
 }
 
@@ -240,26 +252,42 @@ type ExpiryViewRow = {
   kind: ExpiryKind
   qualification_code: string | null
   qualification_name: string | null
-  valid_until: string
-  expiry_status: 'expired' | 'expiring'
+  valid_until: string | null
+  expiry_status: ExpiryStatus
 }
 
-/** Was abgelaufen ist oder bald abläuft, je Person der Seite (RLS von ea_v_expiry; Referent:in ohne Führungszeugnis). */
-async function loadExpiries(personIds: string[]): Promise<Map<string, ExpiryItem[]> | null> {
-  const byPerson = new Map<string, ExpiryItem[]>()
+type PersonExpiries = Pick<VolunteerRow, 'expiries' | 'otherExpiry' | 'policeClearance' | 'firstAid'>
+
+const NO_EXPIRIES: PersonExpiries = { expiries: [], otherExpiry: 'none', policeClearance: null, firstAid: null }
+
+const STATUS_RANK: Record<ExpiryStatus, number> = { none: 0, valid: 1, expiring: 2, expired: 3 }
+
+/** Von mehreren Nachweisen derselben Art zählt der am längsten gültige. */
+function latest(current: ExpiryItem | null, item: ExpiryItem): ExpiryItem {
+  return !current || item.validUntil > current.validUntil ? item : current
+}
+
+/**
+ * Ablauf je Person der Seite aus ea_v_expiry (RLS; Referent:in ohne Führungszeugnis): Führungszeugnis und
+ * Erste Hilfe je eigene Spalte, übrige Lizenzen und Qualifikationen mit schlechtestem Status in „Ablauf“.
+ */
+async function loadExpiries(personIds: string[]): Promise<Map<string, PersonExpiries> | null> {
+  const byPerson = new Map<string, PersonExpiries>()
   if (personIds.length === 0) return byPerson
   const { data, error } = await supabase
     .from('ea_v_expiry')
     .select('property_id, person_id, kind, qualification_code, qualification_name, valid_until, expiry_status')
     .in('person_id', personIds)
-    .in('expiry_status', ['expired', 'expiring'])
   if (error || !data) return null
   const items = (data as ExpiryViewRow[]).toSorted(
     (a, b) =>
       Number(b.expiry_status === 'expired') - Number(a.expiry_status === 'expired') ||
-      a.valid_until.localeCompare(b.valid_until),
+      (a.valid_until ?? '').localeCompare(b.valid_until ?? ''),
   )
   for (const e of items) {
+    const entry = byPerson.get(e.person_id) ?? { ...NO_EXPIRIES, expiries: [] }
+    byPerson.set(e.person_id, entry)
+    if (e.valid_until === null || e.expiry_status === 'none') continue
     const item: ExpiryItem = {
       propertyId: e.property_id,
       kind: e.kind,
@@ -267,7 +295,14 @@ async function loadExpiries(personIds: string[]): Promise<Map<string, ExpiryItem
       validUntil: e.valid_until,
       status: e.expiry_status,
     }
-    byPerson.set(e.person_id, [...(byPerson.get(e.person_id) ?? []), item])
+    if (e.kind === 'police_clearance') {
+      entry.policeClearance = latest(entry.policeClearance, item)
+    } else if (e.kind === 'qualification' && e.qualification_code === FIRST_AID_CODE) {
+      entry.firstAid = latest(entry.firstAid, item)
+    } else {
+      if (STATUS_RANK[item.status] > STATUS_RANK[entry.otherExpiry]) entry.otherExpiry = item.status
+      if (item.status !== 'valid') entry.expiries.push(item)
+    }
   }
   return byPerson
 }
