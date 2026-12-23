@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 23.12.2026 · Version 5.44
+Stand: 23.12.2026 · Version 5.45
+Änderungen v5.45: Materialausleihe – Anforderungsaufnahme Iteration 1b begonnen (Auftrag Product Owner 23.12.2026); neue Fragen Q-MA42 bis Q-MA47.
 Änderungen v5.44: Backup PROD – tägliche Sicherung durch Supabase im Pro-Plan statt „nicht im Scope“ (Product Owner 23.12.2026); Kosten: kostensparsam statt kostenfrei, gilt auch für Stripe; Q-SC12 teilweise entschieden (Product Owner 23.12.2026).
 Änderungen v5.43: Materialausleihe – Material mit Ausleihen lässt sich nur aussondern, nicht löschen (Product Owner 23.12.2026; Spec v0.5, R32); Annahme A33 bestätigt.
 Änderungen v5.42: Materialausleihe – Annahmen A25 bis A32 bestätigt, Spec Teil B (Iteration 1a) Ready (Product Owner 22.12.2026).
@@ -265,8 +266,9 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 22.12.2026 (Product Owner, Iteration 1): **Q-MA24** Ausleihen nicht an den Mittwoch gebunden; **Q-MA25** bestimmtes Stück; **Q-MA26** Belegungsplan; **Q-MA27** buchen Geschäftsstelle und Ehrenamtliche, später Mitglieder über die Homepage; **Q-MA28** Aktive aus den Personen, Mitglieder Name und E-Mail, nach 6 Monaten unkenntlich; **Q-MA29** Häufigkeit je Stück für Auswertungen; **Q-MA30** Schnitt 1a/1b, keine Überbuchung. Q-MA20 zurückgestellt.
   - Entschieden 22.12.2026 (Product Owner): **Q-MA31** am Rückgabetag nach Kontrolle wieder ausleihbar; **Q-MA32** Anschaffungspreis je Stück; **Q-MA33** Belegungsplan für MA lesen ohne Namen.
   - Entschieden 22.12.2026 (Product Owner): **Q-MA34** Begriff „Paket“; **Q-MA36** eigene Gebühr und Kaution; **Q-MA37** nur vollständig; beides spätere Iteration.
+  - [OFFEN] vor den Stories der Iteration 1b (01-erhebung.md Abschnitt H): **Q-MA20** Gebühr gemischter Zeiträume; **Q-MA42** Zählung der Gebührentage; **Q-MA43** Zahlweg, Rückzahlung, Kontodaten; **Q-MA44** verspätete und frühere Rückgabe; **Q-MA45** Kaution bei mehreren Stücken; **Q-MA46** Erinnerung per E-Mail; **Q-MA47** einzelne Rückgabe.
   - [OFFEN] **Q-MA35** Aufbau eines Pakets (vor Iteration 1c). Stories Iteration 1a abgestimmt (A15 bis A24 bestätigt 22.12.2026); Spec Teil B Ready (A25 bis A32 bestätigt 22.12.2026).
-  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA20 Berechnung gemischter Zeiträume; Q-MA38 wer trägt die Zahlungsgebühr der Kaution; Q-MA39 SEPA-Lastschrift zusätzlich; Q-MA40 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA41 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Homepage-System und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS); Q-MA38 wer trägt die Zahlungsgebühr der Kaution; Q-MA39 SEPA-Lastschrift zusätzlich; Q-MA40 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA41 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
   - Entschieden 22.12.2026 (Product Owner): **Q-MA16** Zahlungsdienstleister **Stripe** mit eigenem Konto der Sektion (das Subkonto bei Yolawo ist nicht nutzbar), Iteration 2; Kaution als Zahlung mit automatischer Erstattung statt Kartenreservierung; PayPal Pflicht; mehr als 200 Ausleihen im Jahr. Begründung: specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md v1.1.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)

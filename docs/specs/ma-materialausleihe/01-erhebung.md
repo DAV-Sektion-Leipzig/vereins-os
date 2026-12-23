@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 23.12.2026 · Version 0.9 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.4.
+Datum: 23.12.2026 · Version 0.10 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.5.
+Änderungen v0.10: Iteration 1b aufgenommen (Auftrag Product Owner 23.12.2026): Abschnitt H mit Abläufen, Daten und Regeln R33 bis R42 als Entwurf; neue Fragen Q-MA42 bis Q-MA47.
 Änderungen v0.9: Pakete (Q-MA34, Q-MA36, Q-MA37, Product Owner 22.12.2026), Iteration 1c [ANNAHME].
 Änderungen v0.8: Q-MA31 bis Q-MA33 entschieden, Annahmen zur Ausleihe bestätigt (Product Owner 22.12.2026); Anschaffungspreis je Stück; Sets mit Fragen Q-MA34 bis Q-MA37.
 Änderungen v0.7: Iteration 1 (Anforderungsaufnahme Product Owner 22.12.2026, Q-MA24 bis Q-MA30): Rechte, Abläufe und Zustände der Ausleihe, Daten (Ausleihe, Ausleihende:r), Regeln R19 bis R25, Datenschutz; neue Fragen Q-MA31 bis Q-MA33.
@@ -152,10 +153,78 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 - Fotos in Supabase Storage, [ANNAHME] verkleinert auf höchstens 1 MB je Bild.
 - [OFFEN] Mengengerüst (Anzahl Materialien, Ausleihen im Jahr).
 
+## H. Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (Entwurf)
+
+Auftrag Product Owner 23.12.2026. Alles in diesem Abschnitt ist [ANNAHME], wenn keine Quelle genannt ist. Bezahlt wird in 1b außerhalb des Vereins OS; Online-Zahlung über Stripe folgt in Iteration 2 (Q-MA16).
+
+### H1. Abläufe
+
+**Ausgabe** (MA bearbeiten, meist mittwochs, am Handy):
+1. Reservierte Ausleihe öffnen; „heute auszugeben“ steht oben in der Liste.
+2. Stücke abhaken; ein Stück lässt sich gegen ein freies tauschen.
+3. Das Modul zeigt Gebühr und Kaution. Erhalt bestätigen, „Ausgeben“.
+
+**Rücknahme** (MA bearbeiten):
+1. Ausgegebene Ausleihe öffnen; „heute zurück“ und „überfällig“ stehen oben.
+2. Je Stück den Zustand bestätigen oder ändern (Verlauf wie im MVP, R12).
+3. Kaution freigeben, ganz oder mit Einbehalt und Grund.
+
+**Rücküberweisung** (Geschäftsstelle, MA verwalten): Liste „Kaution zurückzuzahlen“; nach der Überweisung als erledigt markieren.
+
+### H2. Zustände
+
+| Von | Nach | Wer | Bedingung |
+|---|---|---|---|
+| reserviert | ausgegeben | MA bearbeiten | kein Stück defekt oder ausgesondert; Gebühr und Kaution bestätigt (Aktive: entfällt) |
+| ausgegeben | zurückgegeben | MA bearbeiten | alle Stücke zurück, Zustand je Stück bestätigt |
+
+Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution keinen Sonderweg brauchen: keine → erhalten → freigegeben → zurückgezahlt. „Überfällig“ ist kein Zustand, sondern ein Hinweis: ausgegeben und Rückgabedatum vorbei.
+
+### H3. Daten (Ergänzung der Ausleihe)
+
+| Feld | Typ | Pflicht | Beispiel |
+|---|---|---|---|
+| ausgegeben am / von, zurückgegeben am / von | Zeitstempel, Person | bei Ausgabe bzw. Rücknahme | Mi 13.01.2027 |
+| Gebühr | Betrag, berechnet und festgehalten | ja | 12,00 € |
+| Kaution | Betrag, berechnet und festgehalten | nein | 100,00 € |
+| Zahlweg | Auswahl [OFFEN] (Q-MA43) | – | – |
+| Einbehalt und Grund | Betrag ≤ Kaution, Text | nein | 20,00 €, „Schnalle fehlt“ |
+| Kaution zurückgezahlt am / von | Datum, Person | nein | 22.01.2027 |
+
+### H4. Regeln
+
+- R33 – Gebührentage [OFFEN] (Q-MA42): Vorschlag: Rückgabedatum minus Ausgabedatum, mindestens 1; Mittwoch bis Mittwoch = 7 Tage = eine Woche. Die Auswertung zählt weiter beide Tage mit (R31: 8 Tage).
+- R34 – Gebühr je Stück [OFFEN] (Q-MA20): Vorschlag: volle Wochen zum Wochenpreis, übrige Tage zum Tagespreis, die übrigen Tage höchstens zum Wochenpreis. Beispiel 3 € je Tag, 12 € je Woche: 5 Tage 12 €, 7 Tage 12 €, 9 Tage 18 €.
+- R35 – Aktive zahlen weder Gebühr noch Kaution (R1).
+- R36 – Gebühr und Kaution werden bei der Ausgabe festgehalten; spätere Preisänderungen am Material wirken nicht auf ausgegebene Ausleihen.
+- R37 – Abweichung: Die Gebühr lässt sich mit Grund von Hand ändern (z. B. Erlass).
+- R38 – Verspätete oder frühere Rückgabe [OFFEN] (Q-MA44): Vorschlag: verspätet wird nachberechnet, früher gibt es nichts zurück.
+- R39 – Kaution [OFFEN] (Q-MA45): Vorschlag: Summe der Kautionen aller Stücke.
+- R40 – Einbehalt höchstens in Höhe der Kaution, mit Grund (Teil von Q-MA9); weitergehender Ersatz läuft außerhalb des Vereins OS.
+- R41 – Überfällig: Ein nicht zurückgegebenes Stück bleibt belegt, auch über das Rückgabedatum hinaus. Folgt eine andere Ausleihe, erscheint dort ein Hinweis wie bei „Stück fällt aus“ (R22).
+- R42 – Löschung: Die Frist von 6 Monaten (R24) beginnt mit der tatsächlichen Rückgabe und erst, wenn die Kaution erledigt ist. Heute zählt nur das geplante Rückgabedatum; ohne Änderung verlöre eine überfällige Ausleihe den Namen, obwohl das Material fehlt.
+- R31 ab 1b: Gezählt wird, sobald ausgegeben ist (bestätigt mit A21). Die Auswertung zeigt zusätzlich Einnahmen und Überschuss je Stück (Q-MA32).
+
+### H5. Schnittstellen und Datenschutz
+
+- **SC, E-Mail-Erinnerung** [OFFEN] (Q-MA46): Der Versand kennt bisher nur Personen aus dem Vereins OS. Für Mitglieder (Name und E-Mail an der Ausleihe) muss der Schnittstellen-Connector freie Empfängeradressen annehmen; das ändert R5 der Erhebung SC. Der Link ins Vereins OS entfällt in diesen E-Mails.
+- **Kontodaten** [OFFEN] (Q-MA43): Vorschlag: keine IBAN im Vereins OS speichern; die Geschäftsstelle nutzt den heutigen Weg.
+- **FI:** Gebühren und Kautionen bucht weiterhin die Buchhaltung; das Vereins OS zeigt nur Beträge (Q-MA40).
+
+### H6. Nicht in 1b
+
+Online-Zahlung (Iteration 2), Pakete (1c), Verlust über die Kaution hinaus, Mahngebühren, Quittung als PDF, Anfrage durch Mitglieder.
+
 ## Offene Fragen (Frage | Wer klärt | bis wann)
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
 | Q-MA35 Aufbau eines Pakets | Product Owner | vor Iteration 1c |
-| Q-MA20 Gebühr gemischter Zeiträume (zurückgestellt) | Product Owner | vor Iteration 1b |
+| Q-MA20 Gebühr gemischter Zeiträume (R34) | Product Owner | vor den Stories 1b |
+| Q-MA42 Zählt Mittwoch bis Mittwoch als 7 Tage? (R33) | Product Owner | vor den Stories 1b |
+| Q-MA43 Wie werden Gebühr und Kaution heute bezahlt und zurückgezahlt; woher kommen die Kontodaten? | Product Owner, Geschäftsstelle | vor den Stories 1b |
+| Q-MA44 Verspätete und frühere Rückgabe (R38) | Product Owner | vor den Stories 1b |
+| Q-MA45 Kaution bei mehreren Stücken: Summe oder Obergrenze? (R39) | Product Owner | vor den Stories 1b |
+| Q-MA46 Erinnerung: an wen, wann, wie oft? | Product Owner | vor den Stories 1b |
+| Q-MA47 Dürfen Stücke einer Ausleihe einzeln zurückkommen? | Product Owner | vor den Stories 1b |
 | Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später) | Product Owner | – |
