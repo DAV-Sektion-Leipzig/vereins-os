@@ -126,7 +126,7 @@ Keine Verstöße gegen die Constitution; keine Begründung nötig.
 
 # Teil B: Iteration 1a – Belegungsplan und Ausleihen
 
-Umsetzungsdatei zu [spec.md](spec.md) v0.4 Teil B (Ready, 22.12.2026); Tasks in [tasks.md](tasks.md) Teil B. Stand: 23.12.2026. Teil A (MVP) ist umgesetzt und in Produktiv (Gesamtversion 2026.12.1).
+Umsetzungsdatei zu [spec.md](spec.md) v0.5 Teil B (Ready, 22.12.2026); Tasks in [tasks.md](tasks.md) Teil B. Stand: 23.12.2026. Teil A (MVP) ist umgesetzt und in Produktiv (Gesamtversion 2026.12.1).
 
 ## Summary
 
@@ -139,7 +139,7 @@ Zwei neue Tabellen (`ma_loans`, `ma_loan_pieces`), eine Spalte (`ma_pieces.purch
 | Prinzip | Prüfung | Ergebnis |
 |---|---|---|
 | I Fachliche Quelle | nach spec.md Teil B; Begriffe nach glossar.md v1.17 (Ausleihe = `loan`, Ausleihende:r = `borrower`) | ✅ |
-| II Offene Punkte | eine Lücke gefunden und nicht entschieden: Material mit Ausleihen löschen (siehe [OFFEN] unten) | ✅ gemeldet |
+| II Offene Punkte | eine Lücke gemeldet und vom Product Owner entschieden: Material mit Ausleihen löschen (siehe unten) | ✅ |
 | III Sicherheit in der Datenbank | RLS auf beiden Tabellen; `ma_loans` nur mit MA bearbeiten lesbar; Schreiben nur über Funktionen; nichts an `anon` | ✅ |
 | IV Personenmodell, Historie | Aktive als Verweis auf `ea_persons`, keine Kopie des Namens; Mitglieder mit Name und E-Mail (Q-MA28); Löschung nach 6 Monaten statt 5 Jahren (Entscheidung Product Owner) | ✅ |
 | V Daten, Umgebungen | Seed fiktiv, nur mit `SEED_WITH_MA=1`; PROD nur über „Produktiv ausrollen“ | ✅ |
@@ -172,9 +172,6 @@ Danach entscheidet der Product Owner über die Übergabe `main → produktiv`. P
 | P26 | Auswertung | `ma_piece_stats` je Stück, Summen je Material und Kategorie im Browser | klein genug (A14, A31) |
 | P27 | Reihenfolge mit #120 | #120 (Stripe, Migrationen `20261224…`) zuerst mergen. Kommt #120 später, müssen dessen Migrationen neue Nummern erhalten | `supabase db push` lehnt Migrationen ab, die älter sind als die letzte eingespielte; „Produktiv ausrollen“ würde abbrechen |
 
-## [OFFEN] Lücke in der Spec: Material mit Ausleihen löschen
+## Entschieden: Material mit Ausleihen löschen
 
-- **Quelle:** spec.md Teil A 2.3 (`ma_delete_material`) und Teil B B2.2 (`ma_loan_pieces`, `on delete cascade`, A26). A26 behandelt nur Stücke, die nach 5 Jahren gelöscht werden.
-- **Problem:** Löscht die Geschäftsstelle ein Material mit Ausleihen, verschwinden dessen Stücke still aus laufenden und künftigen Ausleihen, und die Häufigkeit für die Auswertung geht verloren.
-- **Vorschlag:** Material, das schon einmal ausgeliehen war, lässt sich nicht löschen, nur aussondern: `MA_HAS_LOANS` „Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.“ Das passt zu R18 (Löschen nur für falsch angelegtes Material).
-- **Entscheidung:** Product Owner, vor Task T108.
+Beim Planen als Lücke gemeldet, vom Product Owner am 23.12.2026 entschieden: nur aussondern, nicht löschen (spec.md v0.5 R32, `MA_HAS_LOANS`). `ma_delete_material` sperrt das Material, prüft `ma_loan_pieces` über die Stücke und bricht vor dem Löschen ab. Annahme A33 (auch künftige und abgesagte Ausleihen sperren) ist zur Bestätigung offen.

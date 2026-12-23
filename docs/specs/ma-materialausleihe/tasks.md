@@ -191,13 +191,13 @@ Beispiel US7: `T026` (pgTAP) und `T028` (Detailseite) gleichzeitig beginnen; `T0
 
 # Teil B: Tasks Iteration 1a – Belegungsplan und Ausleihen
 
-Stand: 23.12.2026 · Grundlage: spec.md v0.4 Teil B (Ready), 02-stories.md v0.4, [plan.md](plan.md) Teil B (P15–P27), [data-model.md](data-model.md) Teil B, [contracts/](contracts/)
+Stand: 23.12.2026 · Grundlage: spec.md v0.5 Teil B (Ready), 02-stories.md v0.5, [plan.md](plan.md) Teil B (P15–P27), [data-model.md](data-model.md) Teil B, [contracts/](contracts/)
 
 Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Task (B-T1 bis B-T13). Die Regeln für alle Tasks aus Teil A gelten weiter; Begriffe nach glossar.md v1.17.
 
 ## Pull Request 1: Datenbank
 
-**Voraussetzung:** #120 ist gemergt (plan.md P27); [OFFEN] „Material mit Ausleihen löschen“ ist für T108 entschieden.
+**Voraussetzung:** #120 ist gemergt (plan.md P27).
 
 ### Grundlage
 
@@ -211,7 +211,7 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - [ ] T105 [US16] [US17] `ma_save_loan`: anlegen und ändern; alle Fehlercodes aus Spec B2.3; Rückgabetag = Ausgabetag erlaubt; eintägige Ausleihe; defektes Stück nur bei neuen Stücken abgelehnt; `MA_PIECE_TAKEN` mit `detail` (P17); vergangene und abgesagte Ausleihe `MA_LOAN_LOCKED`
 - [ ] T106 [US18] `ma_cancel_loan`: Stücke wieder frei; zweite Absage und vergangene Ausleihe `MA_LOAN_LOCKED`
 - [ ] T107 [US14] [US19] `ma_occupancy` (ohne bearbeiten `borrower_label` null, „unkenntlich“, über 93 Tage `MA_RANGE_TOO_LONG`), `ma_failed_loans`, `ma_loan_labels` (P19)
-- [ ] T108 [US20] `ma_set_purchase_price`, `ma_add_pieces` mit Preis, `ma_save_material` liest `purchase_price` (P20); `ma_delete_material` nach Entscheidung zum [OFFEN]
+- [ ] T108 [US11] [US20] `ma_set_purchase_price`, `ma_add_pieces` mit Preis, `ma_save_material` liest `purchase_price` (P20); `ma_delete_material` lehnt Material mit Ausleihen ab (`MA_HAS_LOANS`, R32), ohne Ausleihen wie bisher
 - [ ] T109 [US21] `ma_piece_stats`: abgesagte und künftige zählen nicht, unkenntliche zählen, Tage = Rückgabe − Ausgabe + 1
 
 ### Job, Seed, Abschluss
@@ -235,6 +235,7 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - [ ] T121 (B-T8) Liste `AusleihenPage.tsx` mit Filtern und Suche
 - [ ] T122 (B-T9) [US19] „Stück fällt aus“ in Plan, Liste und Ausleihe; Hinweis im Zustand-Dialog; Hinweis auf der Startseite
 - [ ] T123 (B-T10) [US20] Anschaffungspreis in Detail und Materialformular
+- [ ] T123a [US11] Meldung `MA_HAS_LOANS` beim Löschen im Detail (`DetailPage.tsx`, `errors.ts`)
 - [ ] T124 (B-T11) [US21] `AuswertungPage.tsx` und Zählung je Stück im Detail
 - [ ] T125 (B-T12) Anleitung Teil Materialausleihe, Bilder, Ablaufbild, neue Unterversion
 - [ ] T126 (B-T13) `abnahme-test.md` Teil Iteration 1a
