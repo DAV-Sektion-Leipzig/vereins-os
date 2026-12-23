@@ -30,6 +30,8 @@ export function AktivePage() {
   const access = useEaAccess()
   const revalidator = useRevalidator()
   const canCreate = access.canEdit || access.myReferate.length > 0
+  // Referent:in sieht kein Führungszeugnis (RLS von ea_v_expiry), die Spalte entfällt dann
+  const columns = restrictedReferate(access) ? COLUMNS.filter((c) => c.key !== 'police') : COLUMNS
 
   return (
     <section className="flex flex-col gap-4">
@@ -60,10 +62,13 @@ export function AktivePage() {
         </div>
       ) : (
         <>
+          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+            {personCount(total)}
+          </p>
           <ResponsiveTable
             rows={rows}
             rowKey={(p) => p.id}
-            columns={COLUMNS}
+            columns={columns}
             card={(p) => <VolunteerCard person={p} />}
             empty="Keine Aktiven gefunden."
             caption="Aktive"
@@ -73,6 +78,11 @@ export function AktivePage() {
       )}
     </section>
   )
+}
+
+/** Anzahl der Personen, die zu Suche und Filter passen (über alle Seiten). */
+function personCount(total: number): string {
+  return total === 1 ? '1 Person' : `${total.toLocaleString('de-DE')} Personen`
 }
 
 type SearchFormProps = {
@@ -158,10 +168,21 @@ const EXPIRY_KIND_LABELS: Record<ExpiryKind, string> = {
   police_clearance: 'Führungszeugnis',
 }
 
-// Ablauf an einer Stelle: schlechtester Status (Badge), darunter was abgelaufen ist oder bald abläuft.
-// Gilt „ohne gültige Lizenz“, ersetzt das Kennzeichen mit der abgelaufenen Lizenz das Badge (spec.md EA Abschnitt 6).
+// Führungszeugnis und Erste Hilfe je eigene Spalte (Product Owner 23.12.2026): Status mit „bis“-Datum, ohne Nachweis „–“.
+function Nachweis({ item }: { item: ExpiryItem | null }) {
+  if (!item) return <AblaufBadge status="none" />
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <AblaufBadge status={item.status} />
+      <span className="text-xs text-muted-foreground tabular-nums">bis {formatDate(item.validUntil)}</span>
+    </span>
+  )
+}
+
+// Ablauf der übrigen Lizenzen und Qualifikationen: schlechtester Status (Badge), darunter was abgelaufen ist oder bald
+// abläuft. Gilt „ohne gültige Lizenz“, ersetzt das Kennzeichen mit der abgelaufenen Lizenz das Badge (spec.md EA Abschnitt 6).
 function Ablauf({ person }: { person: VolunteerRow }) {
-  if (person.worst_expiry === 'none' && !person.trainer_without_license) return <AblaufBadge status="none" />
+  if (person.otherExpiry === 'none' && !person.trainer_without_license) return <AblaufBadge status="none" />
   const expiredLicenses = person.trainer_without_license ? person.expiries.filter((e) => e.kind === 'license') : []
   const others = person.expiries.filter((e) => !expiredLicenses.includes(e))
   const shown = others.length > MAX_EXPIRIES ? others.slice(0, MAX_EXPIRIES - 1) : others
@@ -171,12 +192,12 @@ function Ablauf({ person }: { person: VolunteerRow }) {
       {person.trainer_without_license ? (
         <WithoutLicense licenses={expiredLicenses} />
       ) : (
-        <AblaufBadge status={person.worst_expiry} />
+        <AblaufBadge status={person.otherExpiry} />
       )}
       {shown.map((e) => (
         <span key={e.propertyId} className="text-xs text-muted-foreground">
           {[EXPIRY_KIND_LABELS[e.kind], e.code].filter(Boolean).join(' ')} · {formatDate(e.validUntil)}
-          {e.status === 'expiring' && person.worst_expiry === 'expired' && ' (läuft bald ab)'}
+          {e.status === 'expiring' && person.otherExpiry === 'expired' && ' (läuft bald ab)'}
         </span>
       ))}
       {more > 0 && <span className="text-xs text-muted-foreground">+ {more} weitere</span>}
@@ -209,7 +230,7 @@ function List({ values }: { values: string[] }) {
 }
 
 const COLUMNS: Column<VolunteerRow>[] = [
-  { key: 'name', header: 'Name', cell: (p) => <Name person={p} />, className: 'whitespace-normal' },
+  { key: 'name', header: 'Name', cell: (p) => <Name person={p} /> },
   { key: 'status', header: 'Status', cell: (p) => <Status person={p} /> },
   { key: 'referate', header: 'Referate', cell: (p) => <List values={p.referate} />, className: 'whitespace-normal' },
   {
@@ -219,7 +240,15 @@ const COLUMNS: Column<VolunteerRow>[] = [
     className: 'whitespace-normal',
   },
   { key: 'licenses', header: 'Lizenzen', cell: (p) => <List values={p.license_codes} /> },
-  { key: 'expiry', header: 'Ablauf', cell: (p) => <Ablauf person={p} />, className: 'whitespace-normal' },
+  { key: 'police', header: 'Führungszeugnis', cell: (p) => <Nachweis item={p.policeClearance} /> },
+  { key: 'firstaid', header: 'Erste Hilfe', cell: (p) => <Nachweis item={p.firstAid} /> },
+  {
+    key: 'expiry',
+    header: 'Ablauf Lizenzen und Qualifikationen',
+    cell: (p) => <Ablauf person={p} />,
+    className: 'whitespace-normal',
+    headerClassName: 'whitespace-normal',
+  },
   {
     key: 'open',
     header: <span className="sr-only">Aktion</span>,
@@ -250,7 +279,19 @@ function VolunteerCard({ person }: { person: VolunteerRow }) {
         {person.license_codes.length > 0 && (
           <span className="text-sm text-muted-foreground">Lizenzen: {person.license_codes.join(', ')}</span>
         )}
-        {(person.worst_expiry !== 'none' || person.trainer_without_license) && (
+        {person.policeClearance && (
+          <span className="flex items-center gap-2 text-sm">
+            Führungszeugnis <AblaufBadge status={person.policeClearance.status} />
+            <span className="text-xs text-muted-foreground">bis {formatDate(person.policeClearance.validUntil)}</span>
+          </span>
+        )}
+        {person.firstAid && (
+          <span className="flex items-center gap-2 text-sm">
+            Erste Hilfe <AblaufBadge status={person.firstAid.status} />
+            <span className="text-xs text-muted-foreground">bis {formatDate(person.firstAid.validUntil)}</span>
+          </span>
+        )}
+        {(person.otherExpiry !== 'none' || person.trainer_without_license) && (
           <span className="text-sm">
             <Ablauf person={person} />
           </span>

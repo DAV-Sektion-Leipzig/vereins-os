@@ -188,7 +188,7 @@ Eingebunden über `@fontsource/fira-sans`, nur der Latin-Schnitt (enthält ä, �
 
 ## Layout
 
-Eine Spalte, maximal 64rem (1024 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes). Kopfzeile und Inhalt nutzen dieselbe Breite. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
+Eine Spalte, maximal 64rem (1024 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes). Seiten mit großen Tabellen (z. B. „Aktive“ und „Ablauf“ im Ehrenamtsmanagement) nutzen die ganze Bildschirmbreite (Route-Handle `wide`). Kopfzeile und Inhalt nutzen dieselbe Breite. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
 
 Mobil ab 375 px: Die Kopfzeile zeigt Logo und Modulname; Name der angemeldeten Person und „Abmelden“ stehen rechts übereinander. Ohne Modul steht „Vereins OS“. Die Willkommensgrafik der Startseite ist mobil (unter 640 px) ein Streifen von 72 px, ab 640 px 176 px hoch. Tabellen werden mobil zu Karten (PRODUCT.md).
 

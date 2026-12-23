@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 23.12.2026 · Version 5.5
+Stand: 23.12.2026 · Version 5.6
+Änderungen v5.6: Ehrenamtsmanagement „Aktive“: Liste über die ganze Breite, am Anfang nur Status „aktiv“, Anzahl der Personen über der Tabelle, eigene Spalten „Führungszeugnis“ und „Erste Hilfe“.
 Änderungen v5.5: Gruppen: Nummer und NoLimit-Nummer in der Übersicht und auf der Seite der Gruppe, Suche nach der Nummer (Geschäftsstelle).
 Änderungen v5.4: Materialausleihe: Belegungsplan, freie Stücke finden, Ausleihen anlegen, ändern und absagen, „Stück fällt aus“, Anschaffungspreis, Auswertung; Ablaufbild Ausleihe, neue Wörter, Bilder der Materialausleihe erneuert.
 Änderungen v5.3: Schnittstellen: Bezahldienst Stripe einrichten, neuer Reiter „Zahlungen“, Testzahlung (Admin); Hinweis für die Geschäftsstelle.

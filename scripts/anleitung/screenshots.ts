@@ -73,6 +73,8 @@ type Shot = {
   /** Nur das Dialogfenster fotografieren. */
   dialog?: boolean
   mobil?: boolean
+  /** Seite über die ganze Breite (große Tabellen, Route-Handle `wide`): nicht seitlich beschneiden. */
+  breit?: boolean
   /** Umgebungsband „Testsystem“ zeigen; sonst ausgeblendet, damit die Bilder wie in Produktiv aussehen. */
   band?: boolean
 }
@@ -235,6 +237,7 @@ const SHOTS: Shot[] = [
     zugang: 'referent',
     pfad: '/ea/aktive',
     schritte: (p) => p.getByRole('button', { name: /^Filter/ }).click(),
+    breit: true,
   },
   { name: 'ea-person', zugang: 'referent', pfad: `/ea/aktive/${ID.lena}` },
   { name: 'ea-person-neu', zugang: 'referent', pfad: '/ea/aktive/neu' },
@@ -252,7 +255,7 @@ const SHOTS: Shot[] = [
     schritte: (p) => klick(p, 'Status ändern'),
     dialog: true,
   },
-  { name: 'ea-ablauf', zugang: 'referent', pfad: '/ea/ablauf' },
+  { name: 'ea-ablauf', zugang: 'referent', pfad: '/ea/ablauf', breit: true },
   { name: 'ea-gremien', zugang: 'geschaeftsstelle', pfad: '/ea/gremien' },
   { name: 'ea-stammdaten', zugang: 'geschaeftsstelle', pfad: '/ea/stammdaten' },
 
@@ -553,7 +556,8 @@ async function main() {
             ),
           }))
           const clip = shot.hoehe ? { y: 0, height: Math.min(shot.hoehe, end) } : { y: scrollY, height: Math.min(800, end - scrollY) }
-          await page.screenshot({ path, fullPage: true, clip: { x: 136, width: 1008, ...clip } })
+          const x = shot.breit ? { x: 0, width: 1280 } : { x: 136, width: 1008 }
+          await page.screenshot({ path, fullPage: true, clip: { ...x, ...clip } })
         }
         console.log(`✓ ${shot.name}`)
       } catch (error) {

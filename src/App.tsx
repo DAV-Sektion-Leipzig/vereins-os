@@ -233,10 +233,10 @@ export const router = createBrowserRouter([
         handle: { moduleName: 'Ehrenamtsmanagement', moduleCode: 'EA' } satisfies RouteHandle,
         children: [
           { index: true, loader: () => redirect('/ea/aktive') },
-          { path: 'aktive', loader: loadVolunteers, element: <AktivePage /> },
+          { path: 'aktive', loader: loadVolunteers, element: <AktivePage />, handle: { wide: true } satisfies RouteHandle },
           { path: 'aktive/neu', loader: loadNewVolunteer, element: <PersonNeuPage /> },
           { path: 'aktive/:id', loader: loadVolunteerDetail, element: <PersonDetailPage /> },
-          { path: 'ablauf', loader: loadExpiryList, element: <AblaufPage /> },
+          { path: 'ablauf', loader: loadExpiryList, element: <AblaufPage />, handle: { wide: true } satisfies RouteHandle },
           // nur mit verwalten (US-EA-01 AK5)
           { path: 'gremien', loader: loadGremien, element: <GremienPage /> },
           // Seiten der Administration unter /ea (US-EA-15, T052)

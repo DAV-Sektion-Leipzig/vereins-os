@@ -94,16 +94,20 @@ Hier findest du alle Aktiven deines Referats mit ihren Funktionen, Ämtern, Lize
 
 ### Aktive finden
 
-![Liste „Aktive“ mit Suche, aufgeklapptem Filterkasten und den Spalten Status, Referate, Funktionen, Lizenzen und Ablauf](bilder/ea-aktive.png)
+![Liste „Aktive“ über die ganze Breite mit Suche, aufgeklapptem Filterkasten, Anzahl der Personen und den Spalten Status, Referate, Funktionen, Lizenzen, Führungszeugnis, Erste Hilfe und Ablauf](bilder/ea-aktive.png)
 
-1. Öffne auf der Startseite **„Ehrenamtsmanagement“**. Du landest bei **„Aktive“**.
+1. Öffne auf der Startseite **„Ehrenamtsmanagement“**. Du landest bei **„Aktive“**. Am Anfang siehst du nur Personen mit dem Status **„aktiv“**. Ruhende Aktive holst du über **„Filter“** → **„Ehrenamtsstatus“** → **„ruhend“** dazu.
 2. Gib in **„Suche“** einen Vor-, Ruf- oder Nachnamen ein.
 3. Klicke auf **„Filter“**. Ein Kasten klappt auf, in dem du die Liste eingrenzt, zum Beispiel nach **Funktion** „Trainer:in“, nach einer **Qualifikation** oder nach dem **Ablaufstatus**. Jeder gesetzte Filter erscheint als grüner Chip neben dem Knopf; mit dem **✕** am Chip nimmst du ihn wieder weg, mit **„Filter zurücksetzen“** alle auf einmal.
 4. Klicke auf einen Namen, um die Person zu öffnen.
 
-Die Spalte **„Ablauf“** zeigt, ob etwas abgelaufen ist oder in den nächsten 3 Monaten abläuft. Darunter steht, was es ist, mit Datum, zum Beispiel „Führungszeugnis · 23.12.2026“. Hat jemand die Funktion Trainer:in, aber keine gültige Lizenz, steht dort statt des Hinweises das rote Kennzeichen **„ohne gültige Lizenz“** mit der abgelaufenen Lizenz, zum Beispiel „ohne gültige Lizenz · TCSPI bis 31.12.2025“.
+Über der Tabelle steht, wie viele Personen zu deiner Suche und deinen Filtern passen, zum Beispiel „37 Personen“. Die Zahl gilt für alle Seiten der Liste.
 
-> **Gut zu wissen:** Du siehst nur Personen mit dem Status „aktiv“ oder „ruhend“, die eine Funktion oder ein Amt in deinem Referat haben.
+Die Spalten **„Führungszeugnis“** (nur Geschäftsstelle) und **„Erste Hilfe“** zeigen den Nachweis mit „gültig“, „läuft in ≤ 3 Monaten ab“ oder „abgelaufen“ und darunter das Datum, bis wann er gilt. Steht dort „–“, ist kein Nachweis eingetragen.
+
+Die Spalte **„Ablauf Lizenzen und Qualifikationen“** zeigt, ob eine Lizenz oder eine andere Qualifikation abgelaufen ist oder in den nächsten 3 Monaten abläuft. Darunter steht, was es ist, mit Datum, zum Beispiel „Lizenz TCSPI · 31.03.2026“. Hat jemand die Funktion Trainer:in, aber keine gültige Lizenz, steht dort statt des Hinweises das rote Kennzeichen **„ohne gültige Lizenz“** mit der abgelaufenen Lizenz, zum Beispiel „ohne gültige Lizenz · TCSPI bis 31.12.2025“.
+
+> **Gut zu wissen:** Du siehst nur Personen mit dem Status „aktiv“ oder „ruhend“, die eine Funktion oder ein Amt in deinem Referat haben. Das Führungszeugnis siehst du nicht; die Spalte „Führungszeugnis“ gibt es bei dir deshalb nicht.
 
 ### Eine Person ansehen
 
