@@ -1,4 +1,4 @@
-# PDF der Anleitung (docs/anleitung) für jeden Stand von main (= PROD).
+# PDF der Anleitung (docs/anleitung) für jeden Stand von main (Testsystem; Produktiv folgt mit der Übergabe).
 # Hat die Anleitung eine neue Version (Zeile „Version x.y“ in docs/anleitung/README.md), legt der Workflow ein
 # Release „anleitung-v<Version>“ mit dem PDF an. Ohne neue Version wird nur das Artefakt des Laufs aktualisiert.
 # Greift auf keine Supabase-Umgebung zu; die Bilder liegen eingecheckt im Repository.

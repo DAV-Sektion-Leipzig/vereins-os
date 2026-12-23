@@ -148,7 +148,7 @@ Außerdem laufen `db push` und `seed.sh` gegen TEST ohne Fehler. AK2 und AK5 wer
   - Keine Namen echter Personen im Skript.
   - **Nur erzeugen, nie ausführen** (außer gegen den lokalen Stack in CI).
 - [X] T018 [US-AD-01] (spec T24) Anleitung `supabase/setup/README.md` für den Product Owner, Schritte nach quickstart.md D:
-  - Migrationen und Edge Functions nach PROD bringen: Weg [OFFEN] O1. Auth-Einstellungen nach der Checkliste unten.
+  - Migrationen und Edge Functions nach PROD bringen: Workflow „Produktiv ausrollen“ (O1, entschieden 22.12.2026). Auth-Einstellungen nach der Checkliste unten.
   - SMTP im PROD-Dashboard eintragen.
   - `prod-bootstrap.sql` mit den Parametern ausführen.
   - Erste Einladung über das Dashboard; Status „eingeladen“ prüfen.
@@ -584,4 +584,4 @@ T062 src/lib/errors.ts
 3. **Zugänge:** Phase 12 (Einladen, Annehmen, Reset, Sperren).
 4. **Nachvollziehbarkeit und Abnahme:** Phase 13, dann Phase 14 (Grundlage für Schritt 7 des Arbeitsplans).
 
-Offen: [OFFEN] O1 – Weg nach PROD (spec.md Abschnitt 11). Keine Task in dieser Datei führt etwas gegen PROD aus.
+O1 – Weg nach PROD: entschieden (Product Owner 22.12.2026), Workflow „Produktiv ausrollen“. Keine Task in dieser Datei führt etwas gegen PROD aus.

@@ -1,6 +1,8 @@
 # Glossar: Vereins OS
 
-Stand: 22.12.2026 · Version 1.13
+Stand: 23.12.2026 · Version 1.15
+Änderungen v1.15: Stripe, Zahlung und Zahlungslink aufgenommen (Auftrag Product Owner 22.12.2026) [ANNAHME: Definitionen].
+Änderungen v1.14: Testsystem, Produktiv, Modulversion, Gesamtversion, Übergabe nach Produktiv aufgenommen (Product Owner 22.12.2026).
 Änderungen v1.13: Abschnitt „Materialausleihe“ mit Material, Stück, Kategorie (Material), Größe, Zustand, Prüfung, Prüfabstand, Zusatzfeld, Gebühr (Ausleihe), Kaution, Ausleihe, Übergabezeit; „Gegenstand“ nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.12: Begriffe des Schnittstellen-Connectors aufgenommen: Dienst, Anbindung, Aufruf, Postausgang, Anlass (Product Owner 27.10.2026).
 Änderungen v1.11: Brevo als Dienst für transaktionale E-Mails aufgenommen (Product Owner 27.10.2026).
@@ -127,6 +129,11 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 |---|---|---|---|
 | Vereins OS | Modulares Arbeitsinstrument der Sektion für Geschäftsstelle, Personen mit Amt und Aktive. | Mitgliederverwaltung; Finanzbuchhaltung; Vereinsportal | – |
 | Modul | Fachlich abgegrenzter Teil des Vereins OS mit Kürzel. | Basismodul | Ehrenamtsmanagement (EA), Gruppen (GR), Anwesenheitserfassung (EZ), Finanzen (FI), Touren und Kurse [Kürzel OFFEN] |
+| Testsystem | Umgebung des Vereins OS mit nur erfundenen Testdaten (Supabase TEST); Stand von `main` und Vorschau je Branch; erkennbar am Band „Testsystem“ oben. | Produktiv; Vorschau (Testsystem eines einzelnen Branches) | Abnahme einer Story im Testsystem |
+| Produktiv | Umgebung des Vereins OS mit echten Daten (Supabase PROD), eigene Domain; erkennbar am Kennzeichen „Produktiv“ im Header. | Livesystem, Produktion (Synonyme, nicht verwenden); Testsystem | Die Geschäftsstelle arbeitet in Produktiv. |
+| Modulversion | Versionsnummer eines Moduls (Haupt.Unter.Korrektur): Hauptversion = Ausbaustufe (MVP = 1, Iteration 1 = 2), Unterversion = neue Story oder Funktion, Korrektur = Fehlerbehebung. | Gesamtversion; Version eines Dokuments | Materialausleihe 1.1.0 |
+| Gesamtversion | Versionsnummer des Vereins OS als Ganzes (Jahr.Monat.Lauf); steigt mit jeder Übergabe nach Produktiv. | Modulversion | Vereins OS 2026.12.1 |
+| Übergabe nach Produktiv | Freigabe des Stands des Testsystems für Produktiv durch den Product Owner (Workflow); vergibt die Gesamtversion. | Merge (Änderung kommt ins Testsystem) | Übergabe 2026.12.2 mit Materialausleihe 1.1.0 |
 | Basismodul | Modul, das Dienste für alle anderen bereitstellt. | Fachmodul | Administration (AD), Schnittstellen-Connector (SC) |
 | Zugang | Login einer Person zum Vereins OS mit Login-Adresse und Status (kein Zugang, eingeladen, aktiv, gesperrt). Hängt immer an genau einer Person. | Nutzer; Zugang extern; Ehrenamtsstatus; Konto, Account (nicht verwenden) | Zugang von Denise, Status aktiv |
 | Login-Adresse | E-Mail-Adresse, mit der sich eine Person anmeldet; immer @dav-leipzig.de. Gehört zum Zugang. | Kontaktadresse, DAV-E-Mail-Adresse (Eigenschaften der Person) | denise.muster@dav-leipzig.de |
@@ -145,6 +152,9 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Dashboard | Modul (DS [ANNAHME]), das Sichten mit Kennzahlen aus allen Modulen und die Budget-Sicht zeigt; nur lesen, eigenes Recht „Dashboard lesen“ mit Reichweite „alle“ oder „Referat“. Name in der Oberfläche „Dashboard“ (Product Owner 26.10.2026). | Startseite; Auswertung in einem Fachmodul | Dashboard des Referats Kinder und Jugend |
 | Schnittstellen-Connector | Basismodul (SC), das externe Dienste zentral anbindet (MVP: E-Mail-Versand über Brevo; später DATEV, Instagram); Fachmodule nutzen die Anbindungen über serverseitige Funktionen, API-Keys nur im Supabase Vault. Name in der Oberfläche „Schnittstellen“ (Product Owner 27.10.2026). | Schnittstelle eines Fachmoduls zu einem anderen Modul; Login-Mails (Supabase Auth) | Erinnerung vor Ablauf einer Lizenz per E-Mail über den Schnittstellen-Connector |
 | Brevo | Externer Dienst für transaktionale E-Mails aus dem Vereins OS (Erinnerungen, Hinweise aus Abläufen); angebunden über den Schnittstellen-Connector (Product Owner 27.10.2026). | Login-Mails über Supabase Auth; Newsletter | Erinnerung vor Ablauf eines API-Keys über Brevo |
+| Stripe | Externer Bezahldienst für Online-Zahlungen an die Sektion, angebunden über den Schnittstellen-Connector (Product Owner 22.12.2026). | Bank der Sektion; SEPA-Lastschrift aus Finanzen | Leihgebühr |
+| Zahlung | Betrag, den ein Fachmodul über den Bezahldienst anfordert, mit Zweck, Referenz und Zustand (z. B. offen, bezahlt, erstattet); ohne Personendaten. | Auszahlung und Lastschrift in Finanzen; Buchung | 12,00 € „Leihgebühr Klettersteigset“, bezahlt |
+| Zahlungslink | Adresse der Bezahlseite von Stripe für eine Zahlung, höchstens 24 Stunden gültig. | Link ins Vereins OS | – |
 | Dienst | Externer Anbieter, mit dem das Vereins OS über den Schnittstellen-Connector Daten austauscht. | Modul; Fachmodul | Brevo, DATEV, Instagram |
 | Anbindung | Konfigurierte Verbindung zu einem Dienst im Schnittstellen-Connector mit Art, Name, Zustand (aktiv, abgeschaltet, gestört, abgelaufen), API-Key und freigegebenen Modulen. | Dienst; API-Key | Anbindung „E-Mail Sektion“ (Brevo), aktiv, freigegeben für AD und SC |
 | Aufruf | Einzelne Anfrage über eine Anbindung mit Ergebnis (erfolgreich, fehlgeschlagen); steht im Protokoll des Schnittstellen-Connectors. | Protokoll der Administration | Versand einer E-Mail an Brevo am 27.10.2026 10:15, erfolgreich |
