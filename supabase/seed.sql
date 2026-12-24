@@ -9,7 +9,7 @@
 --   Testarten d…02 (T-Shirt-Größe) und d…03 (Erste-Hilfe-Kurs am); alle übrigen Eigenschaften verweisen auf die
 --   System-Eigenschaftsarten der Migration 20261024000100 (Auflösung über system_key, Ü3 nach
 --   docs/specs/ea-ehrenamt/uebergabe-administration.md). Eigenschaften e…01–e…24.
---   Datumswerte der Personen 19–22 relativ zu current_date (EA spec.md Abschnitt 9).
+--   Datumswerte der Personen 19–22 relativ zu public.ad_today() (EA spec.md Abschnitt 9).
 -- Abschnitt 8: Gruppen (GR spec.md Abschnitt 9) – Gruppen c…01–c…04, Personen a…23–a…32, Eigenschaften e…25–e…41,
 --   Testzugang b…32 (Kim Kinderjugend, Referent:in Kinder und Jugend).
 
@@ -245,7 +245,7 @@ select v.id, v.person_id,
      'license', null,
      jsonb_build_object('qualification_type', (select id from public.ad_qualification_types where code = 'TCBO'),
                         'license_number', 'TEST-0019',
-                        'valid_until', to_char(current_date + interval '2 months', 'YYYY-MM-DD')),
+                        'valid_until', to_char(public.ad_today() + interval '2 months', 'YYYY-MM-DD')),
      null, null, date '2022-06-01', null),
     -- Max Abgelaufen (20): Trainer:in Kinder und Jugend, Lizenz abgelaufen, Führungszeugnis-Einsicht läuft bald ab
     ('e0000000-0000-4000-8000-000000000017', 'a0000000-0000-4000-8000-000000000020',
@@ -257,8 +257,8 @@ select v.id, v.person_id,
      null, null, date '2021-05-01', null),
     ('e0000000-0000-4000-8000-000000000019', 'a0000000-0000-4000-8000-000000000020',
      'police_clearance', null,
-     jsonb_build_object('issued_on', to_char(current_date - interval '34 months', 'YYYY-MM-DD')),
-     null, null, (current_date - interval '34 months' + interval '7 days')::date, null),
+     jsonb_build_object('issued_on', to_char(public.ad_today() - interval '34 months', 'YYYY-MM-DD')),
+     null, null, (public.ad_today() - interval '34 months' + interval '7 days')::date, null),
     -- Greta Gremium (21): Beirat, Mitglied, kein Referat
     ('e0000000-0000-4000-8000-000000000020', 'a0000000-0000-4000-8000-000000000021',
      'committee', null, '{"role": "Mitglied"}', null, 'Beirat', date '2023-07-01', null),
@@ -528,7 +528,7 @@ update public.ad_payout_settings
    set creditor_id = 'DE98ZZZ09999999999', ledger_account_collection = '0000 1'
  where valid_from = date '2026-01-01' and creditor_id is null;
 insert into public.ad_collection_settings (start_month)
-values (date_trunc('month', current_date)::date)
+values (date_trunc('month', public.ad_today())::date)
 on conflict (id) do nothing;
 
 -- Nachtrag v0.9 (spec.md AD v0.12.0, Abschnitt 9; spec T66): Personen 13–18 für die Planungshilfe, nur fiktiv.

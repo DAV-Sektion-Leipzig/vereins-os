@@ -220,7 +220,7 @@ select is((select count(*)::int from public.fi_settlement_confirmations where se
 select ok(not public.fi_event_locked(pg_temp.e(5)), 'Sperre aufgehoben');
 
 -- Abgabe (US-FI-12)
-select throws_ok(format($$ select public.fi_record_submission(%L, current_date + 1) $$, pg_temp.sid(601)),
+select throws_ok(format($$ select public.fi_record_submission(%L, public.ad_today() + 1) $$, pg_temp.sid(601)),
   'P0001', 'FI_DATE_FUTURE', 'kein Datum in der Zukunft');
 select lives_ok(format($$ select public.fi_record_submission(%L, date '2026-07-20') $$, pg_temp.sid(601)), 'fristgerecht');
 select throws_ok(format($$ select public.fi_record_submission(%L, date '2026-08-02') $$, pg_temp.sid(604)),
@@ -232,9 +232,9 @@ select throws_ok(format($$ select public.fi_expire(array[%L]::uuid[]) $$, pg_tem
   'nur abgeschlossene verfallen');
 
 -- Auszahlungsrunde (US-FI-14 bis -16)
-select throws_ok($$ select public.fi_create_payout_run(2026::smallint, 1::smallint, current_date - 1) $$, 'P0001',
+select throws_ok($$ select public.fi_create_payout_run(2026::smallint, 1::smallint, public.ad_today() - 1) $$, 'P0001',
   'FI_EXECUTION_DATE', 'Ausführungsdatum nicht in der Vergangenheit (R30)');
-insert into ids select 'RUN', public.fi_create_payout_run(2026::smallint, 1::smallint, current_date);
+insert into ids select 'RUN', public.fi_create_payout_run(2026::smallint, 1::smallint, public.ad_today());
 select is((select number from public.fi_payout_runs where id = pg_temp.id('RUN')), 1::smallint, 'Runde 1');
 select results_eq(
   $$ select l ->> 'last_name', l ->> 'group_label', (l ->> 'amount')::numeric

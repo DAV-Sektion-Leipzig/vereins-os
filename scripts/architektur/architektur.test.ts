@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { AUSNAHMEN } from './ausnahmen.ts'
 import { doppelteHelfer, importe, importrichtung, MUSTER, ungenutzteDateien, verboteneMuster, type Dateien, type Fund } from './regeln.ts'
-import { geltendeOhneWhere, ohneWhere } from './sql.ts'
+import { geltendeOhneWhere, heuteInUtc, ohneWhere } from './sql.ts'
 
 function lies(ordner: string, endung: RegExp): Dateien {
   const namen = readdirSync(ordner, { recursive: true, encoding: 'utf8' }).map((name) => name.replaceAll('\\', '/'))
@@ -63,8 +63,21 @@ test('Architektur: UPDATE und DELETE in Migrationen immer mit WHERE', () => {
   )
 })
 
+test('Architektur: „heute“ in der Datenbank über ad_today()', () => {
+  const sql = new Map([...migrationen, ...lies('supabase/tests', /\.sql$/), ...[...lies('supabase', /^seed[^/]*\.sql$/)]])
+  pruefe(
+    'sql-heute',
+    [...sql].flatMap(([datei, text]) => heuteInUtc(datei, text)).map((f) => ({
+      regel: 'sql-heute',
+      ort: f.datei,
+      stelle: `${f.datei.startsWith('supabase/') ? '' : 'supabase/migrations/'}${f.datei}:${f.zeile}`,
+      meldung: '„Heute“ über public.ad_today(), ein Zeitpunkt über (spalte at time zone \'Europe/Berlin\')::date. current_date rechnet in UTC und liefert nach Mitternacht noch den Vortag.',
+    })),
+  )
+})
+
 test('Architektur: jede Ausnahme gehört zu einer Regel und hat einen Grund', () => {
-  const regeln = ['importrichtung', 'ungenutzt', 'doppelt', 'sql-where', ...MUSTER.map((m) => m.regel)]
+  const regeln = ['importrichtung', 'ungenutzt', 'doppelt', 'sql-where', 'sql-heute', ...MUSTER.map((m) => m.regel)]
   for (const [regel, orte] of Object.entries(AUSNAHMEN)) {
     assert.ok(regeln.includes(regel), `Unbekannte Regel „${regel}“ in ausnahmen.ts`)
     for (const [ort, grund] of Object.entries(orte)) assert.ok(grund.trim().length > 10, `Ausnahme „${ort}“ ohne Grund`)
@@ -170,4 +183,14 @@ test('Prüfung „sql-where“: behoben ist, was eine spätere Migration ersetzt
   assert.equal(geltendeOhneWhere(new Map([['1.sql', alt]])).length, 1)
   assert.equal(geltendeOhneWhere(new Map([['1.sql', alt], ['2.sql', rumpf('f', `delete from t where true;`)]])).length, 0)
   assert.deepEqual(geltendeOhneWhere(new Map([['1.sql', alt], ['2.sql', alt]])).map((f) => f.datei), ['2.sql'])
+})
+
+test('Prüfung „sql-heute“ erkennt current_date und Zeitpunkte in UTC', () => {
+  const zeilen = (datei: string, sql: string) => heuteInUtc(datei, sql).map((f) => f.zeile)
+  assert.deepEqual(zeilen('20270201000000_x.sql', rumpf('f', `v := CURRENT_DATE;`)), [3])
+  assert.deepEqual(zeilen('supabase/seed.sql', `select now()::date;\nselect p.created_at::date from p;`), [1, 2])
+  for (const sql of [`v := public.ad_today();`, `v := (created_at at time zone 'Europe/Berlin')::date;`, `-- statt current_date`, `v := starts_on::date;`]) {
+    assert.deepEqual(zeilen('20270201000000_x.sql', rumpf('f', sql)), [], sql)
+  }
+  assert.deepEqual(zeilen('20261001000000_alt.sql', `select current_date;`), [])
 })

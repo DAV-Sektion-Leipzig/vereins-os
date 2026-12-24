@@ -37,10 +37,10 @@ begin
 end $$;
 
 -- R16: 30 Tage nach Tourende bzw. Absage
-select set_config('test.old', pg_temp.new_plan('Alt (Test)', current_date - 31, 'done')::text, true);
-select set_config('test.recent', pg_temp.new_plan('Neu (Test)', current_date - 20, 'published')::text, true);
-select set_config('test.cancel', pg_temp.new_plan('Abgesagt (Test)', current_date - 40, 'cancelled')::text, true);
-select set_config('test.draft', pg_temp.new_plan('Entwurf (Test)', current_date - 40, 'draft')::text, true);
+select set_config('test.old', pg_temp.new_plan('Alt (Test)', public.ad_today() - 31, 'done')::text, true);
+select set_config('test.recent', pg_temp.new_plan('Neu (Test)', public.ad_today() - 20, 'published')::text, true);
+select set_config('test.cancel', pg_temp.new_plan('Abgesagt (Test)', public.ad_today() - 40, 'cancelled')::text, true);
+select set_config('test.draft', pg_temp.new_plan('Entwurf (Test)', public.ad_today() - 40, 'draft')::text, true);
 select is(public.tk_purge_contacts(), 2, 'zwei Planungen fällig (durchgeführt vor 31 Tagen, abgesagt vor 39 Tagen)');
 select is((select count(*)::int from public.tk_plan_contacts where plan_id = current_setting('test.old')::uuid), 0,
   'Kontaktdaten gelöscht');
@@ -67,7 +67,7 @@ end $$;
 select ok(pg_temp.cron_ok(), 'pg_cron-Job täglich 03:15 Uhr');
 
 -- R23: externe Leitende anlegen
-select set_config('test.p', pg_temp.new_plan('Planung (Test)', current_date + 200, 'draft')::text, true);
+select set_config('test.p', pg_temp.new_plan('Planung (Test)', public.ad_today() + 200, 'draft')::text, true);
 select pg_temp.as_user(15);
 select throws_ok($$ select public.tk_create_leader(current_setting('test.p')::uuid, 'Erika', 'Extern') $$,
   'P0001', 'TK_PRIVACY_NOT_CONFIRMED', 'ohne Häkchen wird nichts angelegt');

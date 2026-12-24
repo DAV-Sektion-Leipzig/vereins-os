@@ -24,35 +24,35 @@ select is(public.fi_person_visible(pg_temp.p(22)), false, 'Platzhalter fi_person
 -- Geschäftsstelle (FI verwalten, Reichweite alle)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
 select results_eq(
-  $$ select account_holder, iban from public.ea_person_finance_data(array[pg_temp.p(22)], current_date) $$,
+  $$ select account_holder, iban from public.ea_person_finance_data(array[pg_temp.p(22)], public.ad_today()) $$,
   $$ values ('Sven Schlüssel'::text, 'DE89370400440532013000'::text) $$,
   'Bankverbindung trotz Lesestufe „nur Geschäftsstelle und Admin“ über die Funktion');
-select is((select tax_free_confirmations from public.ea_person_finance_data(array[pg_temp.p(22)], current_date)),
+select is((select tax_free_confirmations from public.ea_person_finance_data(array[pg_temp.p(22)], public.ad_today())),
   '[]'::jsonb, 'ohne Bestätigung steuerfreie Einnahmen leere Liste');
-select is((select trainer_agreement_from from public.ea_person_finance_data(array[pg_temp.p(22)], current_date)),
+select is((select trainer_agreement_from from public.ea_person_finance_data(array[pg_temp.p(22)], public.ad_today())),
   null::date, 'ohne Trainervereinbarung null');
-select is((select jsonb_array_length(licenses) from public.ea_person_finance_data(array[pg_temp.p(19)], current_date)),
+select is((select jsonb_array_length(licenses) from public.ea_person_finance_data(array[pg_temp.p(19)], public.ad_today())),
   1, 'Lena: eine Lizenz');
-select is((select licenses -> 0 ->> 'valid_from' from public.ea_person_finance_data(array[pg_temp.p(19)], current_date)),
+select is((select licenses -> 0 ->> 'valid_from' from public.ea_person_finance_data(array[pg_temp.p(19)], public.ad_today())),
   '2022-06-01', 'Lizenz mit gültig von (Erwerb)');
-select ok((select not (licenses -> 0 ? 'license_number') from public.ea_person_finance_data(array[pg_temp.p(19)], current_date)),
+select ok((select not (licenses -> 0 ? 'license_number') from public.ea_person_finance_data(array[pg_temp.p(19)], public.ad_today())),
   'keine Lizenznummer');
-select is((select licenses -> 0 ->> 'valid_until' from public.ea_person_finance_data(array[pg_temp.p(20)], current_date)),
+select is((select licenses -> 0 ->> 'valid_until' from public.ea_person_finance_data(array[pg_temp.p(20)], public.ad_today())),
   '2025-12-31', 'abgelaufene Lizenz wird geliefert (Prüfung für das Halbjahr)');
-select is_empty($$ select 1 from public.ea_person_finance_data(array[pg_temp.p(8)], current_date) $$,
+select is_empty($$ select 1 from public.ea_person_finance_data(array[pg_temp.p(8)], public.ad_today()) $$,
   'Funktionsperson nie');
-select throws_ok($$ select * from public.ea_person_finance_data(array(select gen_random_uuid() from generate_series(1, 501)), current_date) $$,
+select throws_ok($$ select * from public.ea_person_finance_data(array(select gen_random_uuid() from generate_series(1, 501)), public.ad_today()) $$,
   'P0001', 'AD_TOO_MANY_IDS', 'höchstens 500 IDs');
 
 -- Ohne FI-Reichweite „alle“ keine Personendaten
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
-select throws_ok($$ select * from public.ea_person_finance_data(array[pg_temp.p(22)], current_date) $$,
+select throws_ok($$ select * from public.ea_person_finance_data(array[pg_temp.p(22)], public.ad_today()) $$,
   'P0001', 'AD_FORBIDDEN', 'Referent:in (FI Reichweite Referat): keine Bankdaten (R55)');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
-select throws_ok($$ select * from public.ea_person_finance_data(array[pg_temp.p(22)], current_date) $$,
+select throws_ok($$ select * from public.ea_person_finance_data(array[pg_temp.p(22)], public.ad_today()) $$,
   'P0001', 'AD_FORBIDDEN', 'Admin ohne FI-Rechte: keine Personendaten über Finanzen');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
-select throws_ok($$ select * from public.ea_person_finance_data(array[pg_temp.p(22)], current_date) $$,
+select throws_ok($$ select * from public.ea_person_finance_data(array[pg_temp.p(22)], public.ad_today()) $$,
   'P0001', 'AD_FORBIDDEN', 'Vorstand: nichts');
 
 -- Namen bleiben wie bisher (Platzhalter false)

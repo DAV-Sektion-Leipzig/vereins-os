@@ -64,8 +64,8 @@ update public.ad_accesses set auth_user_id = 'b0000000-0000-4000-8000-0000000007
 
 do $$
 declare
-  v_y smallint := extract(year from current_date)::smallint;
-  v_n smallint := extract(year from current_date)::smallint + 1;
+  v_y smallint := extract(year from public.ad_today())::smallint;
+  v_n smallint := extract(year from public.ad_today())::smallint + 1;
   v_item record;
   v_groups text[] := array[
     -- Ausgaben in der Reihenfolge des Finanzplans → Gesamtbudget

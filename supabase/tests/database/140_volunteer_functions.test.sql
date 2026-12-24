@@ -45,10 +45,10 @@ select throws_ok($$ select public.ea_set_volunteer_status('a0000000-0000-4000-80
   'P0001', 'EA_STATUS_FORBIDDEN', 'Person ohne Ehrenamtsstatus nicht über diese Funktion');
 select pg_temp.as_owner();
 select set_config('ea.status_change', 'on', true);
-update public.ea_persons set volunteer_status = 'dormant', volunteer_status_since = current_date
+update public.ea_persons set volunteer_status = 'dormant', volunteer_status_since = public.ad_today()
  where id = 'a0000000-0000-4000-8000-000000000005';
 select set_config('ea.status_change', '', true);
-update public.ea_properties set valid_to = current_date - 1 where person_id = 'a0000000-0000-4000-8000-000000000005';
+update public.ea_properties set valid_to = public.ad_today() - 1 where person_id = 'a0000000-0000-4000-8000-000000000005';
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
 select throws_ok($$ select public.ea_set_volunteer_status('a0000000-0000-4000-8000-000000000005', 'left') $$,
   'P0001', 'EA_STATUS_FORBIDDEN', 'Referent:in Klettern ändert Person 5 (Ausbildung) nicht');
@@ -106,28 +106,28 @@ update public.ea_persons set volunteer_status = 'left', volunteer_status_since =
 select set_config('ea.status_change', '', true);
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
 select lives_ok(format($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000011',
-                   (select id from public.ea_property_types where system_key = 'function'), %L, '{"function": "Trainer:in"}', current_date) $$,
+                   (select id from public.ea_property_types where system_key = 'function'), %L, '{"function": "Trainer:in"}', public.ad_today()) $$,
                    pg_temp.referat('Klettern')),
   'Referent:in übernimmt Ausgeschiedene mit Zuordnung zum eigenen Referat');
 select ok(exists (select 1 from public.ea_persons where id = 'a0000000-0000-4000-8000-000000000011'
                    and volunteer_status = 'active'), 'wieder aktiv und sichtbar, keine neue Person');
 select lives_ok(format($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000012',
-                   (select id from public.ea_property_types where system_key = 'function'), %L, '{"function": "Helfer:in"}', current_date) $$,
+                   (select id from public.ea_property_types where system_key = 'function'), %L, '{"function": "Helfer:in"}', public.ad_today()) $$,
                    pg_temp.referat('Klettern')),
   'Referent:in übernimmt Person aus Gruppen (v0.7.1)');
 select ok(exists (select 1 from public.ea_persons where id = 'a0000000-0000-4000-8000-000000000012'), 'Person 12 jetzt sichtbar');
-select throws_ok($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000011', null, null, null, current_date) $$,
+select throws_ok($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000011', null, null, null, public.ad_today()) $$,
   'P0001', 'EA_CREATE_REFERAT_REQUIRED', 'Referent:in aktiviert nicht ohne Funktion oder Amt (US-EA-10 AK5)');
 select throws_ok(format($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000011',
                     (select id from public.ea_property_types where system_key = 'license'), null,
-                    '{"qualification_type": "x"}', current_date) $$),
+                    '{"qualification_type": "x"}', public.ad_today()) $$),
   'P0001', 'EA_CREATE_REFERAT_REQUIRED', 'erste Zuordnung muss Funktion oder Amt sein (R3 EA)');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
-select throws_ok($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000011', null, null, null, current_date) $$,
+select throws_ok($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000011', null, null, null, public.ad_today()) $$,
   'P0001', 'EA_CREATE_FORBIDDEN', 'Vorstand übernimmt nicht');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
 select throws_ok(format($$ select public.ea_activate_person('a0000000-0000-4000-8000-000000000008',
-                    (select id from public.ea_property_types where system_key = 'function'), %L, '{"function": "Helfer:in"}', current_date) $$,
+                    (select id from public.ea_property_types where system_key = 'function'), %L, '{"function": "Helfer:in"}', public.ad_today()) $$,
                     pg_temp.referat('Klettern')),
   'P0001', 'AD_BAD_REQUEST', 'Funktionsperson nicht übernehmbar');
 

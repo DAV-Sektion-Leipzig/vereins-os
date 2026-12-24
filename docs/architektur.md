@@ -96,6 +96,8 @@ Rechnende Helfer bekommen einen Test unter `scripts/`.
   sie sonst ab (Erweiterung `safeupdate`, Code 21000). Sind alle Zeilen gemeint: `where true`.
 - Die Datenbanktests merken das nicht, weil sie nicht über die Schnittstelle laufen. Neue Schreibfunktionen deshalb einmal
   über die Oberfläche am lokalen Stack auslösen. **[lesen]**
+- **„Heute“ ist `public.ad_today()`, nie `current_date`. [geprüft]** Die Datenbank läuft in UTC, nachts wäre es noch der Vortag.
+  Ein Zeitpunkt wird mit `(spalte at time zone 'Europe/Berlin')::date` zum Tag. Gilt auch für Datenbanktests und Testdaten.
 - SQL, das erst zur Laufzeit als Text entsteht (`execute '…'`), sieht die Prüfung nicht. **[lesen]**
 
 ## 7. Vor dem Pull Request

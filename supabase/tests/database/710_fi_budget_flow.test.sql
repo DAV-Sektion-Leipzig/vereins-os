@@ -17,7 +17,7 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
 end $$;
-create function pg_temp.y() returns smallint language sql as $$ select extract(year from current_date)::smallint $$;
+create function pg_temp.y() returns smallint language sql as $$ select extract(year from public.ad_today())::smallint $$;
 -- JSON mit Platzhaltern YYYY (Jahr J) und YYNN (J+1)
 create function pg_temp.j(p text) returns jsonb language sql as $$
   select replace(replace(p, 'YYYY', pg_temp.y()::text), 'YYNN', (pg_temp.y() + 1)::text)::jsonb
@@ -367,7 +367,7 @@ select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 -- ---------------------------------------------------------------------------------------------------------------
 -- Zu tun (US-DS-17)
 select ok((select t @> '[{"type": "unassigned", "count": 1}]' and t @> '[{"type": "rules_uncertain", "count": 2}]'
-             and (t @> '[{"type": "data_stale"}]') = (current_date - make_date(pg_temp.y(), 6, 4) > 42)
+             and (t @> '[{"type": "data_stale"}]') = (public.ad_today() - make_date(pg_temp.y(), 6, 4) > 42)
             from public.ds_todo() t), 'Zu tun Budgetpflege: nicht zugeordnet, unsichere Regeln, Datenstand');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
 select ok((select t @> '[{"type": "own_reallocation", "status": "confirmed"}]'

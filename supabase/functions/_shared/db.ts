@@ -53,7 +53,8 @@ function makeServiceDb(service: SupabaseClient): ServiceDb {
       return (data ?? []).length > 0
     },
     async hasActiveTemplate(personId) {
-      const today = new Date().toISOString().slice(0, 10)
+      // Heute in Europe/Berlin wie ad_today() in der Datenbank; toISOString wäre nachts noch der Vortag
+      const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date())
       const { data, error } = await service
         .from('ad_template_assignments')
         .select('id')

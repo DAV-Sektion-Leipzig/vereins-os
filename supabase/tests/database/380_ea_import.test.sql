@@ -55,7 +55,7 @@ select ok(not has_function_privilege('authenticated', 'public.ea_import_qualific
   'Hilfsfunktion nicht für authenticated');
 
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
-select throws_ok($$ select public.ea_import_volunteers('[]', current_date, true) $$, '42501', null,
+select throws_ok($$ select public.ea_import_volunteers('[]', public.ad_today(), true) $$, '42501', null,
   'test.admin erhält beim Aufruf einen Rechtefehler');
 
 -- Probelauf (US-EA-17)

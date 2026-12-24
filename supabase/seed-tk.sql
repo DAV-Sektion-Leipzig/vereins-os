@@ -101,7 +101,7 @@ begin
     select v_id, r.rate_key, r.label, r.value, r.percent, r.fixed, r.active, r.valid_from
       from public.ad_rates_at(date '2027-10-29') r
      where r.rate_group <> 'remuneration' or r.rate_key in ('rTL', 'rTLh', 'rH', 'rHh', 'rOrg', 'rLE');
-    update public.tk_plans set rates_frozen_on = current_date where id = v_id;
+    update public.tk_plans set rates_frozen_on = public.ad_today() where id = v_id;
   end if;
 
   -- 4 Führungstour „Novembertour (Test)“, Entwurf (Lizenz abgelaufen → Helfersatz)
