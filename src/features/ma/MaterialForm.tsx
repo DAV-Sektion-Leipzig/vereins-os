@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import type { EditData } from '@/features/ma/data'
 import { MA_MESSAGES } from '@/features/ma/errors'
 import { FormField, Section } from '@/features/ma/formular'
@@ -15,7 +18,7 @@ import { enteredNumbers, findDuplicate, newEntry, type NumberEntry } from '@/fea
 import { NummernEingabe } from '@/features/ma/NummernEingabe'
 import { uploadPhoto } from '@/features/ma/photo'
 import { maRpc } from '@/features/ma/rpc'
-import { checkboxClassName, textareaClassName } from '@/features/ma/ui'
+import { checkboxClassName } from '@/features/ma/ui'
 import { ZusatzfelderEditor, type PendingField } from '@/features/ma/ZusatzfelderEditor'
 import { parseEuro } from '@/lib/money'
 
@@ -174,7 +177,7 @@ export function MaterialForm() {
     }
     if (photo) {
       const r = await uploadPhoto(id, photo)
-      if (!r.ok) problems.push(r.error)
+      if (r.error !== null) problems.push(r.error)
     }
     setSaving(false)
     toast.success(editing ? 'Material gespeichert.' : 'Material angelegt.')
@@ -194,10 +197,7 @@ export function MaterialForm() {
       }}
     >
       <div className="flex flex-col gap-2">
-        <Link to={back} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeftIcon aria-hidden="true" className="size-4" />
-          {editing ? 'Zurück zum Material' : 'Zurück zur Übersicht'}
-        </Link>
+        <BackLink to={back}>{editing ? 'Zurück zum Material' : 'Zurück zur Übersicht'}</BackLink>
         <h1 className="text-2xl font-semibold tracking-tight">{editing ? `${m!.name} bearbeiten` : 'Material anlegen'}</h1>
       </div>
 
@@ -206,7 +206,7 @@ export function MaterialForm() {
           <Input id="ma-name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} aria-invalid={Boolean(errors.name)} />
         </FormField>
         <FormField id="ma-category" label="Kategorie" error={errors.category}>
-          <select id="ma-category" className={selectClassName} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-invalid={Boolean(errors.category)}>
+          <Select compact id="ma-category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-invalid={Boolean(errors.category)}>
             <option value="" disabled>
               Bitte wählen
             </option>
@@ -216,7 +216,7 @@ export function MaterialForm() {
               </option>
             ))}
             <option value={NEW_CATEGORY}>neue Kategorie …</option>
-          </select>
+          </Select>
         </FormField>
         {categoryId === NEW_CATEGORY && (
           <FormField id="ma-new-category" label="Name der neuen Kategorie" error={errors.newCategory}>
@@ -224,7 +224,7 @@ export function MaterialForm() {
           </FormField>
         )}
         <FormField id="ma-description" label="Beschreibung (optional)">
-          <textarea id="ma-description" className={textareaClassName} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Textarea id="ma-description" className="min-h-24" maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} />
         </FormField>
       </Section>
 
@@ -310,13 +310,13 @@ export function MaterialForm() {
               <PlusIcon data-icon="inline-start" aria-hidden="true" />
               Größe hinzufügen
             </Button>
-            <FormError text={errors.sizes ?? null} />
+            <FormError text={errors.sizes} />
           </div>
         ) : (
           <div className="flex flex-col gap-2">
             {editing && <span className="text-sm text-muted-foreground tabular-nums">im Bestand {stockWithoutSizes}</span>}
             <NummernEingabe id="ma-numbers" label={editing ? 'Neue Stücke' : 'Nummern der Stücke'} entries={numbers} onChange={setNumbers} invalid={Boolean(errors.count)} />
-            <FormError text={errors.count ?? null} />
+            <FormError text={errors.count} />
           </div>
         )}
         <FormField id="ma-price-new" label="Anschaffungspreis je Stück (€, optional)" hint={editing ? 'gilt nur für die neuen Stücke' : undefined} error={errors.price}>
@@ -342,7 +342,7 @@ export function MaterialForm() {
       </Section>
 
       <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t bg-background p-4 sm:static sm:mx-0 sm:border-0 sm:p-0">
-        <FormError text={errors.form ?? null} />
+        <FormError text={errors.form} />
         {Object.keys(errors).length > 0 && !errors.form && <p className="text-sm text-destructive">Bitte prüfe die markierten Angaben.</p>}
         <div className="flex gap-2">
           <Button type="submit" disabled={saving} className="h-11 sm:h-8">

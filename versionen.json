@@ -90,8 +90,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.3.3",
+      "version": "2.3.4",
       "aenderungen": [
+        { "version": "2.3.4", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Am Rechner sind die Fenster etwas breiter, auf dem Handy die Zurück-Links größer und leichter zu treffen." },
         { "version": "2.3.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
         { "version": "2.3.2", "datum": "2026-12-24", "text": "Aufgeräumt: nicht mehr benutzter Programmcode entfernt. Für dich ändert sich nichts." },
         { "version": "2.3.1", "datum": "2026-12-24", "text": "Belegungsplan, Ausleihe und Auswertung zeigen auch bei mehr als 1.000 Stücken den ganzen Bestand. Fenster lassen sich während des Speicherns nicht mehr schließen. Bei einer ungültigen Stücknummer erscheint die passende Meldung." },

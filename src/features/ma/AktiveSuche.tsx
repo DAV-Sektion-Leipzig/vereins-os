@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { FormError } from '@/features/gr/shared/ui'
 import type { ActivePerson } from '@/features/ma/ausleihen'
 import { maRpc } from '@/features/ma/rpc'
 
@@ -40,7 +40,7 @@ export function AktiveSuche({ person, onChange, error }: { person: ChosenPerson 
             Andere Person
           </Button>
         </div>
-        <FormError text={error ?? null} />
+        <FormError text={error} />
       </div>
     )
   }
@@ -51,7 +51,7 @@ export function AktiveSuche({ person, onChange, error }: { person: ChosenPerson 
       <Label htmlFor="ma-person">Name</Label>
       <Input id="ma-person" type="search" autoComplete="off" placeholder="Mindestens zwei Buchstaben" className="h-11 sm:h-8" value={text} onChange={(e) => setText(e.target.value)} aria-invalid={Boolean(error)} />
       <div aria-live="polite">
-        {current?.error && <FormError text={current.error} />}
+        <FormError text={current?.error} />
         {current && !current.error && current.persons.length === 0 && <p className="text-sm text-muted-foreground">Keine aktive Person gefunden.</p>}
         {current && current.persons.length > 0 && (
           <ul aria-label="Vorschläge" className="divide-y rounded-lg border">
@@ -70,7 +70,7 @@ export function AktiveSuche({ person, onChange, error }: { person: ChosenPerson 
           </ul>
         )}
       </div>
-      <FormError text={error ?? null} />
+      <FormError text={error} />
     </div>
   )
 }

@@ -1,13 +1,14 @@
 import { Fragment, useMemo, useState } from 'react'
-import { ArrowLeftIcon, ChevronDownIcon, HistoryIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { ChevronDownIcon, HistoryIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { WideTableBar } from '@/components/WideTableBar'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
 import type { DetailData, FieldValue, Piece } from '@/features/ma/data'
 import { DatumDialog, type DateKind } from '@/features/ma/DatumDialog'
 import { NummerDialog } from '@/features/ma/NummerDialog'
@@ -21,6 +22,7 @@ import { ZusatzfeldZelle } from '@/features/ma/ZusatzfeldZelle'
 import { ZustandDialog, type ConditionMode } from '@/features/ma/ZustandDialog'
 import type { MaAccess } from '@/features/ma/access'
 import { formatDate, formatEuro } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 import { cn } from '@/lib/utils'
 
 // US-MA-06, -07, -08, -10, -11 (spec.md MA 6.4): Kopf mit Kennzahlen, Stücke mit Mehrfachauswahl und Aktionen,
@@ -40,8 +42,7 @@ export function DetailPage() {
   const [expanded, setExpanded] = useState<string | null>(null)
   const [priceOpen, setPriceOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   const valueOf = useMemo(() => {
     const map = new Map<string, FieldValue>()
@@ -85,11 +86,14 @@ export function DetailPage() {
     revalidator.revalidate()
   }
 
+  function openDelete() {
+    setError(null)
+    setDeleteOpen(true)
+  }
+
   async function deleteMaterial() {
-    setDeleting(true)
-    const res = await maRpc<string | null>('ma_delete_material', { p_id: m.id })
-    setDeleting(false)
-    if (res.error !== null) return setDeleteError(res.error)
+    const res = await run(() => maRpc<string | null>('ma_delete_material', { p_id: m.id }))
+    if (!res) return
     await removePhotoFile(res.data)
     toast.success('Material gelöscht.')
     navigate('/materialausleihe')
@@ -100,10 +104,7 @@ export function DetailPage() {
 
   return (
     <div className={cn('flex flex-col gap-6', canEdit && chosen.length > 0 && 'pb-40 sm:pb-0')}>
-      <Link to="/materialausleihe" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeftIcon aria-hidden="true" className="size-4" />
-        Zurück zur Übersicht
-      </Link>
+      <BackLink to="/materialausleihe">Zurück zur Übersicht</BackLink>
 
       <section className="flex flex-col gap-4 sm:flex-row">
         <Photo url={photoUrl} name={m.name} className="aspect-[4/3] w-full sm:size-40 sm:shrink-0" />
@@ -121,7 +122,7 @@ export function DetailPage() {
                 </Link>
               )}
               {canManage && (
-                <Button variant="ghost" onClick={() => setDeleteOpen(true)}>
+                <Button variant="ghost" onClick={openDelete}>
                   <Trash2Icon data-icon="inline-start" aria-hidden="true" />
                   Löschen
                 </Button>
@@ -149,14 +150,14 @@ export function DetailPage() {
           {hasSizes && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="ma-size-filter">Größe</Label>
-              <select id="ma-size-filter" className={selectClassName} value={sizeFilter} onChange={(e) => setSizeFilter(e.target.value)}>
+              <Select compact id="ma-size-filter" value={sizeFilter} onChange={(e) => setSizeFilter(e.target.value)}>
                 <option value="">alle</option>
                 {sizeOptions.map(([id, s]) => (
                   <option key={id} value={id}>
                     {s.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
           {retiredCount > 0 && (
@@ -370,39 +371,35 @@ export function DetailPage() {
         )}
       </section>
 
-      <ZustandDialog
-        key={`zustand-${conditionMode ?? ''}`}
-        mode={conditionMode}
-        pieceIds={actionPieces.map((p) => p.id)}
-        numbers={actionPieces.map((p) => p.number)}
-        onClose={() => setConditionMode(null)}
-        onDone={done}
-      />
-      <DatumDialog key={`datum-${dateKind ?? ''}`} kind={dateKind} pieceIds={chosenActive.map((p) => p.id)} numbers={chosenActive.map((p) => p.number)} onClose={() => setDateKind(null)} onDone={done} />
-      {chosenActive.length > 0 && <PreisDialog key={`preis-${priceOpen}`} open={priceOpen} pieces={chosenActive} onClose={() => setPriceOpen(false)} onDone={done} />}
-      <VerlaufDialog key={`verlauf-${history?.id ?? ''}`} piece={history} onClose={() => setHistory(null)} />
-      <NummerDialog key={`nummer-${renaming?.id ?? ''}`} piece={renaming} onClose={() => setRenaming(null)} onDone={done} />
-
-      <Dialog open={deleteOpen} onOpenChange={(o) => !deleting && (setDeleteOpen(o), setDeleteError(null))}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Material löschen</DialogTitle>
-            <DialogDescription>Material und alle Stücke endgültig löschen?</DialogDescription>
-          </DialogHeader>
-          <p className="text-sm">
-            „{m.name}“ mit {m.pieces_total === 1 ? '1 Stück' : `${m.pieces_total} Stücken`}, Verlauf und Zusatzfeldern wird gelöscht. Das lässt sich nicht rückgängig machen.
-          </p>
-          <FormError text={deleteError} />
-          <DialogFooter>
-            <Button variant="outline" disabled={deleting} onClick={() => setDeleteOpen(false)}>
-              Abbrechen
-            </Button>
-            <Button variant="destructive" disabled={deleting} onClick={() => void deleteMaterial()}>
-              {deleting ? 'Wird gelöscht …' : 'Endgültig löschen'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {conditionMode && (
+        <ZustandDialog
+          mode={conditionMode}
+          pieceIds={actionPieces.map((p) => p.id)}
+          numbers={actionPieces.map((p) => p.number)}
+          onClose={() => setConditionMode(null)}
+          onDone={done}
+        />
+      )}
+      {dateKind && <DatumDialog kind={dateKind} pieceIds={chosenActive.map((p) => p.id)} numbers={chosenActive.map((p) => p.number)} onClose={() => setDateKind(null)} onDone={done} />}
+      {priceOpen && chosenActive.length > 0 && <PreisDialog pieces={chosenActive} onClose={() => setPriceOpen(false)} onDone={done} />}
+      {history && <VerlaufDialog piece={history} onClose={() => setHistory(null)} />}
+      {renaming && <NummerDialog piece={renaming} onClose={() => setRenaming(null)} onDone={done} />}
+      <ConfirmDialog
+        open={deleteOpen}
+        title="Material löschen"
+        confirmLabel="Endgültig löschen"
+        pendingLabel="Wird gelöscht …"
+        pending={pending}
+        error={error}
+        destructive
+        onConfirm={() => void deleteMaterial()}
+        onClose={() => setDeleteOpen(false)}
+      >
+        Material und alle Stücke endgültig löschen?
+        <span className="mt-4 block text-foreground">
+          „{m.name}“ mit {m.pieces_total === 1 ? '1 Stück' : `${m.pieces_total} Stücken`}, Verlauf und Zusatzfeldern wird gelöscht. Das lässt sich nicht rückgängig machen.
+        </span>
+      </ConfirmDialog>
     </div>
   )
 }
