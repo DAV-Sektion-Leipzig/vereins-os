@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { AUSNAHMEN } from './ausnahmen.ts'
-import { doppelteHelfer, importe, importrichtung, MUSTER, ungenutzteDateien, verboteneMuster, type Dateien, type Fund } from './regeln.ts'
+import { doppelteHelfer, eigenerEdgeZugang, importe, importrichtung, MUSTER, ungenutzteDateien, verboteneMuster, type Dateien, type Fund } from './regeln.ts'
 import { geltendeOhneWhere, heuteInUtc, ohneWhere } from './sql.ts'
 
 function lies(ordner: string, endung: RegExp): Dateien {
@@ -76,8 +76,14 @@ test('Architektur: „heute“ in der Datenbank über ad_today()', () => {
   )
 })
 
+test('Architektur: Edge Functions mit gemeinsamem Zugang zu Supabase', () => {
+  const funktionen = lies('supabase/functions', /\.ts$/)
+  assert.ok(funktionen.has('supabase/functions/_shared/supabase.ts'), 'supabase/functions nicht gelesen.')
+  pruefe('edge-supabase', eigenerEdgeZugang(funktionen))
+})
+
 test('Architektur: jede Ausnahme gehört zu einer Regel und hat einen Grund', () => {
-  const regeln = ['importrichtung', 'ungenutzt', 'doppelt', 'sql-where', 'sql-heute', ...MUSTER.map((m) => m.regel)]
+  const regeln = ['importrichtung', 'ungenutzt', 'doppelt', 'sql-where', 'sql-heute', 'edge-supabase', ...MUSTER.map((m) => m.regel)]
   for (const [regel, orte] of Object.entries(AUSNAHMEN)) {
     assert.ok(regeln.includes(regel), `Unbekannte Regel „${regel}“ in ausnahmen.ts`)
     for (const [ort, grund] of Object.entries(orte)) assert.ok(grund.trim().length > 10, `Ausnahme „${ort}“ ohne Grund`)
@@ -193,4 +199,13 @@ test('Prüfung „sql-heute“ erkennt current_date und Zeitpunkte in UTC', () =
     assert.deepEqual(zeilen('20270201000000_x.sql', rumpf('f', sql)), [], sql)
   }
   assert.deepEqual(zeilen('20261001000000_alt.sql', `select current_date;`), [])
+})
+
+test('Prüfung „edge-supabase“ erkennt einen eigenen Zugang', () => {
+  const orte = (datei: string, code: string) => eigenerEdgeZugang(new Map([[datei, code]])).map((f) => f.ort)
+  const deps = 'supabase/functions/sc-send/deps.ts'
+  assert.deepEqual(orte(deps, `import { createClient } from 'npm:@supabase/supabase-js@2'`), [deps])
+  assert.deepEqual(orte(deps, `const db = createClient(url, key)`), [deps])
+  assert.deepEqual(orte(deps, `import { serviceClient } from '../_shared/supabase.ts'\n// nicht createClient`), [])
+  assert.deepEqual(orte('supabase/functions/_shared/supabase.ts', `export const c = () => createClient(url, key)`), [])
 })
