@@ -348,7 +348,7 @@ Erzeugung der Dateien im Browser [ANNAHME: PDF-Bibliothek legt plan.md fest]: Ab
 
 ## 9. Testdaten (supabase/seed-fi.sql, nur TEST, nach seed.sql und seed-ez.sql)
 
-Wie der Seed der Anwesenheitserfassung als eigene Datei, geladen mit `SEED_WITH_FI=1` (nicht in CI; pgTAP legt die Daten selbst an) [ANNAHME]. Alle Namen fiktiv; Beispiel-IBAN. Halbjahr: 1. Halbjahr 2026.
+Wie der Seed der Anwesenheitserfassung als eigene Datei, geladen mit `SEED_WITH_FI=1` (in CI erst nach den Datenbanktests; pgTAP legt die Daten selbst an) [ANNAHME]. Alle Namen fiktiv; Beispiel-IBAN. Halbjahr: 1. Halbjahr 2026.
 
 Voraussetzungen im Seed: Referate Kinder und Jugend und Leistungssport mit Kennzeichen „halbjährliche Abrechnung“; Gruppe „Jugendgruppe Test 1“ (c…01, Kinder und Jugend, Trainingszeit Mo 17:00–18:15), neue Gruppe „Leistungsgruppe Test“ (Leistungssport, Di 16:00–18:00); Testzugang Referent:in Kinder und Jugend (Kim Kinderjugend) mit Aktion „freigeben“; neuer Testzugang „Lea Leistung“ (Referent:in Leistungssport, `test.leistung@dav-leipzig.de`); zweiter Testzugang Geschäftsstelle „Gerd Geschäftsstelle“ (`test.geschaeftsstelle2@dav-leipzig.de`) für US-FI-09; Angaben der Sektion in TEST: Name „Sektion Test“, IBAN `DE89370400440532013000`, BIC `TESTDEFFXXX`, Sachkonto „0000 0“.
 

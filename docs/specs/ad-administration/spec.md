@@ -388,6 +388,7 @@ Index: `(occurred_at desc)`, `(action, occurred_at desc)`. Einträge nur über S
 
 ### Funktionen
 Rechte und Stammdaten:
+- `ad_today() returns date` – stable: heute in Europe/Berlin, `(now() at time zone 'Europe/Berlin')::date`. Gilt in allen Modulen; wo eine Spezifikation `current_date` nennt, ist `ad_today()` gemeint. `gr_today()` und `ma_today()` rufen sie auf.
 - `ad_user_level(p_module text) returns ad_level` – security definer, stable: höchste Stufe aller wirksamen Zuweisungen des aufrufenden Nutzers für das Modul **mit Reichweite `all`**; `none`, wenn kein Zugang mit Status `active` besteht (R5, R6). Rechte mit Reichweite `referat` zählen hier nicht (R30).
 - `ad_has_level(p_module text, p_min ad_level) returns boolean` – Hilfsfunktion für RLS; Reichweite `all`.
 - `ad_my_referate(p_module text, p_min ad_level) returns uuid[]` – **neu**, security definer, stable: Referate aus allen wirksamen Zuweisungen des aufrufenden Nutzers, deren Vorlage für das Modul ein Recht mit scope `referat` und Stufe ≥ p_min hat; leer ohne aktiven Zugang. Gilt ab v0.8 auch für `p_module = 'EZ'` (genutzt von der Anwesenheitserfassung und von `gr_group_roster`, R20 der Erhebung Gruppen), ab v0.9 für `TK` (Planungshilfe), ab v0.10 für `FI` (Finanzen). Das Freigaberecht liefert ab v0.10 `ad_my_approve_referate` (R50).
