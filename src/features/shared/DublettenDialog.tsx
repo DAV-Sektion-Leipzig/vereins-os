@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { formatDate, personName } from '@/lib/format'
@@ -20,6 +21,8 @@ type Props = {
   open: boolean
   hits: SimilarPerson[]
   pending?: boolean
+  /** Meldung, wenn eine Aktion im Dialog fehlschlägt und er offen bleibt */
+  error?: string | null
   onCreateAnyway: () => void
   onCancel: () => void
   /** Aktion je Treffer, z. B. „Vorhandene Person öffnen“ (nur bei sichtbaren Treffern) oder „Wieder aktivieren“ (EA). */
@@ -35,7 +38,7 @@ function hitDetails(hit: SimilarPerson): string[] {
   return parts
 }
 
-export function DublettenDialog({ open, hits, pending = false, onCreateAnyway, onCancel, hitAction }: Props) {
+export function DublettenDialog({ open, hits, pending = false, error, onCreateAnyway, onCancel, hitAction }: Props) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onCancel()}>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
@@ -58,6 +61,7 @@ export function DublettenDialog({ open, hits, pending = false, onCreateAnyway, o
             </li>
           ))}
         </ul>
+        <FormError text={error} />
 
         <DialogFooter>
           <Button variant="outline" onClick={onCancel} disabled={pending}>

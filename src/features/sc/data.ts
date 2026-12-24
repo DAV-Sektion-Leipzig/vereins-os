@@ -2,9 +2,11 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
 import { callFunction } from '@/lib/functions'
+import { redirectBeyondLastPage } from '@/lib/lastPage'
 import { PAYMENT_LABELS, type PaymentState } from '@/lib/payments'
 import { hasLevel, requireLevel } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
+import { pageParam } from '@/lib/url'
 
 export type ConnectionState = 'disabled' | 'active' | 'disturbed' | 'expired'
 export type OutboxState = 'waiting' | 'sent' | 'failed' | 'discarded'
@@ -249,11 +251,6 @@ function filterFrom(url: URL): OutboxFilter {
   return { state: p.get('zustand') ?? '', module: p.get('modul') ?? '', occasion: p.get('anlass') ?? '', from: p.get('von') ?? '', to: p.get('bis') ?? '' }
 }
 
-function pageFrom(url: URL): number {
-  const raw = Number.parseInt(url.searchParams.get('seite') ?? '1', 10)
-  return Number.isFinite(raw) && raw > 0 ? raw : 1
-}
-
 /** Ende des Tages „bis“ (lokale Zeit) als ISO-Zeitpunkt. */
 function endOfDay(day: string): string {
   const [y, m, d] = day.split('-').map(Number)
@@ -269,7 +266,7 @@ export async function loadOutbox({ request }: LoaderFunctionArgs): Promise<Outbo
   await requireLevel('SC', 'read')
   const url = new URL(request.url)
   const filter = filterFrom(url)
-  const page = pageFrom(url)
+  const page = pageParam(url.searchParams)
   const from = (page - 1) * PAGE_SIZE
   let query = supabase
     .from('sc_outbox')
@@ -283,6 +280,7 @@ export async function loadOutbox({ request }: LoaderFunctionArgs): Promise<Outbo
     query.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1),
     supabase.from('sc_mail_occasions').select('code, name, module_code').order('name'),
   ])
+  redirectBeyondLastPage(url, page, rows)
   if (rows.error || occasions.error) return { rows: [], total: 0, page, filter, occasions: [], failed: true }
   return {
     rows: rows.data as OutboxRow[],
@@ -335,7 +333,7 @@ export async function loadLog({ request }: LoaderFunctionArgs): Promise<LogData>
   const url = new URL(request.url)
   const p = url.searchParams
   const filter: LogFilter = { connection: p.get('anbindung') ?? '', kind: p.get('art') ?? '', result: p.get('ergebnis') ?? '', from: p.get('von') ?? '', to: p.get('bis') ?? '' }
-  const page = pageFrom(url)
+  const page = pageParam(url.searchParams)
   const from = (page - 1) * PAGE_SIZE
   let query = supabase
     .from('sc_log')
@@ -349,6 +347,7 @@ export async function loadLog({ request }: LoaderFunctionArgs): Promise<LogData>
     query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, from + PAGE_SIZE - 1),
     supabase.from('sc_connections').select('id, name').order('name'),
   ])
+  redirectBeyondLastPage(url, page, rows)
   if (rows.error || connections.error) return { rows: [], total: 0, page, filter, connections: [], actors: {}, failed: true }
   const logRows = rows.data as LogRow[]
   // Namen der Ausführenden (sc_actor_names, nur mit SC ≥ lesen); ohne Treffer „Nutzer:in“
@@ -396,7 +395,7 @@ export async function loadPayments({ request }: LoaderFunctionArgs): Promise<Pay
   await requireLevel('SC', 'read')
   const url = new URL(request.url)
   const filter = { state: url.searchParams.get('zustand') ?? '', module: url.searchParams.get('modul') ?? '' }
-  const page = pageFrom(url)
+  const page = pageParam(url.searchParams)
   const from = (page - 1) * PAGE_SIZE
   let query = supabase
     .from('sc_payments')
@@ -407,6 +406,7 @@ export async function loadPayments({ request }: LoaderFunctionArgs): Promise<Pay
     query.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1),
     supabase.from('ad_modules').select('code, name').order('sort_order'),
   ])
+  redirectBeyondLastPage(url, page, rows)
   if (rows.error || modules.error) return { rows: [], total: 0, page, filter, modules: [], failed: true }
   return { rows: rows.data as PaymentRow[], total: rows.count ?? 0, page, filter, modules: modules.data as ModuleOption[], failed: false }
 }

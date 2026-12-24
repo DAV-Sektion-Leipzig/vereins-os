@@ -1,4 +1,5 @@
-import { CircleAlertIcon, LockIcon } from 'lucide-react'
+import { LockIcon } from 'lucide-react'
+import { HintBadge } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { hintLabel, STATUS_LABELS, type SettlementStatus } from '@/features/fi/labels'
 import { cn } from '@/lib/utils'
@@ -30,15 +31,9 @@ export function HintBadges({ hints, year }: { hints: string[]; year?: number }) 
     <ul className="flex flex-wrap gap-1">
       {hints.map((h) => (
         <li key={h}>
-          <Badge className="h-auto min-h-5 justify-start bg-destructive/10 text-left whitespace-normal text-destructive">
-            <CircleAlertIcon data-icon="inline-start" aria-hidden="true" />
-            {hintLabel(h, year)}
-          </Badge>
+          <HintBadge>{hintLabel(h, year)}</HintBadge>
         </li>
       ))}
     </ul>
   )
 }
-
-export const textareaClassName =
-  'min-h-20 w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm'

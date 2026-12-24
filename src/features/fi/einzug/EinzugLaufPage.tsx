@@ -2,21 +2,23 @@ import { useState } from 'react'
 import { FileDownIcon, PlusIcon, RefreshCwIcon, SendIcon, Trash2Icon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormDialog } from '@/components/FormDialog'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
+import { Textarea } from '@/components/ui/textarea'
 import { runTitle, type CollectionDetail, type CollectionLine, type DetailResult } from '@/features/fi/einzug/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
-import { downloadCollectionFiles, reportCollectionDownload } from '@/features/fi/export/collection'
-import { formatMoney } from '@/features/fi/labels'
+import { downloadCollectionFiles, reportCollectionDownload, type CollectionFilesResult } from '@/features/fi/export/collection'
 import { fiRpc } from '@/features/fi/rpc'
-import { FormDialog } from '@/features/fi/shared/FormDialog'
-import { HintBadges, textareaClassName } from '@/features/fi/shared/ui'
-import { FormError, LoadFailed } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { HintBadges } from '@/features/fi/shared/ui'
+import { formatDate, formatDateTime, formatEuro } from '@/lib/format'
 import { parseEuro } from '@/lib/money'
+import { useAction } from '@/lib/useAction'
 import { cn } from '@/lib/utils'
 
 type Dialog = { kind: 'release' | 'discard' | 'refetch' } | { kind: 'extra'; line: CollectionLine } | null
@@ -28,8 +30,7 @@ export function EinzugLaufPage() {
   if (failed || !detail) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-xl font-semibold">Buchungslauf</h1>
-        <LoadFailed />
+        <LoadFailed title="Buchungslauf" />
         <Button variant="outline" asChild className="self-start">
           <Link to="/fi/einzug">Zur Liste</Link>
         </Button>
@@ -50,72 +51,62 @@ function Run({ detail }: { detail: CollectionDetail }) {
   const navigate = useNavigate()
   const revalidator = useRevalidator()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run: execute } = useAction()
   const [dueDate, setDueDate] = useState(run.due_date)
   const draft = run.status === 'draft'
   const included = lines.filter((l) => l.included)
   const excluded = lines.filter((l) => l.excluded_reason)
   const total = included.reduce((s, l) => s + Number(l.amount), 0)
 
-  function close() {
-    setDialog(null)
+  /** Dialog öffnen oder schließen, immer ohne Meldung eines früheren Versuchs. */
+  function openDialog(next: Dialog) {
+    setDialog(next)
     setError(null)
   }
+  const close = () => openDialog(null)
 
   async function call(name: string, args: Record<string, unknown>, success?: string): Promise<boolean> {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc(name, args)
-    setPending(false)
-    if (res.error) {
-      setError(res.error.text)
-      return false
-    }
+    if (!(await execute(() => fiRpc(name, args)))) return false
     if (success) toast.success(success)
     revalidator.revalidate()
     return true
   }
 
   async function release() {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc('fi_release_collection_run', { p_run: run.id })
-    if (res.error) {
-      setPending(false)
-      return setError(res.error.text)
-    }
-    const files = await downloadCollectionFiles(run.id)
-    setPending(false)
+    // Ein Vorgang: gesperrt, bis auch die Dateien da sind; ein Fehler beim Download ändert nichts an der Freigabe
+    const released = await execute<CollectionFilesResult>(async () => {
+      const res = await fiRpc('fi_release_collection_run', { p_run: run.id })
+      return res.error ? res : { data: await downloadCollectionFiles(run.id), error: null }
+    })
+    if (!released) return
+    const files = released.data
     close()
     revalidator.revalidate()
-    if (files.error) return toast.error(`Der Buchungslauf ist freigegeben. ${files.error} Bitte die Dateien erneut abrufen.`)
-    reportCollectionDownload(files.bankChanged)
+    if (files.error !== null) return toast.error(`Der Buchungslauf ist freigegeben. ${files.error} Bitte die Dateien erneut abrufen.`)
+    reportCollectionDownload(files.data)
   }
 
   async function refetch() {
-    setPending(true)
-    const files = await downloadCollectionFiles(run.id)
-    setPending(false)
-    if (files.error) return setError(files.error)
+    const files = await execute<string[]>(() => downloadCollectionFiles(run.id))
+    if (!files) return
     close()
-    reportCollectionDownload(files.bankChanged)
+    reportCollectionDownload(files.data)
   }
 
   async function discard() {
-    if (await call('fi_discard_collection_run', { p_run: run.id }, 'Der Buchungslauf wurde verworfen.')) navigate('/fi/einzug')
+    if (!(await execute(() => fiRpc('fi_discard_collection_run', { p_run: run.id }), { stayPending: true }))) return
+    toast.success('Der Buchungslauf wurde verworfen.')
+    navigate('/fi/einzug')
   }
 
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <Link to="/fi/einzug" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-            Buchungsläufe Verträge
-          </Link>
+          <BackLink to="/fi/einzug">Buchungsläufe Verträge</BackLink>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="text-xl font-semibold">{runTitle(run)}</h1>
-            <span className="text-xl font-semibold tabular-nums">{formatMoney(draft ? total : run.total)}</span>
+            <span className="text-xl font-semibold tabular-nums">{formatEuro(draft ? total : run.total)}</span>
           </div>
           <div>
             <Badge variant={draft ? 'outline' : 'default'}>{draft ? 'Entwurf' : 'freigegeben'}</Badge>
@@ -125,7 +116,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
         <div className="flex flex-wrap gap-2">
           {draft ? (
             <>
-              <Button onClick={() => setDialog({ kind: 'release' })} disabled={included.length === 0 || pending || !settingsOk}>
+              <Button onClick={() => openDialog({ kind: 'release' })} disabled={included.length === 0 || pending || !settingsOk}>
                 <SendIcon data-icon="inline-start" aria-hidden="true" />
                 Freigeben
               </Button>
@@ -133,13 +124,13 @@ function Run({ detail }: { detail: CollectionDetail }) {
                 <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
                 Aktualisieren
               </Button>
-              <Button variant="outline" onClick={() => setDialog({ kind: 'discard' })} disabled={pending}>
+              <Button variant="outline" onClick={() => openDialog({ kind: 'discard' })} disabled={pending}>
                 <Trash2Icon data-icon="inline-start" aria-hidden="true" />
                 Verwerfen
               </Button>
             </>
           ) : (
-            <Button variant="outline" onClick={() => setDialog({ kind: 'refetch' })}>
+            <Button variant="outline" onClick={() => openDialog({ kind: 'refetch' })}>
               <FileDownIcon data-icon="inline-start" aria-hidden="true" />
               PDF und XML erneut abrufen
             </Button>
@@ -188,7 +179,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
             Lastschriften
           </h2>
           <span className="text-sm text-muted-foreground tabular-nums">
-            {draft ? included.length : (run.line_count ?? lines.length)} · {formatMoney(draft ? total : run.total)}
+            {draft ? included.length : (run.line_count ?? lines.length)} · {formatEuro(draft ? total : run.total)}
           </span>
         </div>
         {lines.length === 0 && <p className="text-sm text-muted-foreground">Keine Verträge zum Einziehen.</p>}
@@ -198,7 +189,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
             <div key={group} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-medium">{group}</h3>
-                <span className="text-sm text-muted-foreground tabular-nums">Summe {formatMoney(sum)}</span>
+                <span className="text-sm text-muted-foreground tabular-nums">Summe {formatEuro(sum)}</span>
               </div>
               <ul className="flex flex-col divide-y rounded-xl border">
                 {list.map((l) => (
@@ -208,7 +199,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
                     draft={draft}
                     pending={pending}
                     onToggle={(on) => call('fi_set_collection_included', { p_collection: l.id, p_included: on })}
-                    onExtra={() => setDialog({ kind: 'extra', line: l })}
+                    onExtra={() => openDialog({ kind: 'extra', line: l })}
                   />
                 ))}
               </ul>
@@ -244,7 +235,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
           onConfirm={release}
           onClose={close}
         >
-          Buchungslauf {runTitle(run)} mit {included.length} Lastschriften über {formatMoney(total)} freigeben? Fälligkeit{' '}
+          Buchungslauf {runTitle(run)} mit {included.length} Lastschriften über {formatEuro(total)} freigeben? Fälligkeit{' '}
           {formatDate(run.due_date)}.
         </ConfirmDialog>
       )}
@@ -280,6 +271,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
           line={dialog.line}
           pending={pending}
           error={error}
+          setError={setError}
           onClose={close}
           onSave={async (amount, text, reason) => {
             if (await call('fi_set_collection_extra', { p_collection: dialog.line.id, p_amount: amount, p_text: text, p_reason: reason }, amount === null ? 'Der Zusatzbetrag wurde entfernt.' : 'Der Zusatzbetrag wurde gespeichert.')) close()
@@ -325,7 +317,7 @@ function LineRow({
           </span>
           {l.extra_amount !== null && (
             <span>
-              Zusatz {formatMoney(l.extra_amount)} „{l.extra_text}“ – {l.extra_reason}
+              Zusatz {formatEuro(l.extra_amount)} „{l.extra_text}“ – {l.extra_reason}
             </span>
           )}
           {l.remittance && <span className="text-muted-foreground">{l.remittance}</span>}
@@ -333,7 +325,7 @@ function LineRow({
         </span>
       </label>
       <div className="flex items-center gap-2 sm:flex-col sm:items-end">
-        <span className={cn('tabular-nums', l.included && 'font-medium text-foreground')}>{formatMoney(l.amount)}</span>
+        <span className={cn('tabular-nums', l.included && 'font-medium text-foreground')}>{formatEuro(l.amount)}</span>
         {draft && l.included && (
           <Button variant="ghost" size="sm" onClick={onExtra} disabled={pending}>
             <PlusIcon data-icon="inline-start" aria-hidden="true" />
@@ -350,27 +342,29 @@ function ExtraDialog({
   line,
   pending,
   error,
+  setError,
   onClose,
   onSave,
 }: {
   line: CollectionLine
   pending: boolean
   error: string | null
+  setError: (text: string | null) => void
   onClose: () => void
   onSave: (amount: number | null, text: string | null, reason: string | null) => void
 }) {
   const [amount, setAmount] = useState(line.extra_amount !== null ? String(line.extra_amount).replace('.', ',') : '')
   const [text, setText] = useState(line.extra_text ?? '')
   const [reason, setReason] = useState(line.extra_reason ?? '')
-  const [localError, setLocalError] = useState<string | null>(null)
   return (
     <FormDialog
       title={`Zusatzbetrag: ${line.participant_name}`}
-      description={`Monatsbetrag ${formatMoney(line.monthly_amount)}. Der Text wird an den Verwendungszweck angehängt, z. B. „und rückwirkend bis Mai 2026“.`}
+      description={`Monatsbetrag ${formatEuro(line.monthly_amount)}. Der Text wird an den Verwendungszweck angehängt, z. B. „und rückwirkend bis Mai 2026“.`}
       submitLabel="Speichern"
       pendingLabel="Wird gespeichert …"
       pending={pending}
-      error={localError ?? error}
+      error={error}
+      size="lg"
       onClose={onClose}
       extra={
         line.extra_amount !== null && (
@@ -382,8 +376,7 @@ function ExtraDialog({
       onSubmit={() => {
         // Zusatzbetrag nur positiv (fi_set_collection_extra: p_amount > 0); „12.50“ = 12,50 €, Tausenderpunkt ungültig
         const value = parseEuro(amount)
-        if (value === null) return setLocalError(FI_MESSAGES.amountInvalid)
-        setLocalError(null)
+        if (value === null) return setError(FI_MESSAGES.amountInvalid)
         onSave(value, text, reason)
       }}
     >
@@ -397,7 +390,7 @@ function ExtraDialog({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-extra-reason">Begründung</Label>
-        <textarea id="fi-extra-reason" value={reason} maxLength={500} rows={3} onChange={(e) => setReason(e.target.value)} className={textareaClassName} />
+        <Textarea id="fi-extra-reason" value={reason} maxLength={500} rows={3} onChange={(e) => setReason(e.target.value)} />
       </div>
     </FormDialog>
   )

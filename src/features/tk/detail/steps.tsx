@@ -2,17 +2,14 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, UserPlusIcon } from '
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { AktivenSuche } from '@/features/ez/shared/AktivenSuche'
 import type { CalcResult } from '@/features/tk/calc'
 import type { Draft, DraftLeader } from '@/features/tk/detail/data'
 import { AreaField, CheckField, NumberField, RadioField, Section, SelectField, SuggestedNumber, TextField } from '@/features/tk/detail/fields'
-import {
-  ACCOMMODATION_LABELS, COST_GROUP_LABELS, FITNESS_LABELS, formatKg, formatMoney, IMAGE_LABELS, PAYMENT_LABELS,
-  PREBRIEFING_LABELS, PUBLIC_TRANSPORT_LABELS, REGISTRATION_QUESTIONS, ROLE_LABELS, SPORTS, TARGET_GROUPS,
-  TECHNIQUE_HINTS, TECHNIQUE_LABELS, TRANSPORT_LABELS, VEHICLE_MODES, YOLAWO_LABELS,
-} from '@/features/tk/labels'
+import { ACCOMMODATION_LABELS, COST_GROUP_LABELS, FITNESS_LABELS, formatKg, IMAGE_LABELS, PAYMENT_LABELS, PREBRIEFING_LABELS, PUBLIC_TRANSPORT_LABELS, REGISTRATION_QUESTIONS, ROLE_LABELS, SPORTS, TARGET_GROUPS, TECHNIQUE_HINTS, TECHNIQUE_LABELS, TRANSPORT_LABELS, VEHICLE_MODES, YOLAWO_LABELS } from '@/features/tk/labels'
 import type { Accommodation, Cost, CostGroup, Fitness, LeaderRole, Leg, PlanDetail, PlanFields, Rates, Technique, Transport } from '@/features/tk/types'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatEuro, formatWholeEuro } from '@/lib/format'
 
 export type StepProps = {
   draft: Draft
@@ -105,9 +102,9 @@ export function Step1(p: StepProps & { onNewPerson: () => void }) {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <select
+                  <Select
                     aria-label={`Rolle von ${l.name}`}
-                    className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+                    className="w-auto"
                     value={l.role}
                     disabled={disabled}
                     onChange={(e) => update((all) => all.map((x) => (x.person_id === l.person_id ? { ...x, role: e.target.value as LeaderRole } : x)))}
@@ -117,7 +114,7 @@ export function Step1(p: StepProps & { onNewPerson: () => void }) {
                         {o.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {!disabled && (
                     <>
                       <Button variant="ghost" size="icon" aria-label="nach oben" disabled={i === 0} onClick={() => move(i, -1)}>
@@ -418,7 +415,7 @@ function CostTable({ p, group }: { p: StepProps; group: CostGroup }) {
             <Input aria-label="Menge" type="number" min={0} step="any" className="tabular-nums" value={c.quantity} disabled={d} onChange={(e) => setCost(i, { quantity: Number(e.target.value) || 0 })} />
             <Input aria-label={group === 'self_paid' ? 'ca. € je Einheit' : 'Einzelpreis €'} type="number" min={0} step="0.01" className="tabular-nums" value={c.unit_price} disabled={d}
               onChange={(e) => setCost(i, { unit_price: Number(e.target.value) || 0 })} />
-            <span className="text-right text-sm tabular-nums">{formatMoney(c.quantity * c.unit_price)}</span>
+            <span className="text-right text-sm tabular-nums">{formatEuro(c.quantity * c.unit_price)}</span>
             <div className="flex items-center justify-end gap-1">
               {group === 'leader' && (
                 <>
@@ -452,7 +449,7 @@ function CostTable({ p, group }: { p: StepProps; group: CostGroup }) {
             ))}
           </div>
         )}
-        <span className="text-sm font-medium tabular-nums">Summe {formatMoney(total)}{group === 'per_participant' ? ' je TN' : group === 'self_paid' ? ' ca. je TN' : ''}</span>
+        <span className="text-sm font-medium tabular-nums">Summe {formatEuro(total)}{group === 'per_participant' ? ' je TN' : group === 'self_paid' ? ' ca. je TN' : ''}</span>
       </div>
     </Section>
   )
@@ -505,7 +502,7 @@ export function Step6(p: StepProps) {
           </p>
         )}
         <p className="text-sm">
-          Vergütung {formatMoney(c.fee_total)} · Organisationspauschale {formatMoney(c.org_total)}
+          Vergütung {formatEuro(c.fee_total)} · Organisationspauschale {formatEuro(c.org_total)}
         </p>
       </Section>
 
@@ -523,15 +520,15 @@ export function Step6(p: StepProps) {
             <CheckField label="Ohne Teilnahmebeitrag (Familienwanderung als Tagestour)" checked={f.no_fee} disabled={d} onChange={(v) => p.setFields({ no_fee: v })} />
           )}
           {c.is_free ? (
-            <p className="text-sm">Ohne Teilnahmebeitrag trägt die Sektion {formatMoney(c.section_bears)}.</p>
+            <p className="text-sm">Ohne Teilnahmebeitrag trägt die Sektion {formatEuro(c.section_bears)}.</p>
           ) : (
             <>
               <div className="grid gap-6 sm:grid-cols-2">
                 <NumberField label="Beitrag DAV-Mitglieder (€)" step={5} value={f.price_member} disabled={d}
-                  hint={`Vorschlag ${formatMoney(c.price_suggested, true)}; leer = Vorschlag verwenden.`} onChange={(v) => p.setFields({ price_member: v })} />
+                  hint={`Vorschlag ${formatWholeEuro(c.price_suggested)}; leer = Vorschlag verwenden.`} onChange={(v) => p.setFields({ price_member: v })} />
                 {f.non_members_allowed && (
                   <NumberField label="Beitrag Nichtmitglieder (€)" step={5} value={f.price_non_member} disabled={d}
-                    hint={`Vorschlag ${formatMoney(c.price_non_member_suggested, true)}`} onChange={(v) => p.setFields({ price_non_member: v })} />
+                    hint={`Vorschlag ${formatWholeEuro(c.price_non_member_suggested)}`} onChange={(v) => p.setFields({ price_non_member: v })} />
                 )}
               </div>
               {c.fee_method && (
@@ -553,7 +550,7 @@ export function Step6(p: StepProps) {
             <li key={k} className="flex justify-between gap-3">
               <span>{p.rates[k].label}</span>
               <span className="tabular-nums text-muted-foreground">
-                {p.rates[k].value !== null ? Number(p.rates[k].value).toLocaleString('de-DE') : `${Number(p.rates[k].percent).toLocaleString('de-DE')} % + ${formatMoney(Number(p.rates[k].fixed))}${p.rates[k].active ? '' : ' (inaktiv)'}`}
+                {p.rates[k].value !== null ? Number(p.rates[k].value).toLocaleString('de-DE') : `${Number(p.rates[k].percent).toLocaleString('de-DE')} % + ${formatEuro(Number(p.rates[k].fixed))}${p.rates[k].active ? '' : ' (inaktiv)'}`}
               </span>
             </li>
           ))}

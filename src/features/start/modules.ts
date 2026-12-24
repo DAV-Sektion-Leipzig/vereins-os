@@ -1,5 +1,5 @@
 // Module der Startseite (US-AD-05) aus ad_my_modules; die Rechte prüft die Datenbank.
-import type { Level, ModuleCode } from '@/lib/rights'
+import { forgetRights, type Level, type ModuleCode } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
 
 export type MyModule = { code: ModuleCode; name: string; level: Level }
@@ -18,8 +18,10 @@ async function fetchMyModules(): Promise<MyModulesResult> {
 
 /**
  * Lädt bei jedem Aufruf neu, damit entzogene Rechte verschwinden (US-AD-05 AK4).
+ * Aus demselben Grund gelten gemerkte Rechte ab hier nicht mehr.
  * Gibt die Abfrage als Promise zurück, damit die Seite sofort mit Ladezustand erscheint.
  */
 export function loadMyModules(): { result: Promise<MyModulesResult> } {
+  forgetRights()
   return { result: fetchMyModules() }
 }

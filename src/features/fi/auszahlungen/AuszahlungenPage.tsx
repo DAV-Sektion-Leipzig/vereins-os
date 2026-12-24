@@ -1,20 +1,22 @@
 import { useState } from 'react'
 import { FileDownIcon, PlusIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormDialog } from '@/components/FormDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
+import { Select } from '@/components/ui/select'
 import type { RunRow, RunsResult } from '@/features/fi/auszahlungen/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadPayoutFiles, reportDownload } from '@/features/fi/export/payout'
-import { currentHalf, formatMoney, halfKey, halfLabel, halfOptions, nextWorkday, parseHalf, RUN_STATUS_LABELS } from '@/features/fi/labels'
+import { currentHalf, halfKey, halfLabel, halfOptions, nextWorkday, parseHalf, RUN_STATUS_LABELS } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
-import { FormDialog } from '@/features/fi/shared/FormDialog'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime, todayIso } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 // FT14 (US-FI-14, -16): Auszahlungsrunden mit „Neue Runde“; freigegebene Runden erneut abrufen (Warnung R29).
 export function AuszahlungenPage() {
@@ -22,27 +24,20 @@ export function AuszahlungenPage() {
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
   const [refetch, setRefetch] = useState<RunRow | null>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run } = useAction()
 
   async function create(half: string, date: string) {
     const h = parseHalf(half)
     if (!h) return
-    setPending(true)
-    setError(null)
-    const res = await fiRpc<string>('fi_create_payout_run', { p_year: h.year, p_half: h.half, p_execution_date: date })
-    setPending(false)
-    if (res.error) return setError(res.error.text)
-    navigate(`/fi/auszahlungen/${res.data}`)
+    const created = await run<string>(() => fiRpc('fi_create_payout_run', { p_year: h.year, p_half: h.half, p_execution_date: date }), { stayPending: true })
+    if (created) navigate(`/fi/auszahlungen/${created.data}`)
   }
 
-  async function download(run: RunRow) {
-    setPending(true)
-    const result = await downloadPayoutFiles(run.id)
-    setPending(false)
-    if (result.error) return setError(result.error)
+  async function download(row: RunRow) {
+    const files = await run<string[]>(() => downloadPayoutFiles(row.id))
+    if (!files) return
     setRefetch(null)
-    reportDownload(result.bankChanged)
+    reportDownload(files.data)
   }
 
   const columns: Column<RunRow>[] = [
@@ -58,7 +53,7 @@ export function AuszahlungenPage() {
     { key: 'date', header: 'Ausführungsdatum', cell: (r) => formatDate(r.execution_date) },
     { key: 'status', header: 'Zustand', cell: (r) => <Badge variant={r.status === 'released' ? 'default' : 'outline'}>{RUN_STATUS_LABELS[r.status]}</Badge> },
     { key: 'count', header: 'Anzahl', cell: (r) => (r.status === 'released' ? `${r.line_count} Überweisungen` : `${r.settlement_count} Abrechnungen`), className: 'tabular-nums' },
-    { key: 'total', header: 'Summe', cell: (r) => (r.total !== null ? formatMoney(r.total) : '–'), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+    { key: 'total', header: 'Summe', cell: (r) => (r.total !== null ? formatEuro(r.total) : '–'), className: 'text-right tabular-nums', headerClassName: 'text-right' },
     { key: 'released', header: 'Freigegeben', cell: (r) => (r.released_at ? `${formatDateTime(r.released_at)} von ${r.released_by_name ?? 'unbekannt'}` : '–'), className: 'text-sm' },
     {
       key: 'files',
@@ -99,7 +94,7 @@ export function AuszahlungenPage() {
               </div>
               <span className="text-sm text-muted-foreground">
                 Ausführung {formatDate(r.execution_date)}
-                {r.total !== null ? ` · ${r.line_count} Überweisungen · ${formatMoney(r.total)}` : ` · ${r.settlement_count} Abrechnungen`}
+                {r.total !== null ? ` · ${r.line_count} Überweisungen · ${formatEuro(r.total)}` : ` · ${r.settlement_count} Abrechnungen`}
               </span>
               {r.status === 'released' && (
                 <Button variant="outline" size="sm" className="self-start" onClick={() => setRefetch(r)}>
@@ -157,6 +152,7 @@ function NewRunDialog({
       description="Alle abgegebenen, auszahlbaren Abrechnungen des Halbjahres ohne Runde werden zugeordnet. Die Auswahl kann danach geändert werden."
       submitLabel="Anlegen"
       pendingLabel="Wird angelegt …"
+      size="lg"
       pending={pending}
       error={error}
       onClose={onClose}
@@ -164,13 +160,13 @@ function NewRunDialog({
     >
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-run-half">Halbjahr</Label>
-        <select id="fi-run-half" value={half} onChange={(e) => setHalf(e.target.value)} className={selectClassName}>
+        <Select compact id="fi-run-half" value={half} onChange={(e) => setHalf(e.target.value)}>
           {options.map((h) => (
             <option key={halfKey(h)} value={halfKey(h)}>
               {halfLabel(h)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-run-date">Ausführungsdatum</Label>

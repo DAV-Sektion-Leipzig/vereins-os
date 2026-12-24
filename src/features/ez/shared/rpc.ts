@@ -1,18 +1,13 @@
 // Aufruf der EZ-Funktionen (security definer, spec.md EZ 2) mit Meldung nach contracts/error-codes.md.
 import { ezError, type EzError } from '@/features/ez/errors'
 import { personName } from '@/lib/format'
+import { callRpc, type RpcResult } from '@/lib/rpc'
 import { supabase } from '@/lib/supabase'
 
-export type EzResult<T> = { data: T; error: null } | { data: null; error: EzError }
+export type EzResult<T> = RpcResult<T, EzError>
 
-export async function ezRpc<T = unknown>(name: string, args: Record<string, unknown>): Promise<EzResult<T>> {
-  try {
-    const { data, error } = await supabase.rpc(name, args)
-    if (error) return { data: null, error: ezError(error) }
-    return { data: data as T, error: null }
-  } catch (caught) {
-    return { data: null, error: ezError(caught) }
-  }
+export function ezRpc<T = unknown>(name: string, args: Record<string, unknown>): Promise<EzResult<T>> {
+  return callRpc(name, args, ezError)
 }
 
 export type PersonNames = Record<string, string>

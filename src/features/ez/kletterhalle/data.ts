@@ -1,9 +1,10 @@
 // Kontrollliste Punktekonto Kletterhalle (US-EZ-16, T032) aus ez_climbing_points_report; ohne Namen.
 import { redirect, type LoaderFunctionArgs } from 'react-router-dom'
 import { loadEzAccess } from '@/features/ez/access'
-import { todayIso } from '@/features/ez/dates'
 import { loadLocations, type Location } from '@/features/ez/shared/locations'
+import { todayIso } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
+import { hrefWith } from '@/lib/url'
 
 export type ReportRow = { event_id: string; start_date: string; group_name: string; participants_present: number; trial_count: number }
 
@@ -22,17 +23,13 @@ export function previousMonth(today = todayIso()): { from: string; to: string } 
 }
 
 export function reportHref(filter: ReportFilter): string {
-  const p = new URLSearchParams()
-  if (filter.location) p.set('ort', filter.location)
-  if (filter.from) p.set('von', filter.from)
-  if (filter.to) p.set('bis', filter.to)
-  return `/ez/kletterhalle?${p.toString()}`
+  return hrefWith('/ez/kletterhalle', { ort: filter.location, von: filter.from, bis: filter.to })
 }
 
 export async function loadReport({ request }: LoaderFunctionArgs): Promise<ReportResult> {
   const access = await loadEzAccess()
   // Navigation „Kontrolle Kletterhalle“ nur mit EZ ≥ bearbeiten oder Admin (spec.md 6)
-  if (!access.canEdit && !access.canReadAll) throw redirect('/kein-zugriff')
+  if (!access.canEditAny && !access.canReadAll) throw redirect('/kein-zugriff')
   const locations = (await loadLocations()).filter((l) => l.has_climbing_points)
   const p = new URL(request.url).searchParams
   const month = previousMonth()

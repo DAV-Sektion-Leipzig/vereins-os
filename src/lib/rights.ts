@@ -39,23 +39,73 @@ export async function requireSession() {
   return data.session
 }
 
+/** Rechteprüfung nicht möglich (Netz, Server): kein „nein“, sondern ein Fehler; die Fehlerseite bietet „Neu laden“ an. */
+export class RightsCheckError extends Error {
+  constructor(name: string) {
+    super(`Rechteprüfung ${name} fehlgeschlagen`)
+    this.name = 'RightsCheckError'
+  }
+}
+
+// Eigene Rechte kurz merken: Rahmen und Seite eines Moduls fragen dieselben Rechte ab, ebenso jeder Filterklick. Es geht nur
+// um die Anzeige; beim Lesen und Schreiben prüft die Datenbank jedes Mal neu. Fehler werden nicht gemerkt.
+const REMEMBER_MS = 30_000
+const remembered = new Map<string, { until: number; answer: Promise<unknown> }>()
+
+/** Gemerkte Rechte verwerfen: bei An- und Abmeldung und auf der Startseite (US-AD-05 AK4). */
+export function forgetRights(): void {
+  remembered.clear()
+}
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event !== 'TOKEN_REFRESHED') forgetRights()
+})
+
+async function askRights(name: string, args: Record<string, unknown>): Promise<unknown> {
+  const key = `${name} ${JSON.stringify(args)}`
+  const known = remembered.get(key)
+  if (known && known.until > Date.now()) return known.answer
+  const answer = (async () => {
+    const { data, error } = await supabase.rpc(name, args)
+    if (error) throw new RightsCheckError(name)
+    return data as unknown
+  })()
+  const entry = { until: Date.now() + REMEMBER_MS, answer }
+  remembered.set(key, entry)
+  answer.catch(() => {
+    if (remembered.get(key) === entry) remembered.delete(key)
+  })
+  return answer
+}
+
+/**
+ * Ja/Nein-Funktion der Datenbank zu den eigenen Rechten, 30 Sekunden gemerkt. Wirft bei einem Fehler, damit eine Störung
+ * nicht als fehlendes Recht erscheint.
+ */
+export async function rpcBool(name: string, args: Record<string, unknown> = {}): Promise<boolean> {
+  return (await askRights(name, args)) === true
+}
+
+/** Liste von IDs aus einer Rechtefunktion, z. B. ad_my_referate. Wirft bei einem Fehler wie rpcBool. */
+export async function rpcIds(name: string, args: Record<string, unknown>): Promise<string[]> {
+  const data = await askRights(name, args)
+  return Array.isArray(data) ? (data as string[]) : []
+}
+
 /** Ohne Stufe → /kein-zugriff, bevor Daten geladen werden (US-AD-05 AK3). */
 export async function requireLevel(module: ModuleCode, min: Level) {
   await requireSession()
-  const { data, error } = await supabase.rpc('ad_has_level', { p_module: module, p_min: min })
-  if (error || data !== true) throw redirect('/kein-zugriff')
+  if (!(await hasLevel(module, min))) throw redirect('/kein-zugriff')
 }
 
 /** Prüft eine Stufe ohne Umleitung, z. B. für Schreibknöpfe. Die Datenbank prüft beim Schreiben erneut. */
 export async function hasLevel(module: ModuleCode, min: Level): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ad_has_level', { p_module: module, p_min: min })
-  return !error && data === true
+  return rpcBool('ad_has_level', { p_module: module, p_min: min })
 }
 
 /** Recht in irgendeiner Reichweite (alle oder Referat), z. B. für Navigation und /ea (spec.md AD Abschnitt 6). */
 export async function hasAnyLevel(module: ModuleCode, min: Level): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ad_has_any_level', { p_module: module, p_min: min })
-  return !error && data === true
+  return rpcBool('ad_has_any_level', { p_module: module, p_min: min })
 }
 
 /**
@@ -72,8 +122,7 @@ export async function requireTypesAccess(gate: TypesGate) {
 
 /** Qualifikationsarten pflegen: Admin oder Geschäftsstelle (AD ≥ bearbeiten oder EA = verwalten). */
 export async function canEditQualificationTypes(): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ad_can_edit_qualification_types')
-  return !error && data === true
+  return rpcBool('ad_can_edit_qualification_types')
 }
 
 /** Eigene Person und eigener Zugang (ad_me); null ohne Zugang. */

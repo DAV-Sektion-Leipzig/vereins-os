@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { useDsAccess } from '@/features/ds/access'
 import type { Visibility } from '@/features/ds/budget/data'
-import { euro } from '@/features/ds/budget/ui'
 import type { GroupRow, ItemRow, PflegeData } from '@/features/ds/pflege/data'
-import { useAction } from '@/features/ds/pflege/shared'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
+import { useDsAction } from '@/features/ds/pflege/shared'
+import { formatWholeEuro } from '@/lib/format'
 
 const VISIBILITY: Record<Visibility, string> = { referat: 'Referat', all: 'alle', none: 'ohne Referat' }
 
@@ -40,7 +41,7 @@ function GroupCard({ group, items }: { group: GroupRow; items: ItemRow[] }) {
   const [visibility, setVisibility] = useState<Visibility>(group.visibility)
   const [referat, setReferat] = useState(group.referat_id ?? '')
   const [open, setOpen] = useState(false)
-  const action = useAction()
+  const action = useDsAction()
   const changed = visibility !== group.visibility || (visibility === 'referat' && referat !== (group.referat_id ?? ''))
 
   async function save() {
@@ -54,26 +55,26 @@ function GroupCard({ group, items }: { group: GroupRow; items: ItemRow[] }) {
         <button type="button" className="min-w-0 flex-1 text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="font-medium">{group.name}</span>
           <span className="ml-2 text-sm text-muted-foreground">
-            {items.length} Budgetposten · {euro(items.filter((i) => i.kind === 'expense').reduce((s, i) => s + Number(i.plan_decided ?? 0), 0))}
+            {items.length} Budgetposten · {formatWholeEuro(items.filter((i) => i.kind === 'expense').reduce((s, i) => s + Number(i.plan_decided ?? 0), 0))}
           </span>
         </button>
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label={`Sichtbarkeit ${group.name}`} className={selectClassName} value={visibility} onChange={(e) => setVisibility(e.target.value as Visibility)}>
+          <Select aria-label={`Sichtbarkeit ${group.name}`} compact value={visibility} onChange={(e) => setVisibility(e.target.value as Visibility)}>
             {(Object.keys(VISIBILITY) as Visibility[]).map((v) => (
               <option key={v} value={v}>
                 {VISIBILITY[v]}
               </option>
             ))}
-          </select>
+          </Select>
           {visibility === 'referat' && (
-            <select aria-label={`Referat ${group.name}`} className={selectClassName} value={referat} onChange={(e) => setReferat(e.target.value)}>
+            <Select aria-label={`Referat ${group.name}`} compact value={referat} onChange={(e) => setReferat(e.target.value)}>
               <option value="">Referat wählen</option>
               {referate.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           <Button size="sm" onClick={save} disabled={!changed || action.pending}>
             Speichern
@@ -94,11 +95,11 @@ function GroupCard({ group, items }: { group: GroupRow; items: ItemRow[] }) {
 
 function ItemMove({ item }: { item: ItemRow }) {
   const [target, setTarget] = useState('')
-  const action = useAction()
+  const action = useDsAction()
   return (
     <li className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
       <span className="min-w-0 flex-1 text-sm">
-        {item.name} <span className="text-muted-foreground">· {item.kind === 'income' ? 'Einnahme' : 'Ausgabe'} · {euro(item.plan_decided)}</span>
+        {item.name} <span className="text-muted-foreground">· {item.kind === 'income' ? 'Einnahme' : 'Ausgabe'} · {formatWholeEuro(item.plan_decided)}</span>
       </span>
       <form
         className="flex items-center gap-2"

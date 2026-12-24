@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { PlusIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { HintBadge, LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { useGrAccess } from '@/features/gr/access'
 import {
   applyGroupFilter,
@@ -13,7 +15,6 @@ import {
   type GroupOverviewResult,
   type GroupOverviewRow,
 } from '@/features/gr/gruppen/data'
-import { HintBadge, LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { formatDate } from '@/lib/format'
 
 const SEARCH_DELAY_MS = 300
@@ -60,15 +61,31 @@ export function GruppenPage() {
 function FilterForm({ filter, referate }: { filter: GroupFilter; referate: GroupOverviewResult['referate'] }) {
   const navigate = useNavigate()
   const [q, setQ] = useState(filter.q)
+  // Wechselt die Suche in der Adresse von außen (Reiter „Gruppen“, Zurück), gilt sie; die eigene Eingabe bleibt stehen
+  const [writtenQ, setWrittenQ] = useState(filter.q)
+  const [urlQ, setUrlQ] = useState(filter.q)
+  if (urlQ !== filter.q) {
+    setUrlQ(filter.q)
+    if (filter.q !== writtenQ) {
+      setWrittenQ(filter.q)
+      setQ(filter.q)
+    }
+  }
 
   // Suche mit kurzer Verzögerung; Referat und „aufgelöst“ sofort (Filter bleiben in der URL)
   useEffect(() => {
     if (q.trim() === filter.q) return
-    const timer = window.setTimeout(() => navigate(groupFilterHref({ ...filter, q: q.trim() }), { replace: true }), SEARCH_DELAY_MS)
+    const timer = window.setTimeout(() => {
+      setWrittenQ(q.trim())
+      navigate(groupFilterHref({ ...filter, q: q.trim() }), { replace: true })
+    }, SEARCH_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [q, filter, navigate])
 
-  const set = (patch: Partial<GroupFilter>) => navigate(groupFilterHref({ ...filter, q: q.trim(), ...patch }), { replace: true })
+  const set = (patch: Partial<GroupFilter>) => {
+    setWrittenQ(q.trim())
+    navigate(groupFilterHref({ ...filter, q: q.trim(), ...patch }), { replace: true })
+  }
   const hasFilter = filter.q || filter.referat || filter.dissolved
 
   return (
@@ -86,14 +103,14 @@ function FilterForm({ filter, referate }: { filter: GroupFilter; referate: Group
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="gr-referat">Referat</Label>
-        <select id="gr-referat" value={filter.referat} onChange={(e) => set({ referat: e.target.value })} className={selectClassName}>
+        <Select id="gr-referat" value={filter.referat} onChange={(e) => set({ referat: e.target.value })} compact>
           <option value="">alle</option>
           {referate.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <label className="flex h-8 items-center gap-2 text-sm">
         <input

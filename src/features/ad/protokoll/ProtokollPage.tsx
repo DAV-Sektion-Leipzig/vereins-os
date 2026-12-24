@@ -1,16 +1,13 @@
-import { CircleAlertIcon, RotateCwIcon } from 'lucide-react'
-import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
+import { Link, useLoaderData } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
-import { Button } from '@/components/ui/button'
 import { ACTION_LABELS, type AuditResult, type AuditRow } from '@/features/ad/protokoll/data'
-import { MESSAGES } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 
 // T101 (US-AD-14): Protokoll – Zeitpunkt, ausgeführt von, betroffene Person, Aktion, Details; neueste zuerst.
 export function ProtokollPage() {
   const { rows, total, page, failed } = useLoaderData() as AuditResult
-  const revalidator = useRevalidator()
 
   const columns: Column<AuditRow>[] = [
     { key: 'time', header: 'Zeitpunkt', cell: (r) => formatDateTime(r.occurred_at), className: 'whitespace-nowrap tabular-nums' },
@@ -36,16 +33,7 @@ export function ProtokollPage() {
       </p>
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         <>
           <ResponsiveTable

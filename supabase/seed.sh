@@ -62,39 +62,39 @@ psql "$SEED_DB_URL" \
   -v test_password="$SEED_TEST_PASSWORD" \
   -f supabase/seed.sql
 
-# Testdaten der Anwesenheitserfassung nur auf Wunsch (vereins-os-test), nicht in CI (EZ uebergabe-seed-umsetzung.md)
+# Testdaten der Anwesenheitserfassung nur auf Wunsch (vereins-os-test), in CI erst nach den Datenbanktests (EZ uebergabe-seed-umsetzung.md)
 if [[ "${SEED_WITH_EZ:-}" == "1" ]]; then
   psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -f supabase/seed-ez.sql
   echo "Seed Anwesenheitserfassung abgeschlossen."
 fi
 
-# Testdaten Finanzen nur auf Wunsch (vereins-os-test), nicht in CI (spec.md FI Abschnitt 9)
+# Testdaten Finanzen nur auf Wunsch (vereins-os-test), in CI erst nach den Datenbanktests (spec.md FI Abschnitt 9)
 if [[ "${SEED_WITH_FI:-}" == "1" ]]; then
   psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -v test_password="$SEED_TEST_PASSWORD" \
     -f supabase/seed-fi.sql
   echo "Seed Finanzen abgeschlossen."
 fi
 
-# Testdaten Planungshilfe Touren und Kurse nur auf Wunsch (vereins-os-test), nicht in CI (spec.md TK Abschnitt 9)
+# Testdaten Planungshilfe Touren und Kurse nur auf Wunsch (vereins-os-test), in CI erst nach den Datenbanktests (spec.md TK Abschnitt 9)
 if [[ "${SEED_WITH_TK:-}" == "1" ]]; then
   psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -f supabase/seed-tk.sql
   echo "Seed Planungshilfe abgeschlossen."
 fi
 
-# Testdaten Bereich Budget nur auf Wunsch (vereins-os-test), nicht in CI (spec.md DS Abschnitt 9)
+# Testdaten Bereich Budget nur auf Wunsch (vereins-os-test), in CI erst nach den Datenbanktests (spec.md DS Abschnitt 9)
 if [[ "${SEED_WITH_DS:-}" == "1" ]]; then
   psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -v test_password="$SEED_TEST_PASSWORD" \
     -f supabase/seed-ds.sql
   echo "Seed Budget abgeschlossen."
 fi
 
-# Testdaten Schnittstellen nur auf Wunsch (vereins-os-test), nicht in CI (spec.md SC Abschnitt 9)
+# Testdaten Schnittstellen nur auf Wunsch (vereins-os-test), in CI erst nach den Datenbanktests (spec.md SC Abschnitt 9)
 if [[ "${SEED_WITH_SC:-}" == "1" ]]; then
   psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -f supabase/seed-sc.sql
   echo "Seed Schnittstellen abgeschlossen."
 fi
 
-# Testdaten Materialausleihe nur auf Wunsch (vereins-os-test), nicht in CI (spec.md MA Abschnitt 9)
+# Testdaten Materialausleihe nur auf Wunsch (vereins-os-test), in CI erst nach den Datenbanktests (spec.md MA Abschnitt 9)
 if [[ "${SEED_WITH_MA:-}" == "1" ]]; then
   psql "$SEED_DB_URL" --single-transaction -v ON_ERROR_STOP=1 -v test_password="$SEED_TEST_PASSWORD" \
     -f supabase/seed-ma.sql

@@ -25,6 +25,3 @@ export function StatusBadge({ status }: { status: PlanStatus }) {
     </Badge>
   )
 }
-
-export const textareaClassName =
-  'min-h-24 w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 sm:text-sm'

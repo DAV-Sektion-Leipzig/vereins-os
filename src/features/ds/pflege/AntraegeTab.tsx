@@ -4,10 +4,9 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import type { Request } from '@/features/ds/budget/data'
 import { DecideDialog } from '@/features/ds/budget/dialogs'
-import { euro, euroCents } from '@/features/ds/budget/ui'
 import { dsRpc } from '@/features/ds/errors'
 import type { PflegeData } from '@/features/ds/pflege/data'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
 
 type Decision = { request: Request; accept: boolean; scope?: 'booking' | 'account' }
 
@@ -46,7 +45,7 @@ export function AntraegeTab({ data }: { data: PflegeData }) {
             <li key={r.id} className="flex flex-col gap-2 rounded-xl border px-3 py-2.5">
               <div className="flex flex-col gap-0.5 text-sm">
                 <span className="font-medium">
-                  {r.request_type === 'reallocation' ? 'Umschichtung' : 'Umschlüsselung'}: {r.from_name ?? '–'} → {r.to_name}, {euroCents(r.amount)}
+                  {r.request_type === 'reallocation' ? 'Umschichtung' : 'Umschlüsselung'}: {r.from_name ?? '–'} → {r.to_name}, {formatEuro(r.amount)}
                 </span>
                 {r.request_type === 'proposal' && (
                   <span className="text-muted-foreground">
@@ -102,7 +101,7 @@ export function AntraegeTab({ data }: { data: PflegeData }) {
             {done.map((r) => (
               <li key={r.id} className="flex flex-wrap gap-x-3 px-3 py-2">
                 <span>
-                  {r.from_name ?? '–'} → {r.to_name}, {euro(r.amount)}
+                  {r.from_name ?? '–'} → {r.to_name}, {formatWholeEuro(r.amount)}
                 </span>
                 <span className="text-muted-foreground">
                   {STATUS[r.status] ?? r.status}
@@ -125,7 +124,7 @@ export function AntraegeTab({ data }: { data: PflegeData }) {
                 ? 'Vorschlag annehmen'
                 : 'Vorschlag ablehnen'
           }
-          description={`${decision.request.from_name ?? '–'} → ${decision.request.to_name}, ${euroCents(decision.request.amount)}${
+          description={`${decision.request.from_name ?? '–'} → ${decision.request.to_name}, ${formatEuro(decision.request.amount)}${
             decision.scope === 'account' ? '. Gilt für alle Buchungen auf dem Konto der Buchung.' : ''
           }`}
           fn={decision.request.request_type === 'reallocation' ? 'fi_budget_realloc_decide' : 'fi_budget_proposal_decide'}

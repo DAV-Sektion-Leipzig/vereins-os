@@ -3,7 +3,9 @@ import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
 import { loadFiAccess } from '@/features/fi/access'
 import { currentHalf, halfKey, parseHalf, STATUSES, type Half, type SettlementStatus } from '@/features/fi/labels'
+import { loadAllRows } from '@/lib/pages'
 import { supabase } from '@/lib/supabase'
+import { hrefWith, pageParam } from '@/lib/url'
 
 export type SettlementRow = {
   id: string
@@ -34,15 +36,15 @@ export type GroupOption = { id: string; name: string }
 export type ListResult = { filter: ListFilter; rows: SettlementRow[]; total: number; groups: GroupOption[]; failed: boolean }
 
 export function listHref(filter: ListFilter): string {
-  const p = new URLSearchParams()
-  p.set('hj', halfKey(filter.half))
-  if (filter.status) p.set('zustand', filter.status)
-  if (filter.group) p.set('gruppe', filter.group)
-  if (filter.withHint) p.set('hinweis', '1')
-  if (filter.toConfirm) p.set('bestaetigen', '1')
-  if (filter.deadlinePassed) p.set('frist', '1')
-  if (filter.page > 1) p.set('seite', String(filter.page))
-  return `/fi?${p.toString()}`
+  return hrefWith('/fi', {
+    hj: halfKey(filter.half),
+    zustand: filter.status,
+    gruppe: filter.group,
+    hinweis: filter.withHint,
+    bestaetigen: filter.toConfirm,
+    frist: filter.deadlinePassed,
+    seite: filter.page,
+  })
 }
 
 /**
@@ -50,13 +52,17 @@ export function listHref(filter: ListFilter): string {
  * Leserecht auf Gruppen (GR lesen bzw. EA lesen); Gruppen ohne lesbaren Namen fehlen in der Auswahl.
  */
 async function loadGroups(half: Half): Promise<GroupOption[]> {
-  const { data } = await supabase
-    .from('fi_settlement_items')
-    .select('group_id, fi_settlements!inner(year, half)')
-    .eq('fi_settlements.year', half.year)
-    .eq('fi_settlements.half', half.half)
-    .not('group_id', 'is', null)
-  const ids = [...new Set(((data ?? []) as { group_id: string }[]).map((r) => r.group_id))]
+  const items = await loadAllRows<{ group_id: string }>((from, to) =>
+    supabase
+      .from('fi_settlement_items')
+      .select('group_id, fi_settlements!inner(year, half)')
+      .eq('fi_settlements.year', half.year)
+      .eq('fi_settlements.half', half.half)
+      .not('group_id', 'is', null)
+      .order('id')
+      .range(from, to),
+  )
+  const ids = [...new Set((items ?? []).map((r) => r.group_id))]
   if (ids.length === 0) return []
   const groups = await supabase.from('gr_groups').select('id, name').in('id', ids)
   return ((groups.data ?? []) as GroupOption[]).sort((a, b) => a.name.localeCompare(b.name, 'de-DE', { numeric: true }))
@@ -73,7 +79,7 @@ export async function loadSettlementList({ request }: LoaderFunctionArgs): Promi
     withHint: p.get('hinweis') === '1',
     toConfirm: p.get('bestaetigen') === '1',
     deadlinePassed: p.get('frist') === '1',
-    page: Math.max(1, Number(p.get('seite')) || 1),
+    page: pageParam(p),
   }
   const [list, groups] = await Promise.all([
     supabase.rpc('fi_list_settlements', {

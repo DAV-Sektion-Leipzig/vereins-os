@@ -46,7 +46,7 @@ select is((select count(*)::int from public.ea_property_history where property_i
   'Historie der alten Lizenz (Beenden)');
 
 -- ohne Fortbildung: keine weitere Eigenschaft
-select lives_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000016', current_date + 1,
+select lives_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000016', public.ad_today() + 1,
   '{"valid_until": "2030-12-31"}') $$, 'Lena ohne Fortbildung verlängern');
 select is((select count(*)::int from public.ea_properties p join public.ea_property_types t on t.id = p.property_type_id
             where t.system_key = 'further_training' and p.person_id = 'a0000000-0000-4000-8000-000000000019'), 0,
@@ -57,20 +57,20 @@ select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000
   'P0001', 'EA_RENEW_INVALID', 'neues Datum nicht später als bisheriges gültig von');
 select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000003', '2024-01-01', '{}') $$,
   'P0001', 'EA_RENEW_INVALID', 'neues Datum früher');
-select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000004', current_date + 1, '{}') $$,
+select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000004', public.ad_today() + 1, '{}') $$,
   'P0001', 'EA_RENEW_INVALID', 'T-Shirt-Größe ist keine Lizenz oder Qualifikation');
-select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000002', current_date + 1, '{}') $$,
+select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000002', public.ad_today() + 1, '{}') $$,
   'P0001', 'EA_RENEW_INVALID', 'Funktion ist keine Lizenz oder Qualifikation');
 select pg_temp.as_owner();
 update public.ea_properties set valid_to = '2024-12-31' where id = 'e0000000-0000-4000-8000-000000000018';
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
-select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000018', current_date + 1, '{}') $$,
+select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000018', public.ad_today() + 1, '{}') $$,
   'P0001', 'EA_RENEW_INVALID', 'beendete Lizenz nicht verlängerbar');
-select throws_ok($$ select public.ea_renew_property('00000000-0000-4000-8000-000000000000', current_date + 1, '{}') $$,
+select throws_ok($$ select public.ea_renew_property('00000000-0000-4000-8000-000000000000', public.ad_today() + 1, '{}') $$,
   'P0001', 'EA_RENEW_INVALID', 'unbekannte Eigenschaft');
 
 -- historische Qualifikationsart (O2, R27 AD): Anton TCSP ist aktuell, aber historisch
-select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000007', current_date + 1,
+select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000007', public.ad_today() + 1,
   '{"valid_until": "2030-12-31"}') $$,
   'P0001', 'AD_QUALIFICATION_HISTORIC', 'historische Qualifikationsart lässt sich nicht verlängern');
 select pg_temp.as_owner();
@@ -83,13 +83,13 @@ select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
 -- eigenes Referat; EA spec.md R12 und US-EA-07 AK6 erwarten alle Arten der Lesestufe „alle“ für Personen ihrer Referate.
 -- Bis zur Entscheidung des Product Owners als TODO: der Fall darf fehlschlagen, ohne die CI rot zu machen.
 select todo('H4: Referent:in verlängert Lizenz ohne Referatsbezug (EA R12 vs. ea_property_writable AD)', 1);
-select lives_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000016', current_date + 2,
+select lives_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000016', public.ad_today() + 2,
   '{"valid_until": "2031-12-31"}') $$, 'Referent:in verlängert Lena (eigenes Referat, AK6)');
-select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000007', current_date + 1,
+select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000007', public.ad_today() + 1,
   '{"valid_until": "2030-12-31"}') $$,
   'P0001', 'EA_RENEW_INVALID', 'Referent:in: Anton nicht sichtbar, also keine Auskunft');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
-select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000003', current_date + 1, '{}') $$,
+select throws_ok($$ select public.ea_renew_property('e0000000-0000-4000-8000-000000000003', public.ad_today() + 1, '{}') $$,
   'P0001', 'EA_RENEW_INVALID', 'Vorstand');
 
 select pg_temp.as_owner();

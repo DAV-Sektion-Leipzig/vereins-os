@@ -145,7 +145,7 @@ select is((select count(*)::int from public.tk_plans), 6, 'zwei Planungen gelös
 
 -- Kostenauswertung: keine Kontaktdaten, abgesagte nur auf Wunsch
 select pg_temp.as_user(13);
-select is((select count(*)::int from public.tk_cost_report(extract(year from current_date)::int)), 5,
+select is((select count(*)::int from public.tk_cost_report(extract(year from public.ad_today())::int)), 5,
   'Kostenauswertung Tina (laufendes Jahr, ohne abgesagte)');
 
 select * from finish();

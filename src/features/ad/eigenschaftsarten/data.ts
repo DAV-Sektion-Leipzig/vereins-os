@@ -237,13 +237,11 @@ export function suggestKey(label: string): string {
   return /^[a-z]/.test(key) ? key : key ? `f_${key}`.slice(0, 40) : ''
 }
 
-export type SaveResult = { id: string | null; error: unknown }
-
-export async function savePropertyType(id: string | null, type: TypeInput, fields: FieldInput[]): Promise<SaveResult> {
+export async function savePropertyType(id: string | null, type: TypeInput, fields: FieldInput[]) {
   const p_type = {
     id: id ?? undefined,
     name: type.name.trim(),
-    purpose: type.purpose,
+    purpose: type.purpose.trim(),
     category: type.category,
     read_level: type.read_level,
     relation_kind: type.relation_kind,
@@ -263,6 +261,5 @@ export async function savePropertyType(id: string | null, type: TypeInput, field
     // leere Liste = alle Typen; sie wird mitgeschickt, damit sich eine Einschränkung zurücksetzen lässt (R28)
     allowed_qualification_kinds: f.data_type === 'qualification_type' ? f.allowed_qualification_kinds : undefined,
   }))
-  const { data, error } = await supabase.rpc('ea_save_property_type', { p_type, p_fields })
-  return { id: (data as string | null) ?? id, error }
+  return supabase.rpc('ea_save_property_type', { p_type, p_fields })
 }

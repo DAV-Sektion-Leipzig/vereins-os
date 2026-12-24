@@ -1,12 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ChevronLeftIcon, CircleAlertIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { checkLoginEmail, createPerson, findSimilarPersons } from '@/features/ad/personen/data'
+import { checkLoginEmail, createPerson, findSimilarPersons, type CreateResult } from '@/features/ad/personen/data'
 import { DublettenDialog, type SimilarPerson } from '@/features/shared/DublettenDialog'
 import { MESSAGES, toMessage } from '@/lib/errors'
+import { useAction } from '@/lib/useAction'
 
 // T074 (US-AD-07, US-AD-24, US-AD-25): Person anlegen mit Rufname, optionaler Login-Adresse und Dublettenprüfung.
 export function PersonNeu() {
@@ -15,34 +17,24 @@ export function PersonNeu() {
   const [preferred, setPreferred] = useState('')
   const [last, setLast] = useState('')
   const [email, setEmail] = useState('')
-  const [error, setError] = useState<string | null>(null)
   const [hits, setHits] = useState<SimilarPerson[] | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
   const firstRef = useRef<HTMLInputElement>(null)
 
   const nameMissing = error === MESSAGES.nameRequired
   const emailError = error === MESSAGES.emailDomain || error === MESSAGES.emailTaken
 
   async function create() {
-    setPending(true)
-    setError(null)
-    try {
+    const done = await run<CreateResult>(async () => {
       const result = await createPerson({ first, preferred, last, email })
-      if (result.error) {
-        const text = toMessage(result.error).text
-        // Person ist angelegt, nur der Zugang fehlt: zur Person wechseln, dort lässt sich die Adresse korrigieren
-        if (result.id) navigate(`/ad/personen/${result.id}`, { replace: true, state: { error: text } })
-        else setError(text)
-        setHits(null)
-        return
-      }
-      navigate(`/ad/personen/${result.id}`, { replace: true })
-    } catch (caught) {
-      setError(toMessage(caught).text)
-      setHits(null)
-    } finally {
-      setPending(false)
-    }
+      return result.id ? { data: result, error: null } : { data: null, error: toMessage(result.error) }
+    }, { stayPending: true })
+    if (!done) return setHits(null)
+    const { id, error: accessError } = done.data
+    if (!accessError) return navigate(`/ad/personen/${id}`, { replace: true })
+    // Person ist angelegt, nur der Zugang fehlt: zur Person wechseln, dort lässt sich die Adresse korrigieren
+    navigate(`/ad/personen/${id}`, { replace: true, state: { error: toMessage(accessError).text } })
+    setHits(null)
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -52,43 +44,22 @@ export function PersonNeu() {
       firstRef.current?.focus()
       return
     }
-    setPending(true)
-    setError(null)
-    try {
+    const similar = await run<SimilarPerson[]>(async () => {
       // R1 und R2 vor der Dublettenprüfung, damit keine Person ohne Zugang stehen bleibt (AK5)
-      if (email.trim()) {
-        const allowed = await checkLoginEmail(email)
-        if (allowed === null) return setError(MESSAGES.unexpected)
-        if (!allowed) return setError(MESSAGES.emailDomain)
-      }
-      const similar = await findSimilarPersons(first, last, email)
-      if (similar.error) {
-        setError(toMessage(similar.error).text)
-        return
-      }
-      if (similar.hits.length > 0) {
-        setHits(similar.hits)
-        return
-      }
-    } catch (caught) {
-      setError(toMessage(caught).text)
-      return
-    } finally {
-      setPending(false)
-    }
+      const allowed = email.trim() ? await checkLoginEmail(email) : true
+      if (!allowed) return { data: null, error: allowed === null ? MESSAGES.unexpected : MESSAGES.emailDomain }
+      const { hits: found, error: searchError } = await findSimilarPersons(first, last, email)
+      return searchError ? { data: null, error: searchError } : { data: found, error: null }
+    })
+    if (!similar) return
+    if (similar.data.length > 0) return setHits(similar.data)
     await create()
   }
 
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link
-          to="/ad"
-          className="inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-4" />
-          Personen
-        </Link>
+        <BackLink to="/ad">Personen</BackLink>
         <h1 className="text-xl font-semibold">Person anlegen</h1>
       </div>
 
@@ -176,9 +147,8 @@ export function PersonNeu() {
 
 function ErrorMessage({ text }: { text: string }) {
   return (
-    <p id="person-error" role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      {text}
-    </p>
+    <div id="person-error">
+      <FormError text={text} />
+    </div>
   )
 }

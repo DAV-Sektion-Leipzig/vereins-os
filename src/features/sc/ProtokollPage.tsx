@@ -1,20 +1,24 @@
 import { useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { LOG_KIND_LABELS,
   logMessage, LOG_RESULT_LABELS, type LogData, type LogFilter, type LogRow } from '@/features/sc/data'
-import { FilterDate, FilterSelect, LoadFailed } from '@/features/sc/ui'
+import { useNextFilter } from '@/features/sc/filter'
+import { FilterDate, FilterSelect } from '@/features/sc/ui'
 import { formatDateTime } from '@/lib/format'
-
-const PARAMS: Record<keyof LogFilter, string> = { connection: 'anbindung', kind: 'art', result: 'ergebnis', from: 'von', to: 'bis' }
+import { hrefWith } from '@/lib/url'
 
 function href(filter: LogFilter, page = 1) {
-  const p = new URLSearchParams()
-  for (const key of Object.keys(PARAMS) as (keyof LogFilter)[]) if (filter[key]) p.set(PARAMS[key], filter[key])
-  if (page > 1) p.set('seite', String(page))
-  const q = p.toString()
-  return q ? `/schnittstellen/protokoll?${q}` : '/schnittstellen/protokoll'
+  return hrefWith('/schnittstellen/protokoll', {
+    anbindung: filter.connection,
+    art: filter.kind,
+    ergebnis: filter.result,
+    von: filter.from,
+    bis: filter.to,
+    seite: page,
+  })
 }
 
 // US-SC-11: Aufrufe und Änderungen der letzten 90 Tage, neueste zuerst; ohne Key und ohne Inhalt der E-Mails (R15).
@@ -22,9 +26,11 @@ export function ProtokollPage() {
   const data = useLoaderData() as LogData
   const navigate = useNavigate()
 
+  const nextFilter = useNextFilter(data.filter)
+
   if (data.failed) return <LoadFailed title="Protokoll" />
 
-  const setFilter = (key: keyof LogFilter, value: string) => navigate(href({ ...data.filter, [key]: value }))
+  const setFilter = (key: keyof LogFilter, value: string) => navigate(href(nextFilter(key, value)))
   const connectionName = (id: string | null) => (id ? (data.connections.find((c) => c.id === id)?.name ?? '–') : '–')
   const actor = (r: LogRow) => (r.actor_user_id ? (data.actors[r.actor_user_id] ?? 'Nutzer:in') : 'Job')
   const result = (r: LogRow) => (

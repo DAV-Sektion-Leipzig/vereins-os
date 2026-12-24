@@ -6,7 +6,6 @@ export type Condition = 'new' | 'good' | 'used' | 'defective' | 'retired'
 export type FieldType = 'text' | 'date' | 'number'
 export type InspectionHint = 'none' | 'not_inspected' | 'due_soon' | 'overdue'
 
-export const CONDITIONS: Condition[] = ['new', 'good', 'used', 'defective', 'retired']
 /** Zustände, die „Zustand ändern“ anbietet; „ausgesondert“ hat eine eigene Aktion. */
 export const ACTIVE_CONDITIONS: Condition[] = ['new', 'good', 'used', 'defective']
 
@@ -58,15 +57,6 @@ export function pieceLabel(p: { number: string; size_name: string | null }): str
 /** „9 Ausleihen, 27 Tage“ (R25) */
 export function loanCountText(loans: number, days: number): string {
   return `${loans} ${loans === 1 ? 'Ausleihe' : 'Ausleihen'}, ${days} ${days === 1 ? 'Tag' : 'Tage'}`
-}
-
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
-
-/** Betrag „2,00 €“; ohne Wert „–“. */
-export function formatEuro(value: number | string | null | undefined): string {
-  if (value === null || value === undefined || value === '') return '–'
-  const n = typeof value === 'number' ? value : Number(value)
-  return Number.isFinite(n) ? euro.format(n) : '–'
 }
 
 /** Betrag für ein Eingabefeld: „2,50“; ohne Wert leer. */

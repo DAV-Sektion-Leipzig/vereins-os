@@ -1,12 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "./styles/varianten.css";
 @import "@fontsource/fira-sans/latin-400.css";
 @import "@fontsource/fira-sans/latin-400-italic.css";
 @import "@fontsource/fira-sans/latin-500.css";
 @import "@fontsource/fira-sans/latin-600.css";
 
 @custom-variant dark (&:is(.dark *));
+
+/* Breite des Rahmens, siehe page-frame */
+@theme static {
+    --container-page: 80rem;
+}
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -122,6 +127,26 @@
     @apply font-sans;
     color-scheme: light;
     }
+  /* Der Platz für den Rollbalken bleibt immer frei, sonst springt die Seite zwischen kurzen und langen Seiten */
+  @media screen {
+    html {
+      scrollbar-gutter: stable;
+      }
+    }
+  /* Offene Dialoge blenden den Rollbalken aus und gleichen das mit einem Rand aus; hier ist der Platz schon frei.
+     Er bekommt den Ton des Schleiers (dialog.tsx, bg-black/10), sonst bliebe rechts ein weißer Streifen. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    }
+  html:has(> body[data-scroll-locked]) {
+    background-color: color-mix(in srgb, #000 10%, var(--background));
+    }
+  /* Lesebreite im breiten Rahmen: Texte und Felder höchstens so breit wie die Formulare (max-w-3xl), linksbündig */
+  @media (width > 64rem) {
+    main :where(p, input, textarea) {
+      max-width: 48rem;
+      }
+    }
   ::selection {
     background-color: var(--accent);
     color: var(--accent-foreground);
@@ -132,4 +157,20 @@
   table {
     font-variant-numeric: tabular-nums;
     }
+}
+
+/* Rahmen der Seite (DESIGN.md Layout): Kopfzeile, Inhalt und Fußzeile, auf jeder Seite gleich breit */
+@utility page-frame {
+  @apply mx-auto w-full max-w-page px-6;
+}
+
+/* „Breiter anzeigen“ (WideTableBar): nur die Tabelle danach wächst über den Rahmen, mittig bis 94.5rem samt Seitenrand.
+   Die Zeile darf auch allein in einer Hülle stehen. */
+@layer components {
+  @media screen and (min-width: 88rem) {
+    [data-extra-width='true'] + div,
+    :has(> [data-extra-width='true']:only-child) + div {
+      margin-inline: calc((var(--container-page) - min(94.5rem, 100vw)) / 2);
+    }
+  }
 }

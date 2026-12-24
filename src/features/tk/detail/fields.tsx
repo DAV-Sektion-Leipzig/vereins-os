@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { textareaClassName } from '@/features/tk/shared'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
 // Eingabefelder der Schritte 1–7 (Bezeichnungen und Hilfetexte nach Prototyp Abschnitt 3). Pflichtangaben aus
@@ -44,9 +45,9 @@ export function AreaField(props: Base & { value: string | null; onChange: (v: st
   const id = useId()
   return (
     <Wrap id={id} {...props}>
-      <textarea
+      <Textarea
         id={id}
-        className={textareaClassName}
+        className="min-h-24"
         value={props.value ?? ''}
         disabled={props.disabled}
         maxLength={4000}
@@ -88,9 +89,8 @@ export function SelectField<T extends string>(
   const id = useId()
   return (
     <Wrap id={id} {...props}>
-      <select
+      <Select
         id={id}
-        className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 sm:text-sm"
         value={props.value ?? ''}
         disabled={props.disabled}
         aria-invalid={props.missing || undefined}
@@ -102,7 +102,7 @@ export function SelectField<T extends string>(
             {o.label}
           </option>
         ))}
-      </select>
+      </Select>
     </Wrap>
   )
 }

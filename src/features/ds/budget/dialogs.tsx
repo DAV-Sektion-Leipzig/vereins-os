@@ -3,69 +3,22 @@
 import { useState, type ReactNode } from 'react'
 import { useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { FormDialog } from '@/components/FormDialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { dsRpc, DS_MESSAGES } from '@/features/ds/errors'
 import type { Booking, OverviewItem } from '@/features/ds/budget/data'
-import { euro, euroCents, textareaClassName } from '@/features/ds/budget/ui'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatEuro, formatWholeEuro } from '@/lib/format'
 import { EURO_INPUT_HINT, parseEuro } from '@/lib/money'
-
-type ShellProps = {
-  title: string
-  description?: ReactNode
-  children: ReactNode
-  submitLabel: string
-  pending: boolean
-  error: string | null
-  onSubmit: () => void
-  onClose: () => void
-}
-
-function DialogShell({ title, description, children, submitLabel, pending, error, onSubmit, onClose }: ShellProps) {
-  return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            onSubmit()
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            {description && <DialogDescription>{description}</DialogDescription>}
-          </DialogHeader>
-          {children}
-          <FormError text={error} />
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              Abbrechen
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? 'Wird gespeichert …' : submitLabel}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
-}
+import { useAction } from '@/lib/useAction'
 
 function useSubmit(onDone: () => void) {
   const revalidator = useRevalidator()
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run } = useAction()
   async function submit(fn: string, args: Record<string, unknown>, success: string) {
-    setPending(true)
-    setError(null)
-    const res = await dsRpc(fn, args)
-    setPending(false)
-    if (res.error) return setError(res.error.text)
+    if (!(await run(() => dsRpc(fn, args)))) return
     toast.success(success)
     onDone()
     revalidator.revalidate()
@@ -79,7 +32,8 @@ export function NoteDialog({ item, onClose }: { item: OverviewItem; onClose: () 
   const [text, setText] = useState(item.note ?? '')
   const { pending, error, setError, submit } = useSubmit(onClose)
   return (
-    <DialogShell
+    <FormDialog
+      size="lg"
       title="Hinweis eintragen"
       description={`${item.group_name} · ${item.name}. Den Hinweis sehen alle mit Zugriff auf das Dashboard.`}
       submitLabel={text.trim() === '' && item.note ? 'Hinweis entfernen' : 'Speichern'}
@@ -93,9 +47,8 @@ export function NoteDialog({ item, onClose }: { item: OverviewItem; onClose: () 
     >
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="note-text">Hinweis</Label>
-        <textarea
+        <Textarea
           id="note-text"
-          className={textareaClassName}
           value={text}
           maxLength={600}
           onChange={(e) => setText(e.target.value)}
@@ -103,7 +56,7 @@ export function NoteDialog({ item, onClose }: { item: OverviewItem; onClose: () 
         />
         <span className="text-xs text-muted-foreground">{text.trim().length} / 500 Zeichen · leer lassen entfernt den Hinweis</span>
       </div>
-    </DialogShell>
+    </FormDialog>
   )
 }
 
@@ -129,7 +82,8 @@ export function ReallocDialog({ items, from, direct = false, onClose }: ReallocP
   const target = targets.find((t) => t.item_id === toId)
 
   return (
-    <DialogShell
+    <FormDialog
+      size="lg"
       title={direct ? 'Umschichten' : 'Umschichtung beantragen'}
       description={
         direct
@@ -156,9 +110,8 @@ export function ReallocDialog({ items, from, direct = false, onClose }: ReallocP
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="realloc-from">von</Label>
-          <select
+          <Select
             id="realloc-from"
-            className={selectClassName + ' sm:max-w-none'}
             value={fromId}
             onChange={(e) => {
               setFromId(e.target.value)
@@ -167,38 +120,33 @@ export function ReallocDialog({ items, from, direct = false, onClose }: ReallocP
           >
             {editable.map((i) => (
               <option key={i.item_id} value={i.item_id}>
-                {i.group_name} · {i.name} ({euro(i.plan_current)})
+                {i.group_name} · {i.name} ({formatWholeEuro(i.plan_current)})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="realloc-to">nach</Label>
-          <select
-            id="realloc-to"
-            className={selectClassName + ' sm:max-w-none'}
-            value={toId}
-            onChange={(e) => setToId(e.target.value)}
-          >
+          <Select id="realloc-to" value={toId} onChange={(e) => setToId(e.target.value)}>
             <option value="">Bitte wählen</option>
             {targets.map((i) => (
               <option key={i.item_id} value={i.item_id}>
-                {i.name} ({euro(i.plan_current)})
+                {i.name} ({formatWholeEuro(i.plan_current)})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="realloc-amount">Betrag in €</Label>
         <Input id="realloc-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="sm:max-w-40" />
-        {source && <span className="text-xs text-muted-foreground">höchstens {euroCents(source.plan_current)} (aktueller Plan)</span>}
+        {source && <span className="text-xs text-muted-foreground">höchstens {formatEuro(source.plan_current)} (aktueller Plan)</span>}
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="realloc-reason">Grund</Label>
-        <textarea id="realloc-reason" className={textareaClassName} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+        <Textarea id="realloc-reason" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
       </div>
-    </DialogShell>
+    </FormDialog>
   )
 }
 
@@ -221,11 +169,12 @@ export function RekeyDialog({ booking, item, items, maintain, onClose }: RekeyPr
   const { pending, error, setError, submit } = useSubmit(onClose)
 
   return (
-    <DialogShell
+    <FormDialog
+      size="lg"
       title={maintain ? 'Umschlüsseln' : 'Umschlüsselung vorschlagen'}
       description={
         <>
-          {formatDate(booking.booking_date)} · Konto {booking.account} · {booking.booking_text ?? '–'} · {euroCents(booking.amount)}
+          {formatDate(booking.booking_date)} · Konto {booking.account} · {booking.booking_text ?? '–'} · {formatEuro(booking.amount)}
           {!maintain && <span className="mt-1 block">Die Budgetpflege entscheidet über den Vorschlag.</span>}
         </>
       }
@@ -245,7 +194,7 @@ export function RekeyDialog({ booking, item, items, maintain, onClose }: RekeyPr
     >
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="rekey-to">neuer Budgetposten</Label>
-        <select id="rekey-to" className={selectClassName + ' sm:max-w-none'} value={toId} onChange={(e) => setToId(e.target.value)}>
+        <Select id="rekey-to" value={toId} onChange={(e) => setToId(e.target.value)}>
           <option value="">Bitte wählen</option>
           {targets.map((i) => (
             <option key={i.item_id} value={i.item_id}>
@@ -253,7 +202,7 @@ export function RekeyDialog({ booking, item, items, maintain, onClose }: RekeyPr
               {i.kind === 'income' ? ' (Einnahme)' : ''}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {maintain && (
         <fieldset className="flex flex-col gap-1.5">
@@ -270,9 +219,9 @@ export function RekeyDialog({ booking, item, items, maintain, onClose }: RekeyPr
       )}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="rekey-reason">Grund</Label>
-        <textarea id="rekey-reason" className={textareaClassName} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+        <Textarea id="rekey-reason" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
       </div>
-    </DialogShell>
+    </FormDialog>
   )
 }
 
@@ -295,7 +244,8 @@ export function DecideDialog({ title, description, fn, args, reasonRequired, sub
   const [reason, setReason] = useState('')
   const { pending, error, setError, submit } = useSubmit(onClose)
   return (
-    <DialogShell
+    <FormDialog
+      size="lg"
       title={title}
       description={description}
       submitLabel={submitLabel}
@@ -309,8 +259,8 @@ export function DecideDialog({ title, description, fn, args, reasonRequired, sub
     >
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="decide-reason">{reasonRequired ? 'Grund' : 'Bemerkung (optional)'}</Label>
-        <textarea id="decide-reason" className={textareaClassName} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+        <Textarea id="decide-reason" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
       </div>
-    </DialogShell>
+    </FormDialog>
   )
 }

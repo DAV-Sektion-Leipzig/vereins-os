@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { useLoaderData } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/button'
-import { todayIso } from '@/features/ez/dates'
 import type { FormContext } from '@/features/ez/erfassen/data'
-import { clearDraft, readDraft, type Draft } from '@/features/ez/erfassen/draft'
+import { clearDraft, readDraft, type Draft } from '@/lib/draft'
 import { EinsatzFormular } from '@/features/ez/erfassen/EinsatzFormular'
 import { emptyValues, type FormValues } from '@/features/ez/erfassen/values'
 import { KIND_LABELS, KINDS, type EventKind } from '@/features/ez/labels'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
-import { formatDate, formatTime } from '@/lib/format'
+import { formatDate, formatTime, todayIso } from '@/lib/format'
 
 // T023 (US-EZ-01, -05, -06, -08, -09, -19, -20, -21): Schritt 1 Einsatzart als große Schaltflächen, Schritt 2–3 Formular
 // mit Anwesenheit auf derselben Seite; Entwurf aus dem Browser fortsetzen oder verwerfen (US-EZ-18).
@@ -16,8 +15,15 @@ export function EinsatzNeuPage() {
   const context = useLoaderData() as FormContext
   const [draft, setDraft] = useState<Draft<FormValues> | null>(() => (context.userId ? readDraft<FormValues>(context.userId) : null))
   const [values, setValues] = useState<FormValues | null>(null)
+  const [asking, setAsking] = useState(draft !== null)
+  /** Gewählt, während noch über den Entwurf zu entscheiden ist: Die neue Erfassung würde ihn überschreiben. */
+  const [wanted, setWanted] = useState<EventKind | null>(null)
 
   function choose(kind: EventKind) {
+    if (draft) {
+      setWanted(kind)
+      return setAsking(true)
+    }
     setValues(emptyValues(kind, context, todayIso()))
   }
 
@@ -44,20 +50,26 @@ export function EinsatzNeuPage() {
         </div>
       )}
 
-      {draft && !values && (
+      {draft && asking && !values && (
         <ConfirmDialog
           title="Nicht gespeicherte Eingabe"
           confirmLabel="Fortsetzen"
           pendingLabel="Fortsetzen"
+          cancelLabel="Verwerfen"
           pending={false}
           error={null}
           onConfirm={() => {
             setValues(draft.values)
             setDraft(null)
           }}
-          onClose={() => {
+          onCancel={() => {
             clearDraft(context.userId)
             setDraft(null)
+            if (wanted) setValues(emptyValues(wanted, context, todayIso()))
+          }}
+          onClose={() => {
+            setAsking(false)
+            setWanted(null)
           }}
         >
           Es gibt eine nicht gespeicherte Eingabe vom {formatDate(draft.savedAt).slice(0, 6)} {formatTime(draft.savedAt)}. Fortsetzen?

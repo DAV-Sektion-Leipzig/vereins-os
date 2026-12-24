@@ -119,11 +119,11 @@ export function maMessage(error: unknown, context?: MaContext): string {
   if (code === 'MA_VALUE_INVALID') {
     if (context === 'date') return MA_MESSAGES.invalidDate
     if (context === 'number') return MA_MESSAGES.invalidNumber
+    if (context === 'piece-number') return MA_MESSAGES.numberInvalid
     if (context === 'amount' || context === 'material') return MA_MESSAGES.invalidAmount
     return MESSAGES.unexpected
   }
   if (code === 'MA_NUMBER_TAKEN') return numberTakenMessage(error)
-  if (code === 'MA_VALUE_INVALID' && context === 'piece-number') return MA_MESSAGES.numberInvalid
   if (code === 'MA_PIECE_TAKEN' || code === 'MA_PIECE_UNAVAILABLE') {
     const d = pieceDetail(error)
     if (!d) return MESSAGES.unexpected

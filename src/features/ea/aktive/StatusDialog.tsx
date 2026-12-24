@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { CircleAlertIcon } from 'lucide-react'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -12,10 +12,12 @@ import {
   leaveVolunteer,
   loadPersonReferate,
   VOLUNTEER_STATUS_LABELS,
+  type Option,
   type VolunteerStatus,
 } from '@/features/ea/aktive/data'
-import { MESSAGES, toMessage } from '@/lib/errors'
-import { formatDate } from '@/lib/format'
+import { MESSAGES } from '@/lib/errors'
+import { formatDate, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 type Props = {
   personId: string
@@ -33,7 +35,8 @@ type Props = {
 type Step = 'choose' | 'confirm' | 'leave'
 
 const STATUSES: VolunteerStatus[] = ['active', 'dormant', 'left']
-const today = () => new Date().toISOString().slice(0, 10)
+const PROPERTIES_MISSING =
+  'Die Funktionen und Ämter der Person konnten nicht geladen werden. Bitte lade die Seite neu, bevor du sie auf „ausgeschieden“ setzt.'
 
 // T045 (US-EA-08, R7): Status wählen (ohne den aktuellen), Datum (Standard heute); bei „ruhend“ und
 // „ausgeschieden“ Bestätigung, wenn die Person auch in anderen Referaten tätig ist. Bei „ausgeschieden“
@@ -41,33 +44,25 @@ const today = () => new Date().toISOString().slice(0, 10)
 export function StatusDialog({ personId, personName, current, properties, writable, ownReferate, onClose, onDone }: Props) {
   const [step, setStep] = useState<Step>('choose')
   const [status, setStatus] = useState<VolunteerStatus>(STATUSES.find((s) => s !== current)!)
-  const [validFrom, setValidFrom] = useState(today)
+  const [validFrom, setValidFrom] = useState(todayIso)
   const [otherReferate, setOtherReferate] = useState<string[]>([])
   const [plan, setPlan] = useState<LeavePlan | null>(null)
   const [selected, setSelected] = useState<string[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   function startLeave() {
-    const next = properties ? buildLeavePlan(properties, writable, validFrom) : { items: [], hints: [] }
+    if (!properties) return
+    const next = buildLeavePlan(properties, writable, validFrom)
     setPlan(next)
     setSelected(next.items.filter((i) => i.selectable).map((i) => i.property.id))
     setStep('leave')
   }
 
   async function save() {
-    setPending(true)
-    setError(null)
-    try {
-      const err =
-        status === 'left' ? await leaveVolunteer(personId, validFrom, selected) : await changeVolunteerStatus(personId, status, validFrom)
-      if (err) return setError(toMessage(err).text)
-      onDone(status)
-    } catch (caught) {
-      setError(toMessage(caught).text)
-    } finally {
-      setPending(false)
-    }
+    const done = await run(() =>
+      status === 'left' ? leaveVolunteer(personId, validFrom, selected) : changeVolunteerStatus(personId, status, validFrom),
+    )
+    if (done) onDone(status)
   }
 
   /** Nach dem Bestätigen bzw. ohne Bestätigung: „ausgeschieden“ → Ausscheiden, sonst speichern. */
@@ -78,15 +73,15 @@ export function StatusDialog({ personId, personName, current, properties, writab
 
   async function onChoose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
     if (!validFrom) return setError(MESSAGES.fieldRequired.replace('<Feld>', 'ab'))
+    // Ohne geladene Eigenschaften blieben laufende Funktionen und Ämter unbemerkt bestehen (US-EA-09)
+    if (status === 'left' && !properties) return setError(PROPERTIES_MISSING)
     if (status === 'active') return proceed()
 
     // R7: andere Referate (Referent:in) bzw. mehr als ein Referat (Reichweite „alle“)
-    setPending(true)
-    const referate = await loadPersonReferate(personId)
-    setPending(false)
-    if (!referate) return setError(MESSAGES.unexpected)
+    const loaded = await run<Option[]>(() => loadPersonReferate(personId))
+    if (!loaded) return
+    const referate = loaded.data
     const others = ownReferate ? referate.filter((r) => !ownReferate.includes(r.id)) : referate.length > 1 ? referate : []
     if (others.length > 0) {
       setOtherReferate(others.map((r) => r.name))
@@ -98,7 +93,7 @@ export function StatusDialog({ personId, personName, current, properties, writab
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Status ändern</DialogTitle>
           <DialogDescription>
@@ -147,12 +142,7 @@ export function StatusDialog({ personId, personName, current, properties, writab
           />
         )}
 
-        {error && (
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {error}
-          </p>
-        )}
+        <FormError text={error} />
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>

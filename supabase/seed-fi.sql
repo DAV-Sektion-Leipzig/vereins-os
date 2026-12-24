@@ -1,5 +1,5 @@
 -- Testdaten Finanzen (spec.md FI v0.2 Abschnitt 9, FT10) – nur fiktive Daten, nur für vereins-os-test.
--- Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_FI=1 gesetzt ist (wie SEED_WITH_EZ; nicht in CI,
+-- Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_FI=1 gesetzt ist (wie SEED_WITH_EZ; in CI erst nach den Datenbanktests,
 -- die pgTAP-Tests legen ihre Daten selbst an). Voraussetzung: seed.sql (Gruppen c…01–c…04, Orte e1…01–03,
 -- Kim Kinderjugend). Idempotent. Berechnet keine Abrechnungen: Das macht die Geschäftsstelle in der Oberfläche
 -- („1. Halbjahr 2026 berechnen“). IBAN nur die Beispiel-IBAN.

@@ -1,8 +1,10 @@
 // Protokoll (US-AD-14; T101) aus ad_v_audit_log; nur mit AD ≥ lesen (RLS), 50 je Seite, neueste zuerst.
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
+import { redirectBeyondLastPage } from '@/lib/lastPage'
 import { requireLevel } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
+import { pageParam } from '@/lib/url'
 
 export type AuditAction =
   | 'invited'
@@ -42,8 +44,8 @@ export type AuditResult = { rows: AuditRow[]; total: number; page: number; faile
 
 export async function loadAuditLog({ request }: LoaderFunctionArgs): Promise<AuditResult> {
   await requireLevel('AD', 'read')
-  const raw = Number.parseInt(new URL(request.url).searchParams.get('seite') ?? '1', 10)
-  const page = Number.isFinite(raw) && raw > 0 ? raw : 1
+  const url = new URL(request.url)
+  const page = pageParam(url.searchParams)
   const from = (page - 1) * PAGE_SIZE
   const { data, error, count } = await supabase
     .from('ad_v_audit_log')
@@ -51,6 +53,7 @@ export async function loadAuditLog({ request }: LoaderFunctionArgs): Promise<Aud
     .order('occurred_at', { ascending: false })
     .order('id', { ascending: false })
     .range(from, from + PAGE_SIZE - 1)
+  redirectBeyondLastPage(url, page, { data, error })
   if (error) return { rows: [], total: 0, page, failed: true }
   return { rows: (data ?? []) as AuditRow[], total: count ?? 0, page, failed: false }
 }

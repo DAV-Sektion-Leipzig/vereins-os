@@ -6,6 +6,9 @@
 /** Meldung für Betragsfelder ohne eigene Modulmeldung. */
 export const EURO_INPUT_HINT = 'Bitte einen Betrag wie 12,50 eingeben (ohne Tausenderpunkt).'
 
+/** Meldung für Zahlenfelder ohne eigene Modulmeldung (parseDecimal → NaN). */
+export const DECIMAL_INPUT_HINT = 'Bitte eine Zahl wie 6,5 oder 1250 eingeben (ohne Tausenderpunkt).'
+
 const EURO_PATTERN = /^-?\d{1,7}([.,]\d{1,2})?$/
 
 /**
@@ -19,4 +22,16 @@ export function parseEuro(text: string, options: { allowNegative?: boolean } = {
   const value = Number(compact.replace(',', '.'))
   if (!Number.isFinite(value)) return null
   return Object.is(value, -0) ? 0 : value
+}
+
+/**
+ * Zahl aus einer Eingabe mit Komma oder Punkt als Dezimaltrenner (Mengen, Sätze, Prozentwerte); leer → null.
+ * NaN bei ungültiger und bei mehrdeutiger Eingabe: „1.250“ kann 1250 oder 1,25 heißen. „1.234,56“ ist eindeutig.
+ */
+export function parseDecimal(text: string): number | null {
+  const compact = text.trim()
+  if (!compact) return null
+  if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(compact)) return Number(compact.replace(/\./g, '').replace(',', '.'))
+  if (/^-?[1-9]\d{0,2}\.\d{3}$/.test(compact)) return NaN
+  return /^-?\d+([.,]\d+)?$/.test(compact) ? Number(compact.replace(',', '.')) : NaN
 }

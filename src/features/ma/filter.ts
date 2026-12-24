@@ -1,6 +1,7 @@
 // Suche und Filter der Übersicht (spec.md MA 6.1, R17; plan.md P11): im Browser über alle Materialien.
-// Ohne Abhängigkeiten, damit die Tests unter scripts/ma mit tsx laufen.
+// Nur Abhängigkeiten ohne Browser und Supabase, damit die Tests unter scripts/ma mit tsx laufen.
 
+import { hrefWith } from '@/lib/url'
 export type SizeSummary = { id: string; name: string; in_stock: number; available: number }
 
 /** Felder aus ma_materials_v, die Suche und Filter brauchen. */
@@ -38,18 +39,13 @@ export function parseOverviewFilter(params: URLSearchParams): OverviewFilter {
 }
 
 export function overviewSearch(filter: OverviewFilter): string {
-  const p = new URLSearchParams()
-  if (filter.q.trim()) p.set('q', filter.q)
-  if (filter.categories.length > 0) p.set('kategorie', filter.categories.join(','))
-  if (filter.onlyAvailable) p.set('verfuegbar', '1')
-  if (filter.inspectionDue) p.set('pruefung', '1')
-  if (filter.showRetired) p.set('ausgesondert', '1')
-  const q = p.toString()
-  return q ? `?${q}` : ''
-}
-
-export function isFiltered(filter: OverviewFilter): boolean {
-  return Boolean(filter.q.trim()) || filter.categories.length > 0 || filter.onlyAvailable || filter.inspectionDue
+  return hrefWith('', {
+    q: filter.q.trim() && filter.q,
+    kategorie: filter.categories.join(','),
+    verfuegbar: filter.onlyAvailable,
+    pruefung: filter.inspectionDue,
+    ausgesondert: filter.showRetired,
+  })
 }
 
 /** Kleinschreibung ohne Leerzeichen am Rand; Umlaute bleiben unverändert (P11). */

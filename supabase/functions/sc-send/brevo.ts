@@ -14,8 +14,14 @@ function classify(status: number, message: string): 'recipient' | 'auth' | 'rate
   if (status === 401 || status === 403) return 'auth'
   if (status === 429) return 'rate'
   // 400 wegen der Empfängeradresse: sofort fehlgeschlagen, keine Störung der Anbindung (A7)
-  if (status === 400) return /\b(to|email|recipient)\b/i.test(message) ? 'recipient' : 'auth'
+  if (status === 400) return isRecipientError(message) ? 'recipient' : 'auth'
   return 'server'
+}
+
+/** Meint die Meldung die Empfängeradresse? Eine abgelehnte Absenderadresse trifft alle E-Mails und ist eine Störung. */
+function isRecipientError(message: string): boolean {
+  if (/\b(sender|reply-?to)\b/i.test(message)) return false
+  return /\b(e-?mail|recipient)s?\b|["'`]to["'`]|\bin to\b|\bto (is|field|must)\b/i.test(message)
 }
 
 export async function sendBrevo(fetchFn: typeof fetch, key: string, mail: Mail): Promise<SendResult> {

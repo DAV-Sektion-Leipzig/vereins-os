@@ -231,7 +231,7 @@ select throws_ok($$ select public.ma_active_persons('neun') $$, 'P0001', 'MA_FOR
 select throws_ok($$ select public.ma_failed_loans() $$, 'P0001', 'MA_FORBIDDEN', 'lesen: keine Hinweise');
 select throws_ok($$ select public.ma_loan_labels('{}') $$, 'P0001', 'MA_FORBIDDEN', 'lesen: keine Namen');
 select throws_ok($$ select public.ma_set_purchase_price(array[pg_temp.piece('helm', 1)], 1) $$, 'P0001', 'MA_FORBIDDEN', 'lesen: kein Preis');
-select throws_ok($$ insert into public.ma_loan_pieces values (pg_temp.id('l1'), pg_temp.piece('helm', 6), current_date, current_date) $$, '42501', null, 'kein direktes Schreiben');
+select throws_ok($$ insert into public.ma_loan_pieces values (pg_temp.id('l1'), pg_temp.piece('helm', 6), public.ad_today(), public.ad_today()) $$, '42501', null, 'kein direktes Schreiben');
 
 -- Zählung (T109, R31)
 select results_eq($$ select pg_temp.n(p.number), s.loan_count, s.loan_days from public.ma_piece_stats(pg_temp.d(-30), pg_temp.d(60)) s

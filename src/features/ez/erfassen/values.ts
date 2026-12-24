@@ -3,7 +3,7 @@ import type { FormPerson } from '@/features/ez/erfassen/Anwesenheit'
 import type { FormContext } from '@/features/ez/erfassen/data'
 import type { EventDetail } from '@/features/ez/detail/data'
 import { fixedSpan, hasGroup, type DayCategory, type EventKind, type Span } from '@/features/ez/labels'
-import { hhmm } from '@/features/ez/dates'
+import { hhmm } from '@/lib/dates'
 
 export type FormValues = {
   clientRequestId: string

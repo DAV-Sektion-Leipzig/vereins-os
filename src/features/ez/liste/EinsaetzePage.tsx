@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { PlusIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { useEzAccess } from '@/features/ez/access'
-import { formatEventDate } from '@/features/ez/dates'
 import { KIND_LABELS, KINDS, presentSummary, type EventKind } from '@/features/ez/labels'
 import {
   eventFilterHref,
@@ -18,20 +19,20 @@ import {
   type EventRow,
 } from '@/features/ez/liste/data'
 import { SettledBadge } from '@/features/ez/shared/SettledBadge'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
+import { formatEventDate } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 
 // T021 (US-EZ-14, -15): Einsätze mit Filtern (Zeitraum, Referat, Gruppe, Einsatzart), 50 je Seite, mobil als Karten;
 // abgesagte Einsätze mit durchgestrichenem Titel und ausgegrauter Anzahl (R22).
 export function EinsaetzePage() {
   const { filter, page, rows, total, referate, groups, failed } = useLoaderData() as EventListResult
-  const { canEdit } = useEzAccess()
+  const { canEditAny } = useEzAccess()
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">Einsätze</h1>
-        {canEdit && (
+        {canEditAny && (
           <Button asChild>
             <Link to="/ez/neu">
               <PlusIcon data-icon="inline-start" aria-hidden="true" />
@@ -81,14 +82,14 @@ function FilterForm({ filter, referate, groups }: { filter: EventFilter; referat
     >
       <div className="flex flex-col gap-2">
         <Label htmlFor="ez-period">Zeitraum</Label>
-        <select id="ez-period" value={filter.period} onChange={(e) => set({ period: e.target.value })} className={selectClassName}>
+        <Select compact id="ez-period" value={filter.period} onChange={(e) => set({ period: e.target.value })}>
           {periods.map((p) => (
             <option key={p.value} value={p.value}>
               {p.label}
             </option>
           ))}
           <option value="frei">frei wählen</option>
-        </select>
+        </Select>
       </div>
       {filter.period === 'frei' && (
         <>
@@ -104,33 +105,33 @@ function FilterForm({ filter, referate, groups }: { filter: EventFilter; referat
       )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="ez-referat">Referat</Label>
-        <select id="ez-referat" value={filter.referat} onChange={(e) => set({ referat: e.target.value })} className={selectClassName}>
+        <Select compact id="ez-referat" value={filter.referat} onChange={(e) => set({ referat: e.target.value })}>
           <option value="">alle</option>
           {referate.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="ez-group">Gruppe</Label>
-        <select id="ez-group" value={filter.group} onChange={(e) => set({ group: e.target.value })} className={selectClassName}>
+        <Select compact id="ez-group" value={filter.group} onChange={(e) => set({ group: e.target.value })}>
           <option value="">alle</option>
           {groups.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="ez-kind">Einsatzart</Label>
-        <select
+        <Select
+          compact
           id="ez-kind"
           value={filter.kind}
           onChange={(e) => set({ kind: e.target.value as EventKind | '' })}
-          className={selectClassName}
         >
           <option value="">alle</option>
           {KINDS.map((k) => (
@@ -138,7 +139,7 @@ function FilterForm({ filter, referate, groups }: { filter: EventFilter; referat
               {KIND_LABELS[k]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {hasFilter && (
         <Button variant="ghost" asChild className="self-start sm:self-auto">

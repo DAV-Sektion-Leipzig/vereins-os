@@ -45,6 +45,18 @@ function DialogOverlay({
   )
 }
 
+// Zuletzt benutztes Bedienelement außerhalb von Dialogen: Ziel der Rückgabe nach mehreren Schritten, bei autoFocus oder
+// wenn der auslösende Knopf beim Öffnen gesperrt war. Auch Klicks zählen, weil Safari Knöpfe dabei nicht fokussiert.
+let lastUsedOutside: HTMLElement | null = null
+function rememberControl({ target, type, isTrusted }: Event) {
+  // Künstliche Klicks (Download-Link) sind keine Bedienung
+  if (type === "click" && !isTrusted) return
+  const control = target instanceof Element ? target.closest("a,button,input,select,textarea,[tabindex]") : null
+  if (control instanceof HTMLElement && !control.closest("[role=dialog]")) lastUsedOutside = control
+}
+document.addEventListener("focusin", rememberControl, true)
+document.addEventListener("click", rememberControl, true)
+
 function DialogContent({
   className,
   children,
@@ -53,11 +65,25 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  // Ohne DialogTrigger gibt Radix den Fokus beim Schließen nicht zurück; unsere Dialoge öffnen sich über Zustand
+  const opener = React.useRef<Element | null>(null)
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          // Aus einem anderen Dialog geöffnet: zurück dorthin
+          const inDialog = opener.current?.isConnected && opener.current.closest("[role=dialog]") ? (opener.current as HTMLElement) : null
+          const target = inDialog ?? lastUsedOutside
+          // Nächster Schritt schon offen: Fokus bleibt dort
+          const next = [...document.querySelectorAll("[role=dialog][data-state=open]")].at(-1)
+          if (target?.isConnected && (!next || next.contains(target))) target.focus()
+        }}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
@@ -74,7 +100,7 @@ function DialogContent({
             >
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">Schließen</span>
             </Button>
           </DialogPrimitive.Close>
         )}

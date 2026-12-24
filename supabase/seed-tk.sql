@@ -1,5 +1,5 @@
 -- Testdaten der Planungshilfe Touren und Kurse (spec.md TK v0.4 Abschnitt 9; tasks.md T014). Nur fiktiv, nur TEST,
--- nicht in CI (die pgTAP-Tests legen ihre Daten selbst an). Aufruf über supabase/seed.sh mit SEED_WITH_TK=1 nach
+-- in CI erst nach den Datenbanktests (die pgTAP-Tests legen ihre Daten selbst an). Aufruf über supabase/seed.sh mit SEED_WITH_TK=1 nach
 -- seed.sql (Personen 13–18 aus AD v0.9).
 -- Planungen werden über tk_save_plan mit dem Nutzerkontext der Testzugänge angelegt (Rechte, Kalkulation);
 -- Status ohne Prüfung der Pflichtangaben direkt gesetzt (nur Seed). Idempotent über client_request_id.
@@ -101,7 +101,7 @@ begin
     select v_id, r.rate_key, r.label, r.value, r.percent, r.fixed, r.active, r.valid_from
       from public.ad_rates_at(date '2027-10-29') r
      where r.rate_group <> 'remuneration' or r.rate_key in ('rTL', 'rTLh', 'rH', 'rHh', 'rOrg', 'rLE');
-    update public.tk_plans set rates_frozen_on = current_date where id = v_id;
+    update public.tk_plans set rates_frozen_on = public.ad_today() where id = v_id;
   end if;
 
   -- 4 Führungstour „Novembertour (Test)“, Entwurf (Lizenz abgelaufen → Helfersatz)

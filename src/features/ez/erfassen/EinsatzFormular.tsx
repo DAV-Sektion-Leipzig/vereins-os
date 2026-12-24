@@ -2,21 +2,23 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { LockIcon, XIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { AnwesenheitsListe, PersonenEintragen } from '@/features/ez/erfassen/Anwesenheit'
 import { loadRoster, mergeRosters, remunerationDefault, type FormContext, type ListPerson, type Roster } from '@/features/ez/erfassen/data'
-import { clearDraft, writeDraft } from '@/features/ez/erfassen/draft'
+import { clearDraft, writeDraft } from '@/lib/draft'
 import type { FormValues } from '@/features/ez/erfassen/values'
 import { EZ_MESSAGES } from '@/features/ez/errors'
-import { weekdayShort } from '@/features/ez/dates'
 import { DAY_LABELS, fixedSpan, hasGroup, needsOrganizer, type DayCategory, type Role, type Span } from '@/features/ez/labels'
 import { AktivenSuche, type ActivePerson } from '@/features/ez/shared/AktivenSuche'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { OrtAuswahl } from '@/features/ez/shared/OrtAuswahl'
 import { ezRpc } from '@/features/ez/shared/rpc'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
+import { weekdayOf } from '@/lib/dates'
 import { personName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -81,6 +83,9 @@ export function EinsatzFormular({
   const [pending, setPending] = useState(false)
   const [editingOrganizer, setEditingOrganizer] = useState(!initial.organizerId)
   const rosterKey = useRef<string>('')
+  // Liste nicht geladen: für welche Gruppe(n) und welches Datum; „Erneut laden“ erhöht rosterAttempt
+  const [failedKey, setFailedKey] = useState<string | null>(null)
+  const [rosterAttempt, setRosterAttempt] = useState(0)
 
   const { kind } = values
   const withGroup = hasGroup(kind)
@@ -112,6 +117,9 @@ export function EinsatzFormular({
     Promise.all(ids.split(',').map((id) => loadRoster(id, date))).then((rosters) => {
       if (cancelled) return
       const loaded = rosters.filter((r): r is Roster => r !== null)
+      // Fehlt eine Liste, bleiben die erfassten Personen unverändert; sonst gingen sie verloren oder würden zu Vertretungen
+      if (loaded.length < rosters.length) return setFailedKey(key)
+      setFailedKey(null)
       const merged = mergeRosters(loaded)
       setList(merged)
       setTrainingTime(rosters[0]?.training_times ?? null)
@@ -134,11 +142,12 @@ export function EinsatzFormular({
     return () => {
       cancelled = true
     }
-  }, [key, locked])
+  }, [key, locked, rosterAttempt])
 
   // Ohne Gruppe oder Datum keine Liste (abgeleitet statt im Effekt zurückgesetzt)
-  const shownList = key ? list : []
-  const shownTrainingTime = key ? trainingTime : null
+  const rosterFailed = key !== '' && failedKey === key
+  const shownList = key && !rosterFailed ? list : []
+  const shownTrainingTime = key && !rosterFailed ? trainingTime : null
   const groupOptions = context.groups
   const mainGroup = groupOptions.find((g) => g.id === values.groupId)
   const additionalOptions = groupOptions.filter(
@@ -224,7 +233,7 @@ export function EinsatzFormular({
   const trainingTimeText =
     kind === 'training' && values.groupId && values.startDate && shownTrainingTime !== null
       ? shownTrainingTime.length > 0
-        ? `Trainingszeit: ${weekdayShort(values.startDate)} ${shownTrainingTime.map((t) => `${t.starts_at}–${t.ends_at}`).join(', ')}`
+        ? `Trainingszeit: ${weekdayOf(values.startDate)} ${shownTrainingTime.map((t) => `${t.starts_at}–${t.ends_at}`).join(', ')}`
         : 'Für diesen Wochentag ist keine Trainingszeit hinterlegt.'
       : null
 
@@ -252,13 +261,13 @@ export function EinsatzFormular({
 
         {!withGroup && (
           <Field id="ez-referat" label="Referat">
-            <select
+            <Select
+              compact
               id="ez-referat"
               value={values.referatId}
               onChange={(e) => set({ referatId: e.target.value })}
               disabled={headLocked}
               aria-invalid={invalid('ez-referat')}
-              className={selectClassName}
             >
               <option value="">Referat wählen</option>
               {context.referate.map((r) => (
@@ -266,19 +275,19 @@ export function EinsatzFormular({
                   {r.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         )}
 
         {withGroup &&
           (isNew ? (
             <Field id="ez-group" label="Gruppe">
-              <select
+              <Select
+                compact
                 id="ez-group"
                 value={values.groupId}
                 onChange={(e) => set({ groupId: e.target.value, additionalGroupIds: [] })}
                 aria-invalid={invalid('ez-group')}
-                className={selectClassName}
               >
                 <option value="">Gruppe wählen</option>
                 {groupOptions.some((g) => g.mine) && (
@@ -297,7 +306,7 @@ export function EinsatzFormular({
                     </option>
                   ))}
                 </optgroup>
-              </select>
+              </Select>
             </Field>
           ) : (
             <Field id="ez-group" label={values.additionalGroupIds.length > 0 ? 'Gruppen' : 'Gruppe'}>
@@ -329,11 +338,11 @@ export function EinsatzFormular({
             {additionalOptions.length > 0 && (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="ez-more-group">Weitere Gruppe hinzufügen</Label>
-                <select
+                <Select
+                  compact
                   id="ez-more-group"
                   value=""
                   onChange={(e) => e.target.value && set({ additionalGroupIds: [...values.additionalGroupIds, e.target.value] })}
-                  className={selectClassName}
                 >
                   <option value="">Gruppe desselben Referats wählen</option>
                   {additionalOptions.map((g) => (
@@ -341,7 +350,7 @@ export function EinsatzFormular({
                       {g.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             )}
           </div>
@@ -525,13 +534,20 @@ export function EinsatzFormular({
         <h2 id="ez-form-attendance" className="text-lg font-semibold">
           {withGroup ? 'Anwesenheit' : 'Personen'}
         </h2>
-        {rosterNotice && (
+        {rosterNotice && !rosterFailed && (
           <p role="status" className="text-sm text-muted-foreground">
             {rosterNotice}
           </p>
         )}
         {withGroup ? (
-          values.groupId && values.startDate ? (
+          rosterFailed ? (
+            <div className="flex flex-col items-start gap-3">
+              <FormError text="Die Anwesenheitsliste konnte nicht geladen werden. Deine Eingaben bleiben erhalten." />
+              <Button type="button" variant="outline" className="h-11 sm:h-8" onClick={() => { setFailedKey(null); setRosterAttempt((n) => n + 1) }}>
+                Erneut laden
+              </Button>
+            </div>
+          ) : values.groupId && values.startDate ? (
             <AnwesenheitsListe
               list={shownList}
               persons={values.persons}
@@ -604,19 +620,18 @@ export function EinsatzFormular({
       )}
 
       <Field id="ez-remark" label="Bemerkung (optional)" hint="Keine Angaben zu Gesundheit oder anderen sensiblen Daten von Kindern.">
-        <textarea
+        <Textarea
           id="ez-remark"
           value={values.remark}
           onChange={(e) => set({ remark: e.target.value })}
           maxLength={REMARK_MAX}
           rows={3}
-          className="min-h-20 w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
         />
       </Field>
 
       <FormError text={error?.text ?? null} />
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending} className="h-11 sm:h-8">
+        <Button type="submit" disabled={pending || rosterFailed} className="h-11 sm:h-8">
           {pending ? 'Wird gespeichert …' : 'Speichern'}
         </Button>
         <Button type="button" variant="outline" onClick={cancel} disabled={pending} className="h-11 sm:h-8">
@@ -716,13 +731,13 @@ function VerguetungField({
       : 'Vorbelegt aus der Einsatzart. Ändern nur, wenn für diesen Einsatz eine andere Vergütung gilt.'
   return (
     <Field id="ez-remuneration" label="Vergütung" hint={hint}>
-      <select
+      <Select
+        compact
         id="ez-remuneration"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         aria-invalid={invalid || undefined}
-        className={selectClassName}
       >
         <option value="">{NO_REMUNERATION}</option>
         {value && !options.some((k) => k.id === value) && <option value={value}>{nameOf(value)}</option>}
@@ -731,7 +746,7 @@ function VerguetungField({
             {k.is_active ? k.name : `${k.name} (inaktiv)`}
           </option>
         ))}
-      </select>
+      </Select>
     </Field>
   )
 }

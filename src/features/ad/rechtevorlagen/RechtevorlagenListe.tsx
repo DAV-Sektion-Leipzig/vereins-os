@@ -1,16 +1,15 @@
-import { CircleAlertIcon, PlusIcon, RotateCwIcon } from 'lucide-react'
-import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
+import { PlusIcon } from 'lucide-react'
+import { Link, useLoaderData } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useAdAccess } from '@/features/ad/access'
 import { personCountLabel, type ListResult } from '@/features/ad/rechtevorlagen/data'
-import { MESSAGES } from '@/lib/errors'
 
 // T033 (US-AD-10): Liste der Rechtevorlagen; ab 640 px Tabelle, darunter Karten.
 export function RechtevorlagenListe() {
   const { templates, failed } = useLoaderData() as ListResult
   const { canEdit } = useAdAccess()
-  const revalidator = useRevalidator()
 
   return (
     <section className="flex flex-col gap-4">
@@ -27,16 +26,7 @@ export function RechtevorlagenListe() {
       </div>
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         <>
           <div className="hidden rounded-xl border sm:block">
