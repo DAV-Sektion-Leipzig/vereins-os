@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { CopyIcon, PlusIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
+import { Select } from '@/components/ui/select'
 import { useTkAccess } from '@/features/tk/access'
 import { PLAN_TYPE_LABELS, STATUS_LABELS, STATUSES } from '@/features/tk/labels'
 import { formatSpan, listHref, type ListFilter, type ListResult, type PlanRow } from '@/features/tk/liste/data'
@@ -99,9 +100,9 @@ export function PlanungenPage() {
       <div className="flex flex-wrap gap-4">
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-filter-status">Status</Label>
-          <select
+          <Select
             id="tk-filter-status"
-            className={selectClassName}
+            compact
             value={statusValue}
             onChange={(e) =>
               go({
@@ -117,13 +118,13 @@ export function PlanungenPage() {
                 {STATUS_LABELS[s]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-filter-type">Tourtyp</Label>
-          <select
+          <Select
             id="tk-filter-type"
-            className={selectClassName}
+            compact
             value={filter.type ?? ''}
             onChange={(e) => go({ type: (e.target.value || null) as PlanType | null, page: 1 })}
           >
@@ -133,13 +134,13 @@ export function PlanungenPage() {
                 {PLAN_TYPE_LABELS[t]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-filter-year">Jahr</Label>
-          <select
+          <Select
             id="tk-filter-year"
-            className={selectClassName}
+            compact
             value={filter.year ?? ''}
             onChange={(e) => go({ year: e.target.value ? Number(e.target.value) : null, page: 1 })}
           >
@@ -149,7 +150,7 @@ export function PlanungenPage() {
                 {y}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
