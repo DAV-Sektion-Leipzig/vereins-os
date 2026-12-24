@@ -1,9 +1,10 @@
 // Gemeinsame Bausteine der Budgetpflege: Datei wählen, Ergebnis-Hinweise, Aufruf mit Neuladen.
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { UploadIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { dsRpc } from '@/features/ds/errors'
+import { useAction } from '@/lib/useAction'
 
 export function FilePick({ accept, label, onFile, disabled }: { accept: string; label: string; onFile: (file: File) => void; disabled?: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
@@ -40,25 +41,16 @@ export function Note({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'ok
   return <div className={`rounded-lg border px-3 py-2 text-sm ${cls}`}>{children}</div>
 }
 
-/** Schreibender Aufruf mit Fehlermeldung und Neuladen der Seite. */
-export function useAction() {
+/** Aufruf mit Fehlermeldung und, wenn nicht abgewählt, Neuladen der Seite. */
+export function useDsAction() {
   const revalidator = useRevalidator()
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  /** null bei Fehler (Meldung in error), sonst { data } – auch bei Funktionen ohne Rückgabewert. */
-  async function run<T>(fn: string, args: Record<string, unknown>, reload = true): Promise<{ data: T } | null> {
-    setPending(true)
-    setError(null)
-    const res = await dsRpc<T>(fn, args)
-    setPending(false)
-    if (res.error) {
-      setError(res.error.text)
-      return null
-    }
-    if (reload) revalidator.revalidate()
-    return { data: res.data }
+  const { pending, error, setError, run } = useAction()
+  async function call<T>(fn: string, args: Record<string, unknown>, reload = true) {
+    const res = await run<T>(() => dsRpc<T>(fn, args))
+    if (res && reload) revalidator.revalidate()
+    return res
   }
-  return { pending, error, setError, run }
+  return { pending, error, setError, run: call }
 }
 
 export const RULE_STATUS: Record<string, string> = { ok: 'ok', uncertain: 'unsicher', open: 'offen', no_booking: 'keine Buchung' }

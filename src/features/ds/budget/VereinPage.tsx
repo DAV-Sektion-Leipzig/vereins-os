@@ -1,13 +1,14 @@
 import { PrinterIcon, TriangleAlertIcon } from 'lucide-react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useDsAccess } from '@/features/ds/access'
 import { groupItems, type Checks, type VereinData } from '@/features/ds/budget/data'
 import { DataStand, GroupList, PrintHeader, prevDateOf, usePrintExpand } from '@/features/ds/budget/DashboardPage'
 import { BlockHeading, PrintLandscape, Tile } from '@/features/ds/budget/ui'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { currentYear, formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
 
 const AMPEL_ORDER = { no_plan: 0, over: 1, warn: 2, ok: 3 } as const
@@ -42,9 +43,9 @@ export function VereinPage() {
           {years.length > 1 && (
             <div className="flex flex-col gap-1">
               <Label htmlFor="verein-year">Jahr</Label>
-              <select
+              <Select
                 id="verein-year"
-                className={selectClassName}
+                compact
                 value={year}
                 onChange={(e) => navigate(Number(e.target.value) === currentYear() ? '/dashboard/verein' : `/dashboard/verein?jahr=${e.target.value}`)}
               >
@@ -53,7 +54,7 @@ export function VereinPage() {
                     {y}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
           <Button variant="outline" onClick={print}>

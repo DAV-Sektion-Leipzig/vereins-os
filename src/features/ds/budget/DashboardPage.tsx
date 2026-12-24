@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeftRightIcon, ChevronDownIcon, PrinterIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { useDsAccess } from '@/features/ds/access'
 import {
   dashboardHref,
@@ -19,7 +21,6 @@ import { NoteDialog, ReallocDialog } from '@/features/ds/budget/dialogs'
 import { ItemTable } from '@/features/ds/budget/ItemTable'
 import { AmpelBadge, BlockHeading, BudgetBar, pct, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { formatDate, formatDateTime, formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -108,9 +109,10 @@ export function DashboardPage() {
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
             <Label htmlFor="ds-view">Sicht</Label>
-            <select
+            <Select
               id="ds-view"
-              className={selectClassName + ' sm:max-w-80'}
+              compact
+              className="sm:max-w-80"
               value={view.kind === 'verein' ? 'verein' : view.referatId}
               onChange={(e) => go(year, e.target.value === 'verein' ? { kind: 'verein' } : { kind: 'referat', referatId: e.target.value })}
             >
@@ -120,18 +122,18 @@ export function DashboardPage() {
                 </option>
               ))}
               <option value="verein">Verein</option>
-            </select>
+            </Select>
           </div>
           {years.length > 1 && (
             <div className="flex flex-col gap-1">
               <Label htmlFor="ds-year">Jahr</Label>
-              <select id="ds-year" className={selectClassName} value={year} onChange={(e) => go(Number(e.target.value), view)}>
+              <Select id="ds-year" compact value={year} onChange={(e) => go(Number(e.target.value), view)}>
                 {years.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
           <Button variant="outline" onClick={print}>
