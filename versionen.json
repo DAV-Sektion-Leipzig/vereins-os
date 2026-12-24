@@ -32,8 +32,9 @@
     },
     "GR": {
       "name": "Gruppen",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "aenderungen": [
+        { "version": "1.2.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Reiter und die Zurück-Links größer und leichter zu treffen." },
         { "version": "1.2.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
         { "version": "1.2.1", "datum": "2026-12-24", "text": "Verträge: Ein Betrag wie „1.250“ wird nicht mehr als 1,25 € gespeichert, sondern mit einem Hinweis abgelehnt. Die Personensuche zeigt eine Störung an statt „Keine Person gefunden.“ und immer die Treffer zur letzten Eingabe. Der Reiter „Gruppen“ setzt die Suche zurück." },
         { "version": "1.2.0", "datum": "2026-12-23", "text": "Nummer und NoLimit-Nummer kannst du jetzt beim Anlegen und Ändern einer Gruppe eintragen." },

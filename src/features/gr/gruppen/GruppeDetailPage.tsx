@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { ChevronLeftIcon, CopyIcon, PencilIcon, PlusIcon, UserPlusIcon } from 'lucide-react'
+import { CopyIcon, PencilIcon, PlusIcon, UserPlusIcon } from 'lucide-react'
 import { Link, useLoaderData, useLocation, useRevalidator, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { FormError, HintBadge, LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { useGrAccess } from '@/features/gr/access'
@@ -21,7 +23,6 @@ import {
 import { FunktionBeendenDialog, FunktionHinzufuegenDialog } from '@/features/gr/gruppen/FunktionDialog'
 import { AufloesenDialog, GruppeAendernDialog } from '@/features/gr/gruppen/GruppeFormular'
 import { TrainingszeitDialog, type TrainingTimeMode } from '@/features/gr/gruppen/TrainingszeitDialog'
-import { FormError, HintBadge, LoadFailed } from '@/features/gr/shared/ui'
 import { MESSAGES } from '@/lib/errors'
 import { ageOn, formatDate, personName, todayIso } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -53,7 +54,7 @@ export function GruppeDetailPage() {
   if (result.state !== 'ok') {
     return (
       <section className="flex flex-col gap-4">
-        <BackLink />
+        <BackLink to="/gr">Gruppen</BackLink>
         <LoadFailed text={result.state === 'not_found' ? NOT_FOUND : MESSAGES.unexpected} />
       </section>
     )
@@ -67,7 +68,7 @@ export function GruppeDetailPage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <BackLink />
+        <BackLink to="/gr">Gruppen</BackLink>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-xl font-semibold">{group.name}</h1>
@@ -154,15 +155,6 @@ function FragmentRow({ label, children }: { label: string; children: ReactNode }
       <dt className="text-muted-foreground">{label}</dt>
       <dd>{children}</dd>
     </>
-  )
-}
-
-function BackLink() {
-  return (
-    <Link to="/gr" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
-      <ChevronLeftIcon aria-hidden="true" className="size-4" />
-      Gruppen
-    </Link>
   )
 }
 
