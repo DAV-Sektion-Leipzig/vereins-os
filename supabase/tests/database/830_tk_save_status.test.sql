@@ -107,7 +107,7 @@ select pg_temp.as_user(15);
 select lives_ok($$ select public.tk_change_status(pg_temp.p(), 'approve', 'Passt.') $$, 'Fritz gibt frei');
 select is(pg_temp.st(), 'approved', 'freigegeben');
 select ok((select count(*) from public.tk_plan_rates where plan_id = pg_temp.p()) > 30, 'Satzstand eingefroren (R3)');
-select is((select rates_frozen_on from public.tk_plans where id = pg_temp.p()), current_date, 'eingefroren am heutigen Tag');
+select is((select rates_frozen_on from public.tk_plans where id = pg_temp.p()), public.ad_today(), 'eingefroren am heutigen Tag');
 
 -- R3: neuer Satz ändert die freigegebene Planung nicht
 select pg_temp.as_owner();
@@ -153,7 +153,7 @@ select throws_ok($$ select public.tk_settlement_draft(pg_temp.p()) $$, 'P0001', 
 -- durchgeführt und abgeschlossen (Planung in der Vergangenheit)
 select pg_temp.as_user(13);
 select set_config('test.p', public.tk_save_plan(jsonb_build_object('plan_type', 'guided_tour', 'title', 'Vergangen (Test)',
-  'start_date', (current_date - 10)::text, 'end_date', (current_date - 9)::text), pg_temp.leaders(), null, '[]', '[]') ->> 'id', true);
+  'start_date', (public.ad_today() - 10)::text, 'end_date', (public.ad_today() - 9)::text), pg_temp.leaders(), null, '[]', '[]') ->> 'id', true);
 select pg_temp.as_owner();
 select set_config('tk.status_change', 'on', true);
 update public.tk_plans set status = 'published' where id = pg_temp.p();

@@ -20,7 +20,7 @@ create function pg_temp.c(n int) returns uuid language sql as $$
   select ('c3000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 -- Monat M = nächster Monat, M2 = übernächster
 create function pg_temp.m(k int default 1) returns date language sql as $$
-  select (date_trunc('month', current_date) + make_interval(months => k))::date $$;
+  select (date_trunc('month', public.ad_today()) + make_interval(months => k))::date $$;
 create temp table ids (name text primary key, id uuid);
 grant select, insert, update on ids to authenticated;
 create function pg_temp.id(p_name text) returns uuid language sql as $$ select id from ids where name = p_name $$;
@@ -30,7 +30,7 @@ create function pg_temp.line(p_run uuid, p_contract uuid) returns public.fi_coll
 -- ---------------------------------------------------------------------------------------------------------------
 -- Testdaten: Stichtag = aktueller Monat; neuer Vertrag ab M (Erstlastschrift), Vertrag mit Mandat nach dem Fälligkeitstag
 select pg_temp.as_owner();
-insert into public.ad_collection_settings (start_month) values (date_trunc('month', current_date)::date)
+insert into public.ad_collection_settings (start_month) values (date_trunc('month', public.ad_today())::date)
 on conflict (id) do update set start_month = excluded.start_month;
 update public.ad_payout_settings set creditor_id = 'DE98ZZZ09999999999', ledger_account_collection = '0000 1'
  where valid_from = (select max(valid_from) from public.ad_payout_settings);
@@ -43,7 +43,7 @@ insert into public.gr_memberships (id, group_id, person_id, joined_on) values
 insert into public.gr_contracts (id, membership_id, holder_person_id, starts_on, account_holder, iban, mandate_reference,
                                  mandate_signed_on, purpose, monthly_amount) values
   (pg_temp.c(641), 'c2000000-0000-4000-8000-000000000641', 'a0000000-0000-4000-8000-000000000641', pg_temp.m(),
-   'Nora Neuvertrag', 'DE89370400440532013000', 'TEST-FI-641', current_date - 5, 'Beitrag', 20.00),
+   'Nora Neuvertrag', 'DE89370400440532013000', 'TEST-FI-641', public.ad_today() - 5, 'Beitrag', 20.00),
   (pg_temp.c(642), 'c2000000-0000-4000-8000-000000000642', 'a0000000-0000-4000-8000-000000000642', pg_temp.m(),
    'Otto Spätmandat', 'DE89370400440532013000', 'TEST-FI-642', pg_temp.m() + 20, 'Beitrag', 20.00);
 
@@ -53,9 +53,9 @@ select ok(public.ad_creditor_id_valid('DE98ZZZ09999999999'), 'Gläubiger-ID: Tes
 select ok(not public.ad_creditor_id_valid('DE99ZZZ09999999999'), 'Gläubiger-ID: falsche Prüfziffer ungültig');
 select throws_ok($$ update public.ad_payout_settings set creditor_id = 'DE00ZZZ00000000000' $$,
   'P0001', 'AD_CREDITOR_ID_INVALID', 'Speichern einer ungültigen Gläubiger-ID abgelehnt');
-select is((select creditor_id from public.ad_payout_settings_at(current_date)), 'DE98ZZZ09999999999',
+select is((select creditor_id from public.ad_payout_settings_at(public.ad_today())), 'DE98ZZZ09999999999',
   'ad_payout_settings_at liefert die Gläubiger-ID');
-select is(public.ad_collection_start(), date_trunc('month', current_date)::date, 'ad_collection_start (R58)');
+select is(public.ad_collection_start(), date_trunc('month', public.ad_today())::date, 'ad_collection_start (R58)');
 
 -- Rechte (R32, G1)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
@@ -75,7 +75,7 @@ select is(public.fi_default_due_date(date '2026-12-02'), date '2026-12-07', 'Mi 
 select is(public.fi_default_due_date(date '2026-12-01'), date '2026-12-04', 'Di + 3 = Fr');
 select throws_ok($$ select public.fi_create_collection_run(pg_temp.m(-1)) $$, 'P0001', 'FI_COLLECTION_MONTH',
   'vergangener Monat abgelehnt (R36)');
-select throws_ok($$ select public.fi_create_collection_run(pg_temp.m(), current_date) $$, 'P0001', 'FI_DUE_DATE',
+select throws_ok($$ select public.fi_create_collection_run(pg_temp.m(), public.ad_today()) $$, 'P0001', 'FI_DUE_DATE',
   'Fälligkeit heute abgelehnt (R39)');
 
 -- Lauf 1 für M (R34, R37, R38)

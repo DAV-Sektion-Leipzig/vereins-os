@@ -65,7 +65,7 @@ select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 select is(public.ad_user_level('FI'), 'none'::public.ad_level, 'entzogene Zuweisung wirkt nicht');
 select pg_temp.as_owner();
 insert into public.ad_template_assignments (person_id, template_id, valid_to)
-select 'a0000000-0000-4000-8000-000000000003', id, current_date - 1 from public.ad_templates where name = 'Geschäftsstelle';
+select 'a0000000-0000-4000-8000-000000000003', id, public.ad_today() - 1 from public.ad_templates where name = 'Geschäftsstelle';
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 select is(public.ad_user_level('FI'), 'none'::public.ad_level, 'abgelaufene Zuweisung wirkt nicht');
 

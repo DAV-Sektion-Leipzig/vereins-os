@@ -71,7 +71,7 @@ select throws_ok($$ update public.ea_referate set semiannual_settlement = true w
 
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
 select ok(public.ad_can_read_remuneration(), 'Referent:in liest Abrechnungsarten (Auswahl am Einsatz)');
-select throws_ok($$ select * from public.ad_payout_settings_at(current_date) $$, 'P0001', 'AD_FORBIDDEN',
+select throws_ok($$ select * from public.ad_payout_settings_at(public.ad_today()) $$, 'P0001', 'AD_FORBIDDEN',
   'Referent:in: keine Angaben der Sektion');
 select is_empty($$ select 1 from public.ad_payout_settings $$, 'Referent:in: Tabelle per RLS leer');
 

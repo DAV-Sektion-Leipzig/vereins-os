@@ -47,7 +47,7 @@ select set_config('request.jwt.claims', json_build_object('sub', 'b0000000-0000-
 set local role authenticated;
 select throws_ok($$ select public.fi_calculate_half(2026::smallint, 1::smallint) $$, 'P0001', 'FI_FORBIDDEN',
   'Referent:in berechnet nicht (R32)');
-select throws_ok($$ select public.fi_create_payout_run(2026::smallint, 1::smallint, current_date) $$, 'P0001', 'FI_FORBIDDEN',
+select throws_ok($$ select public.fi_create_payout_run(2026::smallint, 1::smallint, public.ad_today()) $$, 'P0001', 'FI_FORBIDDEN',
   'Referent:in: keine Auszahlungsrunden');
 select lives_ok($$ select * from public.fi_list_settlements(2026::smallint, 1::smallint) $$, 'Referent:in: Liste erlaubt');
 reset role;

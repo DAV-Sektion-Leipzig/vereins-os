@@ -3,8 +3,9 @@
   "module": {
     "AD": {
       "name": "Administration",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "aenderungen": [
+        { "version": "1.0.10", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel den Beginn und das Ende von Rechtevorlagen." },
         { "version": "1.0.9", "datum": "2026-12-24", "text": "Seiten und Filter reagieren schneller: Eigene Rechte werden 30 Sekunden gemerkt. Die Datenbank prüft weiterhin jeden Zugriff." },
         { "version": "1.0.8", "datum": "2026-12-24", "text": "Vereins OS startet schneller: Jedes Modul wird erst beim Öffnen geladen. Nach einer neuen Version lädt sich die Seite bei Bedarf selbst neu." },
         { "version": "1.0.7", "datum": "2026-12-24", "text": "Schlägt „Sperren“ oder „Entziehen“ fehl, verschwindet die Meldung mit dem Dialog. Person: Bei einem Ladefehler gibt es „Erneut laden“. Eigenschaftsarten: Leerzeichen am Rand des Zwecks werden entfernt." },
@@ -19,8 +20,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "aenderungen": [
+        { "version": "1.1.6", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Empfänger automatischer Mails." },
         { "version": "1.1.5", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.1.4", "datum": "2026-12-24", "text": "Filter: Zwei schnell nacheinander gesetzte Filter gelten jetzt beide. Ein Link auf eine Seite, die es nicht mehr gibt, führt zur ersten Seite. Fehlt der Inhalt einer E-Mail, steht das im Dialog." },
         { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Dialoge, Filter und Fehlermeldungen nutzen jetzt gemeinsame Bausteine. Dialoge sind am Rechner etwas breiter, Reiter am Handy höher und leichter zu treffen." },
@@ -32,8 +34,9 @@
     },
     "EA": {
       "name": "Ehrenamtsmanagement",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "aenderungen": [
+        { "version": "1.1.9", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel den Ablauf von Lizenzen." },
         { "version": "1.1.8", "datum": "2026-12-24", "text": "Aktive: Die Personenseite öffnet schneller, weil die Schreibrechte in einer Abfrage statt über 30 geladen werden." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Status ändern: Der Dialog lässt sich auf kleinen Bildschirmen scrollen." },
@@ -64,8 +67,9 @@
     },
     "EZ": {
       "name": "Anwesenheitserfassung",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "aenderungen": [
+        { "version": "1.0.10", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Vorbelegung der Abrechnungsart." },
         { "version": "1.0.9", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.0.8", "datum": "2026-12-24", "text": "Einsatz: Dialoge zeigen keine Meldung eines früheren Versuchs mehr." },
         { "version": "1.0.7", "datum": "2026-12-24", "text": "Einsatz erfassen: Enter in „Vertretung suchen“ speichert den Einsatz nicht mehr. Lassen sich die Referate nicht laden, erscheint eine Fehlerseite." },
@@ -80,8 +84,9 @@
     },
     "TK": {
       "name": "Planungshilfe Touren und Kurse",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "aenderungen": [
+        { "version": "1.1.9", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel Sätze und Löschfristen." },
         { "version": "1.1.8", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Planung kopieren: Ein Doppelklick legt keine zweite Kopie mehr an." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Hat jemand anderes die Planung geändert, erscheint der Hinweis nur noch einmal und bleibt oben stehen, bis du neu lädst. Statusknöpfe warten auf laufendes Speichern, statt „Speichern fehlgeschlagen“ zu melden. Was du während des Speicherns tippst, bleibt erhalten." },
@@ -96,8 +101,9 @@
     },
     "FI": {
       "name": "Finanzen",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "aenderungen": [
+        { "version": "1.0.9", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel Fälligkeiten und Ausführungsdaten." },
         { "version": "1.0.8", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.0.7", "datum": "2026-12-24", "text": "Auszahlungsrunde und Buchungslauf: Dialoge zeigen keine Meldung eines früheren Versuchs mehr. Abrechnung: Bei einem Ladefehler gibt es „Erneut laden“." },
         { "version": "1.0.6", "datum": "2026-12-24", "text": "Buchungsläufe: Bei einem Ladefehler steht dort nicht mehr fälschlich, der Stichtag sei noch nicht festgelegt." },
@@ -111,8 +117,9 @@
     },
     "DS": {
       "name": "Dashboard",
-      "version": "1.1.7",
+      "version": "1.1.8",
       "aenderungen": [
+        { "version": "1.1.8", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft das Budgetjahr zum Jahreswechsel." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Budgetpflege: Der Wechsel zwischen den Reitern lädt die Daten nicht mehr neu." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.1.5", "datum": "2026-12-24", "text": "Zuordnung: „Regel beenden“ zeigt keine Meldung eines früheren Versuchs mehr." },

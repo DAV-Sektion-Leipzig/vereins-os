@@ -58,11 +58,11 @@ select is((select count(*)::int from public.ea_volunteer_status_history), 5, 'St
 -- Referent:in schreibt nur Zuordnungen zu eigenen Referaten (R41, R42)
 select lives_ok(format($$ insert into public.ea_properties (person_id, property_type_id, field_values, related_referat_id, valid_from)
                    values ('a0000000-0000-4000-8000-000000000004', (select id from public.ea_property_types where system_key = 'function'),
-                           '{"function": "Helfer:in"}', %L, current_date) $$, pg_temp.referat('Klettern')),
+                           '{"function": "Helfer:in"}', %L, public.ad_today()) $$, pg_temp.referat('Klettern')),
   'Referent:in legt Funktion im eigenen Referat an');
 select throws_ok(format($$ insert into public.ea_properties (person_id, property_type_id, field_values, related_referat_id, valid_from)
                     values ('a0000000-0000-4000-8000-000000000004', (select id from public.ea_property_types where system_key = 'function'),
-                            '{"function": "Helfer:in"}', %L, current_date) $$, pg_temp.referat('Ausbildung')),
+                            '{"function": "Helfer:in"}', %L, public.ad_today()) $$, pg_temp.referat('Ausbildung')),
   'P0001', 'EA_RELATION_FOREIGN_REFERAT', 'Funktion in fremdem Referat abgelehnt (R41)');
 update public.ea_properties set field_values = '{"function": "Helfer:in"}'
  where id = 'e0000000-0000-4000-8000-000000000011';
@@ -73,7 +73,7 @@ select throws_ok($$ insert into public.ea_properties (person_id, property_type_i
 select throws_ok($$ insert into public.ea_properties (person_id, property_type_id, field_values, related_referat_id, valid_from)
                     values ('a0000000-0000-4000-8000-000000000005', (select id from public.ea_property_types where system_key = 'function'),
                             '{"function": "Helfer:in"}',
-                            (select id from public.ea_referate where name = 'Klettern'), current_date) $$,
+                            (select id from public.ea_referate where name = 'Klettern'), public.ad_today()) $$,
   '42501', null, 'Person 5 (nur Ausbildung) nicht lesbar, also nicht beschreibbar (R42)');
 select pg_temp.as_owner();
 select is((select field_values ->> 'function' from public.ea_properties where id = 'e0000000-0000-4000-8000-000000000011'),
@@ -87,7 +87,7 @@ values ('d0000000-0000-4000-8000-0000000000bb', 'role', 'Rolle', 'text', 1);
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
 select throws_ok($$ insert into public.ea_properties (person_id, property_type_id, field_values, valid_from)
                     values ('a0000000-0000-4000-8000-000000000004', 'd0000000-0000-4000-8000-0000000000bb',
-                            '{"role": "x"}', current_date) $$,
+                            '{"role": "x"}', public.ad_today()) $$,
   'P0001', 'EA_GROUP_RELATION_ONLY_GR', 'Bezug Gruppe nur über Gruppen, auch nicht für den Admin (R39)');
 
 -- Vorstand: niemanden
@@ -104,7 +104,7 @@ select is(pg_temp.persons(), '{}'::int[], 'gesperrte Referent:in sieht sofort ni
 
 -- Pfad wechselt mit dem Ehrenamtsstatus: Person 12 erhält einen Status und erscheint im Pfad EA
 select pg_temp.as_owner();
-update public.ea_persons set volunteer_status = 'active', volunteer_status_since = current_date
+update public.ea_persons set volunteer_status = 'active', volunteer_status_since = public.ad_today()
  where id = 'a0000000-0000-4000-8000-000000000012';
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
 select ok(12 = any (pg_temp.persons()), 'Person 12 mit Ehrenamtsstatus sofort im Pfad EA (R32)');

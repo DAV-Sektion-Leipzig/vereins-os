@@ -59,11 +59,11 @@ select results_eq(
             (21, 'Greta', 'Gremium', 'active', date '2023-01-01'), (22, 'Sven', 'Schlüssel', 'active', date '2025-01-01') $$,
   'Lena Lizenz, Max Abgelaufen, Greta Gremium, Sven Schlüssel aktiv');
 select is((select field_values ->> 'valid_until' from public.ea_properties where id = 'e0000000-0000-4000-8000-000000000016'),
-  to_char(current_date + interval '2 months', 'YYYY-MM-DD'), 'Lena: Lizenz gültig bis heute + 2 Monate');
+  to_char(public.ad_today() + interval '2 months', 'YYYY-MM-DD'), 'Lena: Lizenz gültig bis heute + 2 Monate');
 select is((select field_values ->> 'issued_on' from public.ea_properties where id = 'e0000000-0000-4000-8000-000000000019'),
-  to_char(current_date - interval '34 months', 'YYYY-MM-DD'), 'Max: Führungszeugnis ausgestellt heute − 34 Monate');
+  to_char(public.ad_today() - interval '34 months', 'YYYY-MM-DD'), 'Max: Führungszeugnis ausgestellt heute − 34 Monate');
 select is((select valid_from from public.ea_properties where id = 'e0000000-0000-4000-8000-000000000019'),
-  (current_date - interval '34 months' + interval '7 days')::date, 'Max: eingesehen 7 Tage nach Ausstellung');
+  (public.ad_today() - interval '34 months' + interval '7 days')::date, 'Max: eingesehen 7 Tage nach Ausstellung');
 select is((select g.name from public.ea_properties p join public.ea_gremien g on g.id = p.related_gremium_id
             where p.id = 'e0000000-0000-4000-8000-000000000020'), 'Beirat', 'Greta im Beirat');
 select is((select field_values ->> 'iban' from public.ea_properties where id = 'e0000000-0000-4000-8000-000000000024'),

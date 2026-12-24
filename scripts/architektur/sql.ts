@@ -1,4 +1,4 @@
-// Findet UPDATE und DELETE ohne WHERE in Migrationen (docs/architektur.md, Datenbank).
+// Findet in Migrationen UPDATE und DELETE ohne WHERE und „heute“ in UTC (docs/architektur.md, Datenbank).
 // Grenzen: SQL, das erst zur Laufzeit als Text zusammengesetzt wird (execute '…'), sieht die Prüfung nicht.
 
 export type SqlFund = { datei: string; zeile: number; funktion: string | null; befehl: 'update' | 'delete'; tabelle: string }
@@ -72,4 +72,18 @@ export function geltendeOhneWhere(migrationen: Map<string, string>): SqlFund[] {
   return dateien
     .flatMap((datei) => ohneWhere(datei, migrationen.get(datei)!))
     .filter((f) => f.funktion === null || letzteFassung.get(f.funktion) === f.datei)
+}
+
+/** Erste Migration, in der überall `ad_today()` steht; ältere Fassungen sind damit ersetzt. */
+const AB_HEUTE = '20270103000100'
+
+/** „Heute“ über die Zeitzone der Datenbank (UTC) in neuen Migrationen, Tests und Testdaten. */
+export function heuteInUtc(datei: string, quelltext: string): { datei: string; zeile: number }[] {
+  const version = /^(\d{14})_/.exec(datei)?.[1]
+  if (version && version < AB_HEUTE) return []
+  const sql = ohneTexte(quelltext)
+  return [...sql.matchAll(/\bcurrent_date\b|\bnow\(\)\s*::\s*date\b|\b\w+_at\s*::\s*date\b/gi)].map((m) => ({
+    datei,
+    zeile: sql.slice(0, m.index).split('\n').length,
+  }))
 }

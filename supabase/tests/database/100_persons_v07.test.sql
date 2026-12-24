@@ -74,19 +74,19 @@ select throws_ok($$ update public.ea_persons set volunteer_status = 'left' where
 select throws_ok($$ update public.ea_persons set created_in = 'EA' where id = 'a0000000-0000-4000-8000-000000000004' $$,
   'P0001', 'AD_FORBIDDEN', 'created_in unveränderlich');
 select set_config('ea.status_change', 'on', true);
-select lives_ok($$ update public.ea_persons set volunteer_status = 'dormant', volunteer_status_since = current_date
+select lives_ok($$ update public.ea_persons set volunteer_status = 'dormant', volunteer_status_since = public.ad_today()
                    where id = 'a0000000-0000-4000-8000-000000000004' $$,
   'mit Kennzeichen der EA-Funktionen erlaubt');
 select set_config('ea.status_change', '', true);
 select set_config('request.jwt.claims', '', true);
-select lives_ok($$ update public.ea_persons set volunteer_status = 'active', volunteer_status_since = current_date
+select lives_ok($$ update public.ea_persons set volunteer_status = 'active', volunteer_status_since = public.ad_today()
                    where id = 'a0000000-0000-4000-8000-000000000004' $$,
   'ohne Nutzerkontext (Migration, Seed, Skript) erlaubt');
 
 -- Checks
 select throws_ok($$ update public.ea_persons set volunteer_status_since = null where id = 'a0000000-0000-4000-8000-000000000004' $$,
   '23514', null, 'Status und „seit“ nur gemeinsam');
-select throws_ok($$ update public.ea_persons set volunteer_status = 'active', volunteer_status_since = current_date
+select throws_ok($$ update public.ea_persons set volunteer_status = 'active', volunteer_status_since = public.ad_today()
                    where id = 'a0000000-0000-4000-8000-000000000008' $$,
   '23514', null, 'Funktionsperson ohne Ehrenamtsstatus (R15)');
 select throws_ok($$ insert into public.ea_persons (first_name, last_name, created_in) values ('X', 'Y', 'FI') $$,
@@ -96,7 +96,7 @@ select throws_ok($$ insert into public.ea_persons (first_name, last_name, create
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
 select is((select count(*)::int from public.ea_volunteer_status_history), 19, 'Admin liest die Historie');
 select throws_ok($$ insert into public.ea_volunteer_status_history (person_id, status, valid_from)
-                   values ('a0000000-0000-4000-8000-000000000004', 'left', current_date) $$,
+                   values ('a0000000-0000-4000-8000-000000000004', 'left', public.ad_today()) $$,
   '42501', null, 'Historie nicht direkt schreibbar');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 select is_empty($$ select 1 from public.ea_volunteer_status_history $$, 'Vorstand liest keine Historie');
