@@ -31,7 +31,6 @@ export const AUSNAHMEN: Record<string, Record<string, string>> = {
     'src/features/ma/VerlaufDialog.tsx': 'Reine Ansicht.',
     'src/features/sc/PostausgangPage.tsx': 'Reine Ansicht („Inhalt der E-Mail“).',
     'src/features/sc/ZahlungenPage.tsx': 'Reine Ansicht („Zahlungslink“).',
-    'src/features/ma/AbsagenDialog.tsx': 'Altfall: „Zurück“ statt „Abbrechen“, FormDialog kennt noch kein cancelLabel.',
   },
   auswahlfeld: {
     'src/features/shared/QualifikationsartAuswahl.tsx': 'Offene Liste mit mehreren Zeilen (size), Select ist einzeilig.',

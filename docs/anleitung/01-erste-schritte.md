@@ -94,9 +94,9 @@ Ganz unten auf jeder Seite führt **„Versionen“** zur Seite **„Über Verei
 
 ## Große Tabellen lesen
 
-Tabellen mit vielen Spalten, zum Beispiel „Aktive“ oder „Gruppen“, sind breiter als die übrigen Seiten. Die Zeilen sind abwechselnd weiß und hellgrau; die Zeile unter der Maus wird hellgrün. So bleibst du beim Lesen in der richtigen Zeile.
+Die Zeilen in Tabellen sind abwechselnd weiß und hellgrau; die Zeile unter der Maus wird hellgrün. So bleibst du beim Lesen in der richtigen Zeile.
 
-Auf einem großen Bildschirm steht über solchen Tabellen rechts **„Breiter anzeigen“**. Damit nutzt die Seite mehr Platz, bis zur Breite eines 14-Zoll-Laptops. Mit **„Schmaler anzeigen“** geht es zurück. Dein Browser merkt sich die Wahl.
+Auf einem großen Bildschirm steht über Tabellen mit vielen Spalten, zum Beispiel „Aktive“ oder „Gruppen“, rechts **„Breiter anzeigen“**. Damit wird nur die Tabelle breiter, der Rest der Seite bleibt stehen. Mit **„Schmaler anzeigen“** geht es zurück. Dein Browser merkt sich die Wahl.
 
 ## Abmelden
 

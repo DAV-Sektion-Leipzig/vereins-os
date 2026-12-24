@@ -58,10 +58,12 @@ function Run({ detail }: { detail: CollectionDetail }) {
   const excluded = lines.filter((l) => l.excluded_reason)
   const total = included.reduce((s, l) => s + Number(l.amount), 0)
 
-  function close() {
-    setDialog(null)
+  /** Dialog öffnen oder schließen, immer ohne Meldung eines früheren Versuchs. */
+  function openDialog(next: Dialog) {
+    setDialog(next)
     setError(null)
   }
+  const close = () => openDialog(null)
 
   async function call(name: string, args: Record<string, unknown>, success?: string): Promise<boolean> {
     if (!(await execute(() => fiRpc(name, args)))) return false
@@ -92,7 +94,9 @@ function Run({ detail }: { detail: CollectionDetail }) {
   }
 
   async function discard() {
-    if (await call('fi_discard_collection_run', { p_run: run.id }, 'Der Buchungslauf wurde verworfen.')) navigate('/fi/einzug')
+    if (!(await execute(() => fiRpc('fi_discard_collection_run', { p_run: run.id }), { stayPending: true }))) return
+    toast.success('Der Buchungslauf wurde verworfen.')
+    navigate('/fi/einzug')
   }
 
   return (
@@ -112,7 +116,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
         <div className="flex flex-wrap gap-2">
           {draft ? (
             <>
-              <Button onClick={() => setDialog({ kind: 'release' })} disabled={included.length === 0 || pending || !settingsOk}>
+              <Button onClick={() => openDialog({ kind: 'release' })} disabled={included.length === 0 || pending || !settingsOk}>
                 <SendIcon data-icon="inline-start" aria-hidden="true" />
                 Freigeben
               </Button>
@@ -120,13 +124,13 @@ function Run({ detail }: { detail: CollectionDetail }) {
                 <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
                 Aktualisieren
               </Button>
-              <Button variant="outline" onClick={() => setDialog({ kind: 'discard' })} disabled={pending}>
+              <Button variant="outline" onClick={() => openDialog({ kind: 'discard' })} disabled={pending}>
                 <Trash2Icon data-icon="inline-start" aria-hidden="true" />
                 Verwerfen
               </Button>
             </>
           ) : (
-            <Button variant="outline" onClick={() => setDialog({ kind: 'refetch' })}>
+            <Button variant="outline" onClick={() => openDialog({ kind: 'refetch' })}>
               <FileDownIcon data-icon="inline-start" aria-hidden="true" />
               PDF und XML erneut abrufen
             </Button>
@@ -195,7 +199,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
                     draft={draft}
                     pending={pending}
                     onToggle={(on) => call('fi_set_collection_included', { p_collection: l.id, p_included: on })}
-                    onExtra={() => setDialog({ kind: 'extra', line: l })}
+                    onExtra={() => openDialog({ kind: 'extra', line: l })}
                   />
                 ))}
               </ul>

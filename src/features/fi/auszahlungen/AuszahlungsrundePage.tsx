@@ -50,10 +50,12 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
   const selectedIds = new Set(lines.map((l) => l.settlement_id))
   const names = Object.fromEntries(available.map((a) => [a.settlement_id, a.display_name]))
 
-  function close() {
-    setDialog(null)
+  /** Dialog öffnen oder schließen, immer ohne Meldung eines früheren Versuchs. */
+  function openDialog(next: Dialog) {
+    setDialog(next)
     setError(null)
   }
+  const close = () => openDialog(null)
 
   async function setSelection(ids: string[]) {
     if (await execute(() => fiRpc('fi_set_payout_run_settlements', { p_run: run.id, p_ids: ids }, names))) revalidator.revalidate()
@@ -66,7 +68,7 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
   }
 
   async function discard() {
-    if (!(await execute(() => fiRpc('fi_discard_payout_run', { p_run: run.id })))) return
+    if (!(await execute(() => fiRpc('fi_discard_payout_run', { p_run: run.id }), { stayPending: true }))) return
     toast.success('Die Runde wurde verworfen.')
     navigate('/fi/auszahlungen')
   }
@@ -117,17 +119,17 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
         <div className="flex flex-wrap gap-2">
           {draft ? (
             <>
-              <Button onClick={() => setDialog('release')} disabled={lines.length === 0 || pending}>
+              <Button onClick={() => openDialog('release')} disabled={lines.length === 0 || pending}>
                 <SendIcon data-icon="inline-start" aria-hidden="true" />
                 Freigeben
               </Button>
-              <Button variant="outline" onClick={() => setDialog('discard')} disabled={pending}>
+              <Button variant="outline" onClick={() => openDialog('discard')} disabled={pending}>
                 <Trash2Icon data-icon="inline-start" aria-hidden="true" />
                 Verwerfen
               </Button>
             </>
           ) : (
-            <Button variant="outline" onClick={() => setDialog('refetch')}>
+            <Button variant="outline" onClick={() => openDialog('refetch')}>
               <FileDownIcon data-icon="inline-start" aria-hidden="true" />
               PDF und XML erneut abrufen
             </Button>

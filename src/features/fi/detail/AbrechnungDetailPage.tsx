@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 import { BackLink } from '@/components/BackLink'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormDialog } from '@/components/FormDialog'
-import { FormError } from '@/components/Meldungen'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -30,7 +30,6 @@ import { formatQuantity, hintLabel, LOG_LABELS, POSITION_LABELS, RATE_ROLE_LABEL
 import { fiRpc } from '@/features/fi/rpc'
 import { HintBadges, StatusBadge } from '@/features/fi/shared/ui'
 import { formatEventDate } from '@/lib/dates'
-import { MESSAGES } from '@/lib/errors'
 import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
 import { DECIMAL_INPUT_HINT, parseDecimal } from '@/lib/money'
 import { useAction } from '@/lib/useAction'
@@ -54,7 +53,7 @@ export function AbrechnungDetailPage() {
     return (
       <section className="flex flex-col gap-4">
         <h1 className="text-xl font-semibold">Abrechnung</h1>
-        <FormError text={result.notFound ? FI_MESSAGES.notFound : MESSAGES.unexpected} />
+        {result.notFound ? <FormError text={FI_MESSAGES.notFound} /> : <LoadFailed />}
         <Button variant="outline" asChild className="self-start">
           <Link to="/fi">Zur Liste</Link>
         </Button>

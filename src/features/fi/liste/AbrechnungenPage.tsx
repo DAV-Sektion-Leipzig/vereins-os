@@ -230,7 +230,7 @@ export function AbrechnungenPage() {
           title={dialog[action].title}
           confirmLabel={dialog[action].label}
           pendingLabel={dialog[action].pendingLabel}
-          pending={pending || downloading}
+          pending={pending}
           error={error}
           destructive={action === 'expire'}
           onConfirm={execute}

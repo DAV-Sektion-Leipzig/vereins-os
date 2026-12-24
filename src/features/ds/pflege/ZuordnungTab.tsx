@@ -68,8 +68,15 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
       .some((v) => (v ?? '').toLowerCase().includes(q))
   })
 
+  /** Rückfrage „Regel beenden“ öffnen oder schließen, immer ohne Meldung eines früheren Versuchs. */
+  function openEnd(rule: RuleRow | null) {
+    action.setError(null)
+    setEnd(rule)
+  }
+
   async function readCsv(file: File) {
     setCsvResult(null)
+    action.setError(null)
     const parsed = parseZuordnung(await file.arrayBuffer())
     if (!parsed.ok) return action.setError('In der Datei fehlt die Kopfzeile mit „Konto“ und „Budgetposten“.')
     setCsvRows(parsed.rows)
@@ -112,7 +119,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
         </Button>
         <FilePick accept=".csv,text/csv" label="zuordnung.csv übernehmen" onFile={readCsv} disabled={action.pending} />
       </div>
-      <FormError text={action.error} />
+      {!end && <FormError text={action.error} />}
       {csvResult && !csvResult.ok && (
         <Note tone="warn">
           Nicht übernommen. Bitte die Datei korrigieren:
@@ -194,7 +201,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
                     </Button>
                   )}
                   {!r.valid_to && (
-                    <Button variant="ghost" size="icon-sm" aria-label={`Regel ${r.account_text} beenden`} onClick={() => setEnd(r)}>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Regel ${r.account_text} beenden`} onClick={() => openEnd(r)}>
                       <XIcon aria-hidden="true" />
                     </Button>
                   )}
@@ -215,7 +222,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
           pending={action.pending}
           error={action.error}
           destructive
-          onClose={() => setEnd(null)}
+          onClose={() => openEnd(null)}
           onConfirm={async () => {
             const res = await action.run('fi_budget_rule_end', { p_rule: end.id, p_comment: null })
             if (res) {

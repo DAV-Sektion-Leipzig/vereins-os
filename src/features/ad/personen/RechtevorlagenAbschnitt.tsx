@@ -98,7 +98,7 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
         </ul>
       )}
 
-      {!editingReferate && !adding && <FormError text={error} />}
+      {!editingReferate && !adding && !revoking && <FormError text={error} />}
 
       {canEdit && !adding && (
         <Button variant="outline" className="self-start" onClick={() => setAdding(true)} disabled={available.length === 0 || pending}>
@@ -137,7 +137,10 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
         onConfirm={async () => {
           if (revoking && (await save(() => revokeTemplate(personId, revoking.template_id)))) setRevoking(null)
         }}
-        onClose={() => setRevoking(null)}
+        onClose={() => {
+          setRevoking(null)
+          setError(null)
+        }}
       >
         „{revoking?.templateName}“ wird entzogen. Die Rechte enden sofort; eine laufende Anmeldung spätestens nach einer Stunde.
       </ConfirmDialog>

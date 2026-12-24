@@ -57,10 +57,10 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
     if (await run('lock', () => callFunction('ad-access', { person_id: person.person_id, action: 'lock' }))) setLocking(false)
   }
 
-  function openLock() {
-    // Meldung eines früheren Versuchs gehört nicht in die Rückfrage
+  // Meldung eines früheren Versuchs gehört nicht in die Rückfrage und die der Rückfrage nicht auf die Seite
+  function toggleLock(open: boolean) {
     if (errorMessage) setMessage(null)
-    setLocking(true)
+    setLocking(open)
   }
 
   async function unlock() {
@@ -106,7 +106,7 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
         </dl>
       )}
 
-      <FormError text={errorMessage} />
+      {!locking && <FormError text={errorMessage} />}
       {message?.kind === 'info' && (
         <p role="status" className="flex items-center gap-2 text-sm">
           <InfoIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
@@ -132,7 +132,7 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
               </Button>
             )}
             {(status === 'invited' || status === 'active') && !isSelf && (
-              <Button variant="destructive" onClick={openLock} disabled={pending !== null}>
+              <Button variant="destructive" onClick={() => toggleLock(true)} disabled={pending !== null}>
                 Sperren
               </Button>
             )}
@@ -157,7 +157,7 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
         error={errorMessage}
         destructive
         onConfirm={lock}
-        onClose={() => setLocking(false)}
+        onClose={() => toggleLock(false)}
       >
         Eine neue Anmeldung ist danach nicht mehr möglich. Bereits angemeldete Nutzer verlieren den Zugriff spätestens nach einer Stunde.
         Eigenschaften und Rechtevorlagen bleiben erhalten.

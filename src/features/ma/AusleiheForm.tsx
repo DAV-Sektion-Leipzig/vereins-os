@@ -107,8 +107,8 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
       p_pieces: pieceIds,
       p_note: note,
     })
-    setSaving(false)
     if (res.error !== null) {
+      setSaving(false)
       // Inzwischen belegt: Belegung neu laden, damit das Stück in der Liste markiert ist
       if (res.piece) {
         setReload((n) => n + 1)
