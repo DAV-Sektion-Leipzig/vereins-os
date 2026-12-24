@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 25.12.2026 · Version 0.6 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 0.7 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.7: Q-BK13 (Reaktionszeit 4 Stunden werktags) und Q-BK14 (Meldeweg E-Mail) entschieden; Vergleich GitHub und Claude-Agent für die Überwachung mit Vorschlag zu Q-BK12 (Product Owner 25.12.2026).
 Änderungen v0.6: neuer Abschnitt 8 „Überwachung und Meldeschema“ (Entwurf mit Annahmen), bisherige Abschnitte 8 bis 12 sind jetzt 9 bis 13; Q-BK6 teilweise, Q-BK7 und Q-BK8 entschieden: Ansprechperson für Datenpannen ist der Product Owner, Stripe-Konto vorhanden, Anbindung fehlt, Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle; neue Fragen Q-BK12 bis Q-BK14 (Product Owner 25.12.2026).
 Änderungen v0.5: Anwesenheitserfassung auf 3 Werktage umgestuft; Q-BK10 entschieden: kein eigener Zugriffsschutz, Zugriff auf die Abzüge über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden; Q-BK11 und Q-BK5 entschieden: Tabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle (Product Owner 24.12.2026).
 Änderungen v0.4: Q-BK1 geändert: Abzüge als CSV in einen Speicher außerhalb von Supabase (Wunsch: Cloudflare R2), E-Mail über Brevo enthält nur den Link; zwei Sätze je Abzug (Tabellen für die Wiederherstellung, Listen für den Notbetrieb); Q-BK9 entfällt, Q-BK2 weitgehend abgedeckt, neue Fragen Q-BK10 und Q-BK11; Prüfung des Wegs (Product Owner 24.12.2026).
@@ -295,7 +296,7 @@ Vorgabe des Product Owners: Ist das Vereins OS länger als 30 Minuten nicht erre
 - Alarm: nach 30 Minuten ohne Erfolg per E-Mail an den Product Owner und an das Postfach der Geschäftsstelle; Entwarnung, sobald die Prüfung wieder gelingt. [ANNAHME: Empfänger]
 - Die Prüfung muss außerhalb von Supabase und Cloudflare laufen, sonst fällt sie mit aus. Der Alarm darf nicht über das Vereins OS verschickt werden (Brevo wird aus Supabase angesprochen).
 - Die Prüfung braucht keine Anmeldung und sieht keine Daten.
-- Werkzeug: [OFFEN] Q-BK12.
+- Werkzeug: Vergleich in 8.2a, Entscheidung [OFFEN] Q-BK12.
 
 Nicht von außen prüfbar: ob zeitgesteuerte Läufe, E-Mail-Versand und Abzüge funktionieren, wenn das System erreichbar ist. Dafür: Hinweise in der Oberfläche (Auftrag B12) und der monatliche Betriebs-Check (Abschnitt 6.2, Punkt 6).
 
@@ -310,14 +311,28 @@ Ein Agent (geplante Aufgabe in Claude, werktags morgens [ANNAHME]) prüft wie ei
 
 Regeln: Der Agent liest nur. Er hat keinen Zugang zu Supabase PROD, zum Cloudflare-Konto oder zu Bitwarden und ändert nichts. Er meldet sich nur, wenn etwas auffällt [ANNAHME]; einmal in der Woche kommt eine Kurzmeldung „alles in Ordnung“, damit ein stiller Ausfall des Agenten auffällt. Er ersetzt die Prüfung aus 8.1 nicht: Ein täglicher Lauf erkennt keinen Ausfall binnen 30 Minuten.
 
+### 8.2a Vergleich: GitHub oder Claude-Agent als Melder (zu Q-BK12)
+
+| | Zeitgesteuerter Workflow in GitHub | Geplante Aufgabe in Claude (Agent) |
+|---|---|---|
+| Kürzester Rhythmus | 5 Minuten; Starts können sich bei hoher Last verzögern | in der Regel stündlich; Starts können sich verzögern |
+| Ausfall von 30 Minuten erkennen | ja: ein Lauf prüft mehrfach über 30 Minuten und schlägt erst dann fehl | nein: im ungünstigen Fall erst nach über einer Stunde |
+| Meldung | E-Mail von GitHub bei fehlgeschlagenem Lauf, zunächst nur an eine Person; für die Geschäftsstelle braucht es einen eigenen Versandschritt | Mitteilung in der Claude-App bzw. E-Mail, nur an das Konto des Product Owners |
+| Hängt an | Organisation der Sektion in GitHub | persönlichem Claude-Konto des Product Owners |
+| Aufwand je Prüfung | ein Abruf, kostenfrei im öffentlichen Repository | eine ganze Sitzung je Lauf; zählt auf das Nutzungskontingent |
+| Kann einordnen und Vorschläge machen | nein, nur prüfen und melden | ja: Statusseiten lesen, Fall nach Abschnitt 9 einordnen, ersten Schritt und Text für die Geschäftsstelle vorschlagen, Rückfragen im Chat |
+| Sieht in Supabase und Cloudflare hinein | nein | nein (und soll es nicht: keine Zugangsdaten für Produktiv beim Agenten) |
+
+Vorschlag: beides, mit getrennten Aufgaben. GitHub ist der Melder (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten per E-Mail an Product Owner und Geschäftsstelle). Der Claude-Agent ist der Unterstützer: täglicher Lauf nach 8.2 und nach einem Alarm ein Chat, in dem er den Fall einordnet, den ersten Schritt vorschlägt und die Meldung an die Geschäftsstelle entwirft. Der Agent allein als Melder erfüllt die Vorgabe „30 Minuten“ nicht und informiert nur eine Person. Ob ein Alarm aus GitHub den Agenten selbst starten kann, ist nicht geprüft. [OFFEN]
+
 ### 8.3 Meldewege
 
 | Wer bemerkt | Meldet an | Wie |
 |---|---|---|
 | Überwachung (8.1), Agent (8.2) | Product Owner, Geschäftsstelle | E-Mail |
 | Nutzer:in (Trainer:in, Referent:in, Materialausleihe) | Geschäftsstelle | wie im Alltag üblich |
-| Geschäftsstelle | Product Owner | [OFFEN] Q-BK14 |
-| Product Owner | Geschäftsstelle, bei Bedarf Vorstand | [OFFEN] Q-BK14 |
+| Geschäftsstelle | Product Owner | E-Mail (Q-BK14, Product Owner 25.12.2026) |
+| Product Owner | Geschäftsstelle, bei Bedarf Vorstand | E-Mail |
 | Geschäftsstelle | betroffene Nutzer:innen | E-Mail aus dem eigenen Postfach, nicht aus dem Vereins OS [ANNAHME] |
 
 Eine Meldung enthält: Was geht nicht (Seite, Aktion)? Seit wann? Bei wem (eine Person, alle)? Fehlermeldung im Wortlaut oder Bildschirmfoto ohne Personendaten. Verdacht auf unbefugten Zugriff: sofort und immer telefonisch an den Product Owner. [ANNAHME]
@@ -326,7 +341,7 @@ Eine Meldung enthält: Was geht nicht (Seite, Aktion)? Seit wann? Bei wem (eine 
 
 | Stufe | Beispiel | Erste Reaktion des Product Owners | Meldung an die Geschäftsstelle |
 |---|---|---|---|
-| S1 Ausfall | Oberfläche oder Anmeldung für alle nicht nutzbar | werktags binnen 4 Stunden [ANNAHME] | sofort nach der ersten Einschätzung, danach täglich bis zur Entwarnung |
+| S1 Ausfall | Oberfläche oder Anmeldung für alle nicht nutzbar | werktags binnen 4 Stunden (Q-BK13, Product Owner 25.12.2026) | sofort nach der ersten Einschätzung, danach täglich bis zur Entwarnung |
 | S2 Teilausfall | ein Modul oder eine wichtige Funktion geht nicht (z. B. Ausleihe anlegen, Abrechnung abgeben) | 1 Werktag [ANNAHME] | am selben Tag |
 | S3 Störung ohne Ausfall | E-Mails bleiben liegen, nächtlicher Lauf fehlgeschlagen, Abzug fehlt | 3 Werktage [ANNAHME] | im Protokoll des Betriebs-Checks |
 | S4 Sicherheitsvorfall | Verdacht auf unbefugten Zugriff, Datenpanne | sofort | sofort; Ablauf nach Abschnitt 9, N5 |
@@ -428,9 +443,9 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 - Q-BK6 teilweise entschieden (Product Owner 25.12.2026): Ansprechperson für Datenpannen ist der Product Owner. [OFFEN] bleibt: Sind der Speicher der Abzüge (Cloudflare R2) und die Anbieter aus Abschnitt 2.1 im Verarbeitungsverzeichnis eingetragen, und liegen die Auftragsverarbeitungsverträge (Supabase, Cloudflare, Brevo, Stripe) vor?
 - Q-BK7 entschieden (Product Owner 25.12.2026): Konto bei Stripe eingerichtet, Anbindung in Produktiv noch nicht.
 - Q-BK8 entschieden (Product Owner 25.12.2026): Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle.
-- [OFFEN] Q-BK12 Werkzeug für die Prüfung der Erreichbarkeit (Abschnitt 8.1): externer Überwachungsdienst (neuer Anbieter, kostenfreier Tarif [ANNAHME]) oder zeitgesteuerter Workflow in GitHub (kein neuer Anbieter, aber ungenaue Startzeiten)?
-- [OFFEN] Q-BK13 Reaktionszeiten und Erreichbarkeit des Product Owners (Abschnitt 8.4): Werte bestätigen; gibt es Zeiten ohne Reaktion (Nacht, Wochenende, Urlaub)?
-- [OFFEN] Q-BK14 Meldewege (Abschnitt 8.3): Wie erreicht die Geschäftsstelle den Product Owner bei einer Störung (Anruf, Messenger, E-Mail)? Wie informiert die Geschäftsstelle Trainer:innen und Referent:innen?
+- [OFFEN] Q-BK12 Werkzeug für die Überwachung: Vorschlag nach Abschnitt 8.2a: GitHub als Melder, Claude-Agent als Unterstützer. Der externe Überwachungsdienst entfällt (Product Owner 25.12.2026: GitHub, wenn möglich).
+- Q-BK13 entschieden (Product Owner 25.12.2026): erste Reaktion bei einem Ausfall werktags binnen 4 Stunden. Zeiten für Teilausfall und Störung sowie „keine Bereitschaft nachts und am Wochenende“ bleiben [ANNAHME].
+- Q-BK14 entschieden (Product Owner 25.12.2026): Meldeweg zwischen Geschäftsstelle und Product Owner ist E-Mail. [OFFEN] bleibt: Gilt das auch bei Verdacht auf unbefugten Zugriff (im Entwurf: telefonisch)? Wie informiert die Geschäftsstelle Trainer:innen und Referent:innen?
 - Q-BK9 entfällt: Die E-Mail enthält nur noch den Link.
 - Q-BK10 entschieden (Product Owner 24.12.2026): kein eigener Zugriffsschutz und kein Worker; Zugriff über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden.
 - Q-BK11 und Q-BK5 entschieden (Product Owner 24.12.2026): Die Tabellen enthalten alle Daten, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle. Begründung: Der Verlust der Angaben wiegt schwerer; erfasst sind Unverträglichkeiten, keine Krankheiten. Hinweis: Auch Unverträglichkeiten sind Gesundheitsdaten nach Art. 9 DSGVO; die Ablage bei Cloudflare gehört ins Verarbeitungsverzeichnis (Q-BK6).
