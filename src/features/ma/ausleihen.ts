@@ -196,15 +196,16 @@ export async function loadLoan({ params }: LoaderFunctionArgs): Promise<LoanData
 
 export type ActivePerson = { person_id: string; display_name: string; functions: string | null }
 
-/** Frühester Beginn einer laufenden oder künftigen Ausleihe je Stück (Hinweis im Zustand-Dialog, A19). */
-export async function loadUpcoming(pieceIds: string[]): Promise<Map<string, string>> {
-  const { data } = await supabase
+/** Frühester Beginn einer laufenden oder künftigen Ausleihe je Stück (Hinweis im Zustand-Dialog, A19); bei einem Fehler null. */
+export async function loadUpcoming(pieceIds: string[]): Promise<Map<string, string> | null> {
+  const { data, error } = await supabase
     .from('ma_loan_pieces')
     .select('piece_id, starts_on')
     .in('piece_id', pieceIds)
     .eq('is_active', true)
     .gte('ends_on', todayIso())
     .order('starts_on', { ascending: false })
+  if (error) return null
   return new Map(((data ?? []) as { piece_id: string; starts_on: string }[]).map((r) => [r.piece_id, r.starts_on]))
 }
 

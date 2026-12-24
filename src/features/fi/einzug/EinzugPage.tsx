@@ -83,7 +83,7 @@ export function EinzugPage() {
           Neuer Buchungslauf
         </Button>
       </div>
-      {!collectionStart && (
+      {!failed && !collectionStart && (
         <p className="rounded-lg border bg-muted/50 p-3 text-sm">
           Der Stichtag des ersten Buchungslaufs ist noch nicht festgelegt. Bitte den Admin informieren (Administration →
           Auszahlung).

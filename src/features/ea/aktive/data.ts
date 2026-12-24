@@ -481,6 +481,7 @@ export async function loadNewVolunteer(): Promise<NewVolunteerData> {
       .in('system_key', ['function', 'position']),
     loadActiveReferate(),
   ])
+  if (types.error) throw new Response('Fehler', { status: 500 })
   const own = restrictedReferate(access)
 
   return {

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { useScAccess } from '@/features/sc/access'
 import { createTestPayment, type PaymentRow, type PaymentsData } from '@/features/sc/data'
+import { useNextFilter } from '@/features/sc/filter'
 import { FilterSelect } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
 import { formatDateTime, formatEuro } from '@/lib/format'
@@ -41,6 +42,8 @@ export function ZahlungenPage() {
   const [pending, setPending] = useState(false)
   const [link, setLink] = useState<string | null>(null)
   const [canceling, setCanceling] = useState<PaymentRow | null>(null)
+
+  const nextFilter = useNextFilter(data.filter)
 
   if (data.failed) return <LoadFailed title="Zahlungen" />
 
@@ -152,14 +155,14 @@ export function ZahlungenPage() {
           label="Zustand"
           value={data.filter.state}
           options={Object.entries(PAYMENT_LABELS).map(([value, label]) => ({ value, label }))}
-          onChange={(v) => navigate(href({ ...data.filter, state: v }))}
+          onChange={(v) => navigate(href(nextFilter('state', v)))}
         />
         <FilterSelect
           id="sc-pay-module"
           label="Modul"
           value={data.filter.module}
           options={data.modules.map((m) => ({ value: m.code, label: m.name }))}
-          onChange={(v) => navigate(href({ ...data.filter, module: v }))}
+          onChange={(v) => navigate(href(nextFilter('module', v)))}
         />
       </div>
 

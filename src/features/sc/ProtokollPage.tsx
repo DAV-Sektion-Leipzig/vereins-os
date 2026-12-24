@@ -5,6 +5,7 @@ import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { LOG_KIND_LABELS,
   logMessage, LOG_RESULT_LABELS, type LogData, type LogFilter, type LogRow } from '@/features/sc/data'
+import { useNextFilter } from '@/features/sc/filter'
 import { FilterDate, FilterSelect } from '@/features/sc/ui'
 import { formatDateTime } from '@/lib/format'
 import { hrefWith } from '@/lib/url'
@@ -25,9 +26,11 @@ export function ProtokollPage() {
   const data = useLoaderData() as LogData
   const navigate = useNavigate()
 
+  const nextFilter = useNextFilter(data.filter)
+
   if (data.failed) return <LoadFailed title="Protokoll" />
 
-  const setFilter = (key: keyof LogFilter, value: string) => navigate(href({ ...data.filter, [key]: value }))
+  const setFilter = (key: keyof LogFilter, value: string) => navigate(href(nextFilter(key, value)))
   const connectionName = (id: string | null) => (id ? (data.connections.find((c) => c.id === id)?.name ?? '–') : '–')
   const actor = (r: LogRow) => (r.actor_user_id ? (data.actors[r.actor_user_id] ?? 'Nutzer:in') : 'Job')
   const result = (r: LogRow) => (

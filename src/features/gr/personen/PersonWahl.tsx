@@ -142,7 +142,7 @@ export function PersonWahl({
         </form>
       )}
 
-      <FormError text={error} />
+      {hits === null && <FormError text={error} />}
       {onCancel && (
         <Button type="button" variant="ghost" onClick={onCancel} disabled={pending} className="self-start">
           Abbrechen
@@ -153,7 +153,11 @@ export function PersonWahl({
         open={hits !== null}
         hits={hits ?? []}
         pending={pending}
-        onCancel={() => setHits(null)}
+        error={error}
+        onCancel={() => {
+          setHits(null)
+          setError(null)
+        }}
         onCreateAnyway={() => void choose({ newPerson: toPayload(value, fields) })}
         hitAction={(hit) => (
           <Button type="button" variant="outline" size="sm" onClick={() => void choose({ personId: hit.person_id })} disabled={pending}>

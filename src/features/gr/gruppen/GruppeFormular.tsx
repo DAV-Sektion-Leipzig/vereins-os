@@ -250,7 +250,7 @@ export function TrainingTimeFields({
 
 // T028 (US-GR-03): Gruppe ändern (Name, Referat, Nummern)
 export function GruppeAendernDialog({ group, onClose, onDone }: { group: GroupDetail; onClose: () => void; onDone: () => void }) {
-  const { referate } = useReferate()
+  const { referate, failed } = useReferate()
   const [name, setName] = useState(group.name)
   const [referat, setReferat] = useState(group.referat_id)
   const [number, setNumber] = useState(group.group_number ?? '')
@@ -290,6 +290,7 @@ export function GruppeAendernDialog({ group, onClose, onDone }: { group: GroupDe
         referate={referate}
         currentReferat={group.referat_id}
       />
+      {failed && <FormError text="Die Referate konnten nicht geladen werden. Name und Nummern kannst du trotzdem ändern." />}
       <NumberFields number={number} setNumber={setNumber} nolimit={nolimit} setNolimit={setNolimit} />
     </FormDialog>
   )

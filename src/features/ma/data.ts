@@ -55,7 +55,8 @@ const PIECE_COLUMNS =
 export type OverviewData = { materials: MaterialRow[]; categories: Category[]; photos: Record<string, string>; failed: boolean }
 
 export async function loadCategories(): Promise<Category[]> {
-  const { data } = await supabase.from('ma_categories').select('id, name').order('name')
+  const { data, error } = await supabase.from('ma_categories').select('id, name').order('name')
+  if (error) throw new Response('Fehler', { status: 500 })
   return (data as Category[] | null) ?? []
 }
 
@@ -132,6 +133,8 @@ export async function loadEditMaterial({ params }: LoaderFunctionArgs): Promise<
     loadCategories(),
     supabase.from('ma_sizes').select('id, name, sort_order').eq('material_id', params.id!).gte('sort_order', 0).order('sort_order'),
   ])
+  // Ohne Größen sähe das Formular aus wie ein Material „ohne Größen“
+  if (sizes.error) throw new Response('Fehler', { status: 500 })
   return { categories, detail: { ...detail, sizes: (sizes.data ?? []) as Size[] } }
 }
 
