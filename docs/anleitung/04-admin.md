@@ -233,6 +233,27 @@ Mit Stripe bezahlen Mitglieder online über einen **Zahlungslink**. Im Vereins O
 
 **Hinweis:** Die Materialausleihe legt noch keine Zahlungen an. Gebühren und Kaution kommen später dazu.
 
+### Die wöchentlichen Abzüge einrichten
+
+Jede Nacht auf Montag schreibt das Vereins OS einen **Abzug**: alle Tabellen als CSV-Dateien, abgelegt im Speicher **Cloudflare R2** außerhalb der Datenbank. Der Abzug ist für den Notfall da, wenn die tägliche Sicherung nicht reicht. Die Dateien enthalten alle Daten, auch Bankverbindungen und Hinweise zu Unverträglichkeiten. Du findest sie nur im Cloudflare-Konto der Sektion, nie im Vereins OS und nie in einer E-Mail.
+
+Bilder zu diesem Abschnitt folgen.
+
+1. Im Cloudflare-Konto unter R2 einen **privaten Bucket** anlegen, mit **Rechtsraum EU** („Specify jurisdiction“). Am Bucket eine **Löschregel nach 56 Tagen** einrichten. Dann ein **API-Token** mit „Object Read & Write“ nur für diesen Bucket erzeugen. Cloudflare zeigt „Access Key ID“ und „Secret Access Key“ nur einmal: Lege beide gleich in Bitwarden ab.
+2. **„Anbindung anlegen“**: Art „Speicher (Cloudflare R2)“ wählen, **Account-ID** und **Bucket** eintragen.
+3. **„Zugangsdaten hinterlegen“**: Access Key ID und Secret Access Key einfügen. Danach siehst du nur noch die letzten 4 Zeichen.
+4. **„Verbindung testen“**: Das Vereins OS legt die Datei `verbindungstest.txt` in den Bucket. Sie enthält keine Daten.
+5. **„aktivieren“**: geht erst nach einem erfolgreichen Test.
+6. **„Abzug jetzt erstellen“**: startet einen Abzug von Hand, zum Beispiel vor einer großen Änderung. Er dauert wenige Minuten. Lade die Seite dann neu.
+
+Unter den Anbindungen steht der Abschnitt **Abzüge** mit den letzten Läufen: Zeitpunkt, Ordner, Auslöser (zeitgesteuert oder von Hand), Ergebnis, Zahl der Tabellen und Zeilen. Ein Abzug ist nur vollständig, wenn dort **„erfolgreich“** steht. Bei „fehlgeschlagen“ steht der Grund darunter.
+
+**Im Speicher** liegt je Abzug ein Ordner mit dem Datum, zum Beispiel `2027-01-04`. Darin: der Ordner `tabellen` mit einer Datei je Tabelle und die Datei `inhalt.csv` mit der Zahl der Zeilen je Datei. Ist `inhalt.csv` leer, ist der Abzug unvollständig.
+
+**E-Mails:** Nach einem erfolgreichen Abzug bekommen alle mit „Schnittstellen lesen“ die E-Mail „Abzug liegt bereit“ mit dem Link zu Cloudflare. Schlägt ein Abzug fehl, bekommst du als Admin die E-Mail „Abzug fehlgeschlagen“ mit dem Grund. Dafür muss die E-Mail-Anbindung für das Modul Schnittstellen freigegeben sein.
+
+**Abzug fehlgeschlagen – was tun?** Grund lesen. Meist sind die Zugangsdaten abgelaufen oder der Bucket heißt anders: „Zugangsdaten wechseln“ oder „bearbeiten“, dann „Verbindung testen“ und „Abzug jetzt erstellen“.
+
 ### Zahlungen
 
 ![Zahlungen mit Zweck, Betrag, Zustand und Aktionen](bilder/sc-zahlungen.png)

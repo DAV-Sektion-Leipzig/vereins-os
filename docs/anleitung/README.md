@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 24.12.2026 · Version 5.10
+Stand: 25.12.2026 · Version 5.11
+Änderungen v5.11: Schnittstellen: wöchentliche Abzüge einrichten (Speicher Cloudflare R2, Zugangsdaten, Test, „Abzug jetzt erstellen“, Abschnitt „Abzüge“) für den Admin; Hinweis zur E-Mail „Abzug liegt bereit“ für die Geschäftsstelle. Bilder folgen.
 Änderungen v5.10: Erste Schritte: „Breiter anzeigen“ macht nur noch die Tabelle breiter, der Rest der Seite bleibt stehen.
 Änderungen v5.9: Materialausleihe: Belegungsplan mit 1, 4 oder 8 Wochen am Stück über den Monatswechsel, Beginn 3 Tage vor heute, Monate über den Tagen, Balken mit Datum, „Breiter anzeigen“; Bild Belegungsplan erneuert.
 Änderungen v5.8: Materialausleihe: Nummern der Stücke selbst eingeben (zum Beispiel KG-01) und mit dem Stift ändern, jede Nummer nur einmal im Bestand; Bilder Material anlegen, ansehen und bearbeiten erneuert.
@@ -59,7 +60,7 @@ Du siehst im Vereins OS nur die Module, für die du Rechte hast.
 | Anwesenheitserfassung | Trainings, Fahrten und andere Einsätze mit Anwesenheit | freigeschaltet |
 | Finanzen | Halbjahresabrechnung der Trainer:innen und Helfer:innen, Auszahlung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Touren und Kurse planen, kalkulieren, freigeben, für Yolawo vorbereiten | freigeschaltet |
-| Schnittstellen | E-Mails über Brevo und Zahlungen über Stripe: Anbindungen, Vorlagen, Postausgang, Zahlungen | freigeschaltet |
+| Schnittstellen | E-Mails über Brevo, Zahlungen über Stripe, wöchentliche Abzüge: Anbindungen, Vorlagen, Postausgang, Zahlungen | freigeschaltet |
 | Materialausleihe | Bestand (Material, Stücke, Zustand, Prüfung, Gebühren), Ausleihen, Belegungsplan, Auswertung | freigeschaltet |
 
 ## Hilfe

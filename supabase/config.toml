@@ -411,6 +411,11 @@ verify_jwt = false
 [functions.sc-stripe-webhook]
 verify_jwt = false
 
+# Der Lauf der Abzüge kommt aus der Datenbank (pg_net) ohne JWT; die Funktion prüft das Geheimnis bzw. das JWT selbst
+# (nachtrag-abzuege.md Abschnitt 7)
+[functions.sc-backup]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

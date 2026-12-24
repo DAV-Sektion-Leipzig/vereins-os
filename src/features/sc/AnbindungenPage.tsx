@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CopyIcon, KeyRoundIcon, MailIcon, PencilIcon, PlugZapIcon, PlusIcon, PowerIcon, PowerOffIcon, ShieldCheckIcon, WebhookIcon } from 'lucide-react'
+import { CopyIcon, DatabaseBackupIcon, KeyRoundIcon, MailIcon, PencilIcon, PlugZapIcon, PlusIcon, PowerIcon, PowerOffIcon, ShieldCheckIcon, WebhookIcon } from 'lucide-react'
 import { useLoaderData, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -10,9 +10,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { useScAccess } from '@/features/sc/access'
+import { BackupRuns, StorageKeyDialog } from '@/features/sc/Abzuege'
 import {
   KIND_LABELS,
+  requestBackup,
   saveConnection,
+  saveStorage,
   sendTestMail,
   setKey,
   setModules,
@@ -20,6 +23,7 @@ import {
   type Connection,
   type ConnectionsData,
   setWebhookSecret,
+  testStorage,
   testStripe,
   webhookUrl,
   type ConnectionKind,
@@ -29,6 +33,18 @@ import { StateBadge, StatusHints } from '@/features/sc/ui'
 import { MESSAGES, toMessage } from '@/lib/errors'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useAction } from '@/lib/useAction'
+
+const TEST_OK: Record<ConnectionKind, string> = {
+  email_brevo: 'Test erfolgreich: Die Test-E-Mail ist an deine Login-Adresse unterwegs.',
+  payment_stripe: 'Test erfolgreich: Das Vereins OS kann bei Stripe Zahlungslinks erzeugen.',
+  storage_r2: 'Test erfolgreich: Das Vereins OS kann in den Speicher schreiben. Im Bucket liegt jetzt die Datei „verbindungstest.txt“ ohne Daten.',
+}
+
+const DEFAULT_NAMES: Record<ConnectionKind, string> = {
+  email_brevo: 'E-Mail Sektion',
+  payment_stripe: 'Stripe Test',
+  storage_r2: 'Abzüge Cloudflare',
+}
 
 type DialogState =
   | { kind: 'connection'; connection: Connection | null }
@@ -56,17 +72,10 @@ export function AnbindungenPage() {
 
   async function test(c: Connection) {
     setPending(`test-${c.id}`)
-    const mail = c.kind === 'email_brevo'
-    const result = mail ? await sendTestMail(c.id) : await testStripe(c.id)
+    const result = c.kind === 'email_brevo' ? await sendTestMail(c.id) : c.kind === 'storage_r2' ? await testStorage(c.id) : await testStripe(c.id)
     setPending(null)
     if (!result.ok) toast.error(toMessage(result.code).text)
-    else if (result.data.ok) {
-      toast.success(
-        mail
-          ? 'Test erfolgreich: Die Test-E-Mail ist an deine Login-Adresse unterwegs.'
-          : 'Test erfolgreich: Das Vereins OS kann bei Stripe Zahlungslinks erzeugen.',
-      )
-    }
+    else if (result.data.ok) toast.success(TEST_OK[c.kind])
     else toast.error(`Test fehlgeschlagen: ${result.data.message ?? 'unbekannter Fehler'}`)
     revalidator.revalidate()
   }
@@ -79,13 +88,24 @@ export function AnbindungenPage() {
     else done('Die Anbindung ist aktiv.')
   }
 
+  // BK-R7: Abzug von Hand. Der Lauf dauert bis zu einigen Minuten; das Ergebnis steht danach unter „Abzüge“.
+  async function backupNow(c: Connection) {
+    setPending(`backup-${c.id}`)
+    const { error } = await requestBackup()
+    setPending(null)
+    if (error) toast.error(toMessage(error).text)
+    else done('Der Abzug läuft. Das Ergebnis steht in wenigen Minuten unter „Abzüge“. Lade die Seite dann neu.')
+  }
+
+  const hasStorage = data.connections.some((c) => c.kind === 'storage_r2')
+
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold">Anbindungen</h1>
           <p className="text-sm text-muted-foreground">
-            Externe Dienste, über die das Vereins OS E-Mails verschickt und Zahlungen annimmt. Den API-Key siehst du nach dem Speichern nicht mehr.
+            Externe Dienste, über die das Vereins OS E-Mails verschickt, Zahlungen annimmt und die wöchentlichen Abzüge ablegt. Den API-Key siehst du nach dem Speichern nicht mehr.
           </p>
         </div>
         {canManage && (
@@ -120,6 +140,13 @@ export function AnbindungenPage() {
                       {c.sender_name} &lt;{c.sender_email}&gt;
                     </dd>
                   </>
+                ) : c.kind === 'storage_r2' ? (
+                  <>
+                    <dt className="text-muted-foreground">Konto</dt>
+                    <dd className="min-w-0 break-all font-mono text-xs">{c.storage?.account_id ?? '–'}</dd>
+                    <dt className="text-muted-foreground">Bucket</dt>
+                    <dd className="min-w-0 break-words">{c.storage?.bucket ?? '–'}</dd>
+                  </>
                 ) : (
                   <>
                     <dt className="text-muted-foreground">Modus</dt>
@@ -130,7 +157,7 @@ export function AnbindungenPage() {
                     </dd>
                   </>
                 )}
-                <dt className="text-muted-foreground">API-Key</dt>
+                <dt className="text-muted-foreground">{c.kind === 'storage_r2' ? 'Zugangsdaten' : 'API-Key'}</dt>
                 <dd>{c.key_last4 ? `hinterlegt: …${c.key_last4}` : <span className="text-destructive">fehlt</span>}</dd>
                 <dt className="text-muted-foreground">läuft ab</dt>
                 <dd className="tabular-nums">{c.key_expires_on ? formatDate(c.key_expires_on) : 'kein Ablaufdatum'}</dd>
@@ -155,12 +182,16 @@ export function AnbindungenPage() {
                     </dd>
                   </>
                 )}
-                <dt className="text-muted-foreground">Module</dt>
-                <dd>
-                  {c.modules.length
-                    ? c.modules.map((code) => data.modules.find((m) => m.code === code)?.name ?? code).join(', ')
-                    : 'keine'}
-                </dd>
+                {c.kind !== 'storage_r2' && (
+                  <>
+                    <dt className="text-muted-foreground">Module</dt>
+                    <dd>
+                      {c.modules.length
+                        ? c.modules.map((code) => data.modules.find((m) => m.code === code)?.name ?? code).join(', ')
+                        : 'keine'}
+                    </dd>
+                  </>
+                )}
               </dl>
 
               {(canEdit || canManage) && (
@@ -175,6 +206,12 @@ export function AnbindungenPage() {
                       {pending === `test-${c.id}`
                         ? c.kind === 'email_brevo' ? 'Wird gesendet …' : 'Wird geprüft …'
                         : c.kind === 'email_brevo' ? 'Test-E-Mail senden' : 'Verbindung testen'}
+                    </Button>
+                  )}
+                  {canManage && c.kind === 'storage_r2' && c.state === 'active' && (
+                    <Button variant="outline" size="sm" onClick={() => backupNow(c)} disabled={pending !== null}>
+                      <DatabaseBackupIcon data-icon="inline-start" aria-hidden="true" />
+                      {pending === `backup-${c.id}` ? 'Wird gestartet …' : 'Abzug jetzt erstellen'}
                     </Button>
                   )}
                   {canManage && (
@@ -192,7 +229,9 @@ export function AnbindungenPage() {
                       )}
                       <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'key', connection: c })}>
                         <KeyRoundIcon data-icon="inline-start" aria-hidden="true" />
-                        {c.key_last4 ? 'Key wechseln' : 'Key hinterlegen'}
+                        {c.kind === 'storage_r2'
+                          ? c.key_last4 ? 'Zugangsdaten wechseln' : 'Zugangsdaten hinterlegen'
+                          : c.key_last4 ? 'Key wechseln' : 'Key hinterlegen'}
                       </Button>
                       {c.kind === 'payment_stripe' && (
                         <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'webhook', connection: c })}>
@@ -200,10 +239,12 @@ export function AnbindungenPage() {
                           Meldungen einrichten
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'modules', connection: c })}>
-                        <ShieldCheckIcon data-icon="inline-start" aria-hidden="true" />
-                        Module freigeben
-                      </Button>
+                      {c.kind !== 'storage_r2' && (
+                        <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'modules', connection: c })}>
+                          <ShieldCheckIcon data-icon="inline-start" aria-hidden="true" />
+                          Module freigeben
+                        </Button>
+                      )}
                       <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'connection', connection: c })}>
                         <PencilIcon data-icon="inline-start" aria-hidden="true" />
                         bearbeiten
@@ -220,7 +261,14 @@ export function AnbindungenPage() {
       {dialog?.kind === 'connection' && (
         <ConnectionDialog connection={dialog.connection} onClose={() => setDialog(null)} onSaved={done} />
       )}
-      {dialog?.kind === 'key' && <KeyDialog connection={dialog.connection} onClose={() => setDialog(null)} onSaved={done} />}
+      {(hasStorage || data.backup.runs.length > 0) && <BackupRuns backup={data.backup} />}
+
+      {dialog?.kind === 'key' && dialog.connection.kind === 'storage_r2' && (
+        <StorageKeyDialog connection={dialog.connection} onClose={() => setDialog(null)} onSaved={done} />
+      )}
+      {dialog?.kind === 'key' && dialog.connection.kind !== 'storage_r2' && (
+        <KeyDialog connection={dialog.connection} onClose={() => setDialog(null)} onSaved={done} />
+      )}
       {dialog?.kind === 'webhook' && (
         <WebhookDialog connection={dialog.connection} onClose={() => setDialog(null)} onSaved={done} />
       )}
@@ -246,6 +294,9 @@ function ConnectionDialog({
   const [kind, setKind] = useState<ConnectionKind>(connection?.kind ?? 'email_brevo')
   const [name, setName] = useState(connection?.name ?? 'E-Mail Sektion')
   const mail = kind === 'email_brevo'
+  const storage = kind === 'storage_r2'
+  const [accountId, setAccountId] = useState(connection?.storage?.account_id ?? '')
+  const [bucket, setBucket] = useState(connection?.storage?.bucket ?? '')
   const [senderEmail, setSenderEmail] = useState(connection?.sender_email ?? 'noreply@vereinsos.dav-leipzig.de')
   const [senderName, setSenderName] = useState(connection?.sender_name ?? 'Vereins OS')
   const [expires, setExpires] = useState(connection?.key_expires_on ?? '')
@@ -258,6 +309,13 @@ function ConnectionDialog({
     const dailyLimit = Number.parseInt(daily, 10)
     if (!(hourlyLimit >= 1 && hourlyLimit <= 100 && dailyLimit >= 1 && dailyLimit <= 300)) {
       return setError(MESSAGES.scLimitInvalid)
+    }
+    if (storage) {
+      const savedStorage = await run(() =>
+        saveStorage({ id: connection?.id ?? null, name, account_id: accountId.trim(), bucket: bucket.trim(), key_expires_on: expires || null }),
+      )
+      if (savedStorage) onSaved(connection ? 'Die Anbindung ist gespeichert.' : 'Die Anbindung ist angelegt. Hinterlege jetzt die Zugangsdaten.')
+      return
     }
     const saved = await run(() =>
       saveConnection({
@@ -280,7 +338,9 @@ function ConnectionDialog({
       description={
         mail
           ? 'Die Absenderadresse muss in Brevo eingerichtet sein. Nach einer Änderung am Absender ist vor dem Aktivieren eine erfolgreiche Test-E-Mail nötig.'
-          : 'Test und Livebetrieb sind getrennte Anbindungen. Der Modus ergibt sich aus dem API-Key.'
+          : storage
+            ? 'Hierhin schreibt das Vereins OS die wöchentlichen Abzüge. Der Bucket muss privat sein und im Rechtsraum EU liegen. Nach einer Änderung an Konto oder Bucket ist vor dem Aktivieren ein erfolgreicher Test nötig.'
+            : 'Test und Livebetrieb sind getrennte Anbindungen. Der Modus ergibt sich aus dem API-Key.'
       }
       submitLabel="Speichern"
       pendingLabel="Speichern …"
@@ -298,7 +358,7 @@ function ConnectionDialog({
           onChange={(e) => {
             const next = e.target.value as ConnectionKind
             setKind(next)
-            setName(next === 'email_brevo' ? 'E-Mail Sektion' : 'Stripe Test')
+            setName(DEFAULT_NAMES[next])
           }}
         >
           {Object.entries(KIND_LABELS).map(([value, label]) => (
@@ -312,6 +372,16 @@ function ConnectionDialog({
         <Label htmlFor="sc-name">Name</Label>
         <Input id="sc-name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
       </div>
+      {storage && <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="sc-storage-account">Account-ID bei Cloudflare</Label>
+          <Input id="sc-storage-account" autoComplete="off" spellCheck={false} maxLength={32} value={accountId} onChange={(e) => setAccountId(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="sc-storage-bucket">Bucket</Label>
+          <Input id="sc-storage-bucket" autoComplete="off" spellCheck={false} maxLength={63} value={bucket} onChange={(e) => setBucket(e.target.value)} />
+        </div>
+      </div>}
       {mail && <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="sc-sender">Absenderadresse</Label>
@@ -324,7 +394,7 @@ function ConnectionDialog({
       </div>}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="sc-expires">Key läuft ab (optional)</Label>
+          <Label htmlFor="sc-expires">{storage ? 'Zugangsdaten laufen ab (optional)' : 'Key läuft ab (optional)'}</Label>
           <Input id="sc-expires" type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
         </div>
         {mail && <div className="flex flex-col gap-2">
@@ -458,7 +528,9 @@ function DisableDialog({ connection, onClose, onSaved }: { connection: Connectio
     >
       {connection.kind === 'email_brevo'
         ? `Über „${connection.name}“ gehen dann keine E-Mails mehr hinaus. Wartende E-Mails bleiben im Postausgang und gehen nach dem Aktivieren hinaus; nach 7 Tagen gelten sie als „zu alt“.`
-        : `Über „${connection.name}“ entstehen dann keine neuen Zahlungslinks. Schon verschickte Links bleiben bis zu 24 Stunden bezahlbar; ihr Stand kommt weiter an.`}
+        : connection.kind === 'storage_r2'
+          ? `In „${connection.name}“ landen dann keine Abzüge mehr. Der nächste wöchentliche Abzug schlägt fehl und der Admin bekommt eine E-Mail. Vorhandene Abzüge bleiben im Speicher, bis die Löschregel sie entfernt.`
+          : `Über „${connection.name}“ entstehen dann keine neuen Zahlungslinks. Schon verschickte Links bleiben bis zu 24 Stunden bezahlbar; ihr Stand kommt weiter an.`}
     </ConfirmDialog>
   )
 }
