@@ -2,6 +2,7 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, UserPlusIcon } from '
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { AktivenSuche } from '@/features/ez/shared/AktivenSuche'
 import type { CalcResult } from '@/features/tk/calc'
 import type { Draft, DraftLeader } from '@/features/tk/detail/data'
@@ -101,9 +102,9 @@ export function Step1(p: StepProps & { onNewPerson: () => void }) {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <select
+                  <Select
                     aria-label={`Rolle von ${l.name}`}
-                    className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+                    className="w-auto"
                     value={l.role}
                     disabled={disabled}
                     onChange={(e) => update((all) => all.map((x) => (x.person_id === l.person_id ? { ...x, role: e.target.value as LeaderRole } : x)))}
@@ -113,7 +114,7 @@ export function Step1(p: StepProps & { onNewPerson: () => void }) {
                         {o.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {!disabled && (
                     <>
                       <Button variant="ghost" size="icon" aria-label="nach oben" disabled={i === 0} onClick={() => move(i, -1)}>
