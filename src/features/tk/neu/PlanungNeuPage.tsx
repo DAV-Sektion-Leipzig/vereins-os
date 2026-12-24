@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { FormError } from '@/features/gr/shared/ui'
 import { PLAN_TYPE_HINTS, PLAN_TYPE_LABELS } from '@/features/tk/labels'
 import { tkRpc } from '@/features/tk/rpc'
 import type { PlanType } from '@/features/tk/types'
+import { useAction } from '@/lib/useAction'
 import { cn } from '@/lib/utils'
 
 const TYPES: PlanType[] = ['guided_tour', 'course', 'community_tour']
@@ -17,26 +18,23 @@ export function PlanungNeuPage() {
   const navigate = useNavigate()
   const [type, setType] = useState<PlanType | null>(null)
   const [title, setTitle] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
   const [requestId] = useState(() => crypto.randomUUID())
+  const { pending, error, setError, run } = useAction()
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setError(null)
     if (!type) return setError('Bitte einen Tourtyp wählen.')
     if (!title.trim()) return setError('Bitte einen Titel eingeben.')
-    setPending(true)
-    const res = await tkRpc<{ id: string }>('tk_save_plan', {
-      p_plan: { plan_type: type, title: title.trim(), client_request_id: requestId },
-      p_leaders: null,
-      p_contacts: null,
-      p_legs: null,
-      p_costs: null,
-    })
-    setPending(false)
-    if (res.error) return setError(res.error.text)
-    navigate(`/tk/${res.data.id}`)
+    const res = await run<{ id: string }>(() =>
+      tkRpc('tk_save_plan', {
+        p_plan: { plan_type: type, title: title.trim(), client_request_id: requestId },
+        p_leaders: null,
+        p_contacts: null,
+        p_legs: null,
+        p_costs: null,
+      }),
+    )
+    if (res) navigate(`/tk/${res.data.id}`)
   }
 
   return (

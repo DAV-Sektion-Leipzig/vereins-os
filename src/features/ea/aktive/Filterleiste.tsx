@@ -2,6 +2,7 @@ import { SlidersHorizontalIcon, XIcon } from 'lucide-react'
 import { Link, useSubmit } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import {
   DEFAULT_STATUS,
   EXPIRY_FILTERS,
@@ -12,9 +13,6 @@ import {
   type VolunteerFilter,
 } from '@/features/ea/aktive/data'
 import { cn } from '@/lib/utils'
-
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:max-w-56 sm:text-sm'
 
 const checkboxClassName = 'size-4 accent-primary'
 
@@ -223,10 +221,10 @@ function Choice({ id, name, label, value, onChange, children }: ChoiceProps) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <select id={id} name={name} defaultValue={value} onChange={onChange} className={selectClassName}>
+      <Select id={id} name={name} defaultValue={value} onChange={onChange} compact>
         <option value="">alle</option>
         {children}
-      </select>
+      </Select>
     </div>
   )
 }

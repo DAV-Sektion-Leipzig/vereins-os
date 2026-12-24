@@ -2,14 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SaveIcon } from 'lucide-react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormDialog } from '@/components/FormDialog'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
+import { Textarea } from '@/components/ui/textarea'
 import { AusgabenTab } from '@/features/tk/ausgaben/AusgabenTab'
 import type { TextInput } from '@/features/tk/ausgaben/texts'
-import { FormDialog } from '@/features/fi/shared/FormDialog'
-import { LoadFailed } from '@/features/gr/shared/ui'
 import { calculate, calcInput, savePayload, toDraft, type DetailResult, type Draft, type SaveResult } from '@/features/tk/detail/data'
 import { NeueLeitungDialog } from '@/features/tk/detail/NeueLeitungDialog'
 import { Seitenleiste } from '@/features/tk/detail/Seitenleiste'
@@ -19,7 +20,7 @@ import { TK_MESSAGES, type TkError } from '@/features/tk/errors'
 import { missingLabel, PLAN_TYPE_LABELS, STEPS, stepOf } from '@/features/tk/labels'
 import { formatSpan } from '@/features/tk/liste/data'
 import { tkRpc } from '@/features/tk/rpc'
-import { StatusBadge, textareaClassName } from '@/features/tk/shared'
+import { StatusBadge } from '@/features/tk/shared'
 import type { PlanDetail, PlanFields } from '@/features/tk/types'
 import { formatTime, todayIso } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -244,7 +245,7 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
             ))}
           </div>
         </div>
-        {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
+        <FormError text={saveError} />
         {!canWrite && detail.plan.status !== 'draft' && (
           <p className="text-sm text-muted-foreground">
             {['done', 'closed', 'cancelled'].includes(detail.plan.status) ? TK_MESSAGES.lockedFinal : ['approved', 'published'].includes(detail.plan.status) && detail.can_change_status ? TK_MESSAGES.lockedApproved : 'Nur lesen.'}
@@ -327,7 +328,7 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
         </ConfirmDialog>
       )}
       {action && ACTIONS[action].input && (
-        <FormDialog title={ACTIONS[action].title} submitLabel={ACTIONS[action].label} pendingLabel={ACTIONS[action].pending}
+        <FormDialog size="lg" title={ACTIONS[action].title} submitLabel={ACTIONS[action].label} pendingLabel={ACTIONS[action].pending}
           pending={actionPending} error={actionError ? actionText(actionError, rateLabel) : null} destructive={ACTIONS[action].destructive}
           onSubmit={runAction} onClose={() => setAction(null)}
           description={action === 'publish' ? 'Legt den Einsatz in der Anwesenheitserfassung an.' : action === 'cancel' && detail.plan.ez_event_id ? 'Der Einsatz in der Anwesenheitserfassung wird als abgesagt markiert.' : undefined}>
@@ -341,7 +342,7 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
               <Label htmlFor="tk-action-input">
                 {ACTIONS[action].input === 'reason' ? 'Grund' : ACTIONS[action].input === 'comment' ? 'Rückfrage' : 'Kommentar (optional)'}
               </Label>
-              <textarea id="tk-action-input" className={textareaClassName} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} />
+              <Textarea id="tk-action-input" className="min-h-24" value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} />
             </div>
           )}
         </FormDialog>

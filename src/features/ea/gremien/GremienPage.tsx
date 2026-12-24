@@ -1,9 +1,7 @@
-import { CircleAlertIcon, RotateCwIcon } from 'lucide-react'
-import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
+import { Link, useLoaderData } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
-import { Button } from '@/components/ui/button'
 import type { GremienResult, Membership } from '@/features/ea/gremien/data'
-import { MESSAGES } from '@/lib/errors'
 import { formatDate, personName } from '@/lib/format'
 
 const name = (m: Membership) => personName({ first_name: m.firstName, preferred_name: m.preferredName, last_name: m.lastName })
@@ -12,23 +10,13 @@ const dash = <span className="text-muted-foreground">–</span>
 // T049 (US-EA-13): je aktivem Gremium (Reihenfolge sort_order) die heute gültigen Mitgliedschaften.
 export function GremienPage() {
   const { gremien, failed } = useLoaderData() as GremienResult
-  const revalidator = useRevalidator()
 
   return (
     <section className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">Gremien</h1>
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         gremien.map((g) => (
           <section key={g.id} aria-labelledby={`gremium-${g.id}`} className="flex flex-col gap-2">

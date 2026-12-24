@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { CameraIcon, Trash2Icon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
-import { FormError } from '@/features/gr/shared/ui'
 import { MA_MESSAGES } from '@/features/ma/errors'
 import { photoFileOk } from '@/features/ma/filter'
 import { clearPhoto, uploadPhoto } from '@/features/ma/photo'
 import { Photo } from '@/features/ma/ui'
+import { useAction } from '@/lib/useAction'
 
 type Props =
   | { mode: 'saved'; materialId: string; name: string; url: string | null }
@@ -18,8 +19,7 @@ type Props =
 export function FotoUpload(props: Props) {
   const revalidator = useRevalidator()
   const input = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run } = useAction()
   const [preview, setPreview] = useState<string | null>(null)
 
   // Vorschau-URL beim Verlassen freigeben
@@ -40,10 +40,7 @@ export function FotoUpload(props: Props) {
       showPreview(file)
       return props.onFileChange(file)
     }
-    setBusy(true)
-    const res = await uploadPhoto(props.materialId, file)
-    setBusy(false)
-    if (!res.ok) return setError(res.error)
+    if (!(await run(() => uploadPhoto(props.materialId, file)))) return
     toast.success('Foto gespeichert.')
     revalidator.revalidate()
   }
@@ -54,10 +51,7 @@ export function FotoUpload(props: Props) {
       showPreview(null)
       return props.onFileChange(null)
     }
-    setBusy(true)
-    const res = await clearPhoto(props.materialId)
-    setBusy(false)
-    if (!res.ok) return setError(res.error)
+    if (!(await run(() => clearPhoto(props.materialId)))) return
     toast.success('Foto entfernt.')
     revalidator.revalidate()
   }
@@ -78,12 +72,12 @@ export function FotoUpload(props: Props) {
             onChange={(e) => void pick(e.target.files?.[0])}
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()} className="h-11 sm:h-8">
+            <Button type="button" variant="outline" disabled={pending} onClick={() => input.current?.click()} className="h-11 sm:h-8">
               <CameraIcon data-icon="inline-start" aria-hidden="true" />
-              {busy ? 'Wird hochgeladen …' : url ? 'Foto ersetzen' : 'Foto hochladen'}
+              {pending ? 'Wird hochgeladen …' : url ? 'Foto ersetzen' : 'Foto hochladen'}
             </Button>
             {url && (
-              <Button type="button" variant="ghost" disabled={busy} onClick={() => void remove()} className="h-11 sm:h-8">
+              <Button type="button" variant="ghost" disabled={pending} onClick={() => void remove()} className="h-11 sm:h-8">
                 <Trash2Icon data-icon="inline-start" aria-hidden="true" />
                 Foto entfernen
               </Button>

@@ -1,16 +1,18 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import { EyeIcon, PencilIcon } from 'lucide-react'
 import { useLoaderData, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FormDialog } from '@/components/FormDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { useScAccess } from '@/features/sc/access'
 import { previewOccasion, saveOccasion, type Occasion, type OccasionsData } from '@/features/sc/data'
-import { ErrorText, LoadFailed } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 const SUBJECT_MAX = 150
 const BODY_MAX = 2000
@@ -83,8 +85,7 @@ function OccasionDialog({ occasion, onClose, onSaved }: { occasion: Occasion; on
   const [subject, setSubject] = useState(occasion.subject ?? '')
   const [body, setBody] = useState(occasion.body ?? '')
   const [preview, setPreview] = useState<{ subject: string; body: string } | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
   const bodyRef = useRef<HTMLTextAreaElement>(null)
 
   function insert(placeholder: string) {
@@ -112,80 +113,69 @@ function OccasionDialog({ occasion, onClose, onSaved }: { occasion: Occasion; on
     }
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    setPending(true)
-    const { error: saveError } = await saveOccasion(occasion.code, subject, body)
-    setPending(false)
-    if (saveError) setError(toMessage(saveError).text)
-    else onSaved()
+  async function save() {
+    if (await run(() => saveOccasion(occasion.code, subject, body))) onSaved()
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-2xl">
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>Vorlage: {occasion.name}</DialogTitle>
-            <DialogDescription>Der neue Text gilt für E-Mails, die nach dem Speichern verschickt werden.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <Label htmlFor="sc-subject">Betreff</Label>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {subject.length}/{SUBJECT_MAX}
-              </span>
-            </div>
-            <Input id="sc-subject" maxLength={SUBJECT_MAX} value={subject} onChange={(e) => setSubject(e.target.value)} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <Label htmlFor="sc-body">Text</Label>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {body.length}/{BODY_MAX}
-              </span>
-            </div>
-            <textarea
-              id="sc-body"
-              ref={bodyRef}
-              rows={8}
-              maxLength={BODY_MAX}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              className="min-h-32 rounded-lg border bg-background px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            />
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">Einfügen:</span>
-              {occasion.placeholders.map((p) => (
-                <Button key={p} type="button" variant="outline" size="xs" onClick={() => insert(p)}>
-                  {`{${p}}`}
-                </Button>
-              ))}
-            </div>
-          </div>
-          {preview && (
-            <div className="flex flex-col gap-1 rounded-lg bg-muted px-3 py-2 text-sm" aria-live="polite">
-              <span className="text-xs text-muted-foreground">Vorschau mit Beispielwerten</span>
-              <span className="font-medium">{preview.subject}</span>
-              <span className="whitespace-pre-line">{preview.body}</span>
-            </div>
-          )}
-          <ErrorText text={error} />
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={showPreview} disabled={pending}>
-              <EyeIcon data-icon="inline-start" aria-hidden="true" />
-              Vorschau
+    <FormDialog
+      title={`Vorlage: ${occasion.name}`}
+      description="Der neue Text gilt für E-Mails, die nach dem Speichern verschickt werden."
+      submitLabel="Speichern"
+      pendingLabel="Speichern …"
+      size="xl"
+      pending={pending}
+      error={error}
+      extra={
+        <Button type="button" variant="ghost" onClick={showPreview} disabled={pending}>
+          <EyeIcon data-icon="inline-start" aria-hidden="true" />
+          Vorschau
+        </Button>
+      }
+      onSubmit={save}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <Label htmlFor="sc-subject">Betreff</Label>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {subject.length}/{SUBJECT_MAX}
+          </span>
+        </div>
+        <Input id="sc-subject" maxLength={SUBJECT_MAX} value={subject} onChange={(e) => setSubject(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <Label htmlFor="sc-body">Text</Label>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {body.length}/{BODY_MAX}
+          </span>
+        </div>
+        <Textarea
+          id="sc-body"
+          ref={bodyRef}
+          rows={8}
+          maxLength={BODY_MAX}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          className="min-h-32"
+        />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-muted-foreground">Einfügen:</span>
+          {occasion.placeholders.map((p) => (
+            <Button key={p} type="button" variant="outline" size="xs" onClick={() => insert(p)}>
+              {`{${p}}`}
             </Button>
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              Abbrechen
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? 'Speichern …' : 'Speichern'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          ))}
+        </div>
+      </div>
+      {preview && (
+        <div className="flex flex-col gap-1 rounded-lg bg-muted px-3 py-2 text-sm" aria-live="polite">
+          <span className="text-xs text-muted-foreground">Vorschau mit Beispielwerten</span>
+          <span className="font-medium">{preview.subject}</span>
+          <span className="whitespace-pre-line">{preview.body}</span>
+        </div>
+      )}
+    </FormDialog>
   )
 }

@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
+import { Select } from '@/components/ui/select'
 import type { Field } from '@/features/ma/data'
 import { FIELD_TYPE_LABELS, type FieldType } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
+import { useAction } from '@/lib/useAction'
 
 export type PendingField = { key: string; name: string; field_type: FieldType }
 
@@ -25,18 +27,10 @@ export function ZusatzfelderEditor(props: Props) {
   const [newType, setNewType] = useState<FieldType>('text')
   const [drafts, setDrafts] = useState<Record<string, { name: string; field_type: FieldType }>>({})
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run } = useAction()
 
   async function call(name: string, args: Record<string, unknown>, success?: string) {
-    setBusy(true)
-    setError(null)
-    const res = await maRpc(name, args, 'field')
-    setBusy(false)
-    if (res.error !== null) {
-      setError(res.error)
-      return false
-    }
+    if (!(await run(() => maRpc(name, args, 'field')))) return false
     if (success) toast.success(success)
     revalidator.revalidate()
     return true
@@ -116,9 +110,9 @@ export function ZusatzfelderEditor(props: Props) {
                       value={draft?.name ?? row.name}
                       onChange={(e) => setDrafts({ ...drafts, [saved.id]: { name: e.target.value, field_type: draft?.field_type ?? saved.field_type } })}
                     />
-                    <select
+                    <Select
+                      compact
                       aria-label={`Art von ${row.name}`}
-                      className={selectClassName}
                       value={draft?.field_type ?? row.field_type}
                       disabled={locked}
                       title={locked ? 'Die Art kannst du nicht mehr ändern, weil schon Werte eingetragen sind.' : undefined}
@@ -129,9 +123,9 @@ export function ZusatzfelderEditor(props: Props) {
                           {FIELD_TYPE_LABELS[t]}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     {draft && (
-                      <Button type="button" size="icon" variant="ghost" disabled={busy} onClick={() => void saveDraft(saved)} aria-label={`${row.name} speichern`}>
+                      <Button type="button" size="icon" variant="ghost" disabled={pending} onClick={() => void saveDraft(saved)} aria-label={`${row.name} speichern`}>
                         <CheckIcon aria-hidden="true" />
                       </Button>
                     )}
@@ -143,16 +137,16 @@ export function ZusatzfelderEditor(props: Props) {
                   </span>
                 )}
                 <span className="ml-auto flex items-center gap-1">
-                  <Button type="button" size="icon" variant="ghost" disabled={busy || index === 0} onClick={() => void move(index, -1)} aria-label={`${row.name} nach oben`}>
+                  <Button type="button" size="icon" variant="ghost" disabled={pending || index === 0} onClick={() => void move(index, -1)} aria-label={`${row.name} nach oben`}>
                     <ArrowUpIcon aria-hidden="true" />
                   </Button>
-                  <Button type="button" size="icon" variant="ghost" disabled={busy || index === rows.length - 1} onClick={() => void move(index, 1)} aria-label={`${row.name} nach unten`}>
+                  <Button type="button" size="icon" variant="ghost" disabled={pending || index === rows.length - 1} onClick={() => void move(index, 1)} aria-label={`${row.name} nach unten`}>
                     <ArrowDownIcon aria-hidden="true" />
                   </Button>
                   {confirmDelete === row.key ? (
                     <>
                       <span className="text-sm">Feld und alle Werte löschen?</span>
-                      <Button type="button" size="sm" variant="destructive" disabled={busy} onClick={() => void remove(row.key)}>
+                      <Button type="button" size="sm" variant="destructive" disabled={pending} onClick={() => void remove(row.key)}>
                         Löschen
                       </Button>
                       <Button type="button" size="sm" variant="outline" onClick={() => setConfirmDelete(null)}>
@@ -160,7 +154,7 @@ export function ZusatzfelderEditor(props: Props) {
                       </Button>
                     </>
                   ) : (
-                    <Button type="button" size="icon" variant="ghost" disabled={busy} onClick={() => setConfirmDelete(row.key)} aria-label={`${row.name} löschen`}>
+                    <Button type="button" size="icon" variant="ghost" disabled={pending} onClick={() => setConfirmDelete(row.key)} aria-label={`${row.name} löschen`}>
                       <Trash2Icon aria-hidden="true" />
                     </Button>
                   )}
@@ -185,14 +179,14 @@ export function ZusatzfelderEditor(props: Props) {
             }
           }}
         />
-        <select aria-label="Art des neuen Zusatzfelds" className={selectClassName} value={newType} onChange={(e) => setNewType(e.target.value as FieldType)}>
+        <Select compact aria-label="Art des neuen Zusatzfelds" value={newType} onChange={(e) => setNewType(e.target.value as FieldType)}>
           {TYPES.map((t) => (
             <option key={t} value={t}>
               {FIELD_TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
-        <Button type="button" variant="outline" disabled={busy || !newName.trim()} onClick={() => void add()}>
+        </Select>
+        <Button type="button" variant="outline" disabled={pending || !newName.trim()} onClick={() => void add()}>
           <PlusIcon data-icon="inline-start" aria-hidden="true" />
           Hinzufügen
         </Button>

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { FileTextIcon, RotateCcwIcon, Trash2Icon } from 'lucide-react'
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
@@ -16,10 +18,11 @@ import {
   type OutboxFilter,
   type OutboxRow,
 } from '@/features/sc/data'
-import { ErrorText, FilterDate, FilterSelect, LoadFailed, OutboxBadge } from '@/features/sc/ui'
+import { FilterDate, FilterSelect, OutboxBadge } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { hrefWith } from '@/lib/url'
+import { useAction } from '@/lib/useAction'
 
 function href(filter: OutboxFilter, page = 1) {
   return hrefWith('/schnittstellen/postausgang', {
@@ -201,7 +204,7 @@ function ContentDialog({ row, onClose }: { row: OutboxRow; onClose: () => void }
         ) : (
           !error && <p className="text-sm text-muted-foreground">Wird geladen …</p>
         )}
-        <ErrorText text={error} />
+        <FormError text={error} />
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             Schließen
@@ -213,35 +216,25 @@ function ContentDialog({ row, onClose }: { row: OutboxRow; onClose: () => void }
 }
 
 function DiscardDialog({ row, onClose, onDone }: { row: OutboxRow; onClose: () => void; onDone: () => void }) {
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
   async function confirm() {
-    setPending(true)
-    const { error: discardError } = await discardMail(row.id)
-    setPending(false)
-    if (discardError) setError(toMessage(discardError).text)
-    else onDone()
+    if (await run(() => discardMail(row.id))) onDone()
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>E-Mail verwerfen?</DialogTitle>
-          <DialogDescription>Die E-Mail an {row.recipient_email} wird nicht mehr gesendet.</DialogDescription>
-        </DialogHeader>
-        <ErrorText text={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-            Abbrechen
-          </Button>
-          <Button type="button" variant="destructive" onClick={confirm} disabled={pending}>
-            {pending ? 'Wird verworfen …' : 'Verwerfen'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      title="E-Mail verwerfen?"
+      confirmLabel="Verwerfen"
+      pendingLabel="Wird verworfen …"
+      pending={pending}
+      error={error}
+      destructive
+      onConfirm={confirm}
+      onClose={onClose}
+    >
+      Die E-Mail an {row.recipient_email} wird nicht mehr gesendet.
+    </ConfirmDialog>
   )
 }
 

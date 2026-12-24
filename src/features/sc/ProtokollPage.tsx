@@ -1,10 +1,11 @@
 import { useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { LOG_KIND_LABELS,
   logMessage, LOG_RESULT_LABELS, type LogData, type LogFilter, type LogRow } from '@/features/sc/data'
-import { FilterDate, FilterSelect, LoadFailed } from '@/features/sc/ui'
+import { FilterDate, FilterSelect } from '@/features/sc/ui'
 import { formatDateTime } from '@/lib/format'
 import { hrefWith } from '@/lib/url'
 

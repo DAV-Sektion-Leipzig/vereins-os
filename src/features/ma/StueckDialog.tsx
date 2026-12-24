@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { selectClassName } from '@/features/gr/shared/ui'
+import { Select } from '@/components/ui/select'
 import type { StockPiece } from '@/features/ma/ausleihen'
 import { CONDITION_LABELS, formatPeriod, pieceLabel } from '@/features/ma/labels'
 import { checkboxClassName } from '@/features/ma/ui'
@@ -44,7 +44,7 @@ export function StueckDialog({ open, onClose, stock, taken, period, chosen, onTo
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Label htmlFor="ma-add-material">Material</Label>
-          <select id="ma-add-material" className={cn(selectClassName, 'h-11 sm:h-8 sm:w-full sm:max-w-none')} value={material} onChange={(e) => setMaterial(e.target.value)}>
+          <Select id="ma-add-material" className="h-11 sm:h-8" value={material} onChange={(e) => setMaterial(e.target.value)}>
             <option value="">Bitte wählen</option>
             {[...categories].map(([name, materials]) => (
               <optgroup key={name} label={name}>
@@ -55,7 +55,7 @@ export function StueckDialog({ open, onClose, stock, taken, period, chosen, onTo
                 ))}
               </optgroup>
             ))}
-          </select>
+          </Select>
         </div>
         {material && (
           <ul className="max-h-72 divide-y overflow-y-auto rounded-lg border" aria-label="Stücke">

@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { ChevronLeftIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, CircleMinusIcon, TriangleAlertIcon, type LucideIcon } from 'lucide-react'
-import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
+import { CircleCheckIcon, CircleDashedIcon, CircleMinusIcon, type LucideIcon } from 'lucide-react'
+import { useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { FormError, HintBadge, LoadFailed } from '@/components/Meldungen'
+import { Section } from '@/components/Section'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { PersonProperty, PropertyTypeWithFields } from '@/features/ad/personen/data'
 import { EigenschaftenAbschnitt } from '@/features/ad/personen/EigenschaftenAbschnitt'
 import { qualificationLabel } from '@/features/ad/qualifikationsarten/data'
 import { useEaAccess } from '@/features/ea/access'
-import { Section } from '@/features/ad/personen/Section'
 import {
   deriveValidUntil,
   NOT_FOUND_MESSAGE,
@@ -47,16 +49,8 @@ export function PersonDetailPage() {
   if (result.state !== 'ok') {
     return (
       <section className="flex flex-col gap-4">
-        <BackLink />
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {result.state === 'not_found' ? NOT_FOUND_MESSAGE : MESSAGES.unexpected}
-        </p>
-        {result.state === 'failed' && (
-          <Button variant="outline" className="self-start" onClick={() => revalidator.revalidate()}>
-            Erneut laden
-          </Button>
-        )}
+        <BackLink to="/ea/aktive">Aktive</BackLink>
+        {result.state === 'not_found' ? <FormError text={NOT_FOUND_MESSAGE} /> : <LoadFailed />}
       </section>
     )
   }
@@ -75,7 +69,7 @@ export function PersonDetailPage() {
   return (
     <section className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <BackLink />
+        <BackLink to="/ea/aktive">Aktive</BackLink>
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold">{personName(person)}</h1>
           {person.preferred_name && (
@@ -91,12 +85,7 @@ export function PersonDetailPage() {
               Status ändern
             </Button>
           )}
-          {trainerWithoutLicense && (
-            <Badge className="bg-destructive/10 text-destructive">
-              <TriangleAlertIcon data-icon="inline-start" aria-hidden="true" />
-              Trainer:in ohne gültige Lizenz
-            </Badge>
-          )}
+          {trainerWithoutLicense && <HintBadge>Trainer:in ohne gültige Lizenz</HintBadge>}
         </div>
         {history.length > 0 && <StatusHistory entries={history} names={historyNames} />}
       </div>
@@ -124,10 +113,7 @@ export function PersonDetailPage() {
         />
       ) : (
         <Section id="eigenschaften" title="Eigenschaften">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
+          <FormError text={MESSAGES.unexpected} />
         </Section>
       )}
 
@@ -200,17 +186,5 @@ function StatusHistory({ entries, names }: { entries: StatusHistoryEntry[]; name
         ))}
       </ol>
     </details>
-  )
-}
-
-function BackLink() {
-  return (
-    <Link
-      to="/ea/aktive"
-      className="inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-    >
-      <ChevronLeftIcon aria-hidden="true" className="size-4" />
-      Aktive
-    </Link>
   )
 }

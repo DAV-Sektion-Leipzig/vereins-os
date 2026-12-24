@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { BanIcon, CopyIcon, ExternalLinkIcon, LinkIcon, PlusIcon, RefreshCwIcon } from 'lucide-react'
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { useScAccess } from '@/features/sc/access'
 import { createTestPayment, type PaymentRow, type PaymentsData } from '@/features/sc/data'
-import { FilterSelect, LoadFailed } from '@/features/sc/ui'
+import { FilterSelect } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
 import { formatDateTime, formatEuro } from '@/lib/format'
 import { cancelPayment, PAYMENT_LABELS, paymentLink, syncPayment, type PaymentState } from '@/lib/payments'
@@ -186,24 +188,18 @@ export function ZahlungenPage() {
 
       {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
       {canceling && (
-        <Dialog open onOpenChange={(open) => !open && !pending && setCanceling(null)}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Zahlung stornieren?</DialogTitle>
-              <DialogDescription>
-                „{canceling.description}“ über {euro(canceling.amount_cents)}: Der Zahlungslink wird ungültig.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setCanceling(null)} disabled={pending}>
-                Abbrechen
-              </Button>
-              <Button variant="destructive" onClick={() => cancel(canceling)} disabled={pending}>
-                {pending ? 'Wird storniert …' : 'Stornieren'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <ConfirmDialog
+          title="Zahlung stornieren?"
+          confirmLabel="Stornieren"
+          pendingLabel="Wird storniert …"
+          pending={pending}
+          error={null}
+          destructive
+          onConfirm={() => cancel(canceling)}
+          onClose={() => setCanceling(null)}
+        >
+          „{canceling.description}“ über {euro(canceling.amount_cents)}: Der Zahlungslink wird ungültig.
+        </ConfirmDialog>
       )}
     </section>
   )

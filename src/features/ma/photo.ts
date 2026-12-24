@@ -52,35 +52,35 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
   return blob
 }
 
-export type PhotoResult = { ok: true } | { ok: false; error: string }
+export type PhotoResult = { data: null; error: string | null }
 
 /** Lädt ein neues Foto hoch und setzt es am Material; das alte Foto wird danach entfernt. */
 export async function uploadPhoto(materialId: string, file: File): Promise<PhotoResult> {
-  if (!photoFileOk(file.type, file.size)) return { ok: false, error: MA_MESSAGES.photoInvalid }
+  if (!photoFileOk(file.type, file.size)) return { data: null, error: MA_MESSAGES.photoInvalid }
   let blob: Blob
   try {
     blob = await shrinkPhoto(file)
   } catch {
-    return { ok: false, error: MA_MESSAGES.photoInvalid }
+    return { data: null, error: MA_MESSAGES.photoInvalid }
   }
   const path = `${materialId}/${crypto.randomUUID()}.webp`
   const upload = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/webp', upsert: false })
-  if (upload.error) return { ok: false, error: MA_MESSAGES.photoFailed }
+  if (upload.error) return { data: null, error: MA_MESSAGES.photoFailed }
   const res = await maRpc<string | null>('ma_set_photo', { p_material: materialId, p_path: path })
   if (res.error !== null) {
     await supabase.storage.from(BUCKET).remove([path])
-    return { ok: false, error: res.error }
+    return { data: null, error: res.error }
   }
   await removePhotoFile(res.data)
-  return { ok: true }
+  return { data: null, error: null }
 }
 
 /** Entfernt das Foto eines Materials. */
 export async function clearPhoto(materialId: string): Promise<PhotoResult> {
   const res = await maRpc<string | null>('ma_set_photo', { p_material: materialId, p_path: null })
-  if (res.error !== null) return { ok: false, error: res.error }
+  if (res.error !== null) return { data: null, error: res.error }
   await removePhotoFile(res.data)
-  return { ok: true }
+  return { data: null, error: null }
 }
 
 /** Alte Datei löschen; ein Fehler ist harmlos (verwaiste Dateien, A10). */

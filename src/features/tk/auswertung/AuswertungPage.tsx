@@ -1,10 +1,11 @@
 import { FileDownIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { LoadFailed } from '@/components/Meldungen'
 import { WideTableBar } from '@/components/WideTableBar'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { useTkAccess } from '@/features/tk/access'
 import { reportCsv, reportHref, type ReportFilter, type ReportResult, type ReportRow } from '@/features/tk/auswertung/data'
 import { CheckField } from '@/features/tk/detail/fields'
@@ -66,35 +67,35 @@ export function AuswertungPage() {
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-r-year">Jahr</Label>
-          <select id="tk-r-year" className={selectClassName} value={filter.year} onChange={(e) => go({ year: Number(e.target.value) })}>
+          <Select id="tk-r-year" compact value={filter.year} onChange={(e) => go({ year: Number(e.target.value) })}>
             {[thisYear - 2, thisYear - 1, thisYear, thisYear + 1, thisYear + 2].map((y) => (
               <option key={y} value={y}>
                 {y}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-r-referat">Referat</Label>
-          <select id="tk-r-referat" className={selectClassName} value={filter.referat ?? ''} onChange={(e) => go({ referat: e.target.value || null })}>
+          <Select id="tk-r-referat" compact value={filter.referat ?? ''} onChange={(e) => go({ referat: e.target.value || null })}>
             <option value="">alle lesbaren</option>
             {referate.map(([id, name]) => (
               <option key={id} value={id}>
                 {name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-r-type">Tourtyp</Label>
-          <select id="tk-r-type" className={selectClassName} value={filter.type ?? ''} onChange={(e) => go({ type: (e.target.value || null) as PlanType | null })}>
+          <Select id="tk-r-type" compact value={filter.type ?? ''} onChange={(e) => go({ type: (e.target.value || null) as PlanType | null })}>
             <option value="">alle</option>
             {(Object.keys(PLAN_TYPE_LABELS) as PlanType[]).map((t) => (
               <option key={t} value={t}>
                 {PLAN_TYPE_LABELS[t]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex h-8 items-center">
           <CheckField label="abgesagte anzeigen" checked={filter.cancelled} onChange={(v) => go({ cancelled: v })} />
