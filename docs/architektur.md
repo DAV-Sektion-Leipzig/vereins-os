@@ -63,6 +63,7 @@ könnte Enter in einem späteren Schritt speichern). Beispiel: `ea/aktive/Status
 
 - **Ein Fehler ist nie ein leeres Ergebnis.** Ladefehler anzeigen, sonst sieht eine Störung aus wie „nichts vorhanden“.
 - **Rechte** über `src/lib/rights.ts` (`hasLevel`, `rpcBool` …): Eine Störung wirft einen Fehler, statt als fehlendes Recht zu gelten.
+  Antworten werden 30 Sekunden gemerkt, deshalb nur eigene Rechte darüber abfragen, nichts zu einzelnen Datensätzen.
 - **Listen, die über 1.000 Zeilen wachsen können**, mit `loadAllRows` und eindeutiger Sortierung oder seitenweise laden. Die
   Schnittstelle kürzt sonst ohne Meldung. Beispiel: `ma/ausleihen.ts`.
 - Neue Routen in `src/App.tsx` liegen unter `withErrorPage`, damit keine englische Fehlerseite erscheint.

@@ -3,8 +3,9 @@
   "module": {
     "AD": {
       "name": "Administration",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "aenderungen": [
+        { "version": "1.0.9", "datum": "2026-12-24", "text": "Seiten und Filter reagieren schneller: Eigene Rechte werden 30 Sekunden gemerkt. Die Datenbank prüft weiterhin jeden Zugriff." },
         { "version": "1.0.8", "datum": "2026-12-24", "text": "Vereins OS startet schneller: Jedes Modul wird erst beim Öffnen geladen. Nach einer neuen Version lädt sich die Seite bei Bedarf selbst neu." },
         { "version": "1.0.7", "datum": "2026-12-24", "text": "Schlägt „Sperren“ oder „Entziehen“ fehl, verschwindet die Meldung mit dem Dialog. Person: Bei einem Ladefehler gibt es „Erneut laden“. Eigenschaftsarten: Leerzeichen am Rand des Zwecks werden entfernt." },
         { "version": "1.0.6", "datum": "2026-12-24", "text": "Protokoll: Ein Link auf eine Seite, die es nicht mehr gibt, führt zur ersten Seite." },
@@ -31,8 +32,9 @@
     },
     "EA": {
       "name": "Ehrenamtsmanagement",
-      "version": "1.1.7",
+      "version": "1.1.8",
       "aenderungen": [
+        { "version": "1.1.8", "datum": "2026-12-24", "text": "Aktive: Die Personenseite öffnet schneller, weil die Schreibrechte in einer Abfrage statt über 30 geladen werden." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Status ändern: Der Dialog lässt sich auf kleinen Bildschirmen scrollen." },
         { "version": "1.1.5", "datum": "2026-12-24", "text": "Lassen sich Funktionen, Ämter oder Referate nicht laden, erscheint eine Fehlerseite statt leerer Auswahlfelder." },
@@ -109,8 +111,9 @@
     },
     "DS": {
       "name": "Dashboard",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "aenderungen": [
+        { "version": "1.1.7", "datum": "2026-12-24", "text": "Budgetpflege: Der Wechsel zwischen den Reitern lädt die Daten nicht mehr neu." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.1.5", "datum": "2026-12-24", "text": "Zuordnung: „Regel beenden“ zeigt keine Meldung eines früheren Versuchs mehr." },
         { "version": "1.1.4", "datum": "2026-12-24", "text": "Umschlüsselung zurücknehmen: Die Bemerkung wird jetzt gespeichert und steht in der Budgetpflege bei der beendeten Regel. Lassen sich die Referate nicht laden, erscheint eine Fehlerseite." },
