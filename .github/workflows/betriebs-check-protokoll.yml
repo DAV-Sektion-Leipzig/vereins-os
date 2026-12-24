@@ -1,0 +1,70 @@
+# Protokoll des monatlichen Betriebs-Checks per E-Mail an die Geschäftsstelle (docs/betriebskonzept.md Abschnitt 6.2,
+# Q-BK8, Auftrag B1). Auslöser: Der Product Owner schließt das Issue „Betriebs-Check JJJJ-MM“ mit „Close as completed“.
+# Verschickt werden Zusammenfassung, Stand der Checkliste, Notizen und der Link zum Issue; keine Kommentare.
+#
+# Sicherungen (öffentliches Repository: jede Person kann Issues anlegen, benennen, kommentieren und das eigene Issue
+# schließen):
+# - nur Issues, die der Workflow „Betriebs-Check“ selbst angelegt hat (Autor github-actions[bot]), mit dem Label
+#   „betrieb“ (vergibt nur, wer mindestens Triage-Recht hat) und dem Titel „Betriebs-Check JJJJ-MM“,
+# - nur wenn die schließende Person Schreibrecht im Repository hat (Prüfung über die API im Skript),
+# - nur einmal je Issue (Label „protokoll-versendet“; für einen erneuten Versand das Label entfernen, Issue wieder
+#   öffnen und schließen),
+# - Inhalte des Issues stehen nie in einem Shell-Befehl: Das Skript liest das Ereignis aus der Datei GITHUB_EVENT_PATH,
+# - der Job installiert keine Pakete (kein `npm ci`): Im Lauf mit dem Brevo-Key läuft nur Code aus diesem Repository.
+#
+# Secrets (Repository): BETRIEB_BREVO_API_KEY (eigener Key bei Brevo nur für diesen Zweck), BETRIEB_PROTOKOLL_EMPFAENGER
+# (Postfach der Geschäftsstelle; mehrere Adressen mit Komma). Fehlt eines, wird der Versand mit einem Hinweis
+# übersprungen. Greift auf keine Supabase-Umgebung zu.
+name: 'Betriebs-Check: Protokoll'
+
+on:
+  issues:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: betriebs-check-protokoll-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  versenden:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.issue.state_reason == 'completed' &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
+      startsWith(github.event.issue.title, 'Betriebs-Check ') &&
+      contains(github.event.issue.labels.*.name, 'betrieb') &&
+      !contains(github.event.issue.labels.*.name, 'protokoll-versendet')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # Label „protokoll-versendet“ setzen
+    steps:
+      # Bei „issues“ läuft immer der Stand des Standardbranches (main), nie der eines Pull Requests.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Protokoll verschicken
+        id: versand
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BREVO_API_KEY: ${{ secrets.BETRIEB_BREVO_API_KEY }}
+          EMPFAENGER: ${{ secrets.BETRIEB_PROTOKOLL_EMPFAENGER }}
+        run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/betrieb/check/versenden.ts
+
+      - name: Issue als verschickt kennzeichnen
+        if: steps.versand.outputs.versendet == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: |
+          gh label create protokoll-versendet --color c5def5 \
+            --description "Protokoll des Betriebs-Checks wurde per E-Mail verschickt" >/dev/null 2>&1 || true
+          gh issue edit "$NUMMER" --add-label protokoll-versendet
