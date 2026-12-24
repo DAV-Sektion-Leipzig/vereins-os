@@ -1,5 +1,5 @@
 -- Testdaten Bereich Budget (spec.md DS v0.2 Abschnitt 9, DT17) – nur fiktive Daten, nur für den lokalen Stack und
--- vereins-os-test. Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_DS=1 gesetzt ist (nicht in CI; die
+-- vereins-os-test. Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_DS=1 gesetzt ist (in CI erst nach den Datenbanktests; die
 -- pgTAP-Tests legen ihre Daten selbst an). Idempotent: Die Budgetdaten entstehen nur, solange es für das laufende Jahr
 -- keinen Finanzplan gibt. Buchungstexte ohne Personennamen.
 --

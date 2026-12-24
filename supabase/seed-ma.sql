@@ -1,5 +1,5 @@
 -- Testdaten Materialausleihe (spec.md MA v0.2 Abschnitt 9, T7; US-MA-13) – nur fiktive Daten, nur für den lokalen Stack
--- und vereins-os-test. Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_MA=1 gesetzt ist (nicht in CI; die
+-- und vereins-os-test. Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_MA=1 gesetzt ist (in CI erst nach den Datenbanktests; die
 -- pgTAP-Tests legen ihre Daten selbst an). Idempotent: Der Bestand entsteht nur, solange es die Kategorie „Klettergurt“
 -- nicht gibt. Datumsangaben relativ zum Tag des Seed-Laufs (ma_today()).
 --

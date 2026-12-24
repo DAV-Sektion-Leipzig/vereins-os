@@ -1,5 +1,5 @@
 -- Testdaten der Planungshilfe Touren und Kurse (spec.md TK v0.4 Abschnitt 9; tasks.md T014). Nur fiktiv, nur TEST,
--- nicht in CI (die pgTAP-Tests legen ihre Daten selbst an). Aufruf über supabase/seed.sh mit SEED_WITH_TK=1 nach
+-- in CI erst nach den Datenbanktests (die pgTAP-Tests legen ihre Daten selbst an). Aufruf über supabase/seed.sh mit SEED_WITH_TK=1 nach
 -- seed.sql (Personen 13–18 aus AD v0.9).
 -- Planungen werden über tk_save_plan mit dem Nutzerkontext der Testzugänge angelegt (Rechte, Kalkulation);
 -- Status ohne Prüfung der Pflichtangaben direkt gesetzt (nur Seed). Idempotent über client_request_id.

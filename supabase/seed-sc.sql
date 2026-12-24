@@ -1,4 +1,4 @@
--- Testdaten des Schnittstellen-Connectors (spec.md SC v0.2 Abschnitt 9, T12). Nur fiktiv, nur TEST, nicht in CI
+-- Testdaten des Schnittstellen-Connectors (spec.md SC v0.2 Abschnitt 9, T12). Nur fiktiv, nur TEST, in CI erst nach den Datenbanktests
 -- (die pgTAP-Tests legen ihre Daten selbst an). Aufruf über supabase/seed.sh mit SEED_WITH_SC=1 nach seed.sql.
 -- Kein Key (R14): den TEST-Key von Brevo hinterlegt der Admin in der Oberfläche; danach Test-E-Mail und aktivieren.
 -- Idempotent über feste UUIDs.
