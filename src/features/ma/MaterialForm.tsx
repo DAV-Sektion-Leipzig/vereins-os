@@ -179,7 +179,7 @@ export function MaterialForm() {
       const r = await uploadPhoto(id, photo)
       if (r.error !== null) problems.push(r.error)
     }
-    setSaving(false)
+    // Bis zum Seitenwechsel gesperrt, sonst speichert ein zweiter Klick erneut
     toast.success(editing ? 'Material gespeichert.' : 'Material angelegt.')
     for (const p of problems) toast.error(p)
     navigate(`/materialausleihe/${id}`)

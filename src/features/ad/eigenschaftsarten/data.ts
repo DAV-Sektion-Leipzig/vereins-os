@@ -241,7 +241,7 @@ export async function savePropertyType(id: string | null, type: TypeInput, field
   const p_type = {
     id: id ?? undefined,
     name: type.name.trim(),
-    purpose: type.purpose,
+    purpose: type.purpose.trim(),
     category: type.category,
     read_level: type.read_level,
     relation_kind: type.relation_kind,

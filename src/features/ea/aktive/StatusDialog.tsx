@@ -93,7 +93,7 @@ export function StatusDialog({ personId, personName, current, properties, writab
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Status ändern</DialogTitle>
           <DialogDescription>

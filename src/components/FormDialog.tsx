@@ -14,6 +14,8 @@ type Props = {
   children: ReactNode
   submitLabel: string
   pendingLabel?: string
+  /** Standard „Abbrechen“; anders, wenn die Aktion selbst ein Abbrechen oder Absagen ist. */
+  cancelLabel?: string
   pending: boolean
   error: string | null
   destructive?: boolean
@@ -33,6 +35,7 @@ export function FormDialog({
   children,
   submitLabel,
   pendingLabel = 'Wird gespeichert …',
+  cancelLabel = 'Abbrechen',
   pending,
   error,
   destructive,
@@ -61,7 +64,7 @@ export function FormDialog({
           <DialogFooter className="flex-wrap">
             {extra}
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              Abbrechen
+              {cancelLabel}
             </Button>
             <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={pending || submitDisabled}>
               {pending ? pendingLabel : submitLabel}

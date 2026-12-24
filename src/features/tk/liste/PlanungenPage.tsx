@@ -35,8 +35,11 @@ export function PlanungenPage() {
       p_id: row.id,
       p_client_request_id: crypto.randomUUID(),
     })
-    setCopying(null)
-    if (res.error) return toast.error(res.error.text)
+    // Nach dem Kopieren bis zum Seitenwechsel gesperrt, sonst legt ein zweiter Klick noch eine Kopie an
+    if (res.error) {
+      setCopying(null)
+      return toast.error(res.error.text)
+    }
     for (const name of res.data.removed ?? []) toast.info(`${name} ist nicht mehr aktiv und wurde entfernt.`)
     toast.success('Kopie angelegt.')
     navigate(`/tk/${res.data.id}`)

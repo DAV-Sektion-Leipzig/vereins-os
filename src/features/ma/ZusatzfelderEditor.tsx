@@ -57,11 +57,20 @@ export function ZusatzfelderEditor(props: Props) {
       ;[next[index], next[target]] = [next[target], next[index]]
       return props.onChange(next)
     }
-    const a = props.fields[index]
-    const b = props.fields[target]
-    if (await call('ma_save_field', { p_id: a.id, p_material: null, p_name: a.name, p_type: a.field_type, p_sort: target })) {
-      await call('ma_save_field', { p_id: b.id, p_material: null, p_name: b.name, p_type: b.field_type, p_sort: index })
-    }
+    const next = [...props.fields]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    // Alle abweichenden Nummern schreiben, nicht nur die zwei getauschten: Nach gelöschten Feldern gibt es Lücken, nach
+    // einem abgebrochenen Tausch doppelte Nummern
+    await run(async () => {
+      for (const [sort, f] of next.entries()) {
+        if (f.sort_order === sort) continue
+        const res = await maRpc('ma_save_field', { p_id: f.id, p_material: null, p_name: f.name, p_type: f.field_type, p_sort: sort }, 'field')
+        if (res.error !== null) return res
+      }
+      return { data: true, error: null }
+    })
+    // Auch nach einem Fehler neu laden, damit die Liste den gespeicherten Stand zeigt
+    revalidator.revalidate()
   }
 
   async function saveDraft(field: Field) {

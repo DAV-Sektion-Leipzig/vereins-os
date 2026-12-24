@@ -188,6 +188,7 @@ function ContractStep({ groupId, groupName, person }: { groupId: string; groupNa
     if (amountError) return setError(amountError)
     const admitted = await run(() =>
       grRpc('gr_admit', { p_person: person.person.id, p_group: groupId, p_joined_on: joinedOn, p_contract: contractPayload(contract) }),
+      { stayPending: true },
     )
     if (!admitted) return
     toast.success(`${name} ist in ${groupName} aufgenommen.`)
@@ -213,10 +214,10 @@ function ContractStep({ groupId, groupName, person }: { groupId: string; groupNa
 function CancelAdmission({ personId, groupId }: { personId: string; groupId: string }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const { pending, error, run } = useAction()
+  const { pending, error, setError, run } = useAction()
 
   async function cancel() {
-    if (await run(() => grRpc('gr_cancel_admission', { p_person: personId }))) navigate(`/gr/gruppen/${groupId}`, { replace: true })
+    if (await run(() => grRpc('gr_cancel_admission', { p_person: personId }), { stayPending: true })) navigate(`/gr/gruppen/${groupId}`, { replace: true })
   }
 
   return (
@@ -234,7 +235,10 @@ function CancelAdmission({ personId, groupId }: { personId: string; groupId: str
         pending={pending}
         error={error}
         onConfirm={() => void cancel()}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false)
+          setError(null)
+        }}
       >
         Die Person wird aus Gruppen entfernt. Ihre Daten bleiben gespeichert.
       </ConfirmDialog>

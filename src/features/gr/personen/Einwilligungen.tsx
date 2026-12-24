@@ -34,7 +34,7 @@ function ConsentEditor({
   const current = currentConsent(rows)
   const [editing, setEditing] = useState(false)
   const [date, setDate] = useState(todayIso())
-  const { pending, error, run } = useAction()
+  const { pending, error, setError, run } = useAction()
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -65,7 +65,7 @@ function ConsentEditor({
           <Button type="submit" disabled={pending} className="h-11 sm:h-8">
             {pending ? 'Speichern …' : `„${current ? 'nein' : 'ja'}“ speichern`}
           </Button>
-          <Button type="button" variant="ghost" onClick={() => setEditing(false)} disabled={pending} className="h-11 sm:h-8">
+          <Button type="button" variant="ghost" onClick={() => (setEditing(false), setError(null))} disabled={pending} className="h-11 sm:h-8">
             Abbrechen
           </Button>
         </form>
@@ -110,7 +110,7 @@ export function GesundheitAbschnitt({
   const granted = currentConsent(consents)
   const [text, setText] = useState(note?.note ?? '')
   const [editing, setEditing] = useState(false)
-  const { pending, error, run } = useAction()
+  const { pending, error, setError, run } = useAction()
 
   async function save(event: FormEvent) {
     event.preventDefault()
@@ -144,7 +144,7 @@ export function GesundheitAbschnitt({
               <Button type="submit" disabled={pending} className="h-11 sm:h-8">
                 {pending ? 'Speichern …' : 'Speichern'}
               </Button>
-              <Button type="button" variant="ghost" onClick={() => setEditing(false)} disabled={pending} className="h-11 sm:h-8">
+              <Button type="button" variant="ghost" onClick={() => (setEditing(false), setError(null))} disabled={pending} className="h-11 sm:h-8">
                 Abbrechen
               </Button>
             </span>

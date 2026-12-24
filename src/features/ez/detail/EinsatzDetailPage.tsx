@@ -89,7 +89,7 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
     const deleted = await run(async () => {
       const res = await ezRpc('ez_delete_event', { p_id: e.id })
       return res.error && res.error.code !== 'EZ_DELETE_FORBIDDEN' ? { data: null, error: EZ_MESSAGES.deleteFailed } : res
-    })
+    }, { stayPending: true })
     if (!deleted) return
     toast.success('Der Einsatz wurde gelöscht.')
     navigate('/ez')
@@ -101,10 +101,12 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
     revalidator.revalidate()
   }
 
-  const closeDialog = () => {
-    setDialog(null)
+  /** Dialog öffnen oder schließen, immer ohne Meldung eines früheren Versuchs. */
+  const openDialog = (next: Dialog) => {
+    setDialog(next)
     setError(null)
   }
+  const closeDialog = () => openDialog(null)
 
   return (
     <section className="flex flex-col gap-6">
@@ -140,9 +142,9 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
 
         <Actions
           detail={detail}
-          onCancel={() => setDialog('cancel')}
-          onRestore={() => setDialog('restore')}
-          onDelete={() => setDialog('delete')}
+          onCancel={() => openDialog('cancel')}
+          onRestore={() => openDialog('restore')}
+          onDelete={() => openDialog('delete')}
         />
       </header>
 
@@ -161,12 +163,12 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
                   alle anwesend
                 </Button>
               )}
-              <Button variant="outline" onClick={() => setDialog('add')} disabled={pending}>
+              <Button variant="outline" onClick={() => openDialog('add')} disabled={pending}>
                 <UserPlusIcon data-icon="inline-start" aria-hidden="true" />
                 Person hinzufügen
               </Button>
               {e.kind === 'work_assignment' && (
-                <Button variant="outline" onClick={() => setDialog('new')} disabled={pending}>
+                <Button variant="outline" onClick={() => openDialog('new')} disabled={pending}>
                   <UserPlusIcon data-icon="inline-start" aria-hidden="true" />
                   Neue Person anlegen
                 </Button>

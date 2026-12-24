@@ -92,7 +92,7 @@ export function DetailPage() {
   }
 
   async function deleteMaterial() {
-    const res = await run(() => maRpc<string | null>('ma_delete_material', { p_id: m.id }))
+    const res = await run(() => maRpc<string | null>('ma_delete_material', { p_id: m.id }), { stayPending: true })
     if (!res) return
     await removePhotoFile(res.data)
     toast.success('Material gelöscht.')
