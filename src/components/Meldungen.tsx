@@ -35,7 +35,7 @@ export function LoadFailed({ text = MESSAGES.unexpected, title }: { text?: strin
 /** Hinweis ohne Sperre, z. B. „Kein Notfallkontakt hinterlegt.“ */
 export function HintBadge({ children }: { children: ReactNode }) {
   return (
-    <Badge className="bg-destructive/10 whitespace-normal text-destructive">
+    <Badge className="h-auto min-h-5 bg-destructive/10 text-left whitespace-normal text-destructive">
       <TriangleAlertIcon data-icon="inline-start" aria-hidden="true" />
       {children}
     </Badge>
