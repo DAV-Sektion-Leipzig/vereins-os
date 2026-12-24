@@ -278,7 +278,7 @@ export function PostenPage() {
           title="Umschlüsselung zurücknehmen"
           description={`${formatDate(undo.booking_date)} · ${undo.booking_text ?? '–'} · ${formatEuro(undo.amount)}. Die Buchung zählt danach wieder nach der Zuordnungsregel ihres Kontos.`}
           fn="fi_budget_rekey_undo"
-          args={() => ({ p_rule: undo.rule_id })}
+          args={(comment) => ({ p_rule: undo.rule_id, ...(comment.trim() ? { p_comment: comment } : {}) })}
           reasonRequired={false}
           submitLabel="Zurücknehmen"
           success="Umschlüsselung zurückgenommen."

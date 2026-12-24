@@ -9,7 +9,9 @@ export async function loadReferate(): Promise<ReferatOption[] | null> {
   return error ? null : ((data ?? []) as ReferatOption[])
 }
 
-/** Nur aktive Referate; bei einem Fehler leer. */
+/** Nur aktive Referate, für Loader; bei einem Fehler die Fehlerseite, damit eine Störung nicht wie „keine Referate“ aussieht. */
 export async function loadActiveReferate(): Promise<ReferatOption[]> {
-  return ((await loadReferate()) ?? []).filter((r) => r.is_active)
+  const referate = await loadReferate()
+  if (!referate) throw new Response('Fehler', { status: 500 })
+  return referate.filter((r) => r.is_active)
 }

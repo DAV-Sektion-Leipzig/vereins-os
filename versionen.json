@@ -3,8 +3,9 @@
   "module": {
     "AD": {
       "name": "Administration",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "aenderungen": [
+        { "version": "1.0.6", "datum": "2026-12-24", "text": "Protokoll: Ein Link auf eine Seite, die es nicht mehr gibt, führt zur ersten Seite." },
         { "version": "1.0.5", "datum": "2026-12-24", "text": "Person anlegen: Ein Doppelklick auf „Speichern“ legt die Person nicht mehr doppelt an." },
         { "version": "1.0.4", "datum": "2026-12-24", "text": "Startseite, Passwortseite und Eigenschaftsformular nutzen jetzt ebenfalls die gemeinsamen Bausteine." },
         { "version": "1.0.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Navigation, Dialoge, Auswahlfelder und Meldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Navigation und die Links zurück zur Übersicht höher und leichter zu treffen. Schlägt „Sperren“ oder „Entziehen“ fehl, steht die Meldung jetzt im Dialog." },
@@ -15,8 +16,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "aenderungen": [
+        { "version": "1.1.4", "datum": "2026-12-24", "text": "Filter: Zwei schnell nacheinander gesetzte Filter gelten jetzt beide. Ein Link auf eine Seite, die es nicht mehr gibt, führt zur ersten Seite. Fehlt der Inhalt einer E-Mail, steht das im Dialog." },
         { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Dialoge, Filter und Fehlermeldungen nutzen jetzt gemeinsame Bausteine. Dialoge sind am Rechner etwas breiter, Reiter am Handy höher und leichter zu treffen." },
         { "version": "1.1.2", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
         { "version": "1.1.1", "datum": "2026-12-24", "text": "Lehnt der E-Mail-Dienst die Absenderadresse ab, gilt das jetzt als Störung der Anbindung und nicht mehr als Fehler beim Empfänger." },
@@ -26,8 +28,9 @@
     },
     "EA": {
       "name": "Ehrenamtsmanagement",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "aenderungen": [
+        { "version": "1.1.5", "datum": "2026-12-24", "text": "Lassen sich Funktionen, Ämter oder Referate nicht laden, erscheint eine Fehlerseite statt leerer Auswahlfelder." },
         { "version": "1.1.4", "datum": "2026-12-24", "text": "Person anlegen: Ein Doppelklick legt die Person nicht mehr doppelt an. Status „ausgeschieden“: Lassen sich Funktionen und Ämter nicht laden, erscheint ein Hinweis, statt dass sie unbemerkt bestehen bleiben." },
         { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Navigation, Dialoge, Auswahlfelder und Meldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Navigation und der Link „Aktive“ zurück zur Übersicht höher und leichter zu treffen." },
         { "version": "1.1.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
@@ -38,8 +41,9 @@
     },
     "GR": {
       "name": "Gruppen",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "aenderungen": [
+        { "version": "1.2.5", "datum": "2026-12-24", "text": "Person hinzufügen: Klappt „Trotzdem anlegen“ oder „Vorhandene Person übernehmen“ nicht, steht die Meldung jetzt sichtbar im Dialog. „Gruppe ändern“ meldet, wenn die Referate nicht geladen werden konnten." },
         { "version": "1.2.4", "datum": "2026-12-24", "text": "Aufgeräumt: Alte Fassungen gemeinsamer Bausteine entfernt. Nach der Dublettenprüfung springt der Fokus wieder zum Knopf zurück." },
         { "version": "1.2.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Reiter und die Zurück-Links größer und leichter zu treffen." },
         { "version": "1.2.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
@@ -51,8 +55,9 @@
     },
     "EZ": {
       "name": "Anwesenheitserfassung",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "aenderungen": [
+        { "version": "1.0.7", "datum": "2026-12-24", "text": "Einsatz erfassen: Enter in „Vertretung suchen“ speichert den Einsatz nicht mehr. Lassen sich die Referate nicht laden, erscheint eine Fehlerseite." },
         { "version": "1.0.6", "datum": "2026-12-24", "text": "Anwesenheit: Schnelle Änderungen nacheinander gehen nicht mehr verloren. Nicht gespeicherte Eingabe: Der Entwurf wird nur noch über „Verwerfen“ gelöscht, nicht mehr durch einen Tipp neben das Fenster." },
         { "version": "1.0.5", "datum": "2026-12-24", "text": "Aufgeräumt: Alte Fassungen gemeinsamer Bausteine entfernt. Nach „Neue Person anlegen“ springt der Fokus wieder zum Knopf zurück." },
         { "version": "1.0.4", "datum": "2026-12-24", "text": "Einsätze und Anwesenheiten lassen sich wieder zuverlässig speichern. Ein Fehler in der Datenbankfunktion konnte das Speichern verhindern." },
@@ -64,8 +69,9 @@
     },
     "TK": {
       "name": "Planungshilfe Touren und Kurse",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "aenderungen": [
+        { "version": "1.1.6", "datum": "2026-12-24", "text": "Hat jemand anderes die Planung geändert, erscheint der Hinweis nur noch einmal und bleibt oben stehen, bis du neu lädst. Statusknöpfe warten auf laufendes Speichern, statt „Speichern fehlgeschlagen“ zu melden. Was du während des Speicherns tippst, bleibt erhalten." },
         { "version": "1.1.5", "datum": "2026-12-24", "text": "Verlässt du eine Planung direkt nach einer Eingabe, wird sie vorher gespeichert. Gelingt das nicht, erscheint eine Rückfrage." },
         { "version": "1.1.4", "datum": "2026-12-24", "text": "Innen vereinfacht: Navigation, Dialoge, Auswahlfelder und Meldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy ist die Navigation höher und leichter zu treffen." },
         { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
@@ -77,8 +83,9 @@
     },
     "FI": {
       "name": "Finanzen",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "aenderungen": [
+        { "version": "1.0.6", "datum": "2026-12-24", "text": "Buchungsläufe: Bei einem Ladefehler steht dort nicht mehr fälschlich, der Stichtag sei noch nicht festgelegt." },
         { "version": "1.0.5", "datum": "2026-12-24", "text": "Neue Auszahlungsrunde und neuer Buchungslauf: Ein Doppelklick legt nicht mehr doppelt an." },
         { "version": "1.0.4", "datum": "2026-12-24", "text": "Aufgeräumt: Alte Fassungen gemeinsamer Bausteine entfernt." },
         { "version": "1.0.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Reiter und die Zurück-Links größer und leichter zu treffen." },
@@ -89,8 +96,9 @@
     },
     "DS": {
       "name": "Dashboard",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "aenderungen": [
+        { "version": "1.1.4", "datum": "2026-12-24", "text": "Umschlüsselung zurücknehmen: Die Bemerkung wird jetzt gespeichert und steht in der Budgetpflege bei der beendeten Regel. Lassen sich die Referate nicht laden, erscheint eine Fehlerseite." },
         { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Dialoge, Auswahlfelder und Fehlermeldungen nutzen jetzt gemeinsame Bausteine. Die Felder im Dialog „Regel“ ragen am Rechner nicht mehr über den Rand, Reiter und Zurück-Link sind am Handy leichter zu treffen." },
         { "version": "1.1.2", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
         { "version": "1.1.1", "datum": "2026-12-24", "text": "Bei gestörter Verbindung erscheint eine Fehlerseite mit „Neu laden“ statt „Kein Zugriff“." },
@@ -100,8 +108,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.3.4",
+      "version": "2.3.5",
       "aenderungen": [
+        { "version": "2.3.5", "datum": "2026-12-24", "text": "Zusatzfelder: Enter im Namen speichert nur das Zusatzfeld, nicht das ganze Material. Lassen sich Kategorien, Größen oder laufende Ausleihen nicht laden, erscheint eine Meldung." },
         { "version": "2.3.4", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Am Rechner sind die Fenster etwas breiter, auf dem Handy die Zurück-Links größer und leichter zu treffen." },
         { "version": "2.3.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
         { "version": "2.3.2", "datum": "2026-12-24", "text": "Aufgeräumt: nicht mehr benutzter Programmcode entfernt. Für dich ändert sich nichts." },

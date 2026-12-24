@@ -18,6 +18,7 @@ import {
   type OutboxFilter,
   type OutboxRow,
 } from '@/features/sc/data'
+import { useNextFilter } from '@/features/sc/filter'
 import { FilterDate, FilterSelect, OutboxBadge } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
@@ -46,10 +47,12 @@ export function PostausgangPage() {
   const [action, setAction] = useState<Action>(null)
   const [pending, setPending] = useState<string | null>(null)
 
+  const nextFilter = useNextFilter(data.filter)
+
   if (data.failed) return <LoadFailed title="Postausgang" />
 
   const occasionName = (code: string) => data.occasions.find((o) => o.code === code)?.name ?? code
-  const setFilter = (key: keyof OutboxFilter, value: string) => navigate(href({ ...data.filter, [key]: value }))
+  const setFilter = (key: keyof OutboxFilter, value: string) => navigate(href(nextFilter(key, value)))
 
   async function retry(row: OutboxRow) {
     setPending(row.id)
@@ -174,7 +177,7 @@ export function PostausgangPage() {
 }
 
 function ContentDialog({ row, onClose }: { row: OutboxRow; onClose: () => void }) {
-  const [content, setContent] = useState<{ subject: string; body: string } | null>(null)
+  const [content, setContent] = useState<{ subject: string; body: string } | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -202,7 +205,7 @@ function ContentDialog({ row, onClose }: { row: OutboxRow; onClose: () => void }
             <span className="whitespace-pre-line">{content.body}</span>
           </div>
         ) : (
-          !error && <p className="text-sm text-muted-foreground">Wird geladen …</p>
+          !error && <p className="text-sm text-muted-foreground">{content === null ? 'Diese E-Mail gibt es nicht mehr.' : 'Wird geladen …'}</p>
         )}
         <FormError text={error} />
         <DialogFooter>

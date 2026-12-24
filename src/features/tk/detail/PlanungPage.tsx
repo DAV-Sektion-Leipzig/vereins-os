@@ -77,7 +77,11 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
   const [saving, setSaving] = useState(false)
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
+  // Konflikt (R20): Der Text bleibt bis zum Neuladen, damit nicht weiter gegen die neue Fassung gespeichert wird
   const [conflict, setConflict] = useState<string | null>(null)
+  const [conflictOpen, setConflictOpen] = useState(false)
+  const [reloading, setReloading] = useState(false)
+  const [reloadError, setReloadError] = useState<string | null>(null)
   const [leaveFailed, setLeaveFailed] = useState(false)
   const [step, setStep] = useState<number | 'verlauf' | 'ausgaben'>(1)
   const [newPerson, setNewPerson] = useState(false)
@@ -85,8 +89,10 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
   const [input, setInput] = useState('')
   const [actionError, setActionError] = useState<TkError | null>(null)
   const [actionPending, setActionPending] = useState(false)
+  // Nummer der letzten Eingabe und der letzten gespeicherten; auch nach einem `await` aktuell, anders als `dirty`
   const editSeq = useRef(0)
-  const savingRef = useRef(false)
+  const savedSeq = useRef(0)
+  const savingRef = useRef<Promise<boolean> | null>(null)
   const deletedRef = useRef(false)
   const rowVersion = useRef(initial.plan.row_version)
 
@@ -95,12 +101,15 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
   const calc = useMemo(() => calculate(calcInput(draft), detail.rates), [draft, detail.rates])
   const missing = useMemo(() => new Set(detail.results?.missing ?? []), [detail.results])
 
-  const reload = useCallback(async (replaceDraft: boolean) => {
+  /** Neu laden; `keepEdits` behält Eingaben, die noch nicht gespeichert sind (auch solche während des Ladens). */
+  const reload = useCallback(async (keepEdits: boolean) => {
     const res = await tkRpc<PlanDetail>('tk_get_plan', { p_id: planId })
-    if (res.error) return false
+    // Ältere Antwort, während inzwischen erneut gespeichert wurde: nicht übernehmen, sonst meldet das nächste Speichern einen Konflikt
+    if (res.error || res.data.plan.row_version < rowVersion.current) return res
     setDetail(res.data)
     rowVersion.current = res.data.plan.row_version
-    if (replaceDraft) {
+    if (!keepEdits || editSeq.current === savedSeq.current) {
+      savedSeq.current = editSeq.current
       setDraftState(toDraft(res.data))
       setDirty(false)
     } else {
@@ -108,30 +117,42 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
       const byPerson = new Map(res.data.leaders.map((l) => [l.person_id, l]))
       setDraftState((d) => ({ ...d, leaders: d.leaders.map((l) => ({ ...l, ...pickLicense(byPerson.get(l.person_id)) })) }))
     }
-    return true
+    return res
   }, [planId])
 
-  const save = useCallback(async (): Promise<boolean> => {
-    if (savingRef.current || !canWrite || conflict) return false
-    savingRef.current = true
+  const showConflict = useCallback((text: string) => {
+    setConflict(text)
+    setConflictOpen(true)
+  }, [])
+
+  const saveNow = useCallback(async (): Promise<boolean> => {
     setSaving(true)
     const seq = editSeq.current
     const res = await tkRpc<SaveResult>('tk_save_plan', savePayload(planId, draft, rowVersion.current, detail.can_read_contacts))
-    savingRef.current = false
+    savingRef.current = null
     setSaving(false)
     if (res.error) {
-      if (res.error.code === 'TK_CONFLICT') setConflict(res.error.text)
+      if (res.error.code === 'TK_CONFLICT') showConflict(res.error.text)
       else setSaveError(res.error.text)
       return false
     }
     setSaveError(null)
+    savedSeq.current = seq
+    if (editSeq.current === seq) setDirty(false)
     rowVersion.current = res.data.row_version
     if (res.data.warning === 'TK_EZ_LOCKED') toast.warning(TK_MESSAGES.ezLocked)
     if (res.data.warning === 'TK_EZ_SYNC_FAILED') toast.warning(TK_MESSAGES.ezSyncFailed)
     setSavedAt(new Date())
-    await reload(editSeq.current === seq)
+    await reload(true)
     return true
-  }, [canWrite, conflict, detail.can_read_contacts, draft, planId, reload])
+  }, [detail.can_read_contacts, draft, planId, reload, showConflict])
+
+  /** Speichert; läuft schon ein Speichern, dessen Ergebnis. */
+  const save = useCallback((): Promise<boolean> => {
+    if (!canWrite || conflict) return Promise.resolve(false)
+    savingRef.current ??= saveNow()
+    return savingRef.current
+  }, [canWrite, conflict, saveNow])
 
   // Autospeichern 2 s nach der letzten Änderung, solange die Planung bearbeitbar ist
   useEffect(() => {
@@ -161,7 +182,7 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
     // Läuft schon ein Speichern, danach entscheiden
     if (leavingRef.current || savingRef.current) return
     leavingRef.current = true
-    if (!dirty) return blocker.proceed()
+    if (editSeq.current === savedSeq.current) return blocker.proceed()
     void save().then((saved) => (saved ? blocker.proceed() : setLeaveFailed(true)))
   }, [blocker, dirty, saving, save])
 
@@ -178,9 +199,12 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
 
   async function runAction() {
     if (!action) return
+    if (conflict) return setConflictOpen(true)
     setActionPending(true)
     setActionError(null)
-    if (dirty && canWrite && !(await save())) {
+    // Läuft gerade das Autospeichern, abwarten; danach nur speichern, was noch fehlt
+    if (savingRef.current) await savingRef.current
+    if (canWrite && editSeq.current !== savedSeq.current && !(await save())) {
       setActionPending(false)
       return setActionError({ code: 'SAVE', details: '', text: TK_MESSAGES.saveFailed })
     }
@@ -206,13 +230,27 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
     setActionPending(false)
     if (res.error) {
       if (res.error.missing?.length) setStep(stepOf(res.error.missing[0]))
-      if (res.error.code === 'TK_CONFLICT') setConflict(res.error.text)
+      if (res.error.code === 'TK_CONFLICT') return showConflict(res.error.text)
       return setActionError(res.error)
     }
     toast.success(ACTIONS[action].done)
     setAction(null)
     setInput('')
-    await reload(true)
+    await reload(false)
+  }
+
+  /** Neue Fassung laden; die eigenen Eingaben entfallen. Der Statusdialog bleibt offen, wenn die Aktion noch geht. */
+  async function loadNewVersion() {
+    setReloading(true)
+    setReloadError(null)
+    const res = await reload(false)
+    setReloading(false)
+    if (res.error) return setReloadError(res.error.text)
+    setConflict(null)
+    setConflictOpen(false)
+    setSaveError(null)
+    setActionError(null)
+    if (action && !availableActions(res.data).includes(action)) setAction(null)
   }
 
   const actions = availableActions(detail)
@@ -266,6 +304,14 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
           </div>
         </div>
         <FormError text={saveError} />
+        {conflict && (
+          <div className="flex flex-wrap items-center gap-3">
+            <FormError text={conflict} />
+            <Button variant="outline" onClick={() => setConflictOpen(true)}>
+              Neu laden
+            </Button>
+          </div>
+        )}
         {!canWrite && detail.plan.status !== 'draft' && (
           <p className="text-sm text-muted-foreground">
             {['done', 'closed', 'cancelled'].includes(detail.plan.status) ? TK_MESSAGES.lockedFinal : ['approved', 'published'].includes(detail.plan.status) && detail.can_change_status ? TK_MESSAGES.lockedApproved : 'Nur lesen.'}
@@ -340,21 +386,21 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
           Deine letzten Eingaben konnten nicht gespeichert werden. Wenn du die Seite verlässt, gehen sie verloren.
         </ConfirmDialog>
       )}
-      {conflict && !leaveFailed && (
-        <ConfirmDialog title="Planung geändert" confirmLabel="Neu laden" pendingLabel="Wird geladen …" pending={false} error={null}
-          onConfirm={async () => { setConflict(null); await reload(true) }} onClose={() => setConflict(null)}>
+      {conflict && conflictOpen && !leaveFailed && (
+        <ConfirmDialog title="Planung geändert" confirmLabel="Neu laden" pendingLabel="Wird geladen …" pending={reloading} error={reloadError}
+          onConfirm={loadNewVersion} onClose={() => { setConflictOpen(false); setReloadError(null); setActionError(null) }}>
           {conflict}
         </ConfirmDialog>
       )}
 
-      {action && !ACTIONS[action].input && (
+      {action && !conflictOpen && !ACTIONS[action].input && (
         <ConfirmDialog title={ACTIONS[action].title} confirmLabel={ACTIONS[action].label} pendingLabel={ACTIONS[action].pending}
           pending={actionPending} error={actionError ? actionText(actionError, rateLabel) : null} destructive={ACTIONS[action].destructive}
           onConfirm={runAction} onClose={() => setAction(null)}>
           {action === 'delete' ? 'Die Planung wird endgültig gelöscht.' : action === 'close' ? 'Danach kann niemand die Planung mehr ändern.' : null}
         </ConfirmDialog>
       )}
-      {action && ACTIONS[action].input && (
+      {action && !conflictOpen && ACTIONS[action].input && (
         <FormDialog size="lg" title={ACTIONS[action].title} submitLabel={ACTIONS[action].label} pendingLabel={ACTIONS[action].pending}
           pending={actionPending} error={actionError ? actionText(actionError, rateLabel) : null} destructive={ACTIONS[action].destructive}
           onSubmit={runAction} onClose={() => setAction(null)}

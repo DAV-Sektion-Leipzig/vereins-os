@@ -109,6 +109,13 @@ export function ZusatzfelderEditor(props: Props) {
                       className="max-w-56 flex-1"
                       value={draft?.name ?? row.name}
                       onChange={(e) => setDrafts({ ...drafts, [saved.id]: { name: e.target.value, field_type: draft?.field_type ?? saved.field_type } })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          // Nur das Zusatzfeld speichern, nicht das ganze Material
+                          e.preventDefault()
+                          if (!pending) void saveDraft(saved)
+                        }
+                      }}
                     />
                     <Select
                       compact

@@ -64,6 +64,8 @@ export function AktivenSuche({ label, suggestions = [], suggestionsTitle = 'Aus 
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          // Die Suche steht im Formular des Einsatzes: Enter darf ihn nicht speichern
+          onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
           placeholder="Name eingeben (mind. 2 Zeichen)"
           autoComplete="off"
         />

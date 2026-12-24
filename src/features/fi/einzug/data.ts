@@ -30,7 +30,7 @@ export type RunsResult = { runs: CollectionRunRow[]; collectionStart: string | n
 export async function loadCollectionRuns(): Promise<RunsResult> {
   await requireFiManage()
   const [runs, start] = await Promise.all([supabase.rpc('fi_list_collection_runs'), supabase.rpc('ad_collection_start')])
-  if (runs.error || !Array.isArray(runs.data)) return { runs: [], collectionStart: null, failed: true }
+  if (runs.error || start.error || !Array.isArray(runs.data)) return { runs: [], collectionStart: null, failed: true }
   return { runs: runs.data as CollectionRunRow[], collectionStart: (start.data as string | null) ?? null, failed: false }
 }
 

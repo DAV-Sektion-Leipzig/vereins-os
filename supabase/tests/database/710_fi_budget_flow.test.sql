@@ -321,7 +321,10 @@ select lives_ok($$ select public.fi_budget_import(pg_temp.y(), (select v from da
 
 -- Rückgängig
 select lives_ok($$ select public.fi_budget_rekey_undo((select rule_id from public.fi_budget_proposals
-  where id = (select id from ids where k = 'p1'))) $$, 'Umschlüsselung zurücknehmen');
+  where id = (select id from ids where k = 'p1')), '  Doch richtig zugeordnet ') $$, 'Umschlüsselung zurücknehmen');
+select is((select r.comment from public.fi_budget_rules r join public.fi_budget_proposals p on p.rule_id = r.id
+  where p.id = (select id from ids where k = 'p1')), 'Doch richtig zugeordnet', 'Bemerkung an der beendeten Regel gespeichert');
+select ok(not has_function_privilege('anon', 'public.fi_budget_rekey_undo(uuid, text)', 'EXECUTE'), 'anon: kein Zurücknehmen');
 select is((select o.actual from public.ds_budget_overview(pg_temp.y()) o where o.name = 'Material Klettern'), 100::numeric,
   'Buchung wieder beim alten Posten');
 

@@ -2,6 +2,7 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
 import { callFunction } from '@/lib/functions'
+import { redirectBeyondLastPage } from '@/lib/lastPage'
 import { PAYMENT_LABELS, type PaymentState } from '@/lib/payments'
 import { hasLevel, requireLevel } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
@@ -279,6 +280,7 @@ export async function loadOutbox({ request }: LoaderFunctionArgs): Promise<Outbo
     query.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1),
     supabase.from('sc_mail_occasions').select('code, name, module_code').order('name'),
   ])
+  redirectBeyondLastPage(url, page, rows)
   if (rows.error || occasions.error) return { rows: [], total: 0, page, filter, occasions: [], failed: true }
   return {
     rows: rows.data as OutboxRow[],
@@ -345,6 +347,7 @@ export async function loadLog({ request }: LoaderFunctionArgs): Promise<LogData>
     query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, from + PAGE_SIZE - 1),
     supabase.from('sc_connections').select('id, name').order('name'),
   ])
+  redirectBeyondLastPage(url, page, rows)
   if (rows.error || connections.error) return { rows: [], total: 0, page, filter, connections: [], actors: {}, failed: true }
   const logRows = rows.data as LogRow[]
   // Namen der Ausführenden (sc_actor_names, nur mit SC ≥ lesen); ohne Treffer „Nutzer:in“
@@ -403,6 +406,7 @@ export async function loadPayments({ request }: LoaderFunctionArgs): Promise<Pay
     query.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1),
     supabase.from('ad_modules').select('code, name').order('sort_order'),
   ])
+  redirectBeyondLastPage(url, page, rows)
   if (rows.error || modules.error) return { rows: [], total: 0, page, filter, modules: [], failed: true }
   return { rows: rows.data as PaymentRow[], total: rows.count ?? 0, page, filter, modules: modules.data as ModuleOption[], failed: false }
 }

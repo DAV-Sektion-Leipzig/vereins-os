@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { FormDialog } from '@/components/FormDialog'
+import { FormError } from '@/components/Meldungen'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
@@ -23,7 +24,7 @@ export function ZustandDialog({ mode, pieceIds, numbers, onClose, onDone }: Prop
   const { pending, error, setError, run } = useAction()
 
   // Hinweis auf laufende und künftige Ausleihen, wenn das Stück ausfällt (US-MA-19 AK3, A19); verhindert nichts
-  const [upcoming, setUpcoming] = useState<Map<string, string>>(new Map())
+  const [upcoming, setUpcoming] = useState<Map<string, string> | null>(new Map())
   const idsKey = pieceIds.join(',')
   useEffect(() => {
     if (mode === 'restore') return
@@ -64,7 +65,10 @@ export function ZustandDialog({ mode, pieceIds, numbers, onClose, onDone }: Prop
         <Label htmlFor="ma-note">{mode === 'retire' ? 'Grund' : noteRequired ? 'Bemerkung' : 'Bemerkung (optional)'}</Label>
         <Textarea id="ma-note" className="min-h-24" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
-      {(target === 'defective' || target === 'retired') && upcoming.size > 0 && (
+      {(target === 'defective' || target === 'retired') && upcoming === null && (
+        <FormError text="Laufende und künftige Ausleihen konnten nicht geprüft werden. Schau im Belegungsplan nach, ob das Stück ausgeliehen ist." />
+      )}
+      {(target === 'defective' || target === 'retired') && upcoming !== null && upcoming.size > 0 && (
         <ul role="status" className="flex flex-col gap-1 rounded-lg bg-status-locked-bg px-3 py-2 text-sm text-status-locked">
           {pieceIds.map((id, i) => {
             const start = upcoming.get(id)
