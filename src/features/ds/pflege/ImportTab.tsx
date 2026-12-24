@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { parseDatev, type DatevFile, type DatevProblem } from '@/features/ds/budget/parse/datev'
 import { DS_MESSAGES } from '@/features/ds/errors'
 import type { PflegeData } from '@/features/ds/pflege/data'
-import { FilePick, Note, useAction } from '@/features/ds/pflege/shared'
-import { FormError } from '@/features/gr/shared/ui'
+import { FilePick, Note, useDsAction } from '@/features/ds/pflege/shared'
 import { formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
 
 type ImportResult = {
@@ -34,7 +34,7 @@ export function ImportTab({ data }: { data: PflegeData }) {
   const [file, setFile] = useState<DatevFile | null>(null)
   const [problems, setProblems] = useState<DatevProblem[]>([])
   const [preview, setPreview] = useState<ImportResult | null>(null)
-  const action = useAction()
+  const action = useDsAction()
 
   async function read(f: File) {
     setFile(null)
@@ -181,7 +181,7 @@ export function ImportTab({ data }: { data: PflegeData }) {
 }
 
 function RunRow({ run }: { run: PflegeData['runs'][number] }) {
-  const action = useAction()
+  const action = useDsAction()
   const auto = run.booked && !run.marked
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
