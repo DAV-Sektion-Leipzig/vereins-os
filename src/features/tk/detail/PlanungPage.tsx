@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SaveIcon } from 'lucide-react'
-import { useLoaderData, useNavigate } from 'react-router-dom'
+import { useBlocker, useLoaderData, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormDialog } from '@/components/FormDialog'
@@ -78,6 +78,7 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [conflict, setConflict] = useState<string | null>(null)
+  const [leaveFailed, setLeaveFailed] = useState(false)
   const [step, setStep] = useState<number | 'verlauf' | 'ausgaben'>(1)
   const [newPerson, setNewPerson] = useState(false)
   const [action, setAction] = useState<Action | null>(null)
@@ -86,6 +87,7 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
   const [actionPending, setActionPending] = useState(false)
   const editSeq = useRef(0)
   const savingRef = useRef(false)
+  const deletedRef = useRef(false)
   const rowVersion = useRef(initial.plan.row_version)
 
   const planId = detail.plan.id
@@ -146,6 +148,23 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
     return () => window.removeEventListener('beforeunload', handler)
   }, [dirty])
 
+  // Wechsel innerhalb der App binnen 2 s nach einer Eingabe: erst speichern, dann weiter; nur bei einem Fehler nachfragen
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) => dirty && canWrite && !deletedRef.current && currentLocation.pathname !== nextLocation.pathname,
+  )
+  const leavingRef = useRef(false)
+  useEffect(() => {
+    if (blocker.state !== 'blocked') {
+      leavingRef.current = false
+      return
+    }
+    // Läuft schon ein Speichern, danach entscheiden
+    if (leavingRef.current || savingRef.current) return
+    leavingRef.current = true
+    if (!dirty) return blocker.proceed()
+    void save().then((saved) => (saved ? blocker.proceed() : setLeaveFailed(true)))
+  }, [blocker, dirty, saving, save])
+
   function setFields(patch: Partial<PlanFields>) {
     editSeq.current += 1
     setDirty(true)
@@ -169,6 +188,7 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
       const res = await tkRpc('tk_delete_plan', { p_id: planId })
       setActionPending(false)
       if (res.error) return setActionError(res.error)
+      deletedRef.current = true
       toast.success(ACTIONS.delete.done)
       return navigate('/tk')
     }
@@ -313,7 +333,14 @@ function PlanEditor({ initial }: { initial: PlanDetail }) {
         />
       )}
 
-      {conflict && (
+      {leaveFailed && (
+        <ConfirmDialog title="Änderungen nicht gespeichert" confirmLabel="Ohne Speichern verlassen" pendingLabel="Wird geöffnet …" cancelLabel="Hier bleiben"
+          pending={false} error={null} destructive
+          onConfirm={() => { setLeaveFailed(false); blocker.proceed?.() }} onClose={() => { setLeaveFailed(false); blocker.reset?.() }}>
+          Deine letzten Eingaben konnten nicht gespeichert werden. Wenn du die Seite verlässt, gehen sie verloren.
+        </ConfirmDialog>
+      )}
+      {conflict && !leaveFailed && (
         <ConfirmDialog title="Planung geändert" confirmLabel="Neu laden" pendingLabel="Wird geladen …" pending={false} error={null}
           onConfirm={async () => { setConflict(null); await reload(true) }} onClose={() => setConflict(null)}>
           {conflict}

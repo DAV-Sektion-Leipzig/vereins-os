@@ -58,13 +58,13 @@ export function PersonNeuPage() {
   }
 
   async function create() {
-    const done = await run(() => createVolunteer(input))
+    const done = await run(() => createVolunteer(input), { stayPending: true })
     if (done) navigate(`/ea/aktive/${done.data}`, { replace: true })
     else setHits(null)
   }
 
   async function activate(hit: SimilarPerson) {
-    const done = await run(() => activatePerson(hit.person_id, input))
+    const done = await run(() => activatePerson(hit.person_id, input), { stayPending: true })
     if (done) navigate(`/ea/aktive/${hit.person_id}`, { replace: true })
     else setHits(null)
   }

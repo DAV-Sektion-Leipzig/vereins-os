@@ -9,6 +9,7 @@ import { MESSAGES } from '@/lib/errors'
 import { todayIso } from '@/lib/format'
 import { loadAllRows } from '@/lib/pages'
 import { loadActiveReferate } from '@/lib/referate'
+import { rpcBool } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
 import { hrefWith, pageParam } from '@/lib/url'
 
@@ -377,14 +378,8 @@ function isTrainerWithoutLicense(properties: PropertiesData, expiry: ExpiryRow[]
   return isTrainer && !expiry.some((e) => e.kind === 'license' && e.valid_until !== null && e.valid_until >= today)
 }
 
-async function isWritable(typeId: string, personId: string, referatId: string | null): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ea_property_writable', {
-    p_property_type: typeId,
-    p_person: personId,
-    p_referat: referatId,
-  })
-  return !error && data === true
-}
+const isWritable = (typeId: string, personId: string, referatId: string | null) =>
+  rpcBool('ea_property_writable', { p_property_type: typeId, p_person: personId, p_referat: referatId })
 
 /**
  * Schreibrechte für das Detail (T042). Die Datenbank entscheidet (ea_property_writable, R12, R41 AD);

@@ -35,6 +35,9 @@ type Props = {
 type Step = 'choose' | 'confirm' | 'leave'
 
 const STATUSES: VolunteerStatus[] = ['active', 'dormant', 'left']
+const PROPERTIES_MISSING =
+  'Die Funktionen und Ämter der Person konnten nicht geladen werden. Bitte lade die Seite neu, bevor du sie auf „ausgeschieden“ setzt.'
+
 // T045 (US-EA-08, R7): Status wählen (ohne den aktuellen), Datum (Standard heute); bei „ruhend“ und
 // „ausgeschieden“ Bestätigung, wenn die Person auch in anderen Referaten tätig ist. Bei „ausgeschieden“
 // folgt der Schritt Ausscheiden (T046, US-EA-09).
@@ -48,7 +51,8 @@ export function StatusDialog({ personId, personName, current, properties, writab
   const { pending, error, setError, run } = useAction()
 
   function startLeave() {
-    const next = properties ? buildLeavePlan(properties, writable, validFrom) : { items: [], hints: [] }
+    if (!properties) return
+    const next = buildLeavePlan(properties, writable, validFrom)
     setPlan(next)
     setSelected(next.items.filter((i) => i.selectable).map((i) => i.property.id))
     setStep('leave')
@@ -70,6 +74,8 @@ export function StatusDialog({ personId, personName, current, properties, writab
   async function onChoose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!validFrom) return setError(MESSAGES.fieldRequired.replace('<Feld>', 'ab'))
+    // Ohne geladene Eigenschaften blieben laufende Funktionen und Ämter unbemerkt bestehen (US-EA-09)
+    if (status === 'left' && !properties) return setError(PROPERTIES_MISSING)
     if (status === 'active') return proceed()
 
     // R7: andere Referate (Referent:in) bzw. mehr als ein Referat (Reichweite „alle“)
