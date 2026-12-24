@@ -63,26 +63,26 @@ test('Überschneidung wie in der Datenbank', () => {
 })
 
 const stock = [
-  { id: 'a', number: 1, condition: 'good', size_name: null },
-  { id: 'b', number: 2, condition: 'new', size_name: null },
-  { id: 'c', number: 3, condition: 'new', size_name: null },
-  { id: 'd', number: 4, condition: 'used', size_name: null },
+  { id: 'a', number: '1', condition: 'good', size_name: null },
+  { id: 'b', number: '2', condition: 'new', size_name: null },
+  { id: 'c', number: '3', condition: 'new', size_name: null },
+  { id: 'd', number: '4', condition: 'used', size_name: null },
 ]
 
 test('US-MA-15: frei 3 von 4, Rückgabetag frei, defekt nie frei, je Größe', () => {
   const o = [occ('L', 'c', '2027-01-13', '2027-01-20')]
-  assert.deepEqual(freeGroups(stock, takenBy(o, p('2027-01-15', '2027-01-17'))), [{ size: null, free: [1, 2, 4], total: 4 }])
+  assert.deepEqual(freeGroups(stock, takenBy(o, p('2027-01-15', '2027-01-17'))), [{ size: null, free: ['1', '2', '4'], total: 4 }])
   assert.equal(freeGroups(stock, takenBy(o, p('2027-01-20', '2027-01-27')))[0].free.length, 4)
   const s = [
-    { id: 'a', number: 1, condition: 'good', size_name: 'S' },
-    { id: 'b', number: 2, condition: 'defective', size_name: 'S' },
-    { id: 'c', number: 3, condition: 'new', size_name: 'S' },
-    { id: 'd', number: 4, condition: 'retired', size_name: 'S' },
-    { id: 'e', number: 5, condition: 'new', size_name: 'M' },
+    { id: 'a', number: '1', condition: 'good', size_name: 'S' },
+    { id: 'b', number: '2', condition: 'defective', size_name: 'S' },
+    { id: 'c', number: '3', condition: 'new', size_name: 'S' },
+    { id: 'd', number: '4', condition: 'retired', size_name: 'S' },
+    { id: 'e', number: '5', condition: 'new', size_name: 'M' },
   ]
   assert.deepEqual(freeGroups(s, new Map()), [
-    { size: 'S', free: [1, 3], total: 3 },
-    { size: 'M', free: [5], total: 1 },
+    { size: 'S', free: ['1', '3'], total: 3 },
+    { size: 'M', free: ['5'], total: 1 },
   ])
 })
 

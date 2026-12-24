@@ -1,7 +1,6 @@
 import { createBrowserRouter, redirect, type RouteObject } from 'react-router-dom'
 import { FehlerPage } from '@/components/layout/FehlerPage'
 import { LoadingScreen } from '@/components/layout/LoadingScreen'
-import { PlaceholderPage } from '@/components/layout/PlaceholderPage'
 import { ProtectedLayout } from '@/components/layout/ProtectedLayout'
 import type { RouteHandle } from '@/components/layout/AppHeader'
 import { loadAdAccess, requireAdEdit } from '@/features/ad/access'
@@ -142,7 +141,7 @@ function withErrorPage(children: RouteObject[]): RouteObject[] {
   return [{ errorElement: <FehlerPage />, children }]
 }
 
-// Routen nach spec.md AD Abschnitt 6 und contracts/routes.md. Noch nicht umgesetzte Seiten sind Platzhalter.
+// Routen nach spec.md AD Abschnitt 6 und contracts/routes.md.
 export const router = createBrowserRouter(withErrorPage([
   {
     path: '/login',
@@ -211,7 +210,7 @@ export const router = createBrowserRouter(withErrorPage([
           { path: 'abrechnungsarten', loader: loadRemuneration, element: <AbrechnungsartenPage /> },
           { path: 'auszahlung', loader: loadPayoutAdmin, element: <AuszahlungPage /> },
           { path: 'protokoll', loader: loadAuditLog, element: <ProtokollPage /> },
-          { path: '*', element: <PlaceholderPage title="Administration" /> },
+          { path: '*', loader: () => redirect('/ad') },
         ],
       },
       {
@@ -258,7 +257,6 @@ export const router = createBrowserRouter(withErrorPage([
       },
       {
         // GR mit GR ≥ lesen; sonst /kein-zugriff ohne Datenabfrage (GR spec.md 3, contracts/routes.md).
-        // Seiten folgen je Story auf eigenen Branches (plan.md „Branches“); bis dahin Platzhalter.
         id: 'gr',
         path: 'gr',
         loader: loadGrAccess,

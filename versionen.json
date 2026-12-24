@@ -47,8 +47,9 @@
     },
     "TK": {
       "name": "Planungshilfe Touren und Kurse",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "aenderungen": [
+        { "version": "1.1.2", "datum": "2026-12-24", "text": "Aufgeräumt: nicht mehr benutzter Programmcode entfernt. Für dich ändert sich nichts." },
         { "version": "1.1.1", "datum": "2026-12-24", "text": "Bei gestörter Verbindung erscheint eine Fehlerseite mit „Neu laden“ statt „Kein Zugriff“." },
         { "version": "1.1.0", "datum": "2026-12-23", "text": "Tabellen: Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün; Planungen und Kostenauswertung werden breiter, mit Knopf „Breiter anzeigen“." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }
@@ -73,8 +74,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.3.1",
+      "version": "2.3.2",
       "aenderungen": [
+        { "version": "2.3.2", "datum": "2026-12-24", "text": "Aufgeräumt: nicht mehr benutzter Programmcode entfernt. Für dich ändert sich nichts." },
         { "version": "2.3.1", "datum": "2026-12-24", "text": "Belegungsplan, Ausleihe und Auswertung zeigen auch bei mehr als 1.000 Stücken den ganzen Bestand. Fenster lassen sich während des Speicherns nicht mehr schließen. Bei einer ungültigen Stücknummer erscheint die passende Meldung." },
         { "version": "2.3.0", "datum": "2026-12-23", "text": "Belegungsplan: 1, 4 oder 8 Wochen am Stück, über den Monatswechsel hinweg; der Plan beginnt 3 Tage vor heute, Blättern um eine Woche; Monate über den Tagen, Balken mit Datum; breiter mit Knopf „Breiter anzeigen“, Zeilen im Wechsel hellgrau." },
         { "version": "2.2.0", "datum": "2026-12-23", "text": "Nummer der Stücke selbst eingeben, zum Beispiel KG-01, und später ändern; jede Nummer gibt es im ganzen Bestand nur einmal. Fotos der Materialien werden wieder angezeigt." },
