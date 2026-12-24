@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { CircleAlertIcon, PlusIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormError } from '@/components/Meldungen'
+import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { Section } from '@/features/ad/personen/Section'
+import { Select } from '@/components/ui/select'
 import {
   assignTemplate,
   revokeTemplate,
@@ -13,8 +15,9 @@ import {
   type AssignmentsData,
 } from '@/features/ad/personen/data'
 import type { NamedOption } from '@/features/shared/Eigenschaftsformular'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 // T084 (US-AD-11, US-AD-21): wirksame Vorlagen mit Referaten; hinzufügen (nur nicht zugewiesene, bei Reichweite
 // Referat Mehrfachauswahl, R31), Referate ändern, entziehen mit Bestätigung. Rechte prüft die Datenbank (AD ≥ bearbeiten).
@@ -25,29 +28,21 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
   const [adding, setAdding] = useState(false)
   const [editingReferate, setEditingReferate] = useState<Assignment | null>(null)
   const [revoking, setRevoking] = useState<Assignment | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   const assignedIds = new Set(data.assignments.map((a) => a.template_id))
   const available = data.templates.filter((t) => !assignedIds.has(t.id))
 
-  async function run(action: () => Promise<unknown>) {
-    setPending(true)
+  async function save(action: Parameters<typeof run>[0]) {
+    const done = await run(action)
+    if (done) revalidator.revalidate()
+    return done !== null
+  }
+
+  function openRevoke(assignment: Assignment) {
+    // Meldung eines früheren Versuchs gehört nicht in die Rückfrage
     setError(null)
-    try {
-      const err = await action()
-      if (err) {
-        setError(toMessage(err).text)
-        return false
-      }
-      revalidator.revalidate()
-      return true
-    } catch (caught) {
-      setError(toMessage(caught).text)
-      return false
-    } finally {
-      setPending(false)
-    }
+    setRevoking(assignment)
   }
 
   return (
@@ -66,7 +61,7 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
                   pending={pending}
                   error={error}
                   onSubmit={async (ids) => {
-                    if (await run(() => setAssignmentReferate(a.id, ids))) setEditingReferate(null)
+                    if (await save(() => setAssignmentReferate(a.id, ids))) setEditingReferate(null)
                   }}
                   onCancel={() => {
                     setEditingReferate(null)
@@ -92,7 +87,7 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
                         Referate ändern
                       </Button>
                     )}
-                    <Button variant="outline" size="sm" onClick={() => setRevoking(a)} disabled={pending}>
+                    <Button variant="outline" size="sm" onClick={() => openRevoke(a)} disabled={pending}>
                       Entziehen
                     </Button>
                   </div>
@@ -103,12 +98,7 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
         </ul>
       )}
 
-      {error && !editingReferate && !adding && (
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      {!editingReferate && !adding && <FormError text={error} />}
 
       {canEdit && !adding && (
         <Button variant="outline" className="self-start" onClick={() => setAdding(true)} disabled={available.length === 0 || pending}>
@@ -127,7 +117,7 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
           pending={pending}
           error={error}
           onSubmit={async (templateId, ids) => {
-            if (await run(() => assignTemplate(personId, templateId, ids))) setAdding(false)
+            if (await save(() => assignTemplate(personId, templateId, ids))) setAdding(false)
           }}
           onCancel={() => {
             setAdding(false)
@@ -136,30 +126,21 @@ export function RechtevorlagenAbschnitt({ personId, data, canEdit }: Props) {
         />
       )}
 
-      <Dialog open={revoking !== null} onOpenChange={(open) => !open && !pending && setRevoking(null)}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>Vorlage entziehen?</DialogTitle>
-            <DialogDescription>
-              „{revoking?.templateName}“ wird entzogen. Die Rechte enden sofort; eine laufende Anmeldung spätestens nach einer Stunde.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRevoking(null)} disabled={pending}>
-              Abbrechen
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={pending}
-              onClick={async () => {
-                if (revoking && (await run(() => revokeTemplate(personId, revoking.template_id)))) setRevoking(null)
-              }}
-            >
-              {pending ? 'Wird entzogen …' : 'Entziehen'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={revoking !== null}
+        title="Vorlage entziehen?"
+        confirmLabel="Entziehen"
+        pendingLabel="Wird entzogen …"
+        pending={pending}
+        error={error}
+        destructive
+        onConfirm={async () => {
+          if (revoking && (await save(() => revokeTemplate(personId, revoking.template_id)))) setRevoking(null)
+        }}
+        onClose={() => setRevoking(null)}
+      >
+        „{revoking?.templateName}“ wird entzogen. Die Rechte enden sofort; eine laufende Anmeldung spätestens nach einer Stunde.
+      </ConfirmDialog>
     </Section>
   )
 }
@@ -185,16 +166,6 @@ function ReferateCheckboxes({ referate, selected, onChange }: { referate: NamedO
         ))}
       </div>
     </fieldset>
-  )
-}
-
-function ErrorLine({ text }: { text: string | null }) {
-  if (!text) return null
-  return (
-    <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      {text}
-    </p>
   )
 }
 
@@ -229,7 +200,7 @@ function ReferateForm({
     >
       <p className="font-medium">{title}</p>
       <ReferateCheckboxes referate={referate} selected={selected} onChange={setSelected} />
-      <ErrorLine text={localError ?? error} />
+      <FormError text={localError ?? error} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? 'Speichern …' : 'Speichern'}
@@ -275,12 +246,7 @@ function AssignForm({
     >
       <div className="flex flex-col gap-2">
         <Label htmlFor="assign-template">Vorlage</Label>
-        <select
-          id="assign-template"
-          value={templateId}
-          onChange={(e) => setTemplateId(e.target.value)}
-          className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
-        >
+        <Select id="assign-template" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
           <option value="">– bitte wählen –</option>
           {templates.map((t) => (
             <option key={t.id} value={t.id}>
@@ -288,11 +254,11 @@ function AssignForm({
               {t.needsReferate && ' (Reichweite Referat)'}
             </option>
           ))}
-        </select>
+        </Select>
         {template?.description && <p className="text-sm text-muted-foreground">{template.description}</p>}
       </div>
       {template?.needsReferate && <ReferateCheckboxes referate={referate} selected={selected} onChange={setSelected} />}
-      <ErrorLine text={localError ?? error} />
+      <FormError text={localError ?? error} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? 'Zuweisen …' : 'Zuweisen'}

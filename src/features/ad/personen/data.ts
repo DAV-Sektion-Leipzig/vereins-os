@@ -142,8 +142,7 @@ export async function loadPersonOverview({ request }: LoaderFunctionArgs): Promi
 }
 
 export async function acknowledgeEmergency() {
-  const { error } = await supabase.rpc('ad_acknowledge_emergency')
-  return error ?? null
+  return supabase.rpc('ad_acknowledge_emergency')
 }
 
 // --- Person anlegen und Personendetail (US-AD-07, US-AD-24, US-AD-25; T074, T075)
@@ -232,11 +231,10 @@ export async function createPerson(input: CreateInput): Promise<CreateResult> {
 }
 
 export async function updatePersonName(id: string, input: { first: string; preferred: string; last: string }) {
-  const { error } = await supabase
+  return supabase
     .from('ea_persons')
     .update({ first_name: input.first.trim(), last_name: input.last.trim(), preferred_name: input.preferred.trim() || null })
     .eq('id', id)
-  return error ?? null
 }
 
 // --- Eigenschaften einer Person (US-AD-13, US-AD-19, US-AD-22; T083)
@@ -409,22 +407,19 @@ export async function loadAssignments(personId: string): Promise<AssignmentsData
 }
 
 export async function assignTemplate(personId: string, templateId: string, referate: string[]) {
-  const { error } = await supabase.rpc('ad_assign_template', {
+  return supabase.rpc('ad_assign_template', {
     p_person: personId,
     p_template: templateId,
     p_referate: referate.length > 0 ? referate : null,
   })
-  return error ?? null
 }
 
 export async function setAssignmentReferate(assignmentId: string, referate: string[]) {
-  const { error } = await supabase.rpc('ad_set_assignment_referate', { p_assignment: assignmentId, p_referate: referate })
-  return error ?? null
+  return supabase.rpc('ad_set_assignment_referate', { p_assignment: assignmentId, p_referate: referate })
 }
 
 export async function revokeTemplate(personId: string, templateId: string) {
-  const { error } = await supabase.rpc('ad_revoke_template', { p_person: personId, p_template: templateId })
-  return error ?? null
+  return supabase.rpc('ad_revoke_template', { p_person: personId, p_template: templateId })
 }
 
 // --- Zugang einer Person (US-AD-08, US-AD-09; T095)
@@ -452,8 +447,7 @@ export async function loadAccess(personId: string): Promise<{ access: AccessInfo
 /** Login-Adresse bei „kein Zugang“ direkt (R20); R1 prüft der Trigger, R2 der Unique-Index. */
 export async function saveLoginEmail(personId: string, email: string, exists: boolean) {
   const login_email = email.trim()
-  const { error } = exists
-    ? await supabase.from('ad_accesses').update({ login_email }).eq('person_id', personId)
-    : await supabase.from('ad_accesses').insert({ person_id: personId, login_email })
-  return error ?? null
+  return exists
+    ? supabase.from('ad_accesses').update({ login_email }).eq('person_id', personId)
+    : supabase.from('ad_accesses').insert({ person_id: personId, login_email })
 }
