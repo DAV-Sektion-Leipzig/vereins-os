@@ -1,33 +1,25 @@
 import { useId, useState, type FormEvent } from 'react'
-import { CircleAlertIcon, PlusIcon, RotateCwIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import { useLoaderData, useRevalidator } from 'react-router-dom'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { saveMasterRow, type MasterInput, type MasterRow, type MasterTable, type StammdatenResult } from '@/features/ea/stammdaten/data'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
+import { useAction } from '@/lib/useAction'
 
 // T050 (US-EA-14): zwei Listen Referate und Gremien mit Bezeichnung, Reihenfolge, Status; Neu und Bearbeiten.
 // Inaktive bleiben an vorhandenen Zuordnungen sichtbar, sind aber nicht neu wählbar (R38 AD).
 export function StammdatenPage() {
   const { referate, gremien, failed } = useLoaderData() as StammdatenResult
-  const revalidator = useRevalidator()
 
   return (
     <section className="flex flex-col gap-8">
       <h1 className="text-xl font-semibold">Referate und Gremien</h1>
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         <>
           <MasterList table="ea_referate" title="Referate" newLabel="Referat anlegen" rows={referate} />
@@ -119,25 +111,14 @@ function MasterForm({ table, id, initial, onCancel, onSaved }: FormProps) {
   const [name, setName] = useState(initial.name)
   const [order, setOrder] = useState(String(initial.sort_order))
   const [active, setActive] = useState(initial.is_active)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
     if (!name.trim()) return setError(MESSAGES.nameRequiredSingle)
     const sortOrder = Number.parseInt(order, 10)
     if (!Number.isFinite(sortOrder)) return setError(MESSAGES.fieldRequired.replace('<Feld>', 'Reihenfolge'))
-    setPending(true)
-    try {
-      const err = await saveMasterRow(table, id, { name, sort_order: sortOrder, is_active: active })
-      if (err) return setError(toMessage(err).text)
-      onSaved()
-    } catch (caught) {
-      setError(toMessage(caught).text)
-    } finally {
-      setPending(false)
-    }
+    if (await run(() => saveMasterRow(table, id, { name, sort_order: sortOrder, is_active: active }))) onSaved()
   }
 
   return (
@@ -165,12 +146,7 @@ function MasterForm({ table, id, initial, onCancel, onSaved }: FormProps) {
         aktiv (in Zuordnungen neu wählbar)
       </label>
 
-      {error && (
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      <FormError text={error} />
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>

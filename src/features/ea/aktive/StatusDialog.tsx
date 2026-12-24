@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { CircleAlertIcon } from 'lucide-react'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -12,10 +12,12 @@ import {
   leaveVolunteer,
   loadPersonReferate,
   VOLUNTEER_STATUS_LABELS,
+  type Option,
   type VolunteerStatus,
 } from '@/features/ea/aktive/data'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import { formatDate, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 type Props = {
   personId: string
@@ -43,8 +45,7 @@ export function StatusDialog({ personId, personName, current, properties, writab
   const [otherReferate, setOtherReferate] = useState<string[]>([])
   const [plan, setPlan] = useState<LeavePlan | null>(null)
   const [selected, setSelected] = useState<string[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   function startLeave() {
     const next = properties ? buildLeavePlan(properties, writable, validFrom) : { items: [], hints: [] }
@@ -54,18 +55,10 @@ export function StatusDialog({ personId, personName, current, properties, writab
   }
 
   async function save() {
-    setPending(true)
-    setError(null)
-    try {
-      const err =
-        status === 'left' ? await leaveVolunteer(personId, validFrom, selected) : await changeVolunteerStatus(personId, status, validFrom)
-      if (err) return setError(toMessage(err).text)
-      onDone(status)
-    } catch (caught) {
-      setError(toMessage(caught).text)
-    } finally {
-      setPending(false)
-    }
+    const done = await run(() =>
+      status === 'left' ? leaveVolunteer(personId, validFrom, selected) : changeVolunteerStatus(personId, status, validFrom),
+    )
+    if (done) onDone(status)
   }
 
   /** Nach dem Bestätigen bzw. ohne Bestätigung: „ausgeschieden“ → Ausscheiden, sonst speichern. */
@@ -76,15 +69,13 @@ export function StatusDialog({ personId, personName, current, properties, writab
 
   async function onChoose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
     if (!validFrom) return setError(MESSAGES.fieldRequired.replace('<Feld>', 'ab'))
     if (status === 'active') return proceed()
 
     // R7: andere Referate (Referent:in) bzw. mehr als ein Referat (Reichweite „alle“)
-    setPending(true)
-    const referate = await loadPersonReferate(personId)
-    setPending(false)
-    if (!referate) return setError(MESSAGES.unexpected)
+    const loaded = await run<Option[]>(() => loadPersonReferate(personId))
+    if (!loaded) return
+    const referate = loaded.data
     const others = ownReferate ? referate.filter((r) => !ownReferate.includes(r.id)) : referate.length > 1 ? referate : []
     if (others.length > 0) {
       setOtherReferate(others.map((r) => r.name))
@@ -145,12 +136,7 @@ export function StatusDialog({ personId, personName, current, properties, writab
           />
         )}
 
-        {error && (
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {error}
-          </p>
-        )}
+        <FormError text={error} />
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
