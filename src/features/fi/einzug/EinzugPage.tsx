@@ -27,7 +27,7 @@ export function EinzugPage() {
   const { pending, error, setError, run } = useAction()
 
   async function create(month: string) {
-    const created = await run<string>(() => fiRpc('fi_create_collection_run', { p_month: `${month}-01` }))
+    const created = await run<string>(() => fiRpc('fi_create_collection_run', { p_month: `${month}-01` }), { stayPending: true })
     if (created) navigate(`/fi/einzug/${created.data}`)
   }
 

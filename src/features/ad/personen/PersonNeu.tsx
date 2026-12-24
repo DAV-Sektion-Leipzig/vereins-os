@@ -28,7 +28,7 @@ export function PersonNeu() {
     const done = await run<CreateResult>(async () => {
       const result = await createPerson({ first, preferred, last, email })
       return result.id ? { data: result, error: null } : { data: null, error: toMessage(result.error) }
-    })
+    }, { stayPending: true })
     if (!done) return setHits(null)
     const { id, error: accessError } = done.data
     if (!accessError) return navigate(`/ad/personen/${id}`, { replace: true })

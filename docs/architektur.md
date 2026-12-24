@@ -50,9 +50,11 @@ könnte Enter in einem späteren Schritt speichern). Beispiel: `ea/aktive/Status
 
 - **Über `useAction`** (`src/lib/useAction.ts`): sperrt den zweiten Klick, zeigt „läuft“ und die Fehlermeldung.
 - Eigene Prüfungen vor dem Aufruf: `return setError(MESSAGES.…)`. Mehrere Schritte (Freigeben und Herunterladen) in ein `run`.
+- **Folgt auf das Speichern ein Seitenwechsel**, `run(…, { stayPending: true })`: Der Knopf bleibt bis dahin gesperrt, sonst legt
+  ein zweiter Klick doppelt an. Bleibt die Seite stehen und lädt neu, auch `revalidator.state` sperren, sonst rechnet die
+  nächste Änderung mit alten Daten (`ez/detail/EinsatzDetailPage.tsx`).
 - **Nicht `useAction`**, mit kurzem Kommentar im Code, wenn
   - der Fehlercode gebraucht wird, z. B. bei Konflikt oder Meldung am Feld (`tk/detail/PlanungPage.tsx`),
-  - der Knopf bis zum Seitenwechsel gesperrt bleiben muss, sonst wird doppelt angelegt (`gr/gruppen/GruppeFormular.tsx`),
   - mehrere schnelle Klicks alle zählen sollen (`gr/personen/Beziehungen.tsx`).
 - Supabase sendet erst mit `await`: Gibt eine Funktion in `data.ts` den Aufruf zurück, muss jeder Aufrufer ihn abwarten.
 - Ändert sich die Rückgabe einer Datenfunktion, alle Aufrufer prüfen. `if (result)` ist bei `{ data, error }` immer wahr.

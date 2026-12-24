@@ -15,8 +15,15 @@ export function EinsatzNeuPage() {
   const context = useLoaderData() as FormContext
   const [draft, setDraft] = useState<Draft<FormValues> | null>(() => (context.userId ? readDraft<FormValues>(context.userId) : null))
   const [values, setValues] = useState<FormValues | null>(null)
+  const [asking, setAsking] = useState(draft !== null)
+  /** Gewählt, während noch über den Entwurf zu entscheiden ist: Die neue Erfassung würde ihn überschreiben. */
+  const [wanted, setWanted] = useState<EventKind | null>(null)
 
   function choose(kind: EventKind) {
+    if (draft) {
+      setWanted(kind)
+      return setAsking(true)
+    }
     setValues(emptyValues(kind, context, todayIso()))
   }
 
@@ -43,20 +50,26 @@ export function EinsatzNeuPage() {
         </div>
       )}
 
-      {draft && !values && (
+      {draft && asking && !values && (
         <ConfirmDialog
           title="Nicht gespeicherte Eingabe"
           confirmLabel="Fortsetzen"
           pendingLabel="Fortsetzen"
+          cancelLabel="Verwerfen"
           pending={false}
           error={null}
           onConfirm={() => {
             setValues(draft.values)
             setDraft(null)
           }}
-          onClose={() => {
+          onCancel={() => {
             clearDraft(context.userId)
             setDraft(null)
+            if (wanted) setValues(emptyValues(wanted, context, todayIso()))
+          }}
+          onClose={() => {
+            setAsking(false)
+            setWanted(null)
           }}
         >
           Es gibt eine nicht gespeicherte Eingabe vom {formatDate(draft.savedAt).slice(0, 6)} {formatTime(draft.savedAt)}. Fortsetzen?

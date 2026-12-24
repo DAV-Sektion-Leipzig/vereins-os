@@ -29,7 +29,7 @@ export function AuszahlungenPage() {
   async function create(half: string, date: string) {
     const h = parseHalf(half)
     if (!h) return
-    const created = await run<string>(() => fiRpc('fi_create_payout_run', { p_year: h.year, p_half: h.half, p_execution_date: date }))
+    const created = await run<string>(() => fiRpc('fi_create_payout_run', { p_year: h.year, p_half: h.half, p_execution_date: date }), { stayPending: true })
     if (created) navigate(`/fi/auszahlungen/${created.data}`)
   }
 

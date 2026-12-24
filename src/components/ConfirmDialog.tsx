@@ -17,10 +17,12 @@ type Props = {
   destructive?: boolean
   onConfirm: () => void
   onClose: () => void
+  /** Nur nötig, wenn der linke Knopf etwas anderes tut als das Schließen mit Escape oder Tipp daneben. */
+  onCancel?: () => void
 }
 
 /** Rückfrage ohne Eingaben, z. B. vor dem Löschen. Während des Speicherns nicht schließbar. */
-export function ConfirmDialog({ open = true, title, children, confirmLabel, pendingLabel, cancelLabel = 'Abbrechen', pending, error, destructive, onConfirm, onClose }: Props) {
+export function ConfirmDialog({ open = true, title, children, confirmLabel, pendingLabel, cancelLabel = 'Abbrechen', pending, error, destructive, onConfirm, onClose, onCancel = onClose }: Props) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
       <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
@@ -30,7 +32,7 @@ export function ConfirmDialog({ open = true, title, children, confirmLabel, pend
         </DialogHeader>
         <FormError text={error} />
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={pending}>
+          <Button variant="outline" onClick={onCancel} disabled={pending}>
             {cancelLabel}
           </Button>
           <Button variant={destructive ? 'destructive' : 'default'} onClick={onConfirm} disabled={pending}>

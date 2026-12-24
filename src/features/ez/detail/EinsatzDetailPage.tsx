@@ -60,7 +60,9 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
   const navigate = useNavigate()
   const revalidator = useRevalidator()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const { pending, error, setError, run } = useAction()
+  const { pending: saving, error, setError, run } = useAction()
+  // Bis der Einsatz neu geladen ist, bleibt er gesperrt: Sonst überschreibt die nächste Änderung die vorige
+  const pending = saving || revalidator.state !== 'idle'
 
   const writable = detail.can_write && !e.is_cancelled
   const statusMode = usesStatus(e.kind)
