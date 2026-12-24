@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 25.12.2026 · Version 0.7 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 0.8 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.8: Q-BK12 entschieden: GitHub meldet, Claude-Agent unterstützt; Meldeweg bei Verdacht auf unbefugten Zugriff: Anruf der Geschäftsstelle beim Product Owner, sonst Messenger; Anzeichen für einen Verdacht ergänzt (Product Owner 25.12.2026).
 Änderungen v0.7: Q-BK13 (Reaktionszeit 4 Stunden werktags) und Q-BK14 (Meldeweg E-Mail) entschieden; Vergleich GitHub und Claude-Agent für die Überwachung mit Vorschlag zu Q-BK12 (Product Owner 25.12.2026).
 Änderungen v0.6: neuer Abschnitt 8 „Überwachung und Meldeschema“ (Entwurf mit Annahmen), bisherige Abschnitte 8 bis 12 sind jetzt 9 bis 13; Q-BK6 teilweise, Q-BK7 und Q-BK8 entschieden: Ansprechperson für Datenpannen ist der Product Owner, Stripe-Konto vorhanden, Anbindung fehlt, Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle; neue Fragen Q-BK12 bis Q-BK14 (Product Owner 25.12.2026).
 Änderungen v0.5: Anwesenheitserfassung auf 3 Werktage umgestuft; Q-BK10 entschieden: kein eigener Zugriffsschutz, Zugriff auf die Abzüge über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden; Q-BK11 und Q-BK5 entschieden: Tabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle (Product Owner 24.12.2026).
@@ -323,7 +324,7 @@ Regeln: Der Agent liest nur. Er hat keinen Zugang zu Supabase PROD, zum Cloudfla
 | Kann einordnen und Vorschläge machen | nein, nur prüfen und melden | ja: Statusseiten lesen, Fall nach Abschnitt 9 einordnen, ersten Schritt und Text für die Geschäftsstelle vorschlagen, Rückfragen im Chat |
 | Sieht in Supabase und Cloudflare hinein | nein | nein (und soll es nicht: keine Zugangsdaten für Produktiv beim Agenten) |
 
-Vorschlag: beides, mit getrennten Aufgaben. GitHub ist der Melder (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten per E-Mail an Product Owner und Geschäftsstelle). Der Claude-Agent ist der Unterstützer: täglicher Lauf nach 8.2 und nach einem Alarm ein Chat, in dem er den Fall einordnet, den ersten Schritt vorschlägt und die Meldung an die Geschäftsstelle entwirft. Der Agent allein als Melder erfüllt die Vorgabe „30 Minuten“ nicht und informiert nur eine Person. Ob ein Alarm aus GitHub den Agenten selbst starten kann, ist nicht geprüft. [OFFEN]
+Entschieden (Q-BK12, Product Owner 25.12.2026): beides, mit getrennten Aufgaben. GitHub ist der Melder (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten per E-Mail an Product Owner und Geschäftsstelle). Der Claude-Agent ist der Unterstützer: täglicher Lauf nach 8.2 und nach einem Alarm ein Chat, in dem er den Fall einordnet, den ersten Schritt vorschlägt und die Meldung an die Geschäftsstelle entwirft. Der Agent allein als Melder erfüllt die Vorgabe „30 Minuten“ nicht und informiert nur eine Person. Ob ein Alarm aus GitHub den Agenten selbst starten kann, ist nicht geprüft. [OFFEN]
 
 ### 8.3 Meldewege
 
@@ -335,7 +336,21 @@ Vorschlag: beides, mit getrennten Aufgaben. GitHub ist der Melder (Prüfung der 
 | Product Owner | Geschäftsstelle, bei Bedarf Vorstand | E-Mail |
 | Geschäftsstelle | betroffene Nutzer:innen | E-Mail aus dem eigenen Postfach, nicht aus dem Vereins OS [ANNAHME] |
 
-Eine Meldung enthält: Was geht nicht (Seite, Aktion)? Seit wann? Bei wem (eine Person, alle)? Fehlermeldung im Wortlaut oder Bildschirmfoto ohne Personendaten. Verdacht auf unbefugten Zugriff: sofort und immer telefonisch an den Product Owner. [ANNAHME]
+Eine Meldung enthält: Was geht nicht (Seite, Aktion)? Seit wann? Bei wem (eine Person, alle)? Fehlermeldung im Wortlaut oder Bildschirmfoto ohne Personendaten.
+
+**Verdacht auf unbefugten Zugriff (Stufe S4)** (Product Owner 25.12.2026): Wer den Verdacht hat, schreibt eine E-Mail an die Geschäftsstelle. Die Geschäftsstelle ruft den Product Owner sofort an; erreicht sie ihn nicht, schreibt sie ihm im Messenger. Ein Anruf aus der Geschäftsstelle heißt: dringend. Meldet die Überwachung oder ein Anbieter den Verdacht direkt an den Product Owner, informiert er die Geschäftsstelle.
+
+Anzeichen für einen Verdacht:
+
+- Im Protokoll steht eine Anmeldung des Notfall-Admins, die in der Geschäftsstelle niemand gemacht hat.
+- Eine Person bekommt eine E-Mail „Passwort zurücksetzen“ oder eine Einladung, die sie nicht angefordert hat, oder kann sich plötzlich nicht mehr anmelden.
+- Daten sind geändert oder gelöscht, und niemand weiß, von wem; im Protokoll stehen Rechtevergaben oder neue Zugänge, die niemand veranlasst hat.
+- Jemand sieht Daten, die er nach seinen Rechten nicht sehen dürfte (z. B. eine Trainer:in sieht Abrechnungen anderer).
+- Ein Anbieter warnt: GitHub meldet einen Schlüssel im Repository, Supabase, Cloudflare, Brevo oder Stripe melden eine Anmeldung von einem unbekannten Gerät.
+- Ein Gerät mit angemeldetem Vereins OS oder mit Zugang zu Bitwarden ist verloren oder gestohlen; ein Passwort wurde auf einer gefälschten Seite eingegeben.
+- Abzüge oder Exportdateien mit Echtdaten sind an falsche Empfänger gegangen.
+
+Im Zweifel melden. Bis der Product Owner sich meldet: nichts löschen, nichts „aufräumen“, betroffenes Passwort ändern.
 
 ### 8.4 Stufen und Zeiten
 
@@ -443,9 +458,9 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 - Q-BK6 teilweise entschieden (Product Owner 25.12.2026): Ansprechperson für Datenpannen ist der Product Owner. [OFFEN] bleibt: Sind der Speicher der Abzüge (Cloudflare R2) und die Anbieter aus Abschnitt 2.1 im Verarbeitungsverzeichnis eingetragen, und liegen die Auftragsverarbeitungsverträge (Supabase, Cloudflare, Brevo, Stripe) vor?
 - Q-BK7 entschieden (Product Owner 25.12.2026): Konto bei Stripe eingerichtet, Anbindung in Produktiv noch nicht.
 - Q-BK8 entschieden (Product Owner 25.12.2026): Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle.
-- [OFFEN] Q-BK12 Werkzeug für die Überwachung: Vorschlag nach Abschnitt 8.2a: GitHub als Melder, Claude-Agent als Unterstützer. Der externe Überwachungsdienst entfällt (Product Owner 25.12.2026: GitHub, wenn möglich).
+- Q-BK12 entschieden (Product Owner 25.12.2026): GitHub meldet (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten), der Claude-Agent unterstützt (Abschnitt 8.2a). Kein externer Überwachungsdienst.
 - Q-BK13 entschieden (Product Owner 25.12.2026): erste Reaktion bei einem Ausfall werktags binnen 4 Stunden. Zeiten für Teilausfall und Störung sowie „keine Bereitschaft nachts und am Wochenende“ bleiben [ANNAHME].
-- Q-BK14 entschieden (Product Owner 25.12.2026): Meldeweg zwischen Geschäftsstelle und Product Owner ist E-Mail. [OFFEN] bleibt: Gilt das auch bei Verdacht auf unbefugten Zugriff (im Entwurf: telefonisch)? Wie informiert die Geschäftsstelle Trainer:innen und Referent:innen?
+- Q-BK14 entschieden (Product Owner 25.12.2026): Meldeweg zwischen Geschäftsstelle und Product Owner ist E-Mail. Bei Verdacht auf unbefugten Zugriff ruft die Geschäftsstelle an, sonst Messenger (Abschnitt 8.3). [OFFEN] bleibt: Wie informiert die Geschäftsstelle Trainer:innen und Referent:innen?
 - Q-BK9 entfällt: Die E-Mail enthält nur noch den Link.
 - Q-BK10 entschieden (Product Owner 24.12.2026): kein eigener Zugriffsschutz und kein Worker; Zugriff über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden.
 - Q-BK11 und Q-BK5 entschieden (Product Owner 24.12.2026): Die Tabellen enthalten alle Daten, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle. Begründung: Der Verlust der Angaben wiegt schwerer; erfasst sind Unverträglichkeiten, keine Krankheiten. Hinweis: Auch Unverträglichkeiten sind Gesundheitsdaten nach Art. 9 DSGVO; die Ablage bei Cloudflare gehört ins Verarbeitungsverzeichnis (Q-BK6).
