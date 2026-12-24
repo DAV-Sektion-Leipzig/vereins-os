@@ -23,7 +23,7 @@ type Props = {
 export function ConfirmDialog({ open = true, title, children, confirmLabel, pendingLabel, cancelLabel = 'Abbrechen', pending, error, destructive, onConfirm, onClose }: Props) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
+      <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {children && <DialogDescription>{children}</DialogDescription>}
