@@ -9,7 +9,7 @@ import { MESSAGES } from '@/lib/errors'
 import { todayIso } from '@/lib/format'
 import { loadAllRows } from '@/lib/pages'
 import { loadActiveReferate } from '@/lib/referate'
-import { rpcBool } from '@/lib/rights'
+import { RightsCheckError } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
 import { hrefWith, pageParam } from '@/lib/url'
 
@@ -378,32 +378,38 @@ function isTrainerWithoutLicense(properties: PropertiesData, expiry: ExpiryRow[]
   return isTrainer && !expiry.some((e) => e.kind === 'license' && e.valid_until !== null && e.valid_until >= today)
 }
 
-const isWritable = (typeId: string, personId: string, referatId: string | null) =>
-  rpcBool('ea_property_writable', { p_property_type: typeId, p_person: personId, p_referat: referatId })
-
 /**
- * Schreibrechte für das Detail (T042). Die Datenbank entscheidet (ea_property_writable, R12, R41 AD);
- * das Frontend blendet nur Knöpfe aus. Eine Art ist hinzufügbar, wenn sie ohne Bezug oder mit einem
- * eigenen Referat schreibbar ist.
+ * Schreibrechte für das Detail (T042). Die Datenbank entscheidet (ea_property_writable, R12, R41 AD), in einem Aufruf für
+ * alle Eigenschaften und Arten; das Frontend blendet nur Knöpfe aus. Eine Art ist hinzufügbar, wenn sie ohne Bezug oder mit
+ * einem eigenen Referat schreibbar ist.
  */
 async function loadWriteRights(personId: string, properties: PropertiesData, access: EaAccess) {
   const own = restrictedReferate(access)
   const candidates = properties.types.filter((t) => (own ? t.read_level === 'all' : true) && t.relation_kind !== 'group')
-  const [perProperty, perType] = await Promise.all([
-    Promise.all(
-      properties.properties.map(async (p) => [p.id, await isWritable(p.property_type_id, personId, p.related_referat_id)] as const),
-    ),
-    Promise.all(
-      candidates.map(async (t) => {
-        if (await isWritable(t.id, personId, null)) return t.id
-        if (t.relation_kind === 'referat' && own?.length && (await isWritable(t.id, personId, own[0]))) return t.id
-        return null
-      }),
-    ),
-  ])
+  // Jedes Paar aus Art und Referat nur einmal fragen
+  const pairs = new Map<string, { type: string; referat: string | null }>()
+  const ask = (type: string, referat: string | null) => {
+    const key = `${type} ${referat ?? ''}`
+    pairs.set(key, { type, referat })
+    return key
+  }
+  const perProperty = properties.properties.map((p) => [p.id, ask(p.property_type_id, p.related_referat_id)] as const)
+  const perType = candidates.map((t) => ({
+    id: t.id,
+    keys: [ask(t.id, null), ...(t.relation_kind === 'referat' && own?.length ? [ask(t.id, own[0])] : [])],
+  }))
+
+  const asked = [...pairs.values()]
+  const { data, error } = await supabase.rpc('ea_properties_writable', {
+    p_person: personId,
+    p_property_types: asked.map((a) => a.type),
+    p_referate: asked.map((a) => a.referat),
+  })
+  if (error || !Array.isArray(data) || data.length !== asked.length) throw new RightsCheckError('ea_properties_writable')
+  const writable = new Set([...pairs.keys()].filter((_, i) => data[i] === true))
   return {
-    writable: Object.fromEntries(perProperty),
-    addableTypeIds: perType.filter((id): id is string => id !== null),
+    writable: Object.fromEntries(perProperty.map(([id, key]) => [id, writable.has(key)])),
+    addableTypeIds: perType.filter((t) => t.keys.some((key) => writable.has(key))).map((t) => t.id),
     restrictReferate: own,
   }
 }

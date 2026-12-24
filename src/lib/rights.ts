@@ -47,17 +47,48 @@ export class RightsCheckError extends Error {
   }
 }
 
-/** Ja/Nein-Funktion der Datenbank. Wirft bei einem Fehler, damit eine Störung nicht als fehlendes Recht erscheint. */
+// Eigene Rechte kurz merken: Rahmen und Seite eines Moduls fragen dieselben Rechte ab, ebenso jeder Filterklick. Es geht nur
+// um die Anzeige; beim Lesen und Schreiben prüft die Datenbank jedes Mal neu. Fehler werden nicht gemerkt.
+const REMEMBER_MS = 30_000
+const remembered = new Map<string, { until: number; answer: Promise<unknown> }>()
+
+/** Gemerkte Rechte verwerfen: bei An- und Abmeldung und auf der Startseite (US-AD-05 AK4). */
+export function forgetRights(): void {
+  remembered.clear()
+}
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event !== 'TOKEN_REFRESHED') forgetRights()
+})
+
+async function askRights(name: string, args: Record<string, unknown>): Promise<unknown> {
+  const key = `${name} ${JSON.stringify(args)}`
+  const known = remembered.get(key)
+  if (known && known.until > Date.now()) return known.answer
+  const answer = (async () => {
+    const { data, error } = await supabase.rpc(name, args)
+    if (error) throw new RightsCheckError(name)
+    return data as unknown
+  })()
+  const entry = { until: Date.now() + REMEMBER_MS, answer }
+  remembered.set(key, entry)
+  answer.catch(() => {
+    if (remembered.get(key) === entry) remembered.delete(key)
+  })
+  return answer
+}
+
+/**
+ * Ja/Nein-Funktion der Datenbank zu den eigenen Rechten, 30 Sekunden gemerkt. Wirft bei einem Fehler, damit eine Störung
+ * nicht als fehlendes Recht erscheint.
+ */
 export async function rpcBool(name: string, args: Record<string, unknown> = {}): Promise<boolean> {
-  const { data, error } = await supabase.rpc(name, args)
-  if (error) throw new RightsCheckError(name)
-  return data === true
+  return (await askRights(name, args)) === true
 }
 
 /** Liste von IDs aus einer Rechtefunktion, z. B. ad_my_referate. Wirft bei einem Fehler wie rpcBool. */
 export async function rpcIds(name: string, args: Record<string, unknown>): Promise<string[]> {
-  const { data, error } = await supabase.rpc(name, args)
-  if (error) throw new RightsCheckError(name)
+  const data = await askRights(name, args)
   return Array.isArray(data) ? (data as string[]) : []
 }
 

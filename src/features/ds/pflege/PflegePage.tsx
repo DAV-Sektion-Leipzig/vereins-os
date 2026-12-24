@@ -1,9 +1,9 @@
-import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 import { LoadFailed } from '@/components/Meldungen'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { AntraegeTab } from '@/features/ds/pflege/AntraegeTab'
-import { pflegeHref, TABS, type LogRow, type PflegeData } from '@/features/ds/pflege/data'
+import { pflegeHref, readPflege, TABS, type LogRow, type PflegeData } from '@/features/ds/pflege/data'
 import { FinanzplanTab } from '@/features/ds/pflege/FinanzplanTab'
 import { GesamtbudgetsTab } from '@/features/ds/pflege/GesamtbudgetsTab'
 import { ImportTab } from '@/features/ds/pflege/ImportTab'
@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils'
 // US-FI-22 bis -27, -29, US-DS-13, -15: Budgetpflege mit Reitern; nur mit dem Kennzeichen „darf Budget pflegen“.
 export function PflegePage() {
   const data = useLoaderData() as PflegeData
+  // Aus der Adresse, weil ein Wechsel des Reiters die Daten nicht neu lädt
+  const { tab } = readPflege(useSearchParams()[0])
   const navigate = useNavigate()
   const openCount = data.requests.filter((r) => r.can_decide).length
 
@@ -24,7 +26,7 @@ export function PflegePage() {
         <h1 className="text-xl font-semibold">Budgetpflege</h1>
         <div className="flex flex-col gap-1">
           <Label htmlFor="pflege-year">Budgetjahr</Label>
-          <Select id="pflege-year" compact value={data.year} onChange={(e) => navigate(pflegeHref(data.tab, Number(e.target.value)))}>
+          <Select id="pflege-year" compact value={data.year} onChange={(e) => navigate(pflegeHref(tab, Number(e.target.value)))}>
             {data.years.map((y) => (
               <option key={y} value={y}>
                 {y}
@@ -40,10 +42,10 @@ export function PflegePage() {
             <li key={t.key}>
               <Link
                 to={pflegeHref(t.key, data.year)}
-                aria-current={data.tab === t.key ? 'page' : undefined}
+                aria-current={tab === t.key ? 'page' : undefined}
                 className={cn(
                   'inline-flex h-8 items-center rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  data.tab === t.key ? 'border-primary bg-accent font-medium text-accent-foreground' : 'hover:bg-muted',
+                  tab === t.key ? 'border-primary bg-accent font-medium text-accent-foreground' : 'hover:bg-muted',
                 )}
               >
                 {t.label}
@@ -54,13 +56,13 @@ export function PflegePage() {
         </ul>
       </nav>
       {/* key: Zustand der Reiter beim Jahreswechsel zurücksetzen */}
-      <div key={`${data.tab}-${data.year}`}>
-        {data.tab === 'finanzplan' && <FinanzplanTab data={data} />}
-        {data.tab === 'gesamtbudgets' && <GesamtbudgetsTab data={data} />}
-        {data.tab === 'zuordnung' && <ZuordnungTab data={data} />}
-        {data.tab === 'import' && <ImportTab data={data} />}
-        {data.tab === 'antraege' && <AntraegeTab data={data} />}
-        {data.tab === 'protokoll' && <Protokoll log={data.log} />}
+      <div key={`${tab}-${data.year}`}>
+        {tab === 'finanzplan' && <FinanzplanTab data={data} />}
+        {tab === 'gesamtbudgets' && <GesamtbudgetsTab data={data} />}
+        {tab === 'zuordnung' && <ZuordnungTab data={data} />}
+        {tab === 'import' && <ImportTab data={data} />}
+        {tab === 'antraege' && <AntraegeTab data={data} />}
+        {tab === 'protokoll' && <Protokoll log={data.log} />}
       </div>
     </div>
   )
