@@ -10,6 +10,8 @@ type Props = {
   children?: ReactNode
   confirmLabel: string
   pendingLabel: string
+  /** Standard „Abbrechen“; anders, wenn die Aktion selbst ein Abbrechen ist. */
+  cancelLabel?: string
   pending: boolean
   error: string | null
   destructive?: boolean
@@ -18,10 +20,10 @@ type Props = {
 }
 
 /** Rückfrage ohne Eingaben, z. B. vor dem Löschen. Während des Speicherns nicht schließbar. */
-export function ConfirmDialog({ open = true, title, children, confirmLabel, pendingLabel, pending, error, destructive, onConfirm, onClose }: Props) {
+export function ConfirmDialog({ open = true, title, children, confirmLabel, pendingLabel, cancelLabel = 'Abbrechen', pending, error, destructive, onConfirm, onClose }: Props) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
+      <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {children && <DialogDescription>{children}</DialogDescription>}
@@ -29,7 +31,7 @@ export function ConfirmDialog({ open = true, title, children, confirmLabel, pend
         <FormError text={error} />
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={pending}>
-            Abbrechen
+            {cancelLabel}
           </Button>
           <Button variant={destructive ? 'destructive' : 'default'} onClick={onConfirm} disabled={pending}>
             {pending ? pendingLabel : confirmLabel}
