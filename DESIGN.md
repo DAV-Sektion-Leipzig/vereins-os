@@ -188,7 +188,11 @@ Eingebunden über `@fontsource/fira-sans`, nur der Latin-Schnitt (enthält ä, �
 
 ## Layout
 
-Eine Spalte, maximal 64rem (1024 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes). Seiten mit einer Tabelle ab 7 Spalten werden 80rem (1280 px) breit; auf einem 14-Zoll-MacBook (1512 px) bleibt so ein weißer Rand. Mit „Breiter anzeigen“ über der Tabelle wachsen sie bis 94.5rem (1512 px), nie breiter; der Browser merkt sich die Wahl (siehe Tables). Kopfzeile, Inhalt und Fußzeile nutzen immer dieselbe Breite. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
+Ein fester Rahmen für alle Seiten: maximal 80rem (1280 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes); auf einem 14-Zoll-MacBook (1512 px) bleibt so ein weißer Rand. Kopfzeile, Navigation, Überschrift, Inhalt und Fußzeile beginnen immer an derselben linken Kante (`page-frame` in `src/index.css`), egal was auf der Seite steht. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
+
+Tabellen, Listen und Karten füllen den Rahmen. Fließtext und Eingabefelder werden höchstens 48rem breit, Formulare begrenzen sich selbst (28 bis 48rem); beides linksbündig, nicht mittig.
+
+**Die Ruhe-Regel.** Beim Seitenwechsel, beim Laden, beim Öffnen von Dialogen und bei „Breiter anzeigen“ bewegt sich der Rahmen waagerecht nicht. Keine Seite ändert die Breite des Rahmens; der Platz für den Rollbalken bleibt immer frei (`scrollbar-gutter: stable`).
 
 Mobil ab 375 px: Die Kopfzeile zeigt Logo und Modulname; Name der angemeldeten Person und „Abmelden“ stehen rechts übereinander. Ohne Modul steht „Vereins OS“. Die Willkommensgrafik der Startseite ist mobil (unter 640 px) ein Streifen von 72 px, ab 640 px 176 px hoch. Tabellen werden mobil zu Karten (PRODUCT.md).
 
@@ -238,7 +242,7 @@ Signature-Komponente `AccessStatusBadge`: Pille, 20 px hoch, Symbol links, Begri
 - **Error / Disabled:** Fehler mit Rand in Fehlerrot und Meldung darunter; deaktiviert mit 50 % Deckkraft.
 
 ### Tables
-- **Breite nach Spaltenzahl:** bis 6 Spalten 64rem, ab 7 Spalten 80rem (`ResponsiveTable` meldet sich selbst an, frei gebaute Tabellen über `WideTableBar`). Über breiten Tabellen steht rechts „Breiter anzeigen“ / „Schmaler anzeigen“ (erst ab 88rem Fensterbreite), links Platz für die Anzahl.
+- **Breite:** Tabellen füllen den Rahmen (80rem). Ab 7 Spalten steht darüber rechts „Breiter anzeigen“ / „Schmaler anzeigen“ (erst ab 88rem Fensterbreite), links Platz für die Anzahl. Damit wächst nur die Tabelle mittig über den Rahmen hinaus, samt Seitenrand bis 94.5rem (1512 px), nie breiter; der Browser merkt sich die Wahl. `ResponsiveTable` bringt den Knopf mit, bei frei gebauten Tabellen steht `WideTableBar` direkt vor dem `div` der Tabelle.
 - **Zeilen:** im Wechsel weiß und Felsgrau-Fläche (60 %), die Zeile unter der Maus Mittelgrün hell (`status-active-bg`), damit das Auge in breiten Tabellen in der Zeile bleibt. Kein Schatten (Flach-in-Ruhe-Regel).
 - **Kopf:** Felsgrau-Fläche, 14 px Ecken am Rahmen, Namen in der ersten Spalte ohne Umbruch, wo es passt.
 

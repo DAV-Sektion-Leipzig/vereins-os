@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { WideTableBar } from '@/components/WideTableBar'
-import { WIDE_TABLE_COLUMNS } from '@/components/layout/layoutWidth'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
 // T070: Tabelle ab 640 px, darunter Karten (spec.md AD Abschnitt 6, DESIGN.md Layout). Ab WIDE_TABLE_COLUMNS Spalten
-// wird der Rahmen breiter (80rem) und „Breiter anzeigen“ erscheint (DESIGN.md Tabellen).
+// erscheint darüber „Breiter anzeigen“ (DESIGN.md Tables).
+const WIDE_TABLE_COLUMNS = 7
+
 export type Column<T> = {
   key: string
   header: ReactNode

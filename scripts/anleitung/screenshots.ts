@@ -544,7 +544,7 @@ async function main() {
         } else if (shot.mobil) {
           await page.screenshot({ path })
         } else {
-          // Seitlichen Leerraum abschneiden: Ausschnitt = Breite des Inhalts (64rem, bei breiten Tabellen 80rem) − 8 px je Seite
+          // Seitlichen Leerraum abschneiden: Ausschnitt = Breite des Rahmens (80rem) − 8 px je Seite
           // Unten nur bis zum Ende des Inhalts, damit kurze Seiten keinen weißen Rand bekommen
           const { scrollY, end, left, width } = await page.evaluate(() => ({
             scrollY: window.scrollY,
