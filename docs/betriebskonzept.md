@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 25.12.2026 · Version 0.8 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 0.9 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.9: Q-BK6 und Q-BK14 abgeschlossen: Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge sind vollständig; Trainer:innen und Referent:innen werden per E-Mail informiert, keine Telefonlisten (Product Owner 25.12.2026).
 Änderungen v0.8: Q-BK12 entschieden: GitHub meldet, Claude-Agent unterstützt; Meldeweg bei Verdacht auf unbefugten Zugriff: Anruf der Geschäftsstelle beim Product Owner, sonst Messenger; Anzeichen für einen Verdacht ergänzt (Product Owner 25.12.2026).
 Änderungen v0.7: Q-BK13 (Reaktionszeit 4 Stunden werktags) und Q-BK14 (Meldeweg E-Mail) entschieden; Vergleich GitHub und Claude-Agent für die Überwachung mit Vorschlag zu Q-BK12 (Product Owner 25.12.2026).
 Änderungen v0.6: neuer Abschnitt 8 „Überwachung und Meldeschema“ (Entwurf mit Annahmen), bisherige Abschnitte 8 bis 12 sind jetzt 9 bis 13; Q-BK6 teilweise, Q-BK7 und Q-BK8 entschieden: Ansprechperson für Datenpannen ist der Product Owner, Stripe-Konto vorhanden, Anbindung fehlt, Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle; neue Fragen Q-BK12 bis Q-BK14 (Product Owner 25.12.2026).
@@ -334,7 +335,7 @@ Entschieden (Q-BK12, Product Owner 25.12.2026): beides, mit getrennten Aufgaben.
 | Nutzer:in (Trainer:in, Referent:in, Materialausleihe) | Geschäftsstelle | wie im Alltag üblich |
 | Geschäftsstelle | Product Owner | E-Mail (Q-BK14, Product Owner 25.12.2026) |
 | Product Owner | Geschäftsstelle, bei Bedarf Vorstand | E-Mail |
-| Geschäftsstelle | betroffene Nutzer:innen | E-Mail aus dem eigenen Postfach, nicht aus dem Vereins OS [ANNAHME] |
+| Geschäftsstelle | betroffene Nutzer:innen (Trainer:innen, Referent:innen) | E-Mail aus dem eigenen Postfach; keine Telefonlisten (Product Owner 25.12.2026). Nicht aus dem Vereins OS, weil dessen Versand bei einem Ausfall mit ausfällt; Adressen aus dem Outlook-Verteiler oder aus der Liste „Aktive“ des letzten Abzugs [ANNAHME] |
 
 Eine Meldung enthält: Was geht nicht (Seite, Aktion)? Seit wann? Bei wem (eine Person, alle)? Fehlermeldung im Wortlaut oder Bildschirmfoto ohne Personendaten.
 
@@ -455,12 +456,12 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 **Offen**
 
 - Q-BK2 (vollständiger Abzug außerhalb von Supabase): mit dem Satz `tabellen/` weitgehend abgedeckt; Rest in Q-BK11.
-- Q-BK6 teilweise entschieden (Product Owner 25.12.2026): Ansprechperson für Datenpannen ist der Product Owner. [OFFEN] bleibt: Sind der Speicher der Abzüge (Cloudflare R2) und die Anbieter aus Abschnitt 2.1 im Verarbeitungsverzeichnis eingetragen, und liegen die Auftragsverarbeitungsverträge (Supabase, Cloudflare, Brevo, Stripe) vor?
+- Q-BK6 entschieden (Product Owner 25.12.2026): Ansprechperson für Datenpannen ist der Product Owner; Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge sind vollständig. Mit Auftrag B3 kommt der Speicher der Abzüge (Cloudflare R2) im Verarbeitungsverzeichnis dazu.
 - Q-BK7 entschieden (Product Owner 25.12.2026): Konto bei Stripe eingerichtet, Anbindung in Produktiv noch nicht.
 - Q-BK8 entschieden (Product Owner 25.12.2026): Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle.
 - Q-BK12 entschieden (Product Owner 25.12.2026): GitHub meldet (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten), der Claude-Agent unterstützt (Abschnitt 8.2a). Kein externer Überwachungsdienst.
 - Q-BK13 entschieden (Product Owner 25.12.2026): erste Reaktion bei einem Ausfall werktags binnen 4 Stunden. Zeiten für Teilausfall und Störung sowie „keine Bereitschaft nachts und am Wochenende“ bleiben [ANNAHME].
-- Q-BK14 entschieden (Product Owner 25.12.2026): Meldeweg zwischen Geschäftsstelle und Product Owner ist E-Mail. Bei Verdacht auf unbefugten Zugriff ruft die Geschäftsstelle an, sonst Messenger (Abschnitt 8.3). [OFFEN] bleibt: Wie informiert die Geschäftsstelle Trainer:innen und Referent:innen?
+- Q-BK14 entschieden (Product Owner 25.12.2026): Meldeweg zwischen Geschäftsstelle und Product Owner ist E-Mail. Bei Verdacht auf unbefugten Zugriff ruft die Geschäftsstelle an, sonst Messenger (Abschnitt 8.3). Die Geschäftsstelle informiert Trainer:innen und Referent:innen per E-Mail; keine Telefonlisten.
 - Q-BK9 entfällt: Die E-Mail enthält nur noch den Link.
 - Q-BK10 entschieden (Product Owner 24.12.2026): kein eigener Zugriffsschutz und kein Worker; Zugriff über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden.
 - Q-BK11 und Q-BK5 entschieden (Product Owner 24.12.2026): Die Tabellen enthalten alle Daten, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle. Begründung: Der Verlust der Angaben wiegt schwerer; erfasst sind Unverträglichkeiten, keine Krankheiten. Hinweis: Auch Unverträglichkeiten sind Gesundheitsdaten nach Art. 9 DSGVO; die Ablage bei Cloudflare gehört ins Verarbeitungsverzeichnis (Q-BK6).
