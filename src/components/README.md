@@ -34,3 +34,5 @@ return (
 ```
 
 `FormDialog` setzt `noValidate`: Pflichtfelder prüft `save`, nicht der Browser.
+
+Dialoge geben den Fokus beim Schließen von selbst an das auslösende Element zurück, auch nach mehreren Schritten.
