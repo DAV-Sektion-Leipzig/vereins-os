@@ -1,29 +1,11 @@
-// Supabase-Anbindung für die Edge Functions: Aufrufer-Client (JWT, RLS), Service-Client und Auth-Admin-API.
-// SUPABASE_URL, SUPABASE_ANON_KEY und SUPABASE_SERVICE_ROLE_KEY stellt die Edge-Laufzeit bereit (kein Secret im Repo).
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+// Supabase-Anbindung für ad-invite und ad-access: Aufrufer (JWT, RLS), Service-Client und Auth-Admin-API.
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { callerClient, hasEdit, rpcOf, serviceClient, userIdOf } from './supabase.ts'
 import type { AccessRow, AuthAdmin, Caller, Deps, ServiceDb } from './types.ts'
 
-const url = Deno.env.get('SUPABASE_URL') ?? ''
-const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
-const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-
-export function makeCaller(jwt: string): Caller {
-  const client = createClient(url, anonKey, {
-    global: { headers: { Authorization: `Bearer ${jwt}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
-  return {
-    async userId() {
-      const { data, error } = await client.auth.getUser(jwt)
-      return error || !data.user ? null : data.user.id
-    },
-    async hasAdEdit() {
-      const { data, error } = await client.rpc('ad_has_level', { p_module: 'AD', p_min: 'edit' })
-      // Datenbankfehler sind 500, nicht „kein Recht“
-      if (error) throw new Error(error.message)
-      return data === true
-    },
-  }
+function makeCaller(jwt: string): Caller {
+  const client = callerClient(jwt)
+  return { userId: () => userIdOf(client, jwt), hasAdEdit: () => hasEdit(client, 'AD') }
 }
 
 function makeServiceDb(service: SupabaseClient): ServiceDb {
@@ -66,11 +48,7 @@ function makeServiceDb(service: SupabaseClient): ServiceDb {
       if (error) throw new Error(error.message)
       return (data ?? []).length > 0
     },
-    async rpc<T>(name: string, args: Record<string, unknown>) {
-      const { data, error } = await service.rpc(name, args)
-      if (error) throw new Error(error.message)
-      return data as T
-    },
+    rpc: rpcOf(service),
   }
 }
 
@@ -103,7 +81,7 @@ function makeAuthAdmin(service: SupabaseClient): AuthAdmin {
 }
 
 export function makeDeps(): Deps {
-  const service = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  const service = serviceClient()
   return {
     caller: makeCaller,
     db: makeServiceDb(service),

@@ -119,6 +119,9 @@ jobs:
           SEED_WITH_MA: '1'
         run: for i in 1 2; do SEED_DB_URL="$DB_URL" supabase/seed.sh; done
 
+      - name: Edge Functions auf Typfehler prüfen
+        run: deno check supabase/functions/*/index.ts
+
       - name: Tests der Edge Functions
         run: |
           shopt -s nullglob globstar

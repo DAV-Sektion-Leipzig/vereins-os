@@ -98,6 +98,8 @@ Rechnende Helfer bekommen einen Test unter `scripts/`.
   über die Oberfläche am lokalen Stack auslösen. **[lesen]**
 - **„Heute“ ist `public.ad_today()`, nie `current_date`. [geprüft]** Die Datenbank läuft in UTC, nachts wäre es noch der Vortag.
   Ein Zeitpunkt wird mit `(spalte at time zone 'Europe/Berlin')::date` zum Tag. Gilt auch für Datenbanktests und Testdaten.
+- Edge Functions holen den Zugang zu Supabase aus `_shared/supabase.ts` und Fehlerantworten aus `_shared/responses.ts`,
+  nicht mit eigenem `createClient`.
 - SQL, das erst zur Laufzeit als Text entsteht (`execute '…'`), sieht die Prüfung nicht. **[lesen]**
 
 ## 7. Vor dem Pull Request

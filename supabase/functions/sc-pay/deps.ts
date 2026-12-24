@@ -1,19 +1,11 @@
 // Supabase-Anbindung für sc-pay: JWT des Aufrufers prüfen, sonst Service-Client für Funktionen mit grant an service_role.
-import { createClient } from 'npm:@supabase/supabase-js@2'
 import { intentId } from '../_shared/stripe.ts'
+import { rpcOf, serviceClient, userIdOf } from '../_shared/supabase.ts'
 import type { PayDeps, PaymentContext, PreparedPayment } from './types.ts'
 
-const url = Deno.env.get('SUPABASE_URL') ?? ''
-const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-
 export function makePayDeps(): PayDeps {
-  const service = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
-
-  async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
-    const { data, error } = await service.rpc(name, args)
-    if (error) throw new Error(error.message)
-    return data as T
-  }
+  const service = serviceClient()
+  const rpc = rpcOf(service)
   async function row<T>(name: string, args: Record<string, unknown>): Promise<T> {
     const rows = await rpc<T[]>(name, args)
     if (!rows?.length) throw new Error('SC_FORBIDDEN')
@@ -23,10 +15,7 @@ export function makePayDeps(): PayDeps {
   return {
     fetch: (input, init) => fetch(input, init),
     db: {
-      async callerUserId(jwt) {
-        const { data, error } = await service.auth.getUser(jwt)
-        return error || !data.user ? null : data.user.id
-      },
+      callerUserId: (jwt) => userIdOf(service, jwt),
       connectionKey: (id) => rpc<string | null>('sc_connection_key', { p_connection: id }),
       context: (id, user) => row<PaymentContext>('sc_payment_context', { p_payment: id, p_user: user }),
       prepare: (id, user) => row<PreparedPayment>('sc_payment_prepare', { p_payment: id, p_user: user }),

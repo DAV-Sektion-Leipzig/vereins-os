@@ -1,17 +1,9 @@
 // Einstieg der Edge Function sc-stripe-webhook; die Logik liegt in handler.ts (testbar ohne Supabase).
-import { createClient } from 'npm:@supabase/supabase-js@2'
 import { intentId } from '../_shared/stripe.ts'
+import { rpcOf, serviceClient } from '../_shared/supabase.ts'
 import { handleWebhook, type WebhookDeps } from './handler.ts'
 
-const service = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
-  auth: { persistSession: false, autoRefreshToken: false },
-})
-
-async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await service.rpc(name, args)
-  if (error) throw new Error(error.message)
-  return data as T
-}
+const rpc = rpcOf(serviceClient())
 
 const deps: WebhookDeps = {
   now: () => Date.now(),
