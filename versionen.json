@@ -43,8 +43,9 @@
     },
     "EZ": {
       "name": "Anwesenheitserfassung",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "aenderungen": [
+        { "version": "1.0.3", "datum": "2026-12-24", "text": "Einsätze und Anwesenheiten lassen sich wieder zuverlässig speichern. Ein Fehler in der Datenbankfunktion konnte das Speichern verhindern." },
         { "version": "1.0.2", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
         { "version": "1.0.1", "datum": "2026-12-24", "text": "Lässt sich die Anwesenheitsliste nicht laden, bleiben die erfassten Personen erhalten. Es erscheint ein Hinweis mit „Erneut laden“." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachtrag v0.6 (Finanzen)." }
