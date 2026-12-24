@@ -38,6 +38,25 @@ export function errorResponse(error: unknown, origin: string | null): Response {
   return json(500, { code: 'AD_UNEXPECTED' }, origin)
 }
 
+const SC_STATUS: Record<string, number> = {
+  SC_FORBIDDEN: 403,
+  SC_CONNECTION_UNKNOWN: 404,
+  SC_PAYMENT_STATE: 409,
+  SC_KEY_MISSING: 422,
+  SC_KIND_FIXED: 422,
+  SC_PAYMENT_UNAVAILABLE: 422,
+  SC_MODULE_NOT_ALLOWED: 422,
+}
+
+/** Fehlerantwort der SC-Funktionen. Im Protokoll nur der Name des Fehlers, der Text könnte einen Key enthalten (R1). */
+export function scErrorResponse(name: string, error: unknown, origin: string | null): Response {
+  if (error instanceof FunctionError) return json(error.status, { code: error.code.replace(/^AD_/, 'SC_') }, origin)
+  const code = error instanceof Error ? error.message : ''
+  if (code in SC_STATUS) return json(SC_STATUS[code], { code }, origin)
+  console.error(`${name} failed`, error instanceof Error ? error.name : 'unknown')
+  return json(500, { code: 'SC_UNEXPECTED' }, origin)
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export function isUuid(value: unknown): value is string {

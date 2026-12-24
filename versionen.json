@@ -20,8 +20,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "aenderungen": [
+        { "version": "1.1.7", "datum": "2026-12-24", "text": "Innen vereinfacht: E-Mail-Versand und Zahlungen nutzen denselben Programmcode für Anmeldung und Fehlermeldungen. Für dich ändert sich nichts." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Empfänger automatischer Mails." },
         { "version": "1.1.5", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.1.4", "datum": "2026-12-24", "text": "Filter: Zwei schnell nacheinander gesetzte Filter gelten jetzt beide. Ein Link auf eine Seite, die es nicht mehr gibt, führt zur ersten Seite. Fehlt der Inhalt einer E-Mail, steht das im Dialog." },

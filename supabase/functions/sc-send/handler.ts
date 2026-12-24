@@ -1,17 +1,11 @@
 // sc-send (spec.md SC Abschnitt 7, US-SC-03, US-SC-09): Versand-Job (Header x-sc-dispatch-secret) und Test-E-Mail (JWT).
 // Der Key wird nur hier aus Vault gelesen und nie gespeichert, protokolliert oder zurückgegeben (R1, R11).
 import { corsHeaders } from '../_shared/cors.ts'
-import { bearerToken, FunctionError, isUuid, json } from '../_shared/responses.ts'
+import { bearerToken, FunctionError, isUuid, json, scErrorResponse } from '../_shared/responses.ts'
 import { sanitize, sendBrevo } from './brevo.ts'
 import type { ScDeps } from './types.ts'
 
 const BATCH = 20
-const RPC_STATUS: Record<string, number> = {
-  SC_FORBIDDEN: 403,
-  SC_CONNECTION_UNKNOWN: 404,
-  SC_KEY_MISSING: 422,
-  SC_KIND_FIXED: 422,
-}
 
 async function readBody(req: Request): Promise<Record<string, unknown>> {
   try {
@@ -73,13 +67,6 @@ export async function handleSend(req: Request, deps: ScDeps): Promise<Response> 
     }
     return json(200, await testMail(req, deps), origin)
   } catch (error) {
-    if (error instanceof FunctionError) {
-      const code = error.code.replace(/^AD_/, 'SC_')
-      return json(error.status, { code }, origin)
-    }
-    const code = error instanceof Error ? error.message : ''
-    if (code in RPC_STATUS) return json(RPC_STATUS[code], { code }, origin)
-    console.error('sc-send failed', error instanceof Error ? error.name : 'unknown')
-    return json(500, { code: 'SC_UNEXPECTED' }, origin)
+    return scErrorResponse('sc-send', error, origin)
   }
 }
