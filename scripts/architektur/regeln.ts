@@ -188,3 +188,26 @@ export function verboteneMuster(dateien: Dateien): Fund[] {
   }
   return funde
 }
+
+// ---------------------------------------------------------------- Edge Functions
+
+const EDGE_ZUGANG = 'supabase/functions/_shared/supabase.ts'
+
+/** Edge Functions mit eigenem Zugang zu Supabase statt über `_shared/supabase.ts`. */
+export function eigenerEdgeZugang(dateien: Dateien): Fund[] {
+  const funde: Fund[] = []
+  for (const [datei, quelltext] of dateien) {
+    if (datei === EDGE_ZUGANG) continue
+    const code = ohneKommentare(quelltext)
+    const treffer = /\bcreateClient\b/.exec(code)
+    if (treffer) {
+      funde.push({
+        regel: 'edge-supabase',
+        ort: datei,
+        stelle: `${datei}:${zeileVon(code, treffer.index)}`,
+        meldung: 'Zugang zu Supabase über serviceClient oder callerClient aus supabase/functions/_shared/supabase.ts.',
+      })
+    }
+  }
+  return funde
+}
