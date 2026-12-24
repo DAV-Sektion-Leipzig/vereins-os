@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ArrowLeftIcon, PencilIcon } from 'lucide-react'
+import { PencilIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useRevalidator, useSearchParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { AbsagenDialog } from '@/features/ma/AbsagenDialog'
@@ -33,10 +34,7 @@ function Ansicht({ loan, onChanged }: { loan: Loan; onChanged: () => void }) {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link to="/materialausleihe/ausleihen" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeftIcon aria-hidden="true" className="size-4" />
-          Zurück zu den Ausleihen
-        </Link>
+        <BackLink to="/materialausleihe/ausleihen">Zurück zu den Ausleihen</BackLink>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold tracking-tight">Ausleihe: {loan.label}</h1>
