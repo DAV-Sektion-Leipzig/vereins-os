@@ -56,8 +56,6 @@ export const AUSNAHMEN: Record<string, Record<string, string>> = {
     'src/features/ma/zeitraum.ts: isoWeekday': 'Altfall: isoWeekday aus src/lib/dates verwenden.',
   },
   'sql-where': {
-    '20261030000200_ez_settlement_lock.sql':
-      'Altfall, noch offener Fehler: ez_save_event ändert ez_tmp_att ohne WHERE. Beheben mit einer neuen Migration („where true“), dann hier löschen.',
     '20261103000100_ad_ds_module.sql': 'Läuft nur einmal beim Einspielen, nicht über die Schnittstelle.',
   },
 }

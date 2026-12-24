@@ -1,7 +1,7 @@
 # Architektur: Regeln für den Code
 
 Gilt für jede Änderung an `src/` und `supabase/migrations/`. Abgeleitet aus dem Aufräumen im Dezember 2026 (PR #146 bis
-#150 und die Umstellung aller Module danach).
+#161 und der Abschluss danach).
 
 - **[geprüft]** = `npm test` wird bei einem Verstoß rot, auch im Check `frontend-checks` auf jedem Pull Request.
 - **[lesen]** = nicht automatisch prüfbar, vor dem Pull Request am eigenen Diff durchgehen.
@@ -91,7 +91,6 @@ Rechnende Helfer bekommen einen Test unter `scripts/`.
   sie sonst ab (Erweiterung `safeupdate`, Code 21000). Sind alle Zeilen gemeint: `where true`.
 - Die Datenbanktests merken das nicht, weil sie nicht über die Schnittstelle laufen. Neue Schreibfunktionen deshalb einmal
   über die Oberfläche am lokalen Stack auslösen. **[lesen]**
-- Bekannter offener Fall: `ez_save_event` (Einsatz speichern), steht in der Ausnahmeliste.
 - SQL, das erst zur Laufzeit als Text entsteht (`execute '…'`), sieht die Prüfung nicht. **[lesen]**
 
 ## 7. Vor dem Pull Request
