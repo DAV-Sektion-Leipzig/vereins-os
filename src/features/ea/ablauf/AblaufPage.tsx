@@ -1,16 +1,14 @@
-import { CircleAlertIcon, DownloadIcon, RotateCwIcon } from 'lucide-react'
-import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router-dom'
+import { DownloadIcon } from 'lucide-react'
+import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { downloadExpiryList } from '@/features/ea/ablauf/csv'
 import type { ExpiryListResult, ExpiryListRow } from '@/features/ea/ablauf/data'
 import { AblaufBadge } from '@/features/ea/shared/AblaufBadge'
-import { MESSAGES } from '@/lib/errors'
 import { formatDate, personName } from '@/lib/format'
-
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:text-sm'
 
 const name = (r: ExpiryListRow) => personName({ first_name: r.firstName, preferred_name: r.preferredName, last_name: r.lastName })
 const qualification = (r: ExpiryListRow) => (r.code ? `${r.code} – ${r.qualificationName}` : r.qualificationName)
@@ -19,7 +17,6 @@ const qualification = (r: ExpiryListRow) => (r.code ? `${r.code} – ${r.qualifi
 export function AblaufPage() {
   const { year, years, rows, canExport, failed } = useLoaderData() as ExpiryListResult
   const [, setSearchParams] = useSearchParams()
-  const revalidator = useRevalidator()
 
   return (
     <section className="flex flex-col gap-4">
@@ -35,31 +32,23 @@ export function AblaufPage() {
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <Label htmlFor="ea-ablauf-jahr">Ablauf im Jahr</Label>
-        <select
+        <Select
           id="ea-ablauf-jahr"
+          compact
           value={year}
           onChange={(e) => setSearchParams({ jahr: e.target.value }, { replace: true })}
-          className={selectClassName}
+          className="sm:max-w-none"
         >
           {years.map((y) => (
             <option key={y} value={y}>
               {y}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         <ResponsiveTable
           rows={rows}
