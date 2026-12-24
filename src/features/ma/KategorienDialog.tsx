@@ -54,6 +54,7 @@ export function KategorienDialog({ open, onOpenChange, materials, categories }: 
     <Dialog
       open={open}
       onOpenChange={(o) => {
+        if (busy) return
         onOpenChange(o)
         if (!o) {
           setEditing(null)

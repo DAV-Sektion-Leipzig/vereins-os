@@ -14,6 +14,7 @@ import type { GrPerson } from '@/features/gr/personen/data'
 import { FotoerlaubnisAbschnitt, GesundheitAbschnitt } from '@/features/gr/personen/Einwilligungen'
 import {
   choiceArgs,
+  contractAmountError,
   contractPayload,
   EMPTY_CONTRACT,
   PARTICIPANT_FIELDS,
@@ -190,6 +191,8 @@ function ContractStep({ groupId, groupName, person }: { groupId: string; groupNa
     event.preventDefault()
     setError(null)
     if (!joinedOn) return setError(MESSAGES.grContractFieldsRequired)
+    const amountError = contractAmountError(contract)
+    if (amountError) return setError(amountError)
     setPending(true)
     const result = await grRpc('gr_admit', { p_person: person.person.id, p_group: groupId, p_joined_on: joinedOn, p_contract: contractPayload(contract) })
     setPending(false)

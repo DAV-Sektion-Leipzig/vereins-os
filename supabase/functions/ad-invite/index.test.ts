@@ -117,3 +117,10 @@ Deno.test('OPTIONS liefert CORS für erlaubte Origins', async () => {
   const fremd = await handleInvite(new Request('https://example.test/x', { method: 'OPTIONS', headers: { Origin: 'https://fremd.example' } }), fake.deps)
   assertEquals(fremd.headers.get('Access-Control-Allow-Origin'), null)
 })
+
+Deno.test('ohne SITE_URL keine Einladung: 500, nichts verändert', async () => {
+  const fake = makeFakeDeps({ accesses: [ACCESS_NONE] })
+  const res = await handleInvite(post({ person_id: ACCESS_NONE.person_id }, 'jwt'), { ...fake.deps, siteUrl: null })
+  assertEquals([res.status, (await res.json()).code], [500, 'AD_UNEXPECTED'])
+  assertEquals(fake.calls.some((c) => c.name === 'inviteUserByEmail' || c.name === 'rpc:ad_apply_invite'), false)
+})

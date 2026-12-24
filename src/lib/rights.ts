@@ -39,23 +39,42 @@ export async function requireSession() {
   return data.session
 }
 
+/** Rechteprüfung nicht möglich (Netz, Server): kein „nein“, sondern ein Fehler; die Fehlerseite bietet „Neu laden“ an. */
+export class RightsCheckError extends Error {
+  constructor(name: string) {
+    super(`Rechteprüfung ${name} fehlgeschlagen`)
+    this.name = 'RightsCheckError'
+  }
+}
+
+/** Ja/Nein-Funktion der Datenbank. Wirft bei einem Fehler, damit eine Störung nicht als fehlendes Recht erscheint. */
+export async function rpcBool(name: string, args: Record<string, unknown> = {}): Promise<boolean> {
+  const { data, error } = await supabase.rpc(name, args)
+  if (error) throw new RightsCheckError(name)
+  return data === true
+}
+
+/** Liste von IDs aus einer Rechtefunktion, z. B. ad_my_referate. Wirft bei einem Fehler wie rpcBool. */
+export async function rpcIds(name: string, args: Record<string, unknown>): Promise<string[]> {
+  const { data, error } = await supabase.rpc(name, args)
+  if (error) throw new RightsCheckError(name)
+  return Array.isArray(data) ? (data as string[]) : []
+}
+
 /** Ohne Stufe → /kein-zugriff, bevor Daten geladen werden (US-AD-05 AK3). */
 export async function requireLevel(module: ModuleCode, min: Level) {
   await requireSession()
-  const { data, error } = await supabase.rpc('ad_has_level', { p_module: module, p_min: min })
-  if (error || data !== true) throw redirect('/kein-zugriff')
+  if (!(await hasLevel(module, min))) throw redirect('/kein-zugriff')
 }
 
 /** Prüft eine Stufe ohne Umleitung, z. B. für Schreibknöpfe. Die Datenbank prüft beim Schreiben erneut. */
 export async function hasLevel(module: ModuleCode, min: Level): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ad_has_level', { p_module: module, p_min: min })
-  return !error && data === true
+  return rpcBool('ad_has_level', { p_module: module, p_min: min })
 }
 
 /** Recht in irgendeiner Reichweite (alle oder Referat), z. B. für Navigation und /ea (spec.md AD Abschnitt 6). */
 export async function hasAnyLevel(module: ModuleCode, min: Level): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ad_has_any_level', { p_module: module, p_min: min })
-  return !error && data === true
+  return rpcBool('ad_has_any_level', { p_module: module, p_min: min })
 }
 
 /**
@@ -72,8 +91,7 @@ export async function requireTypesAccess(gate: TypesGate) {
 
 /** Qualifikationsarten pflegen: Admin oder Geschäftsstelle (AD ≥ bearbeiten oder EA = verwalten). */
 export async function canEditQualificationTypes(): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ad_can_edit_qualification_types')
-  return !error && data === true
+  return rpcBool('ad_can_edit_qualification_types')
 }
 
 /** Eigene Person und eigener Zugang (ad_me); null ohne Zugang. */

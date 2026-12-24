@@ -10,6 +10,7 @@ const RPC_STATUS: Record<string, number> = {
   SC_FORBIDDEN: 403,
   SC_CONNECTION_UNKNOWN: 404,
   SC_KEY_MISSING: 422,
+  SC_KIND_FIXED: 422,
 }
 
 async function readBody(req: Request): Promise<Record<string, unknown>> {

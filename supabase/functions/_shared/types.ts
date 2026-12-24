@@ -46,6 +46,6 @@ export type Deps = {
   caller: (jwt: string) => Caller
   db: ServiceDb
   auth: AuthAdmin
-  /** Basis-URL der SPA für redirectTo (SITE_URL). */
-  siteUrl: string
+  /** Basis-URL der SPA für redirectTo (SITE_URL); null, wenn nicht gesetzt. */
+  siteUrl: string | null
 }

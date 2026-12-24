@@ -51,7 +51,7 @@ export function ZustandDialog({ mode, pieceIds, numbers, onClose, onDone }: Prop
   const which = numbers.length === 1 ? `Stück ${numbers[0]}` : `${numbers.length} Stücke (${numbers.join(', ')})`
 
   return (
-    <Dialog open={mode !== null} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={mode !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent>
         <form
           className="flex flex-col gap-4"
@@ -90,7 +90,7 @@ export function ZustandDialog({ mode, pieceIds, numbers, onClose, onDone }: Prop
           )}
           <FormError text={error} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
               Abbrechen
             </Button>
             <Button type="submit" variant={mode === 'retire' ? 'destructive' : 'default'} disabled={busy}>

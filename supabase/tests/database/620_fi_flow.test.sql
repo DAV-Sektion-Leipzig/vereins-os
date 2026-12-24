@@ -262,6 +262,32 @@ select throws_ok($$ select public.fi_release_payout_run(pg_temp.id('RUN')) $$, '
 select is((select count(*)::int from public.fi_payout_lines where run_id = pg_temp.id('RUN')
              and end_to_end_id ~ '^FI-2026-1-01-[0-9]{4}$'), 4, 'Ende-zu-Ende-IDs');
 
+-- Hinweis „Bankverbindung seit der Freigabe geändert“ (R21): IBAN und Kontoinhaber:in
+create function pg_temp.changed() returns int language sql as $$
+  select count(*)::int from jsonb_array_elements(public.fi_payout_export(pg_temp.id('RUN')) -> 'lines') l
+   where (l ->> 'bank_changed')::boolean;
+$$;
+create function pg_temp.set_bank(p_key text, p_value text) returns void language sql as $$
+  update public.ea_properties a set field_values = a.field_values || jsonb_build_object(p_key, p_value)
+    from public.ea_property_types t
+   where t.id = a.property_type_id and t.system_key = 'bank_account' and a.person_id = pg_temp.p(601);
+$$;
+select is(pg_temp.changed(), 0, 'nach der Freigabe nichts geändert');
+select pg_temp.as_owner();
+create temp table bank_before as
+  select a.id, a.field_values from public.ea_properties a join public.ea_property_types t on t.id = a.property_type_id
+   where t.system_key = 'bank_account' and a.person_id = pg_temp.p(601);
+select pg_temp.set_bank('account_holder', 'Neue Kontoinhaberin');
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
+select is(pg_temp.changed(), 1, 'nur Kontoinhaber:in geändert → Hinweis');
+select pg_temp.as_owner();
+update public.fi_payout_lines set bank_check = md5('DE89370400440532013000')
+ where run_id = pg_temp.id('RUN') and person_id = pg_temp.p(601);
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
+select is(pg_temp.changed(), 0, 'früher freigegebene Zeile (Prüfwert nur IBAN) erscheint nicht fälschlich als geändert');
+select pg_temp.as_owner();
+update public.ea_properties a set field_values = b.field_values from bank_before b where b.id = a.id;
+
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
 select throws_ok($$ select public.fi_payout_export(pg_temp.id('RUN')) $$, 'P0001', 'FI_FORBIDDEN', 'Referent:in: kein Export');
 select is_empty($$ select 1 from public.fi_payout_lines $$, 'Referent:in: keine Auszahlzeilen');

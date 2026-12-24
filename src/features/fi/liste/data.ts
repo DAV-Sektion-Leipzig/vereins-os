@@ -3,6 +3,7 @@ import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
 import { loadFiAccess } from '@/features/fi/access'
 import { currentHalf, halfKey, parseHalf, STATUSES, type Half, type SettlementStatus } from '@/features/fi/labels'
+import { loadAllRows } from '@/lib/pages'
 import { supabase } from '@/lib/supabase'
 
 export type SettlementRow = {
@@ -50,13 +51,17 @@ export function listHref(filter: ListFilter): string {
  * Leserecht auf Gruppen (GR lesen bzw. EA lesen); Gruppen ohne lesbaren Namen fehlen in der Auswahl.
  */
 async function loadGroups(half: Half): Promise<GroupOption[]> {
-  const { data } = await supabase
-    .from('fi_settlement_items')
-    .select('group_id, fi_settlements!inner(year, half)')
-    .eq('fi_settlements.year', half.year)
-    .eq('fi_settlements.half', half.half)
-    .not('group_id', 'is', null)
-  const ids = [...new Set(((data ?? []) as { group_id: string }[]).map((r) => r.group_id))]
+  const items = await loadAllRows<{ group_id: string }>((from, to) =>
+    supabase
+      .from('fi_settlement_items')
+      .select('group_id, fi_settlements!inner(year, half)')
+      .eq('fi_settlements.year', half.year)
+      .eq('fi_settlements.half', half.half)
+      .not('group_id', 'is', null)
+      .order('id')
+      .range(from, to),
+  )
+  const ids = [...new Set((items ?? []).map((r) => r.group_id))]
   if (ids.length === 0) return []
   const groups = await supabase.from('gr_groups').select('id, name').in('id', ids)
   return ((groups.data ?? []) as GroupOption[]).sort((a, b) => a.name.localeCompare(b.name, 'de-DE', { numeric: true }))

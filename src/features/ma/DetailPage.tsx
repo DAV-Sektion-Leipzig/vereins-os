@@ -383,7 +383,7 @@ export function DetailPage() {
       <VerlaufDialog key={`verlauf-${history?.id ?? ''}`} piece={history} onClose={() => setHistory(null)} />
       <NummerDialog key={`nummer-${renaming?.id ?? ''}`} piece={renaming} onClose={() => setRenaming(null)} onDone={done} />
 
-      <Dialog open={deleteOpen} onOpenChange={(o) => (setDeleteOpen(o), setDeleteError(null))}>
+      <Dialog open={deleteOpen} onOpenChange={(o) => !deleting && (setDeleteOpen(o), setDeleteError(null))}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Material löschen</DialogTitle>
@@ -394,7 +394,7 @@ export function DetailPage() {
           </p>
           <FormError text={deleteError} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteOpen(false)}>
+            <Button variant="outline" disabled={deleting} onClick={() => setDeleteOpen(false)}>
               Abbrechen
             </Button>
             <Button variant="destructive" disabled={deleting} onClick={() => void deleteMaterial()}>

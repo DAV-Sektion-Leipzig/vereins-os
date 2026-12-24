@@ -1,8 +1,7 @@
 // Zugriff auf EZ (spec.md EZ 3, contracts/routes.md): „EZ lesen“ in irgendeiner Reichweite ist Voraussetzung.
 // Die Datenbank prüft beim Lesen und Schreiben erneut (RLS, Funktionen); das Frontend blendet nur aus.
 import { redirect, useRouteLoaderData } from 'react-router-dom'
-import { requireSession } from '@/lib/rights'
-import { supabase } from '@/lib/supabase'
+import { requireSession, rpcBool, rpcIds } from '@/lib/rights'
 
 export type EzAccess = {
   /** EZ ≥ bearbeiten in irgendeiner Reichweite: „Neuer Einsatz“, Kontrolle Kletterhalle. */
@@ -17,23 +16,13 @@ export type EzAccess = {
   canReadAll: boolean
 }
 
-async function rpcBool(name: string, args: Record<string, unknown>): Promise<boolean> {
-  const { data, error } = await supabase.rpc(name, args)
-  return !error && data === true
-}
-
-async function myReferate(min: 'read' | 'edit'): Promise<string[]> {
-  const { data, error } = await supabase.rpc('ad_my_referate', { p_module: 'EZ', p_min: min })
-  return !error && Array.isArray(data) ? (data as string[]) : []
-}
-
 /** Ohne EZ ≥ lesen → /kein-zugriff, bevor Daten abgefragt werden (spec.md 3, Routenschutz). */
 export async function loadEzAccess(): Promise<EzAccess> {
   await requireSession()
   if (!(await rpcBool('ad_has_any_level', { p_module: 'EZ', p_min: 'read' }))) throw redirect('/kein-zugriff')
   const [canEditAll, editReferate, canManage, canReadAll] = await Promise.all([
     rpcBool('ad_has_level', { p_module: 'EZ', p_min: 'edit' }),
-    myReferate('edit'),
+    rpcIds('ad_my_referate', { p_module: 'EZ', p_min: 'edit' }),
     rpcBool('ad_has_level', { p_module: 'EZ', p_min: 'manage' }),
     rpcBool('ad_has_level', { p_module: 'EZ', p_min: 'read' }),
   ])
