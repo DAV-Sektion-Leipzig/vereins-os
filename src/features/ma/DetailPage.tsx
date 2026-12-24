@@ -16,11 +16,11 @@ import { removePhotoFile } from '@/features/ma/photo'
 import { maRpc } from '@/features/ma/rpc'
 import { checkboxClassName, ConditionBadge, HintBadge, HintBadges, Photo } from '@/features/ma/ui'
 import { VerlaufDialog } from '@/features/ma/VerlaufDialog'
-import { fieldText, formatEuro, loanCountText } from '@/features/ma/labels'
+import { fieldText, loanCountText } from '@/features/ma/labels'
 import { ZusatzfeldZelle } from '@/features/ma/ZusatzfeldZelle'
 import { ZustandDialog, type ConditionMode } from '@/features/ma/ZustandDialog'
 import type { MaAccess } from '@/features/ma/access'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 // US-MA-06, -07, -08, -10, -11 (spec.md MA 6.4): Kopf mit Kennzahlen, Stücke mit Mehrfachauswahl und Aktionen,

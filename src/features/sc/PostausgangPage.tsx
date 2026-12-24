@@ -19,15 +19,17 @@ import {
 import { ErrorText, FilterDate, FilterSelect, LoadFailed, OutboxBadge } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
-
-const PARAMS: Record<keyof OutboxFilter, string> = { state: 'zustand', module: 'modul', occasion: 'anlass', from: 'von', to: 'bis' }
+import { hrefWith } from '@/lib/url'
 
 function href(filter: OutboxFilter, page = 1) {
-  const p = new URLSearchParams()
-  for (const key of Object.keys(PARAMS) as (keyof OutboxFilter)[]) if (filter[key]) p.set(PARAMS[key], filter[key])
-  if (page > 1) p.set('seite', String(page))
-  const q = p.toString()
-  return q ? `/schnittstellen/postausgang?${q}` : '/schnittstellen/postausgang'
+  return hrefWith('/schnittstellen/postausgang', {
+    zustand: filter.state,
+    modul: filter.module,
+    anlass: filter.occasion,
+    von: filter.from,
+    bis: filter.to,
+    seite: page,
+  })
 }
 
 type Action = { kind: 'content' | 'discard'; row: OutboxRow } | null

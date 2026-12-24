@@ -1,7 +1,7 @@
 // Fehlercodes des Bereichs Budget → Meldungen nach docs/specs/ad-administration/contracts/error-codes.md
 // (Abschnitt „Bereich Budget“). Codes ohne Meldung in der Spec [OFFEN] zeigen die allgemeine Meldung.
 import { MESSAGES, toMessage } from '@/lib/errors'
-import { supabase } from '@/lib/supabase'
+import { callRpc, type RpcResult } from '@/lib/rpc'
 
 export const DS_MESSAGES = {
   forbidden: 'Für diesen Bereich hast du keine Rechte.',
@@ -79,14 +79,8 @@ export function dsError(error: unknown): DsError {
   return { code, details, text }
 }
 
-export type DsResult<T> = { data: T; error: null } | { data: null; error: DsError }
+export type DsResult<T> = RpcResult<T, DsError>
 
-export async function dsRpc<T = unknown>(name: string, args: Record<string, unknown> = {}): Promise<DsResult<T>> {
-  try {
-    const { data, error } = await supabase.rpc(name, args)
-    if (error) return { data: null, error: dsError(error) }
-    return { data: data as T, error: null }
-  } catch (caught) {
-    return { data: null, error: dsError(caught) }
-  }
+export function dsRpc<T = unknown>(name: string, args: Record<string, unknown> = {}): Promise<DsResult<T>> {
+  return callRpc(name, args, dsError)
 }

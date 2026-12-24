@@ -1,8 +1,8 @@
 // Zugriff auf das Dashboard (spec.md DS v0.2 Abschnitt 3): „DS lesen“ in irgendeiner Reichweite ist Voraussetzung;
 // Budgetpflege nur mit dem Kennzeichen „darf Budget pflegen“. Die Datenbank prüft beim Lesen und Schreiben erneut.
 import { redirect, useRouteLoaderData } from 'react-router-dom'
-import { requireSession, rpcBool, rpcIds } from '@/lib/rights'
-import { supabase } from '@/lib/supabase'
+import { loadActiveReferate } from '@/lib/referate'
+import { hasAnyLevel, hasLevel, requireSession, rpcBool, rpcIds } from '@/lib/rights'
 
 export type Referat = { id: string; name: string }
 
@@ -20,14 +20,13 @@ export type DsAccess = {
 /** Ohne DS ≥ lesen → /kein-zugriff, bevor Daten abgefragt werden. */
 export async function loadDsAccess(): Promise<DsAccess> {
   await requireSession()
-  if (!(await rpcBool('ad_has_any_level', { p_module: 'DS', p_min: 'read' }))) throw redirect('/kein-zugriff')
-  const [scopeAll, maintain, ids, referate] = await Promise.all([
-    rpcBool('ad_has_level', { p_module: 'DS', p_min: 'read' }),
+  if (!(await hasAnyLevel('DS', 'read'))) throw redirect('/kein-zugriff')
+  const [scopeAll, maintain, ids, all] = await Promise.all([
+    hasLevel('DS', 'read'),
     rpcBool('ad_has_budget_maintain'),
     rpcIds('ad_my_referate', { p_module: 'DS', p_min: 'read' }),
-    supabase.from('ea_referate').select('id, name').eq('is_active', true).order('sort_order'),
+    loadActiveReferate(),
   ])
-  const all = (referate.data ?? []) as Referat[]
   return {
     scopeAll: scopeAll || maintain,
     maintain,

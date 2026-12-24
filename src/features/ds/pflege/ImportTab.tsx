@@ -3,12 +3,11 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { parseDatev, type DatevFile, type DatevProblem } from '@/features/ds/budget/parse/datev'
-import { euro, euroCents } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
 import type { PflegeData } from '@/features/ds/pflege/data'
 import { FilePick, Note, useAction } from '@/features/ds/pflege/shared'
 import { FormError } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
 
 type ImportResult = {
   rows_read: number
@@ -103,8 +102,8 @@ export function ImportTab({ data }: { data: PflegeData }) {
           {preview.warnings.map((w, i) => (
             <Note key={i} tone="warn">
               {w.type === 'incomplete'
-                ? `Export unvollständig: Konto ${w.konto} – Kontenübersicht ${euroCents(w.overview)}, Einzelbuchungen ${euroCents(w.rows)}`
-                : `Umgeschlüsselte Buchung nicht mehr im Export: ${w.konto} · ${w.date ? formatDate(w.date) : '–'} · ${euroCents(w.amount)} ${w.side ?? ''}`}
+                ? `Export unvollständig: Konto ${w.konto} – Kontenübersicht ${formatEuro(w.overview)}, Einzelbuchungen ${formatEuro(w.rows)}`
+                : `Umgeschlüsselte Buchung nicht mehr im Export: ${w.konto} · ${w.date ? formatDate(w.date) : '–'} · ${formatEuro(w.amount)} ${w.side ?? ''}`}
             </Note>
           ))}
           {preview.warnings.length === 0 && <Note tone="ok">Summe je Konto stimmt mit der Kontenübersicht überein.</Note>}
@@ -190,7 +189,7 @@ function RunRow({ run }: { run: PflegeData['runs'][number] }) {
         Runde {run.half}/{run.number}
       </span>
       <span>
-        ausgeführt {formatDate(run.execution_date)} · {euro(run.total)}
+        ausgeführt {formatDate(run.execution_date)} · {formatWholeEuro(run.total)}
       </span>
       <span className="flex-1 text-muted-foreground">{run.marked ? 'von Hand als gebucht markiert' : auto ? 'gebucht (Abgleich)' : 'noch nicht gebucht (Vorschau)'}</span>
       {!auto && (

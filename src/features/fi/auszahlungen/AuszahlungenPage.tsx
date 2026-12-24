@@ -10,11 +10,11 @@ import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import type { RunRow, RunsResult } from '@/features/fi/auszahlungen/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadPayoutFiles, reportDownload } from '@/features/fi/export/payout'
-import { currentHalf, formatMoney, halfKey, halfLabel, halfOptions, nextWorkday, parseHalf, RUN_STATUS_LABELS } from '@/features/fi/labels'
+import { currentHalf, halfKey, halfLabel, halfOptions, nextWorkday, parseHalf, RUN_STATUS_LABELS } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
 import { FormDialog } from '@/features/fi/shared/FormDialog'
 import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime, todayIso } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
 
 // FT14 (US-FI-14, -16): Auszahlungsrunden mit „Neue Runde“; freigegebene Runden erneut abrufen (Warnung R29).
 export function AuszahlungenPage() {
@@ -58,7 +58,7 @@ export function AuszahlungenPage() {
     { key: 'date', header: 'Ausführungsdatum', cell: (r) => formatDate(r.execution_date) },
     { key: 'status', header: 'Zustand', cell: (r) => <Badge variant={r.status === 'released' ? 'default' : 'outline'}>{RUN_STATUS_LABELS[r.status]}</Badge> },
     { key: 'count', header: 'Anzahl', cell: (r) => (r.status === 'released' ? `${r.line_count} Überweisungen` : `${r.settlement_count} Abrechnungen`), className: 'tabular-nums' },
-    { key: 'total', header: 'Summe', cell: (r) => (r.total !== null ? formatMoney(r.total) : '–'), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+    { key: 'total', header: 'Summe', cell: (r) => (r.total !== null ? formatEuro(r.total) : '–'), className: 'text-right tabular-nums', headerClassName: 'text-right' },
     { key: 'released', header: 'Freigegeben', cell: (r) => (r.released_at ? `${formatDateTime(r.released_at)} von ${r.released_by_name ?? 'unbekannt'}` : '–'), className: 'text-sm' },
     {
       key: 'files',
@@ -99,7 +99,7 @@ export function AuszahlungenPage() {
               </div>
               <span className="text-sm text-muted-foreground">
                 Ausführung {formatDate(r.execution_date)}
-                {r.total !== null ? ` · ${r.line_count} Überweisungen · ${formatMoney(r.total)}` : ` · ${r.settlement_count} Abrechnungen`}
+                {r.total !== null ? ` · ${r.line_count} Überweisungen · ${formatEuro(r.total)}` : ` · ${r.settlement_count} Abrechnungen`}
               </span>
               {r.status === 'released' && (
                 <Button variant="outline" size="sm" className="self-start" onClick={() => setRefetch(r)}>

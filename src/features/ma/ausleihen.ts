@@ -9,7 +9,7 @@ import type { BorrowerKind, Condition, LoanStatus } from '@/features/ma/labels'
 import { compareNumbers } from '@/features/ma/nummern'
 import { maRpc } from '@/features/ma/rpc'
 import { chunks, dayCount, MAX_DAYS, parseIso, parsePlan, periodOf, type Occupancy, type Period } from '@/features/ma/zeitraum'
-import { todayIso } from '@/lib/format'
+import { currentYear, todayIso } from '@/lib/format'
 import { loadAllRows } from '@/lib/pages'
 import { supabase } from '@/lib/supabase'
 
@@ -216,7 +216,6 @@ export async function loadFailedCount(): Promise<number> {
 
 // Auswertung -------------------------------------------------------------------------------------------------------
 
-export const currentYear = (): number => Number(todayIso().slice(0, 4))
 export const yearPeriod = (year: number): Period => ({ from: `${year}-01-01`, to: `${year}-12-31` })
 
 export async function loadStats(period: Period): Promise<PieceStat[] | null> {

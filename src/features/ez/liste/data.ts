@@ -4,8 +4,10 @@ import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
 import { loadEzAccess } from '@/features/ez/access'
 import { KINDS, type DayCategory, type EventKind, type Span } from '@/features/ez/labels'
-import { todayIso } from '@/features/ez/dates'
+import { todayIso } from '@/lib/format'
+import { loadReferate } from '@/lib/referate'
 import { supabase } from '@/lib/supabase'
+import { hrefWith, pageParam } from '@/lib/url'
 
 export type EventRow = {
   id: string
@@ -92,28 +94,25 @@ export function readEventFilter(url: URL): EventFilter {
 }
 
 export function eventFilterHref(filter: EventFilter, page = 1): string {
-  const p = new URLSearchParams()
-  if (filter.period !== currentHalfYear()) p.set('zeitraum', filter.period)
-  if (filter.period === 'frei') {
-    if (filter.from) p.set('von', filter.from)
-    if (filter.to) p.set('bis', filter.to)
-  }
-  if (filter.referat) p.set('referat', filter.referat)
-  if (filter.group) p.set('gruppe', filter.group)
-  if (filter.kind) p.set('art', filter.kind)
-  if (page > 1) p.set('seite', String(page))
-  const query = p.toString()
-  return query ? `/ez?${query}` : '/ez'
+  const free = filter.period === 'frei'
+  return hrefWith('/ez', {
+    zeitraum: filter.period !== currentHalfYear() && filter.period,
+    von: free && filter.from,
+    bis: free && filter.to,
+    referat: filter.referat,
+    gruppe: filter.group,
+    art: filter.kind,
+    seite: page,
+  })
 }
 
 /** Referate, deren Einsätze der Nutzer lesen darf (Filter „nur lesbare“, spec.md 6). */
 async function loadReadableReferate(readAll: boolean): Promise<Option[]> {
-  const { data, error } = await supabase.from('ea_referate').select('id, name').order('sort_order').order('name')
-  if (error || !data) return []
-  if (readAll) return data as Option[]
+  const referate = (await loadReferate()) ?? []
+  if (readAll) return referate
   const { data: mine } = await supabase.rpc('ad_my_referate', { p_module: 'EZ', p_min: 'read' })
   const ids = new Set(Array.isArray(mine) ? (mine as string[]) : [])
-  return (data as Option[]).filter((r) => ids.has(r.id))
+  return referate.filter((r) => ids.has(r.id))
 }
 
 async function loadGroups(): Promise<Option[]> {
@@ -126,7 +125,7 @@ export async function loadEventList({ request }: LoaderFunctionArgs): Promise<Ev
   const access = await loadEzAccess()
   const url = new URL(request.url)
   const filter = readEventFilter(url)
-  const page = Math.max(1, Number(url.searchParams.get('seite')) || 1)
+  const page = pageParam(url.searchParams)
   const range = filter.period === 'frei' ? { from: filter.from, to: filter.to } : halfYearRange(filter.period)
 
   const [list, referate, groups] = await Promise.all([

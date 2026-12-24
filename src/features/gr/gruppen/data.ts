@@ -3,6 +3,7 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { loadGrAccess } from '@/features/gr/access'
 import { supabase } from '@/lib/supabase'
+import { hrefWith } from '@/lib/url'
 
 export type GroupOverviewRow = {
   id: string
@@ -36,12 +37,7 @@ export function readGroupFilter(url: URL): GroupFilter {
 }
 
 export function groupFilterHref(filter: GroupFilter): string {
-  const p = new URLSearchParams()
-  if (filter.q) p.set('q', filter.q)
-  if (filter.referat) p.set('referat', filter.referat)
-  if (filter.dissolved) p.set('aufgeloest', '1')
-  const query = p.toString()
-  return query ? `/gr?${query}` : '/gr'
+  return hrefWith('/gr', { q: filter.q, referat: filter.referat, aufgeloest: filter.dissolved })
 }
 
 /** Suche ohne Groß-/Kleinschreibung im Gruppennamen oder in der Gruppennummer; Referat als Filter. */

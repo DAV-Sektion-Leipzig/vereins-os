@@ -3,8 +3,9 @@
 // und „Seite x von y“. Im Browser erzeugt (jsPDF, gebündelt), nur heruntergeladen, keine eingebetteten Daten (R14).
 // Kontakt- und Notfalldaten nur, wenn sie im TextInput stehen (Recht tk_can_read_contacts).
 import { descText, summaryText, termText, yolawoFields, type TextInput } from '@/features/tk/ausgaben/texts'
-import { COLORS, createPdf, downloadBlob, drawLogo, type Pdf } from '@/features/fi/export/pdf'
 import { FITNESS_LABELS, PLAN_TYPE_LABELS, ROLE_LABELS } from '@/features/tk/labels'
+import { downloadBlob } from '@/lib/download'
+import { COLORS, createPdf, drawLogo, type Pdf } from '@/lib/pdf'
 
 const MARGIN = 18
 

@@ -4,7 +4,8 @@ import { FileTextIcon, MessageSquareTextIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { previewOf, type OverviewItem } from '@/features/ds/budget/data'
-import { AmpelBadge, BudgetBar, euro, PreviewOverBadge, PrevYear } from '@/features/ds/budget/ui'
+import { AmpelBadge, BudgetBar, PreviewOverBadge, PrevYear } from '@/features/ds/budget/ui'
+import { formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -72,15 +73,15 @@ function Row({ item, progress, prevDate, showGroup, onNote }: { item: OverviewIt
       </div>
       <div role="cell" className="text-sm tabular-nums sm:text-right">
         <span className="text-muted-foreground sm:hidden">Plan </span>
-        {euro(item.plan_current)}
+        {formatWholeEuro(item.plan_current)}
         {item.plan_decided !== null && Number(item.plan_decided) !== Number(item.plan_current) && (
-          <span className="block text-xs text-muted-foreground">beschlossen {euro(item.plan_decided)}</span>
+          <span className="block text-xs text-muted-foreground">beschlossen {formatWholeEuro(item.plan_decided)}</span>
         )}
       </div>
       <div role="cell" className="flex flex-col text-sm tabular-nums sm:items-end">
         <span>
           <span className="text-muted-foreground sm:hidden">{isIncome ? 'erreicht ' : 'verbraucht '}</span>
-          {euro(item.actual)}
+          {formatWholeEuro(item.actual)}
         </span>
         <PrevYear value={item.actual_prev_same_day} current={Number(item.actual)} found={item.prev_found} date={prevDate} />
       </div>
@@ -91,20 +92,20 @@ function Row({ item, progress, prevDate, showGroup, onNote }: { item: OverviewIt
           preview={preview}
           progress={progress}
           ampel={isIncome ? 'ok' : item.ampel}
-          label={`${item.name}: ${euro(item.actual)} von ${euro(item.plan_current)}${preview > 0 ? `, Vorschau ${euro(preview)}` : ''}`}
+          label={`${item.name}: ${formatWholeEuro(item.actual)} von ${formatWholeEuro(item.plan_current)}${preview > 0 ? `, Vorschau ${formatWholeEuro(preview)}` : ''}`}
         />
         {preview > 0 && (
           <span
             className="self-start rounded-md border border-dashed border-status-invited px-1.5 text-xs font-medium text-status-invited"
             title="Aus Finanzen: abgerechnet bzw. ausgezahlt, noch nicht gebucht. Zählt nicht zu verbraucht, frei oder Ampel."
           >
-            Vorschau +{euro(preview)} · nicht im Ist
+            Vorschau +{formatWholeEuro(preview)} · nicht im Ist
           </span>
         )}
       </div>
       <div role="cell" className="flex flex-wrap items-center gap-1">
         {isIncome ? (
-          <span className="text-sm tabular-nums">{item.no_booking ? '–' : euro(Math.max(Number(item.plan_current) - Number(item.actual), 0))}</span>
+          <span className="text-sm tabular-nums">{item.no_booking ? '–' : formatWholeEuro(Math.max(Number(item.plan_current) - Number(item.actual), 0))}</span>
         ) : (
           <>
             <AmpelBadge ampel={item.ampel} />

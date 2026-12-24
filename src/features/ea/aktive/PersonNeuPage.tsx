@@ -13,11 +13,10 @@ import {
 } from '@/features/ea/aktive/data'
 import { DublettenDialog, type SimilarPerson } from '@/features/shared/DublettenDialog'
 import { MESSAGES, toMessage } from '@/lib/errors'
+import { todayIso } from '@/lib/format'
 
 const selectClassName =
   'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm'
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 // T040, T041 (US-EA-05, US-EA-10): Person mit erster Zuordnung anlegen; Dublettenprüfung mit Rückkehr und Übernahme.
 export function PersonNeuPage() {
@@ -32,7 +31,7 @@ export function PersonNeuPage() {
     value: '',
     // Referent:in mit nur einem eigenen Referat: vorbelegt
     referatId: referatRequired && referate.length === 1 ? referate[0].id : '',
-    since: today(),
+    since: todayIso(),
   })
   const [error, setError] = useState<string | null>(null)
   const [hits, setHits] = useState<SimilarPerson[] | null>(null)

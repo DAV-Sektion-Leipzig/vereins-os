@@ -15,7 +15,7 @@ import { StammdatenDialog } from '@/features/gr/personen/StammdatenDialog'
 import { VertragDialog, type ContractAction } from '@/features/gr/personen/VertragDialog'
 import { HintBadge, LoadFailed } from '@/features/gr/shared/ui'
 import { MESSAGES } from '@/lib/errors'
-import { ageOn, formatDate, personName, todayIso } from '@/lib/format'
+import { ageOn, formatDate, formatEuro, personName, todayIso } from '@/lib/format'
 
 const NOT_FOUND = 'Diese Person wurde nicht gefunden oder du hast keine Rechte.'
 
@@ -305,7 +305,7 @@ function ContractItem({
           {status === 'ended' && c.ends_on && ` am ${formatDate(c.ends_on)}`}
         </span>
         <span className="text-muted-foreground">
-          ab {formatDate(c.starts_on)} · {Number(c.monthly_amount).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })} je Monat ·
+          ab {formatDate(c.starts_on)} · {formatEuro(c.monthly_amount)} je Monat ·
           Vertragsinhaber:in {holderName}
         </span>
         <span className="text-muted-foreground">

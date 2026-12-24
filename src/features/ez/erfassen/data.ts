@@ -1,11 +1,12 @@
 // Daten für Erfassen und Bearbeiten (T023–T028): wählbare Gruppen (R18), Referate, Orte, Anwesenheitsliste zum Stichtag.
 import { redirect, type LoaderFunctionArgs } from 'react-router-dom'
 import { canWriteReferat, requireEzEdit, type EzAccess } from '@/features/ez/access'
-import { todayIso } from '@/features/ez/dates'
 import { fetchEventDetail, type EventDetail } from '@/features/ez/detail/data'
 import type { EventKind, Role, Span } from '@/features/ez/labels'
 import { loadLocations, type Location } from '@/features/ez/shared/locations'
 import type { PersonNames } from '@/features/ez/shared/rpc'
+import { todayIso } from '@/lib/format'
+import { loadActiveReferate } from '@/lib/referate'
 import { supabase } from '@/lib/supabase'
 
 export type GroupOption = { id: string; name: string; referat_id: string; referat_name: string; mine: boolean }
@@ -58,12 +59,8 @@ async function loadGroups(access: EzAccess): Promise<GroupOption[]> {
 }
 
 /** Beschreibbare, aktive Referate für Arbeitseinsatz, Kurs und Tour (R19). */
-async function loadReferate(access: EzAccess): Promise<ReferatOption[]> {
-  const { data, error } = await supabase.from('ea_referate').select('id, name, is_active').order('sort_order').order('name')
-  if (error || !data) return []
-  return (data as (ReferatOption & { is_active: boolean })[])
-    .filter((r) => r.is_active && canWriteReferat(access, r.id))
-    .map(({ id, name }) => ({ id, name }))
+async function loadWritableReferate(access: EzAccess): Promise<ReferatOption[]> {
+  return (await loadActiveReferate()).filter((r) => canWriteReferat(access, r.id)).map(({ id, name }) => ({ id, name }))
 }
 
 async function loadRemuneration(): Promise<Pick<FormContext, 'remunerationKinds' | 'remunerationDefaults'>> {
@@ -82,7 +79,7 @@ async function loadContext(): Promise<FormContext> {
   const { data } = await supabase.auth.getSession()
   const [groups, referate, locations, remuneration] = await Promise.all([
     loadGroups(access),
-    loadReferate(access),
+    loadWritableReferate(access),
     loadLocations(),
     loadRemuneration(),
   ])

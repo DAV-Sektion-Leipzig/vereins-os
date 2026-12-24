@@ -17,10 +17,10 @@ import {
 } from '@/features/ds/budget/data'
 import { NoteDialog, ReallocDialog } from '@/features/ds/budget/dialogs'
 import { ItemTable } from '@/features/ds/budget/ItemTable'
-import { AmpelBadge, BlockHeading, BudgetBar, euro, pct, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
+import { AmpelBadge, BlockHeading, BudgetBar, pct, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
 import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /** Alle Gesamtbudgets aufklappen, solange gedruckt wird (US-DS-19 AK1). */
@@ -210,14 +210,14 @@ export function Tiles({ items, prevDate }: { items: OverviewItem[]; prevDate?: s
   const t = expenseTotals(items)
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Tile label="Plan (aktuell)" value={euro(t.plan)}>
-        beschlossen {euro(t.planDecided)}
+      <Tile label="Plan (aktuell)" value={formatWholeEuro(t.plan)}>
+        beschlossen {formatWholeEuro(t.planDecided)}
       </Tile>
-      <Tile label="verbraucht" value={euro(t.actual)}>
+      <Tile label="verbraucht" value={formatWholeEuro(t.actual)}>
         <PrevYear value={t.prevSameDay} current={t.actual} found={t.prevSameDay !== null} date={prevDate} />
       </Tile>
-      <Tile label="frei" value={euro(t.free)}>
-        {t.preview > 0 ? `Vorschau: ${euro(t.preview)} abgerechnet, noch nicht gebucht` : 'ohne Vorschau'}
+      <Tile label="frei" value={formatWholeEuro(t.free)}>
+        {t.preview > 0 ? `Vorschau: ${formatWholeEuro(t.preview)} abgerechnet, noch nicht gebucht` : 'ohne Vorschau'}
       </Tile>
       <Tile label="Verbrauch" value={pct(t.pct)}>
         <AmpelBadge ampel={t.ampel} />
@@ -230,13 +230,13 @@ export function VereinTiles({ head }: { head: Head }) {
   const p = head.expense_plan > 0 ? (head.expense_actual / head.expense_plan) * 100 : null
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Tile label="Ausgaben Plan" value={euro(head.expense_plan)} />
-      <Tile label="verbraucht" value={euro(head.expense_actual)}>
+      <Tile label="Ausgaben Plan" value={formatWholeEuro(head.expense_plan)} />
+      <Tile label="verbraucht" value={formatWholeEuro(head.expense_actual)}>
         {pct(p)} des Plans
       </Tile>
-      <Tile label="frei" value={euro(head.expense_free)} />
-      <Tile label="Einnahmen erreicht" value={euro(head.income_actual)}>
-        Plan {euro(head.income_plan)} · fehlt noch {euro(head.income_missing)}
+      <Tile label="frei" value={formatWholeEuro(head.expense_free)} />
+      <Tile label="Einnahmen erreicht" value={formatWholeEuro(head.income_actual)}>
+        Plan {formatWholeEuro(head.income_plan)} · fehlt noch {formatWholeEuro(head.income_missing)}
       </Tile>
     </div>
   )
@@ -286,19 +286,19 @@ export function GroupList({ groups, progress, prevDate, highlight, expandAll, on
               </span>
               <ChevronDownIcon aria-hidden="true" className={cn('size-4 shrink-0 justify-self-end transition-transform sm:order-last', isOpen && 'rotate-180', 'print:hidden')} />
               {incomeOnly ? (
-                <span className="col-span-2 text-sm tabular-nums sm:col-span-4">Einnahmen erreicht {euro(income)}</span>
+                <span className="col-span-2 text-sm tabular-nums sm:col-span-4">Einnahmen erreicht {formatWholeEuro(income)}</span>
               ) : (
                 <>
                   <span className="text-sm tabular-nums sm:text-right">
                     <span className="text-muted-foreground sm:hidden">Plan </span>
-                    {euro(t.plan)}
+                    {formatWholeEuro(t.plan)}
                   </span>
                   <span className="text-sm tabular-nums sm:text-right">
                     <span className="text-muted-foreground sm:hidden">verbraucht </span>
-                    {euro(t.actual)}
+                    {formatWholeEuro(t.actual)}
                   </span>
                   <span className="col-span-2 sm:col-span-1">
-                    <BudgetBar plan={t.plan} actual={t.actual} preview={t.preview} progress={progress} ampel={t.ampel} label={`${g.name}: ${euro(t.actual)} von ${euro(t.plan)}`} />
+                    <BudgetBar plan={t.plan} actual={t.actual} preview={t.preview} progress={progress} ampel={t.ampel} label={`${g.name}: ${formatWholeEuro(t.actual)} von ${formatWholeEuro(t.plan)}`} />
                   </span>
                   <span>
                     <AmpelBadge ampel={t.ampel} />
@@ -341,12 +341,12 @@ function todoText(t: TodoEntry): { tag: string; text: string; link?: { to: strin
     case 'own_reallocation':
       return {
         tag: 'Umschichtung',
-        text: `${t.from_name} → ${t.to_name}, ${euro(t.amount)}: ${REQUEST_STATUS[t.status ?? ''] ?? t.status}${t.decision_reason ? ` (${t.decision_reason})` : ''}`,
+        text: `${t.from_name} → ${t.to_name}, ${formatWholeEuro(t.amount)}: ${REQUEST_STATUS[t.status ?? ''] ?? t.status}${t.decision_reason ? ` (${t.decision_reason})` : ''}`,
       }
     case 'own_proposal':
       return {
         tag: 'Vorschlag',
-        text: `Umschlüsselung ${t.from_name ?? ''} → ${t.to_name}, ${euro(t.amount)}: ${REQUEST_STATUS[t.status ?? ''] ?? t.status}${t.decision_reason ? ` (${t.decision_reason})` : ''}`,
+        text: `Umschlüsselung ${t.from_name ?? ''} → ${t.to_name}, ${formatWholeEuro(t.amount)}: ${REQUEST_STATUS[t.status ?? ''] ?? t.status}${t.decision_reason ? ` (${t.decision_reason})` : ''}`,
       }
     case 'reallocations_open':
       return { tag: 'Budgetpflege', text: `${t.count} Umschichtung${t.count === 1 ? '' : 'en'} zu bestätigen`, link: { to: '/dashboard/budget/pflege?reiter=antraege', label: 'Anträge' } }

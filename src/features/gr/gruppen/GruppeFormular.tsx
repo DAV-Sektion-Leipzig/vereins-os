@@ -7,9 +7,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { GroupDetail } from '@/features/gr/gruppen/detail'
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
-import { grRpc, loadReferate, type ReferatOption } from '@/features/gr/shared/rpc'
+import { grRpc } from '@/features/gr/shared/rpc'
 import { MESSAGES } from '@/lib/errors'
 import { todayIso, WEEKDAYS } from '@/lib/format'
+import { loadReferate, type ReferatOption } from '@/lib/referate'
 
 /** Name und Referat (R1, R21); Referat-Auswahl nur aktive, beim Ändern zusätzlich das bisherige. */
 function NameReferatFields({

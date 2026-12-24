@@ -15,7 +15,7 @@ import {
   type VolunteerStatus,
 } from '@/features/ea/aktive/data'
 import { MESSAGES, toMessage } from '@/lib/errors'
-import { formatDate } from '@/lib/format'
+import { formatDate, todayIso } from '@/lib/format'
 
 type Props = {
   personId: string
@@ -33,15 +33,13 @@ type Props = {
 type Step = 'choose' | 'confirm' | 'leave'
 
 const STATUSES: VolunteerStatus[] = ['active', 'dormant', 'left']
-const today = () => new Date().toISOString().slice(0, 10)
-
 // T045 (US-EA-08, R7): Status wählen (ohne den aktuellen), Datum (Standard heute); bei „ruhend“ und
 // „ausgeschieden“ Bestätigung, wenn die Person auch in anderen Referaten tätig ist. Bei „ausgeschieden“
 // folgt der Schritt Ausscheiden (T046, US-EA-09).
 export function StatusDialog({ personId, personName, current, properties, writable, ownReferate, onClose, onDone }: Props) {
   const [step, setStep] = useState<Step>('choose')
   const [status, setStatus] = useState<VolunteerStatus>(STATUSES.find((s) => s !== current)!)
-  const [validFrom, setValidFrom] = useState(today)
+  const [validFrom, setValidFrom] = useState(todayIso)
   const [otherReferate, setOtherReferate] = useState<string[]>([])
   const [plan, setPlan] = useState<LeavePlan | null>(null)
   const [selected, setSelected] = useState<string[]>([])

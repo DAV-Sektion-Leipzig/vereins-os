@@ -15,7 +15,7 @@ import {
 import { qualificationLabel, type QualificationType } from '@/features/ad/qualifikationsarten/data'
 import { Eigenschaftsformular, type FieldValues, type PropertyInput } from '@/features/shared/Eigenschaftsformular'
 import { MESSAGES } from '@/lib/errors'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, todayIso } from '@/lib/format'
 
 // T083 (US-AD-13, US-AD-19, US-AD-22): Eigenschaften nach Kategorie; aktuelle oben, beendete als „beendet“;
 // Historie je Eigenschaft aufklappbar; Hinzufügen, Ändern und Beenden über das Eigenschaftsformular.
@@ -38,8 +38,6 @@ type Props = {
   /** T043: Vorbelegung „gültig bis“ (EA R5) */
   onDerive?: ComponentProps<typeof Eigenschaftsformular>['onDerive']
 }
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 export function EigenschaftenAbschnitt({
   personId,
@@ -111,7 +109,7 @@ export function EigenschaftenAbschnitt({
                         related_referat_id: p.related_referat_id,
                         related_gremium_id: p.related_gremium_id,
                         valid_from: p.valid_from,
-                        valid_to: editing.endOnly ? (p.valid_to ?? today()) : p.valid_to,
+                        valid_to: editing.endOnly ? (p.valid_to ?? todayIso()) : p.valid_to,
                       }}
                       onSubmit={(input) => submit(p, t.id, input)}
                       onCancel={() => setEditing(null)}
@@ -196,7 +194,7 @@ export function EigenschaftenAbschnitt({
 }
 
 function isEnded(p: PersonProperty) {
-  return !!p.valid_to && p.valid_to < today()
+  return !!p.valid_to && p.valid_to < todayIso()
 }
 
 function formatValue(field: PropertyField, value: FieldValues[string] | undefined, qualificationTypes: QualificationType[]) {

@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import type { PersonProperty, PropertyTypeWithFields } from '@/features/ad/personen/data'
 import { deriveValidUntil, renewProperty } from '@/features/ea/aktive/data'
 import { MESSAGES, toMessage } from '@/lib/errors'
-import { formatDate } from '@/lib/format'
+import { formatDate, todayIso } from '@/lib/format'
 
 type Props = {
   property: PersonProperty
@@ -18,8 +18,6 @@ type Props = {
   onDone: () => void
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
-
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
@@ -28,7 +26,7 @@ function capitalize(s: string) {
 // „gültig bis“ wird nach R5 vorbelegt, solange der Nutzer es nicht selbst ändert.
 export function VerlaengernDialog({ property, type, qualificationLabel, onClose, onDone }: Props) {
   const id = useId()
-  const [validFrom, setValidFrom] = useState(today)
+  const [validFrom, setValidFrom] = useState(todayIso)
   const [lastTraining, setLastTraining] = useState('')
   const [validUntil, setValidUntil] = useState('')
   const [validUntilTouched, setValidUntilTouched] = useState(false)

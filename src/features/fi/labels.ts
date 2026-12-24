@@ -62,13 +62,7 @@ export const LOG_LABELS: Record<string, string> = {
   paid: 'ausgezahlt',
 }
 
-const money = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const quantity = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 })
-
-export function formatMoney(value: number | string | null | undefined): string {
-  if (value === null || value === undefined || value === '') return '–'
-  return `${money.format(Number(value))} €`
-}
 
 export function formatQuantity(value: number | string | null | undefined): string {
   if (value === null || value === undefined || value === '') return '–'

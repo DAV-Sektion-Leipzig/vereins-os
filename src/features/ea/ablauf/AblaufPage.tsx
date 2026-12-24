@@ -3,7 +3,7 @@ import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-rout
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { downloadCsv } from '@/features/ea/ablauf/csv'
+import { downloadExpiryList } from '@/features/ea/ablauf/csv'
 import type { ExpiryListResult, ExpiryListRow } from '@/features/ea/ablauf/data'
 import { AblaufBadge } from '@/features/ea/shared/AblaufBadge'
 import { MESSAGES } from '@/lib/errors'
@@ -26,7 +26,7 @@ export function AblaufPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">Ablauf</h1>
         {canExport && rows.length > 0 && (
-          <Button variant="outline" onClick={() => downloadCsv(rows, year)}>
+          <Button variant="outline" onClick={() => downloadExpiryList(rows, year)}>
             <DownloadIcon data-icon="inline-start" aria-hidden="true" />
             CSV exportieren
           </Button>

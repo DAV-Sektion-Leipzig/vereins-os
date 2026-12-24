@@ -11,10 +11,10 @@ import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import type { Available, PreviewLine, RunPreview, RunResult } from '@/features/fi/auszahlungen/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadPayoutFiles, reportDownload } from '@/features/fi/export/payout'
-import { formatMoney, halfLabel, hintLabel, RUN_STATUS_LABELS } from '@/features/fi/labels'
+import { halfLabel, hintLabel, RUN_STATUS_LABELS } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
 import { FormError, LoadFailed } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime, todayIso } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
 
 type Dialog = 'release' | 'discard' | 'refetch' | null
 
@@ -111,7 +111,7 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
   const lineColumns: Column<PreviewLine>[] = [
     { key: 'last', header: 'Zuname', cell: (l) => l.last_name },
     { key: 'first', header: 'Vorname', cell: (l) => l.first_name },
-    { key: 'amount', header: 'Betrag', cell: (l) => formatMoney(l.amount), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+    { key: 'amount', header: 'Betrag', cell: (l) => formatEuro(l.amount), className: 'text-right tabular-nums', headerClassName: 'text-right' },
     { key: 'group', header: 'Gruppe', cell: (l) => l.group_label },
   ]
 
@@ -126,7 +126,7 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
             <h1 className="text-xl font-semibold">
               {halfLabel(run)} – Runde {run.number}
             </h1>
-            <span className="text-xl font-semibold tabular-nums">{formatMoney(total)}</span>
+            <span className="text-xl font-semibold tabular-nums">{formatEuro(total)}</span>
           </div>
           <div>
             <Badge variant={draft ? 'outline' : 'default'}>{RUN_STATUS_LABELS[run.status]}</Badge>
@@ -232,7 +232,7 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
             {draft ? 'Vorschau der Auszahlzeilen' : 'Auszahlzeilen'}
           </h2>
           <span className="text-sm text-muted-foreground tabular-nums">
-            {lines.length} Zeilen · {formatMoney(total)}
+            {lines.length} Zeilen · {formatEuro(total)}
           </span>
         </div>
         <ResponsiveTable
@@ -247,7 +247,7 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
                 </span>
                 <span className="text-sm text-muted-foreground">{l.group_label}</span>
               </span>
-              <span className="tabular-nums">{formatMoney(l.amount)}</span>
+              <span className="tabular-nums">{formatEuro(l.amount)}</span>
             </div>
           )}
           empty="Keine auszahlbaren Abrechnungen."
@@ -265,7 +265,7 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
           onConfirm={release}
           onClose={close}
         >
-          Runde {run.number} mit {lines.length} Überweisungen über {formatMoney(total)} freigeben? Danach sind die Abrechnungen
+          Runde {run.number} mit {lines.length} Überweisungen über {formatEuro(total)} freigeben? Danach sind die Abrechnungen
           ausgezahlt.
         </ConfirmDialog>
       )}
@@ -315,7 +315,7 @@ function AvailableRow({ item: a, checked, disabled, onToggle }: { item: Availabl
           )}
         </span>
       </label>
-      <span className="tabular-nums">{formatMoney(a.amount)}</span>
+      <span className="tabular-nums">{formatEuro(a.amount)}</span>
     </li>
   )
 }

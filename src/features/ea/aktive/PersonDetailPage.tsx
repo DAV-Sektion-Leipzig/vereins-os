@@ -20,7 +20,7 @@ import { StatusDialog } from '@/features/ea/aktive/StatusDialog'
 import { VerlaengernDialog } from '@/features/ea/aktive/VerlaengernDialog'
 import { AblaufBadge } from '@/features/ea/shared/AblaufBadge'
 import { MESSAGES } from '@/lib/errors'
-import { formatDate, formatDateTime, personName } from '@/lib/format'
+import { formatDate, formatDateTime, personName, todayIso } from '@/lib/format'
 
 const STATUS_STYLE: Record<VolunteerStatus, { icon: LucideIcon; className: string }> = {
   active: { icon: CircleCheckIcon, className: 'bg-status-active-bg text-status-active' },
@@ -34,15 +34,13 @@ const EXPIRY_KINDS = ['license', 'qualification', 'police_clearance']
 /** Verlängerbare Systemarten (R6). */
 const RENEW_KINDS = ['license', 'qualification']
 
-const today = () => new Date().toISOString().slice(0, 10)
-
 // T039 (US-EA-04, US-EA-11): Kopf mit Status und Historie, Eigenschaften mit „sichtbar in“ EA nach Kategorie.
 // T042, T044 (US-EA-06, US-EA-07): Pflegen und Verlängern, soweit ea_property_writable es erlaubt.
 export function PersonDetailPage() {
   const result = useLoaderData() as VolunteerDetailResult
   const revalidator = useRevalidator()
   const navigate = useNavigate()
-  const { canEdit, myReferate } = useEaAccess()
+  const { canEditAll, myReferate } = useEaAccess()
   const [renewing, setRenewing] = useState<{ property: PersonProperty; type: PropertyTypeWithFields } | null>(null)
   const [changingStatus, setChangingStatus] = useState(false)
 
@@ -69,7 +67,7 @@ export function PersonDetailPage() {
   /** „Verlängern“ nur bei aktuellen Lizenzen und Qualifikationen mit Qualifikationsart „aktuell“ (spec.md v0.2.1, O2). */
   function canRenew(p: PersonProperty, t: PropertyTypeWithFields) {
     if (!t.system_key || !RENEW_KINDS.includes(t.system_key) || !properties) return false
-    const current = p.valid_from <= today() && (!p.valid_to || p.valid_to >= today())
+    const current = p.valid_from <= todayIso() && (!p.valid_to || p.valid_to >= todayIso())
     const q = properties.qualificationTypes.find((x) => x.id === p.field_values.qualification_type)
     return current && q?.status === 'current'
   }
@@ -88,7 +86,7 @@ export function PersonDetailPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={person.volunteer_status} since={person.volunteer_status_since} />
-          {person.volunteer_status && (canEdit || myReferate.length > 0) && (
+          {person.volunteer_status && (canEditAll || myReferate.length > 0) && (
             <Button variant="outline" size="sm" onClick={() => setChangingStatus(true)}>
               Status ändern
             </Button>
@@ -107,7 +105,7 @@ export function PersonDetailPage() {
         <EigenschaftenAbschnitt
           personId={person.id}
           data={properties}
-          canEdit={canEdit || myReferate.length > 0}
+          canEdit={canEditAll || myReferate.length > 0}
           module="EA"
           isWritable={(p) => writable[p.id] === true}
           addableTypeIds={addableTypeIds}

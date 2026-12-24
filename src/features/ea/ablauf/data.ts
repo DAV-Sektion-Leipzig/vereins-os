@@ -3,6 +3,7 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { loadEaAccess } from '@/features/ea/access'
 import type { ExpiryStatus } from '@/features/ea/shared/AblaufBadge'
+import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 
 export type ExpiryListRow = {
@@ -40,8 +41,8 @@ type ListRow = { id: string; first_name: string; preferred_name: string | null; 
 const LIST_PAGE = 200
 
 /** Aktuelles Jahr bis +3; Standard Folgejahr (spec.md EA Abschnitt 6). */
-export function selectableYears(now = new Date()): number[] {
-  const y = now.getFullYear()
+export function selectableYears(): number[] {
+  const y = currentYear()
   return [y, y + 1, y + 2, y + 3]
 }
 

@@ -12,19 +12,14 @@ import { useScAccess } from '@/features/sc/access'
 import { createTestPayment, type PaymentRow, type PaymentsData } from '@/features/sc/data'
 import { FilterSelect, LoadFailed } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
-import { formatDateTime } from '@/lib/format'
+import { formatDateTime, formatEuro } from '@/lib/format'
 import { cancelPayment, PAYMENT_LABELS, paymentLink, syncPayment, type PaymentState } from '@/lib/payments'
+import { hrefWith } from '@/lib/url'
 
-const EURO = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
-const euro = (cents: number) => EURO.format(cents / 100)
+const euro = (cents: number) => formatEuro(cents / 100)
 
 function href(filter: PaymentsData['filter'], page = 1) {
-  const p = new URLSearchParams()
-  if (filter.state) p.set('zustand', filter.state)
-  if (filter.module) p.set('modul', filter.module)
-  if (page > 1) p.set('seite', String(page))
-  const q = p.toString()
-  return q ? `/schnittstellen/zahlungen?${q}` : '/schnittstellen/zahlungen'
+  return hrefWith('/schnittstellen/zahlungen', { zustand: filter.state, modul: filter.module, seite: page })
 }
 
 function PaymentBadge({ state }: { state: PaymentState }) {

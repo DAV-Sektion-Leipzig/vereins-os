@@ -1,7 +1,7 @@
 // Zugriff auf Finanzen (spec.md FI 3, Routenschutz): „FI lesen“ in irgendeiner Reichweite ist Voraussetzung;
 // Auszahlungsrunden und Kletterhalle nur mit „FI verwalten“. Die Datenbank prüft beim Lesen und Schreiben erneut.
 import { redirect, useRouteLoaderData } from 'react-router-dom'
-import { requireSession, rpcBool, rpcIds } from '@/lib/rights'
+import { hasAnyLevel, hasLevel, requireSession, rpcIds } from '@/lib/rights'
 
 export type FiAccess = {
   /** FI = verwalten (Reichweite alle): Geschäftsstelle. */
@@ -13,9 +13,9 @@ export type FiAccess = {
 /** Ohne FI ≥ lesen → /kein-zugriff, bevor Daten abgefragt werden. */
 export async function loadFiAccess(): Promise<FiAccess> {
   await requireSession()
-  if (!(await rpcBool('ad_has_any_level', { p_module: 'FI', p_min: 'read' }))) throw redirect('/kein-zugriff')
+  if (!(await hasAnyLevel('FI', 'read'))) throw redirect('/kein-zugriff')
   const [canManage, confirmReferate] = await Promise.all([
-    rpcBool('ad_has_level', { p_module: 'FI', p_min: 'manage' }),
+    hasLevel('FI', 'manage'),
     rpcIds('ad_my_approve_referate', { p_module: 'FI' }),
   ])
   return { canManage, confirmReferate }

@@ -1,24 +1,11 @@
 // Bausteine der Budget-Sicht (sichten.md, Skizze „Dashboard Kinder und Jugend“): Ampel mit Form und Wort (R6),
 // Balken mit Strich für den Jahresfortschritt (R7) und schraffierter Vorschau (R18), Vorjahr mit Pfeil (R20).
 import type { ReactNode } from 'react'
+import { formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Ampel } from '@/features/ds/budget/data'
 
-const money = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-const moneyCents = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const percent = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 })
-
-/** Ganze Euro für Übersichten („48.000 €“). */
-export function euro(value: number | string | null | undefined): string {
-  if (value === null || value === undefined || value === '') return '–'
-  return `${money.format(Math.round(Number(value)))} €`
-}
-
-/** Euro mit Cent für Einzelbuchungen („1.234,56 €“). */
-export function euroCents(value: number | string | null | undefined): string {
-  if (value === null || value === undefined || value === '') return '–'
-  return `${moneyCents.format(Number(value))} €`
-}
 
 export function pct(value: number | null | undefined): string {
   if (value === null || value === undefined) return '–'
@@ -130,7 +117,7 @@ export function PrevYear({ value, current, found, date }: { value: number | null
   const arrow = Math.abs(diff) < 0.5 ? '=' : diff > 0 ? '▲' : '▼'
   return (
     <span className="text-xs text-muted-foreground">
-      <span aria-hidden="true">{arrow} </span>Vorjahr{date ? ` ${date}` : ''}: {euro(value)}
+      <span aria-hidden="true">{arrow} </span>Vorjahr{date ? ` ${date}` : ''}: {formatWholeEuro(value)}
     </span>
   )
 }

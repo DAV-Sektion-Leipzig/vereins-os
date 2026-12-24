@@ -1,9 +1,10 @@
 // FT13 (US-FI-11, R18): Abrechnungsdokument je Person als PDF (A4 hoch, eine Person je Seite) aus fi_settlement_document;
 // mehrere Abrechnungen in einer Datei. Wird nur heruntergeladen, nie gespeichert (R21).
 import { fiRpc } from '@/features/fi/rpc'
-import { formatMoney, formatQuantity, POSITION_LABELS, RATE_ROLE_LABELS, type Half, type Position, type RateRole } from '@/features/fi/labels'
-import { COLORS, createPdf, downloadBlob, drawLogo, drawPageNumbers, fileSafe, type Pdf } from '@/features/fi/export/pdf'
-import { formatDate, personName } from '@/lib/format'
+import { formatQuantity, POSITION_LABELS, RATE_ROLE_LABELS, type Half, type Position, type RateRole } from '@/features/fi/labels'
+import { downloadBlob } from '@/lib/download'
+import { formatDate, formatEuro, personName, todayIso } from '@/lib/format'
+import { COLORS, createPdf, drawLogo, drawPageNumbers, fileSafe, type Pdf } from '@/lib/pdf'
 import { supabase } from '@/lib/supabase'
 
 /** Erklärung der Person zum Freibetrag (R18; Wortlaut [ANNAHME], Prüfung durch den Product Owner bei der Abnahme). */
@@ -37,7 +38,7 @@ export type SettlementDocument = {
 }
 
 async function sectionName(): Promise<string | null> {
-  const { data } = await supabase.rpc('ad_payout_settings_at', { p_date: new Date().toISOString().slice(0, 10) })
+  const { data } = await supabase.rpc('ad_payout_settings_at', { p_date: todayIso() })
   return Array.isArray(data) && data[0] ? (data[0] as { debtor_name: string }).debtor_name : null
 }
 
@@ -65,8 +66,8 @@ async function drawDocument(doc: Pdf, autoTable: Awaited<ReturnType<typeof creat
         POSITION_LABELS[i.position] ?? i.position,
         RATE_ROLE_LABELS[i.rate_role] ?? i.rate_role,
         formatQuantity(i.quantity),
-        formatMoney(i.rate),
-        formatMoney(i.amount),
+        formatEuro(i.rate),
+        formatEuro(i.amount),
       ])
       const notes = [
         i.correction_reason ? `Korrektur: ${i.correction_reason}` : null,
@@ -78,7 +79,7 @@ async function drawDocument(doc: Pdf, autoTable: Awaited<ReturnType<typeof creat
     }
     body.push([
       { content: `Summe ${group.label}`, colSpan: 6, styles: { fontStyle: 'bold' } },
-      { content: formatMoney(group.total), styles: { fontStyle: 'bold', halign: 'right' } },
+      { content: formatEuro(group.total), styles: { fontStyle: 'bold', halign: 'right' } },
     ])
     autoTable(doc, {
       startY: y,
@@ -107,7 +108,7 @@ async function drawDocument(doc: Pdf, autoTable: Awaited<ReturnType<typeof creat
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
   doc.text('Gesamt', 14, y + 6)
-  doc.text(formatMoney(s.amount), width - 14, y + 6, { align: 'right' })
+  doc.text(formatEuro(s.amount), width - 14, y + 6, { align: 'right' })
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   y += 14

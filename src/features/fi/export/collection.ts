@@ -2,8 +2,8 @@
 // im Browser erzeugt und heruntergeladen, nichts wird gespeichert.
 import { toast } from 'sonner'
 import { fiRpc } from '@/features/fi/rpc'
-import { downloadBlob } from '@/features/fi/export/pdf'
 import { buildPain008, debitProblems, type CollectionExport } from '@/features/fi/export/sepaDebit'
+import { downloadBlob } from '@/lib/download'
 
 export type CollectionFilesResult = { error: string | null; bankChanged: string[] }
 

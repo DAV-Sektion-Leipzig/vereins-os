@@ -1,4 +1,5 @@
 // Sätze und Pauschalen (spec.md AD v0.10, R46; T129) über PostgREST; Pflege nur Admin (RLS), lesen mit AD ≥ lesen.
+import { formatEuro } from '@/lib/format'
 import { requireLevel } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
 
@@ -55,15 +56,14 @@ export function ratesAt(rates: Rate[], day: string): Map<string, Rate> {
 }
 
 const numberFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 4 })
-const moneyFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 export function formatNumber(value: number, unit?: string): string {
-  return unit === '€' ? `${moneyFormat.format(value)} €` : `${numberFormat.format(value)}${unit ? ` ${unit}` : ''}`
+  return unit === '€' ? formatEuro(value) : `${numberFormat.format(value)}${unit ? ` ${unit}` : ''}`
 }
 
 export function formatRate(rate: Pick<Rate, 'rate_group' | 'value' | 'percent' | 'fixed' | 'unit' | 'active'>): string {
   if (rate.rate_group === 'payment_fee') {
-    const text = `${numberFormat.format(rate.percent ?? 0)} % + ${moneyFormat.format(rate.fixed ?? 0)} € fix`
+    const text = `${numberFormat.format(rate.percent ?? 0)} % + ${formatEuro(rate.fixed ?? 0)} fix`
     return rate.active ? text : `${text} (inaktiv)`
   }
   return rate.value === null ? '–' : formatNumber(rate.value, rate.unit)

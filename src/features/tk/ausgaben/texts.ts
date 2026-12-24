@@ -2,10 +2,9 @@
 // nach Prototyp 7.1–7.3, ohne Stornoregel und ohne eingebettete Daten. Reine Funktionen (Test: scripts/tk-calc/texts.test.ts).
 // Kontakt- und Notfalldaten nur, wenn sie übergeben werden (Recht tk_can_read_contacts).
 import type { CalcResult } from '@/features/tk/calc'
-import {
-  ACCOMMODATION_LABELS, FITNESS_LABELS, formatMoney, PAYMENT_LABELS, ROLE_LABELS, TECHNIQUE_LABELS, TRANSPORT_LABELS,
-} from '@/features/tk/labels'
+import { ACCOMMODATION_LABELS, FITNESS_LABELS, PAYMENT_LABELS, ROLE_LABELS, TECHNIQUE_LABELS, TRANSPORT_LABELS } from '@/features/tk/labels'
 import type { Contact, Cost, LeaderRole, Leg, PlanFields, PlanType } from '@/features/tk/types'
+import { formatEuro } from '@/lib/format'
 
 export type TextLeader = { name: string; role: LeaderRole; license_name: string | null; license_valid_until: string | null; rate_kind: string | null }
 
@@ -55,10 +54,6 @@ export function dayLabel(date: string): string {
 function plainDate(date: string): string {
   const [y, m, d] = date.split('-')
   return `${d}.${m}.${y}`
-}
-
-function eur(value: number | null | undefined): string {
-  return formatMoney(value)
 }
 
 function kg(value: number | null | undefined): string {
@@ -121,12 +116,12 @@ export function yolawoFields(t: TextInput): YolawoField[] {
     {
       group: 'Tarif',
       field: 'DAV-Mitglied',
-      value: c.is_free ? 'kein Tarif nötig (kostenlos)' : c.price_member_effective !== null ? `${eur(c.price_member_effective)}\n${tariffDescription(t.costs)}` : null,
+      value: c.is_free ? 'kein Tarif nötig (kostenlos)' : c.price_member_effective !== null ? `${formatEuro(c.price_member_effective)}\n${tariffDescription(t.costs)}` : null,
     },
     {
       group: 'Tarif',
       field: 'Nichtmitglied',
-      value: !f.non_members_allowed || c.is_free ? 'nicht anlegen (nur Mitglieder)' : c.price_non_member_effective !== null ? `${eur(c.price_non_member_effective)}\n${tariffDescription(t.costs)}` : null,
+      value: !f.non_members_allowed || c.is_free ? 'nicht anlegen (nur Mitglieder)' : c.price_non_member_effective !== null ? `${formatEuro(c.price_non_member_effective)}\n${tariffDescription(t.costs)}` : null,
     },
     { group: 'Zahlung', field: 'Zahlungsart', value: c.is_free ? 'entfällt' : 'Onlinezahlung' },
     { group: 'Anmeldeformular', field: 'Zusätzliche Fragen', value: questions.length ? questions.join('\n') : '–' },
@@ -195,9 +190,9 @@ export function descText(t: TextInput): string {
       'Kosten',
       isCommunity ? 'Gemeinschaftstour ohne Teilnahmebeitrag. Alle Kosten tragen die Teilnehmenden selbst.'
         : c.is_free ? 'Für die Teilnahme wird kein Beitrag erhoben.'
-          : `Teilnahmebeitrag: ${eur(c.price_member_effective)} für DAV-Mitglieder${f.non_members_allowed && c.price_non_member_effective !== null ? ` / ${eur(c.price_non_member_effective)} für Nichtmitglieder` : ''}`,
+          : `Teilnahmebeitrag: ${formatEuro(c.price_member_effective)} für DAV-Mitglieder${f.non_members_allowed && c.price_non_member_effective !== null ? ` / ${formatEuro(c.price_non_member_effective)} für Nichtmitglieder` : ''}`,
       !c.is_free && `Im Beitrag enthalten: Leitung und Organisation${extra.length ? `, ${extra.join(', ')}` : ''}`,
-      selfPaid.length > 0 && `Zusätzlich selbst zu zahlen (ca.): ${selfPaid.map((x) => `${x.label}${x.quantity * x.unit_price > 0 ? ` ca. ${eur(x.quantity * x.unit_price)}` : ''}`).join('; ')}`,
+      selfPaid.length > 0 && `Zusätzlich selbst zu zahlen (ca.): ${selfPaid.map((x) => `${x.label}${x.quantity * x.unit_price > 0 ? ` ca. ${formatEuro(x.quantity * x.unit_price)}` : ''}`).join('; ')}`,
       !c.is_free && !!f.min_participants && `Mindestteilnehmerzahl: ${f.min_participants}. Wird sie bis zum Anmeldeschluss nicht erreicht, sagen wir die Tour ab und erstatten bereits gezahlte Beiträge.`,
       f.registration_deadline && `Anmeldeschluss: ${plainDate(f.registration_deadline)}`,
     ),
@@ -215,7 +210,7 @@ export function descText(t: TextInput): string {
 }
 
 function costLines(costs: Cost[], group: Cost['cost_group']): string[] {
-  return costs.filter((c) => c.cost_group === group && c.label.trim()).map((c) => `- ${c.label}: ${c.quantity.toLocaleString('de-DE')} × ${eur(c.unit_price)} = ${eur(c.quantity * c.unit_price)}`)
+  return costs.filter((c) => c.cost_group === group && c.label.trim()).map((c) => `- ${c.label}: ${c.quantity.toLocaleString('de-DE')} × ${formatEuro(c.unit_price)} = ${formatEuro(c.quantity * c.unit_price)}`)
 }
 
 // 7.3 Zusammenfassung (ohne Storno; Kontaktdaten nur mit Recht)
@@ -229,7 +224,7 @@ export function summaryText(t: TextInput, missingLabels: string[]): string {
   const contact = firstLeadId ? t.contacts?.[firstLeadId] : undefined
   const fee = isCommunity
     ? 'Gemeinschaftstour: keine Vergütung, keine Erstattung; Organisationspauschale trägt die Sektion'
-    : `Vergütung Leitung: ${eur(c.fee_total)} (${f.plan_type === 'course' ? `${f.teaching_hours ?? 0} Lehreinheiten` : `${f.days_full ?? 0} Tagessätze, ${f.days_half ?? 0} Halbtagessätze`}${helpers ? `, davon ${helpers} mit Helfersatz` : ''})`
+    : `Vergütung Leitung: ${formatEuro(c.fee_total)} (${f.plan_type === 'course' ? `${f.teaching_hours ?? 0} Lehreinheiten` : `${f.days_full ?? 0} Tagessätze, ${f.days_half ?? 0} Halbtagessätze`}${helpers ? `, davon ${helpers} mit Helfersatz` : ''})`
   const legs = t.legs.map((l) => {
     const factor = t.efs[`ef_${l.mode}`] ?? 0
     const vehicle = ['car', 'ecar', 'van'].includes(l.mode)
@@ -261,19 +256,19 @@ export function summaryText(t: TextInput, missingLabels: string[]): string {
       'KALKULATION',
       fee,
       !isCommunity && t.costs.some((x) => x.cost_group === 'leader' && x.is_car) && `PKW-Begründung: ${f.car_reason ?? 'FEHLT'}`,
-      `Organisationspauschale: ${eur(c.org_total)} (${f.org_days ?? 0} Tage)`,
-      !isCommunity && costLines(t.costs, 'leader').length > 0 && `Kosten der Leitung: ${eur(c.leader_costs)}\n${costLines(t.costs, 'leader').join('\n')}`,
-      !isCommunity && costLines(t.costs, 'fixed').length > 0 && `Sonstige Tourkosten: ${eur(c.fixed_costs)}\n${costLines(t.costs, 'fixed').join('\n')}`,
-      !isCommunity && costLines(t.costs, 'per_participant').length > 0 && `Leistungen je TN: ${eur(c.per_participant_costs)}\n${costLines(t.costs, 'per_participant').join('\n')}`,
-      `Gesamtkosten (fix): ${eur(c.total_costs)}`,
+      `Organisationspauschale: ${formatEuro(c.org_total)} (${f.org_days ?? 0} Tage)`,
+      !isCommunity && costLines(t.costs, 'leader').length > 0 && `Kosten der Leitung: ${formatEuro(c.leader_costs)}\n${costLines(t.costs, 'leader').join('\n')}`,
+      !isCommunity && costLines(t.costs, 'fixed').length > 0 && `Sonstige Tourkosten: ${formatEuro(c.fixed_costs)}\n${costLines(t.costs, 'fixed').join('\n')}`,
+      !isCommunity && costLines(t.costs, 'per_participant').length > 0 && `Leistungen je TN: ${formatEuro(c.per_participant_costs)}\n${costLines(t.costs, 'per_participant').join('\n')}`,
+      `Gesamtkosten (fix): ${formatEuro(c.total_costs)}`,
       isCommunity ? null
         : c.is_free ? 'Teilnahmebeitrag: ohne Beitrag (Familienwanderung als Tagestour)'
           : lines(
-              `Kostendeckender Beitrag bei ${f.min_participants ?? '?'} TN: ${eur(c.price_suggested)}${c.price_raw !== null ? ` (rechnerisch ${eur(c.price_raw)} inkl. Zahlungsgebühren${c.fee_method ? `, ${PAYMENT_LABELS[c.fee_method] ?? c.fee_method}` : ''})` : ''}`,
-              `Gewählter Beitrag: ${eur(c.price_member_effective)} Mitglieder${f.non_members_allowed ? ` / ${eur(c.price_non_member_effective)} Nichtmitglieder` : ''}`,
-              `Kostendeckung ab ${c.break_even ?? '?'} TN; Ergebnis bei ${f.min_participants ?? '?'} TN: ${eur(c.result_min)}, bei ${f.max_participants ?? '?'} TN: ${eur(c.result_max)}`,
+              `Kostendeckender Beitrag bei ${f.min_participants ?? '?'} TN: ${formatEuro(c.price_suggested)}${c.price_raw !== null ? ` (rechnerisch ${formatEuro(c.price_raw)} inkl. Zahlungsgebühren${c.fee_method ? `, ${PAYMENT_LABELS[c.fee_method] ?? c.fee_method}` : ''})` : ''}`,
+              `Gewählter Beitrag: ${formatEuro(c.price_member_effective)} Mitglieder${f.non_members_allowed ? ` / ${formatEuro(c.price_non_member_effective)} Nichtmitglieder` : ''}`,
+              `Kostendeckung ab ${c.break_even ?? '?'} TN; Ergebnis bei ${f.min_participants ?? '?'} TN: ${formatEuro(c.result_min)}, bei ${f.max_participants ?? '?'} TN: ${formatEuro(c.result_max)}`,
             ),
-      isCommunity && `Sektion trägt: ${eur(c.section_bears)}`,
+      isCommunity && `Sektion trägt: ${formatEuro(c.section_bears)}`,
     ),
     lines(
       'CO2-BILANZ (Planung)',
@@ -282,7 +277,7 @@ export function summaryText(t: TextInput, missingLabels: string[]): string {
       f.accommodation !== 'none' && `Unterkunft: ${kg(c.co2_stay_kg)} (${f.nights ?? 0} Nächte, ${ACCOMMODATION_LABELS[f.accommodation]}${f.accommodation === 'hut' ? ', wird der Hütten-Sektion zugerechnet' : ''})`,
       `Verpflegung: ${kg(c.co2_food_kg)}`,
       `Tour gesamt (Sektionsbilanz): ${kg(c.co2_tour_kg)}; je Person ${kg(c.co2_per_person_kg)} bei ${f.co2_persons ?? '?'} Personen`,
-      `Klimaschutzbudget${t.co2Price !== null ? ` bei ${t.co2Price.toLocaleString('de-DE')} €/t` : ''}: ${eur(c.climate_budget_eur)}`,
+      `Klimaschutzbudget${t.co2Price !== null ? ` bei ${t.co2Price.toLocaleString('de-DE')} €/t` : ''}: ${formatEuro(c.climate_budget_eur)}`,
       `Treffpunkt ≤ 1,5 km von ÖPV-Haltestelle: ${f.meeting_near_pt ? 'ja' : 'nein'}`,
     ),
     lines(

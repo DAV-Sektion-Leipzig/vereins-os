@@ -1,9 +1,8 @@
 // FT14 (US-FI-15, R27, R28, 01-erhebung.md C6): Auszahlliste A4 quer aus fi_payout_export, ohne IBAN;
 // Zwischensumme je Seite, Summe der Runde (= CtrlSum der Überweisungsdatei), „sachl. richtig“ aus den Bestätigungen.
-import { COLORS, createPdf, drawLogo, drawPageNumbers, type Pdf } from '@/features/fi/export/pdf'
 import { formatAmount, toCents, type PayoutExport } from '@/features/fi/export/sepa'
-import { formatMoney } from '@/features/fi/labels'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, formatEuroPlain } from '@/lib/format'
+import { COLORS, createPdf, drawLogo, drawPageNumbers, type Pdf } from '@/lib/pdf'
 
 type TableResult = { finalY: number }
 
@@ -30,8 +29,8 @@ export async function buildPayoutList(data: PayoutExport): Promise<Blob> {
   autoTable(doc, {
     startY: 34,
     head: [['Zuname', 'Vorname', 'Auszahlungsbetrag (€)', 'Gruppe']],
-    body: lines.map((l) => [l.last_name, l.first_name, formatMoney(l.amount).replace(' €', ''), l.group_label]),
-    foot: [['Summe der Runde', `${lines.length} Überweisungen`, formatMoney(formatAmount(totalCents)).replace(' €', ''), '']],
+    body: lines.map((l) => [l.last_name, l.first_name, formatEuroPlain(l.amount), l.group_label]),
+    foot: [['Summe der Runde', `${lines.length} Überweisungen`, formatEuroPlain(formatAmount(totalCents)), '']],
     showFoot: 'lastPage',
     theme: 'plain',
     margin: { left: 14, right: 14, top: 20, bottom: 24 },
@@ -63,7 +62,7 @@ export async function buildPayoutList(data: PayoutExport): Promise<Blob> {
       if (page === last) entry.bottom = table.finalY
       doc.setFontSize(9)
       doc.setTextColor(...COLORS.muted)
-      doc.text(`Zwischensumme Seite ${page}: ${formatMoney(formatAmount(entry.cents))}`, amountRight, Math.min(entry.bottom + 5, height - 16), { align: 'right' })
+      doc.text(`Zwischensumme Seite ${page}: ${formatEuro(formatAmount(entry.cents))}`, amountRight, Math.min(entry.bottom + 5, height - 16), { align: 'right' })
       doc.setTextColor(...COLORS.text)
     }
     doc.setPage(doc.getNumberOfPages())

@@ -2,9 +2,11 @@
 // (fi_budget_scope_all) bzw. ds_-Funktionen; Schreiben nur über die Funktionen der Datenbank.
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { requireBudgetMaintain } from '@/features/ds/access'
-import { currentYear, type Kind, type Request, type Visibility } from '@/features/ds/budget/data'
+import { type Kind, type Request, type Visibility } from '@/features/ds/budget/data'
 import { dsRpc } from '@/features/ds/errors'
+import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
+import { hrefWith } from '@/lib/url'
 
 export const TABS = [
   { key: 'finanzplan', label: 'Finanzplan' },
@@ -72,10 +74,7 @@ export type PflegeData = {
 }
 
 export function pflegeHref(tab: TabKey, year: number): string {
-  const p = new URLSearchParams()
-  p.set('reiter', tab)
-  if (year !== currentYear()) p.set('jahr', String(year))
-  return `/dashboard/budget/pflege?${p.toString()}`
+  return hrefWith('/dashboard/budget/pflege', { reiter: tab, jahr: year !== currentYear() && year })
 }
 
 export async function loadPflege({ request }: LoaderFunctionArgs): Promise<PflegeData> {

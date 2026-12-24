@@ -10,11 +10,12 @@ import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { useFiAccess } from '@/features/fi/access'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadSettlementDocuments } from '@/features/fi/export/documents'
-import { formatMoney, halfKey, halfLabel, halfOptions, parseHalf, STATUS_LABELS, STATUSES, type SettlementStatus } from '@/features/fi/labels'
+import { halfKey, halfLabel, halfOptions, parseHalf, STATUS_LABELS, STATUSES, type SettlementStatus } from '@/features/fi/labels'
 import { listHref, type GroupOption, type ListFilter, type ListResult, type SettlementRow } from '@/features/fi/liste/data'
 import { fiRpc } from '@/features/fi/rpc'
 import { HintBadges, StatusBadge } from '@/features/fi/shared/ui'
 import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
+import { formatEuro } from '@/lib/format'
 
 type Action = 'calculate' | 'confirm' | 'close' | 'expire' | null
 
@@ -128,7 +129,7 @@ export function AbrechnungenPage() {
       ),
     },
     { key: 'groups', header: 'Gruppe', cell: (r) => <span className="text-sm">{r.groups.join(', ')}</span> },
-    { key: 'amount', header: 'Betrag', cell: (r) => formatMoney(r.amount), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+    { key: 'amount', header: 'Betrag', cell: (r) => formatEuro(r.amount), className: 'text-right tabular-nums', headerClassName: 'text-right' },
     { key: 'status', header: 'Zustand', cell: (r) => <StatusBadge status={r.status} /> },
     { key: 'hints', header: 'Hinweise', cell: (r) => <HintBadges hints={r.hints} year={filter.half.year} /> },
     { key: 'confirm', header: 'Bestätigung', cell: (r) => <Confirmations row={r} /> },
@@ -299,7 +300,7 @@ function SettlementCard({
             <span className="text-sm text-muted-foreground">{row.groups.join(', ')}</span>
           </span>
         </div>
-        <span className="font-medium tabular-nums">{formatMoney(row.amount)}</span>
+        <span className="font-medium tabular-nums">{formatEuro(row.amount)}</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
         <StatusBadge status={row.status} />

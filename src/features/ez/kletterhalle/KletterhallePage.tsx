@@ -3,9 +3,9 @@ import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { weekdayShort } from '@/features/ez/dates'
 import { reportHref, type ReportResult } from '@/features/ez/kletterhalle/data'
 import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
+import { weekdayOf } from '@/lib/dates'
 import { formatDate } from '@/lib/format'
 
 // T032 (US-EZ-16): Anzahl anwesender Kinder je Training an Orten mit Punktekonto (aktive und inaktive), Zeitraum
@@ -72,7 +72,7 @@ export function KletterhallePage() {
                 <TableRow key={r.event_id} className="hover:bg-transparent">
                   <TableCell className="pl-4 tabular-nums">
                     <Link to={`/ez/${r.event_id}`} className="underline-offset-4 hover:underline">
-                      {weekdayShort(r.start_date)} {formatDate(r.start_date)}
+                      {weekdayOf(r.start_date)} {formatDate(r.start_date)}
                     </Link>
                   </TableCell>
                   <TableCell className="whitespace-normal">{r.group_name}</TableCell>

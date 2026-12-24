@@ -15,7 +15,6 @@ import {
 import { NeuePersonDialog } from '@/features/ez/detail/NeuePersonDialog'
 import { PersonHinzufuegenDialog } from '@/features/ez/detail/PersonHinzufuegenDialog'
 import { EZ_MESSAGES } from '@/features/ez/errors'
-import { formatEventDate, hhmm, weekdayShort } from '@/features/ez/dates'
 import {
   DAY_LABELS,
   KIND_LABELS,
@@ -28,6 +27,7 @@ import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { ezRpc, nameOf, type PersonNames } from '@/features/ez/shared/rpc'
 import { SettledBadge } from '@/features/ez/shared/SettledBadge'
 import { FormError } from '@/features/gr/shared/ui'
+import { formatEventDate, hhmm, weekdayOf } from '@/lib/dates'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -323,7 +323,7 @@ function dateText(detail: EventDetail): string {
     const end = e.end_date ? `${formatDate(e.end_date)}${e.end_time ? ` ${hhmm(e.end_time)}` : ''}` : ''
     return `${start} – ${end}`
   }
-  return `${weekdayShort(e.start_date)} ${formatEventDate(e.start_date, null)}`
+  return `${weekdayOf(e.start_date)} ${formatEventDate(e.start_date, null)}`
 }
 
 function Kopf({ detail, names }: { detail: EventDetail; names: PersonNames }) {

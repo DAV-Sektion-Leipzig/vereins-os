@@ -1,14 +1,14 @@
 // FT24 (US-FI-19, R41, 01-erhebung.md C10): Einzugsliste A4 quer aus fi_collection_export; IBAN gekürzt, Summen je
 // Gruppe, je Seite und gesamt (= CtrlSum der Lastschriftdatei).
-import { COLORS, createPdf, drawLogo, drawPageNumbers, type Pdf } from '@/features/fi/export/pdf'
 import { formatAmount, toCents } from '@/features/fi/export/sepa'
 import type { CollectionExport } from '@/features/fi/export/sepaDebit'
-import { formatMoney, monthLabel } from '@/features/fi/labels'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { monthLabel } from '@/features/fi/labels'
+import { formatDate, formatDateTime, formatEuro, formatEuroPlain } from '@/lib/format'
+import { COLORS, createPdf, drawLogo, drawPageNumbers, type Pdf } from '@/lib/pdf'
 
 type TableResult = { finalY: number }
 
-const plain = (cents: number) => formatMoney(formatAmount(cents)).replace(' €', '')
+const plain = (cents: number) => formatEuroPlain(formatAmount(cents))
 
 export async function buildCollectionList(data: CollectionExport): Promise<Blob> {
   const { doc, autoTable } = await createPdf('landscape')
@@ -108,7 +108,7 @@ export async function buildCollectionList(data: CollectionExport): Promise<Blob>
       if (page === last) entry.bottom = table.finalY
       doc.setFontSize(9)
       doc.setTextColor(...COLORS.muted)
-      doc.text(`Lastschriften Seite ${page}: ${plain(entry.cents)} €`, amountRight, Math.min(entry.bottom + 5, height - 16), { align: 'right' })
+      doc.text(`Lastschriften Seite ${page}: ${formatEuro(formatAmount(entry.cents))}`, amountRight, Math.min(entry.bottom + 5, height - 16), { align: 'right' })
       doc.setTextColor(...COLORS.text)
     }
   }

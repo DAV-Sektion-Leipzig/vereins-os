@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { weekdayShort } from '@/features/ez/dates'
 import { climbingHref, type ClimbingCheck, type ClimbingResult } from '@/features/fi/kletterhalle/data'
 import { fiRpc } from '@/features/fi/rpc'
 import { textareaClassName } from '@/features/fi/shared/ui'
 import { FormError, LoadFailed, selectClassName } from '@/features/gr/shared/ui'
+import { weekdayOf } from '@/lib/dates'
 import { formatDate, formatDateTime } from '@/lib/format'
 
 // FT15 (US-FI-17): Kontrollliste je Training (ohne Namen) mit Summen ohne/mit Probetrainings; Anzahl laut Rechnung,
@@ -106,7 +106,7 @@ export function KletterhallePage() {
               {rows.map((r) => (
                 <TableRow key={r.event_id} className="hover:bg-transparent">
                   <TableCell className="pl-4 tabular-nums">
-                    {weekdayShort(r.start_date)} {formatDate(r.start_date)}
+                    {weekdayOf(r.start_date)} {formatDate(r.start_date)}
                   </TableCell>
                   <TableCell className="whitespace-normal">{r.group_name}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.participants_present}</TableCell>
