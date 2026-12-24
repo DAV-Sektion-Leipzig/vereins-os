@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { InfoIcon } from 'lucide-react'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { currentConsent, type ConsentRow, type HealthHistoryRow } from '@/features/gr/personen/data'
 import { grRpc } from '@/features/gr/shared/rpc'
-import { FormError } from '@/features/gr/shared/ui'
 import { formatDate, formatDateTime, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 const HEALTH_HINT =
   'Nur erfassen, wenn eine schriftliche Einwilligung der Erziehungsberechtigten vorliegt. Nur Angaben, die für Training und Ausfahrten nötig sind.'
@@ -32,16 +34,11 @@ function ConsentEditor({
   const current = currentConsent(rows)
   const [editing, setEditing] = useState(false)
   const [date, setDate] = useState(todayIso())
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    setPending(true)
-    setError(null)
-    const result = await grRpc(rpcName, { p_person: personId, p_granted: !current, p_effective_on: date || null })
-    setPending(false)
-    if (result.error !== null) return setError(result.error)
+    if (!(await run(() => grRpc(rpcName, { p_person: personId, p_granted: !current, p_effective_on: date || null })))) return
     setEditing(false)
     onChanged()
   }
@@ -113,16 +110,11 @@ export function GesundheitAbschnitt({
   const granted = currentConsent(consents)
   const [text, setText] = useState(note?.note ?? '')
   const [editing, setEditing] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
   async function save(event: FormEvent) {
     event.preventDefault()
-    setPending(true)
-    setError(null)
-    const result = await grRpc('gr_save_health_note', { p_person: personId, p_note: text })
-    setPending(false)
-    if (result.error !== null) return setError(result.error)
+    if (!(await run(() => grRpc('gr_save_health_note', { p_person: personId, p_note: text })))) return
     setEditing(false)
     onChanged()
   }
@@ -146,14 +138,7 @@ export function GesundheitAbschnitt({
         (editing ? (
           <form onSubmit={save} noValidate className="flex flex-col gap-2">
             <Label htmlFor="gr-health-note">Gesundheitliche Einschränkungen</Label>
-            <textarea
-              id="gr-health-note"
-              value={text}
-              maxLength={2000}
-              rows={4}
-              onChange={(e) => setText(e.target.value)}
-              className="w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
-            />
+            <Textarea id="gr-health-note" value={text} maxLength={2000} rows={4} onChange={(e) => setText(e.target.value)} />
             <span className="text-sm text-muted-foreground">{text.length} / 2000</span>
             <span className="flex flex-wrap gap-2">
               <Button type="submit" disabled={pending} className="h-11 sm:h-8">

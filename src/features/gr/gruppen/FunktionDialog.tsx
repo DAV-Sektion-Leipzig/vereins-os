@@ -1,16 +1,18 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
+import { FormDialog } from '@/components/FormDialog'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { GROUP_FUNCTIONS, type FunctionRow, type GroupFunction } from '@/features/gr/gruppen/detail'
 import { choiceArgs } from '@/features/gr/personen/fields'
 import { PersonWahl } from '@/features/gr/personen/PersonWahl'
 import { grRpc } from '@/features/gr/shared/rpc'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
 import { MESSAGES } from '@/lib/errors'
 import { formatDate, personName, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 type AddResult = { property_id: string; status_hint: 'dormant' | 'left' | null; status_set: boolean }
 
@@ -36,13 +38,13 @@ export function FunktionHinzufuegenDialog({ groupId, onClose, onDone }: { groupI
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="flex flex-col gap-2">
             <Label htmlFor="gr-fn">Funktion</Label>
-            <select id="gr-fn" value={fn} onChange={(e) => setFn(e.target.value as GroupFunction)} className={selectClassName}>
+            <Select id="gr-fn" value={fn} onChange={(e) => setFn(e.target.value as GroupFunction)} compact>
               {GROUP_FUNCTIONS.map((f) => (
                 <option key={f} value={f}>
                   {f}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="gr-fn-from">seit</Label>
@@ -88,41 +90,27 @@ export function FunktionHinzufuegenDialog({ groupId, onClose, onDone }: { groupI
 // T043: Funktion beenden bzw. „bis“ ändern; der Ehrenamtsstatus bleibt (R29)
 export function FunktionBeendenDialog({ row, onClose, onDone }: { row: FunctionRow; onClose: () => void; onDone: () => void }) {
   const [validTo, setValidTo] = useState(row.valid_to ?? todayIso())
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault()
-    setPending(true)
-    const result = await grRpc('gr_end_group_function', { p_property: row.id, p_valid_to: validTo || null })
-    setPending(false)
-    if (result.error !== null) return setError(result.error)
-    onDone()
+  async function save() {
+    if (await run(() => grRpc('gr_end_group_function', { p_property: row.id, p_valid_to: validTo || null }))) onDone()
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{row.valid_to ? '„Bis“ ändern' : 'Funktion beenden'}</DialogTitle>
-          <DialogDescription>
-            {personName(row)}: {row.function} seit {formatDate(row.valid_from)}
-          </DialogDescription>
-        </DialogHeader>
-        <form id="gr-fn-end" onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
-          <Label htmlFor="gr-fn-end-date">bis</Label>
-          <Input id="gr-fn-end-date" type="date" value={validTo} onChange={(e) => setValidTo(e.target.value)} className="sm:w-44" />
-        </form>
-        <FormError text={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-            Abbrechen
-          </Button>
-          <Button type="submit" form="gr-fn-end" disabled={pending}>
-            {pending ? 'Speichern …' : 'Speichern'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      title={row.valid_to ? '„Bis“ ändern' : 'Funktion beenden'}
+      description={`${personName(row)}: ${row.function} seit ${formatDate(row.valid_from)}`}
+      submitLabel="Speichern"
+      pendingLabel="Speichern …"
+      pending={pending}
+      error={error}
+      onSubmit={save}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="gr-fn-end-date">bis</Label>
+        <Input id="gr-fn-end-date" type="date" value={validTo} onChange={(e) => setValidTo(e.target.value)} className="sm:w-44" />
+      </div>
+    </FormDialog>
   )
 }

@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { HintBadge, LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useGrAccess } from '@/features/gr/access'
 import { continueHref, type PendingResult, type PendingRow } from '@/features/gr/aufnahme/data'
 import { grRpc } from '@/features/gr/shared/rpc'
-import { FormError, HintBadge, LoadFailed } from '@/features/gr/shared/ui'
 import { formatDateTime, personName } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 // T036 (US-GR-06, W7): offene Aufnahmen mit „Aufnahme fortsetzen“ und „Aufnahme abbrechen“
 export function AufnahmenPage() {
@@ -78,34 +79,25 @@ export function AufnahmenPage() {
 }
 
 function CancelDialog({ row, onClose, onDone }: { row: PendingRow; onClose: () => void; onDone: () => void }) {
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
   async function cancel() {
-    setPending(true)
-    const result = await grRpc('gr_cancel_admission', { p_person: row.person_id })
-    setPending(false)
-    if (result.error !== null) return setError(result.error)
-    onDone()
+    if (await run(() => grRpc('gr_cancel_admission', { p_person: row.person_id }))) onDone()
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Aufnahme abbrechen: {personName(row)}</DialogTitle>
-          <DialogDescription>Die Person wird aus Gruppen entfernt. Ihre Daten bleiben gespeichert.</DialogDescription>
-        </DialogHeader>
-        <FormError text={error} />
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={pending}>
-            Zurück
-          </Button>
-          <Button variant="destructive" onClick={() => void cancel()} disabled={pending}>
-            {pending ? 'Wird abgebrochen …' : 'Aufnahme abbrechen'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      title={`Aufnahme abbrechen: ${personName(row)}`}
+      confirmLabel="Aufnahme abbrechen"
+      pendingLabel="Wird abgebrochen …"
+      cancelLabel="Zurück"
+      destructive
+      pending={pending}
+      error={error}
+      onConfirm={() => void cancel()}
+      onClose={onClose}
+    >
+      Die Person wird aus Gruppen entfernt. Ihre Daten bleiben gespeichert.
+    </ConfirmDialog>
   )
 }
