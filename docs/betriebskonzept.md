@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 24.12.2026 · Version 0.1 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 24.12.2026 · Version 0.2 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.2: Q-BK3 entschieden: wöchentlicher Abzug reicht auch für Materialausleihe und Anwesenheitserfassung; Notbetrieb der Anwesenheitserfassung über Notiz und Nacherfassung (Product Owner 24.12.2026).
 Änderungen v0.1: Ersterstellung (Auftrag Product Owner 24.12.2026); Kritikalität je Modul, vertretbarer Datenverlust, Rhythmus und Ablage der Abzüge vom Product Owner am 24.12.2026 entschieden.
 
 Grundlage: `docs/tech-stack.md` v0.14, `supabase/setup/README.md`, `.github/workflows/`, `supabase/migrations/`, `wrangler.jsonc` (Stand `main` @ 19c2d89, Produktiv: Gesamtversion 2026.12.6).
@@ -115,7 +116,7 @@ Vertretbarer Datenverlust nach einer Wiederherstellung: 1 Tag (Product Owner 24.
 - Ziel für die Wiederherstellung des ganzen Systems: 3 Werktage. [ANNAHME]
 - Verfügbarkeit der Anbieter: Im Pro-Plan von Supabase und im kostenfreien Plan von Cloudflare gibt es keine vertraglich zugesicherte Verfügbarkeit. [ANNAHME, im ersten Betriebs-Check an den aktuellen Bedingungen prüfen] Ausfälle des Anbieters lassen sich nur abwarten; der Notbetrieb überbrückt sie.
 - **Fristen in Finanzen** (Auszahlungsrunde, SEPA-Einzug): Ein Ausfall kurz vor einer Frist wirkt wie Stufe „hoch“. Regel: Exportdateien eines Laufs nach dem Erzeugen im SharePoint ablegen, nicht nur im Download-Ordner. [ANNAHME]
-- **Widerspruch zum Rhythmus der Abzüge:** Für Materialausleihe und Anwesenheitserfassung beginnt der Notbetrieb nach 1 Werktag, der Abzug ist aber bis zu 7 Tage alt. Ausleihen und Rückgaben der laufenden Woche fehlen dann. Siehe [OFFEN] Q-BK3.
+- **Alter der Abzüge:** Für Materialausleihe und Anwesenheitserfassung beginnt der Notbetrieb nach 1 Werktag, der Abzug ist bis zu 7 Tage alt. Das ist akzeptiert (Q-BK3, Product Owner 24.12.2026): Ausleihen der laufenden Woche werden aus den Übergabezetteln nachgetragen; Trainings werden notiert und nacherfasst (Abschnitt 9).
 
 ## 5. Sicherung und Abzüge
 
@@ -269,7 +270,7 @@ Nach jedem Vorfall: kurze Nachbetrachtung (was ist passiert, Dauer, Ursache, was
 | Modul | Ab | Arbeiten im Notbetrieb |
 |---|---|---|
 | Materialausleihe (MA) | 1 Werktag | Ausleihen, Rückgaben und Zustand in der Liste „Ausleihen“ eintragen; Belegungsplan als Tabelle weiterführen; Ausleihen seit dem Abzug aus den Übergabezetteln nachtragen; Gebühr und Kaution bar oder per Überweisung |
-| Anwesenheitserfassung (EZ) | 1 Werktag | Anwesenheitsliste je Gruppe ausdrucken oder als Datei an die Gruppenleitung; ausgefüllte Listen sammeln |
+| Anwesenheitserfassung (EZ) | 1 Werktag | Trainer:innen notieren Training und Anwesenheit selbst (z. B. Notiz oder Nachricht an sich selbst) und erfassen den Einsatz nach, sobald das Vereins OS wieder läuft (Product Owner 24.12.2026). Die Geschäftsstelle informiert die Trainer:innen über den Ausfall. Bei längerem Ausfall: Anwesenheitsliste je Gruppe aus dem Abzug. Nacherfassung muss vor dem Abschluss der Abrechnung des Halbjahres möglich bleiben [ANNAHME] |
 | Finanzen (FI) | 3 Werktage | keine neuen Läufe; bereits erzeugte SEPA-Dateien wie gewohnt bei der Bank einreichen; Auszahlungen verschieben oder auf Grundlage der Liste „Abrechnungen“ von Hand |
 | Ehrenamtsmanagement (EA), Gruppen (GR) | 3 Werktage | Auskünfte aus den Listen; Änderungen (neue Teilnehmer:innen, Austritte, Qualifikationen) in einer Liste „Änderungen“ sammeln |
 | Planungshilfe Touren und Kurse (TK), Dashboard (DS), Administration (AD), Schnittstellen-Connector (SC) | 1 Woche | warten; dringende Planungen in der bisherigen Form |
@@ -315,12 +316,12 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 - Kritikalität je Modul nach Abschnitt 4.1.
 - Vertretbarer Datenverlust: 1 Tag.
 - Abzüge wöchentlich, Ablage im SharePoint/OneDrive der Sektion.
+- Q-BK3: Der wöchentliche Abzug reicht auch für Materialausleihe und Anwesenheitserfassung; kein täglicher Abzug.
 
 **Offen**
 
 - [OFFEN] Q-BK1 Technischer Weg der wöchentlichen Abzüge. Varianten: (a) Schaltfläche „Abzug herunterladen“ in der Oberfläche, die Geschäftsstelle legt die Dateien wöchentlich von Hand im SharePoint ab, mit Erinnerung; (b) Skript auf dem Rechner des Product Owners, das wöchentlich in den synchronisierten SharePoint-Ordner schreibt; (c) automatisch aus Supabase über Microsoft Graph in den SharePoint. Vorschlag: (a) sofort, weil kein Zugang zu PROD außerhalb des Vereins OS nötig ist und die Rechte der Datenbank gelten; (c) als Ziel, sobald der Bundesverband Microsoft Graph freigibt (`docs/tech-stack.md` Abschnitt 4). (b) hängt an einem einzelnen Rechner und braucht ein Datenbank-Passwort außerhalb von Supabase.
 - [OFFEN] Q-BK2 Vollständiger Abzug der Datenbank außerhalb von Supabase (verschlüsselt), z. B. monatlich? Ohne ihn ist nach dem Verlust des Projekts nur Neuerfassung aus den Excel-Listen möglich. Vorarbeit: `docs/prompts/prod-backup.md` (Stand vor dem Pro-Plan).
-- [OFFEN] Q-BK3 Materialausleihe und Anwesenheitserfassung: Reicht ein bis zu 7 Tage alter Abzug für den Notbetrieb nach 1 Werktag, oder für diese beiden Module täglich?
 - [OFFEN] Q-BK4 Vertretung des Product Owners im Betrieb: zweite Person mit Zugang zu Supabase, Cloudflare, GitHub (Organisation), INWX, Brevo, Stripe und dem Google-Konto; Ablage der Zugangsdaten (z. B. Passwortmanager der Sektion, versiegelter Umschlag beim Vorstand).
 - [OFFEN] Q-BK5 Gehören Gesundheitshinweise von Teilnehmer:innen in den Abzug Gruppen? Dafür: im Notbetrieb für die Gruppenleitung wichtig. Dagegen: besondere Kategorie nach Art. 9 DSGVO in einer Excel-Datei.
 - [OFFEN] Q-BK6 Wer ist Datenschutzbeauftragte:r bzw. Ansprechperson für Datenpannen? Sind der SharePoint-Ordner der Abzüge und die Anbieter aus Abschnitt 2.1 im Verarbeitungsverzeichnis eingetragen, und liegen die Auftragsverarbeitungsverträge (Supabase, Cloudflare, Brevo, Stripe) vor?

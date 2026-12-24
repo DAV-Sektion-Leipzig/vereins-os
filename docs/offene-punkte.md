@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 24.12.2026 · Version 5.45
+Stand: 24.12.2026 · Version 5.46
+Änderungen v5.46: Betriebskonzept v0.2: Q-BK3 entschieden, wöchentlicher Abzug reicht für Materialausleihe und Anwesenheitserfassung (Product Owner 24.12.2026).
 Änderungen v5.45: Betriebskonzept v0.1 (docs/betriebskonzept.md): Kritikalität je Modul, Datenverlust 1 Tag, wöchentliche Abzüge im SharePoint entschieden; neue Fragen Q-BK1 bis Q-BK8 (Product Owner 24.12.2026).
 Änderungen v5.44: Backup PROD – tägliche Sicherung durch Supabase im Pro-Plan statt „nicht im Scope“ (Product Owner 23.12.2026); Kosten: kostensparsam statt kostenfrei, gilt auch für Stripe; Q-SC12 teilweise entschieden (Product Owner 23.12.2026).
 Änderungen v5.43: Materialausleihe – Material mit Ausleihen lässt sich nur aussondern, nicht löschen (Product Owner 23.12.2026; Spec v0.5, R32); Annahme A33 bestätigt.
@@ -301,8 +302,8 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## Übergreifend
 
-- **Betrieb** – Betriebskonzept v0.1 Entwurf (docs/betriebskonzept.md). Entschieden 24.12.2026 (Product Owner): höchste Ausfallzeit Materialausleihe und Anwesenheitserfassung 1 Werktag, Finanzen, Ehrenamtsmanagement und Gruppen 3 Werktage, übrige Module 1 Woche und länger; vertretbarer Datenverlust 1 Tag; Abzüge als Excel-Listen wöchentlich im SharePoint/OneDrive der Sektion.
-  - [OFFEN] Q-BK1 technischer Weg der wöchentlichen Abzüge; Q-BK2 vollständiger Abzug der Datenbank außerhalb von Supabase; Q-BK3 Abzüge für Materialausleihe und Anwesenheitserfassung täglich?; Q-BK4 Vertretung des Product Owners im Betrieb und Ablage der Zugangsdaten; Q-BK5 Gesundheitshinweise im Abzug Gruppen; Q-BK6 Ansprechperson Datenpannen, Verarbeitungsverzeichnis, Auftragsverarbeitungsverträge; Q-BK7 Stripe in Produktiv; Q-BK8 Ort des Protokolls zum Betriebs-Check. (betriebskonzept.md Abschnitt 12)
+- **Betrieb** – Betriebskonzept v0.2 Entwurf (docs/betriebskonzept.md). Q-BK3 entschieden 24.12.2026: kein täglicher Abzug für Materialausleihe und Anwesenheitserfassung. Entschieden 24.12.2026 (Product Owner): höchste Ausfallzeit Materialausleihe und Anwesenheitserfassung 1 Werktag, Finanzen, Ehrenamtsmanagement und Gruppen 3 Werktage, übrige Module 1 Woche und länger; vertretbarer Datenverlust 1 Tag; Abzüge als Excel-Listen wöchentlich im SharePoint/OneDrive der Sektion.
+  - [OFFEN] Q-BK1 technischer Weg der wöchentlichen Abzüge; Q-BK2 vollständiger Abzug der Datenbank außerhalb von Supabase; Q-BK4 Vertretung des Product Owners im Betrieb und Ablage der Zugangsdaten; Q-BK5 Gesundheitshinweise im Abzug Gruppen; Q-BK6 Ansprechperson Datenpannen, Verarbeitungsverzeichnis, Auftragsverarbeitungsverträge; Q-BK7 Stripe in Produktiv; Q-BK8 Ort des Protokolls zum Betriebs-Check. (betriebskonzept.md Abschnitt 12)
   - Umsetzungsaufträge B1 bis B9 (betriebskonzept.md Abschnitt 11) sind noch nicht als Stories ausgearbeitet.
 - **Kosten** – entschieden 23.12.2026 (Product Owner): so kostensparsam wie möglich, aber nicht kostenfrei. Kostenpflichtige Dienste sind möglich, wenn sie Nutzen oder Sicherheit verbessern und wirtschaftlich vertretbar sind; gilt auch für Stripe (vision.md v0.5, Constitution 2.0.0 Prinzip VII).
 - [OFFEN] Fragen aus dem Querschnitts-Check Administration (claude/querschnitt-administration.md v0.1, mit Vorschlägen; Antwort im Chat „Überblick“):
