@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 24.12.2026 · Version 0.5 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 0.6 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.6: neuer Abschnitt 8 „Überwachung und Meldeschema“ (Entwurf mit Annahmen), bisherige Abschnitte 8 bis 12 sind jetzt 9 bis 13; Q-BK6 teilweise, Q-BK7 und Q-BK8 entschieden: Ansprechperson für Datenpannen ist der Product Owner, Stripe-Konto vorhanden, Anbindung fehlt, Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle; neue Fragen Q-BK12 bis Q-BK14 (Product Owner 25.12.2026).
 Änderungen v0.5: Anwesenheitserfassung auf 3 Werktage umgestuft; Q-BK10 entschieden: kein eigener Zugriffsschutz, Zugriff auf die Abzüge über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden; Q-BK11 und Q-BK5 entschieden: Tabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle (Product Owner 24.12.2026).
 Änderungen v0.4: Q-BK1 geändert: Abzüge als CSV in einen Speicher außerhalb von Supabase (Wunsch: Cloudflare R2), E-Mail über Brevo enthält nur den Link; zwei Sätze je Abzug (Tabellen für die Wiederherstellung, Listen für den Notbetrieb); Q-BK9 entfällt, Q-BK2 weitgehend abgedeckt, neue Fragen Q-BK10 und Q-BK11; Prüfung des Wegs (Product Owner 24.12.2026).
 Änderungen v0.3: Q-BK1 entschieden: Abzüge entstehen automatisch im Vereins OS und gehen wöchentlich per E-Mail an die Geschäftsstelle, SharePoint nur noch optional, Microsoft Graph entfällt; Q-BK4 entschieden: Zugangsdaten in Bitwarden, Vertretung durch die Geschäftsstelle; neue Frage Q-BK9 (Echtdaten im E-Mail-Anhang); Prüfung der Machbarkeit und der Anleitung (Product Owner 24.12.2026).
@@ -16,11 +17,12 @@ Das Betriebskonzept legt fest,
 
 - was für Produktiv wo läuft und was wo gespeichert wird (Abschnitte 2 und 3),
 - wie kritisch ein Ausfall je Modul ist (Abschnitt 4),
-- wie gesichert wird und wie die Geschäftsstelle notfalls ohne Vereins OS weiterarbeitet (Abschnitte 5 und 9),
+- wie gesichert wird und wie die Geschäftsstelle notfalls ohne Vereins OS weiterarbeitet (Abschnitte 5 und 10),
 - welche Prüfungen regelmäßig laufen, vor allem der monatliche Betriebs-Check (Abschnitte 6 und 7),
-- was bei einem Ausfall oder Vorfall zu tun ist (Abschnitt 8).
+- wer das Vereins OS überwacht und wie Störungen gemeldet werden (Abschnitt 8),
+- was bei einem Ausfall oder Vorfall zu tun ist (Abschnitt 9).
 
-Was davon noch gebaut oder eingerichtet werden muss, steht in Abschnitt 11. Offene Entscheidungen stehen in Abschnitt 12.
+Was davon noch gebaut oder eingerichtet werden muss, steht in Abschnitt 12. Offene Entscheidungen stehen in Abschnitt 13.
 
 ## 2. Technische Übersicht
 
@@ -35,7 +37,7 @@ Was davon noch gebaut oder eingerichtet werden muss, steht in Abschnitt 11. Offe
 | Domain | INWX (Registrierung, Inhaberin: Sektion), DNS bei Cloudflare | Adresse von Produktiv | `vereins-os-leipzig.de` |
 | Login-Mails | Google-Konto der Sektion (SMTP in Supabase Auth) | Einladung, Passwort zurücksetzen | 30 E-Mails je Stunde |
 | E-Mails aus Abläufen | Brevo, kostenfreier Tarif, über den Schnittstellen-Connector (SC) | Erinnerungen, Benachrichtigungen | höchstens 300 E-Mails je Tag für TEST und PROD zusammen |
-| Online-Zahlungen | Stripe, über den Schnittstellen-Connector (SC) | Gebühr und Kaution der Materialausleihe (MA) | Code vorhanden (Edge Functions `sc-pay`, `sc-stripe-webhook`); in Produktiv eingerichtet: [OFFEN] Q-BK7 |
+| Online-Zahlungen | Stripe, über den Schnittstellen-Connector (SC) | Gebühr und Kaution der Materialausleihe (MA) | Konto der Sektion bei Stripe eingerichtet; Code vorhanden (Edge Functions `sc-pay`, `sc-stripe-webhook`); Anbindung in Produktiv (Schlüssel, Webhook) noch nicht eingerichtet (Product Owner 25.12.2026) |
 
 ### 2.2 Umgebungen
 
@@ -115,7 +117,7 @@ Vertretbarer Datenverlust nach einer Wiederherstellung: 1 Tag (Product Owner 24.
 
 ### 4.2 Folgerungen
 
-- **Alle Module hängen an denselben zwei Bausteinen** (Frontend bei Cloudflare, Supabase PROD). Ein Modul lässt sich nicht einzeln wiederherstellen; fällt Supabase aus, fallen alle Module aus. Die Stufen legen deshalb fest, **wann der Notbetrieb je Modul beginnt** (Abschnitt 9), nicht wann welches Modul technisch zurück ist.
+- **Alle Module hängen an denselben zwei Bausteinen** (Frontend bei Cloudflare, Supabase PROD). Ein Modul lässt sich nicht einzeln wiederherstellen; fällt Supabase aus, fallen alle Module aus. Die Stufen legen deshalb fest, **wann der Notbetrieb je Modul beginnt** (Abschnitt 10), nicht wann welches Modul technisch zurück ist.
 - Auch ein Modul der Stufe „niedrig“ kann alles blockieren: Ohne Anmeldung (Administration, Supabase Auth) ist kein Modul nutzbar.
 - Ziel für die Wiederherstellung des ganzen Systems: 3 Werktage. [ANNAHME]
 - Verfügbarkeit der Anbieter: Im Pro-Plan von Supabase und im kostenfreien Plan von Cloudflare gibt es keine vertraglich zugesicherte Verfügbarkeit. [ANNAHME, im ersten Betriebs-Check an den aktuellen Bedingungen prüfen] Ausfälle des Anbieters lassen sich nur abwarten; der Notbetrieb überbrückt sie.
@@ -212,7 +214,7 @@ Eine Wiederherstellung wurde noch nie geprobt. Probe einmal im Jahr und vor dem 
 
 ### 6.2 Monatlicher Betriebs-Check (Product Owner, erster Werktag des Monats, etwa 30 Minuten)
 
-Ergebnis je Punkt: „in Ordnung“ oder „zu tun“ mit Frist nach Abschnitt 7.2. Protokoll als GitHub-Issue „Betriebs-Check JJJJ-MM“ (Label `betrieb`). Das Repository ist öffentlich: Einzelheiten zu einer noch offenen Sicherheitslücke stehen nicht im Issue, nur „Sicherheitsupdate offen“.
+Ergebnis je Punkt: „in Ordnung“ oder „zu tun“ mit Frist nach Abschnitt 7.2. Das Protokoll geht per E-Mail an die Geschäftsstelle (Q-BK8, Product Owner 25.12.2026), ohne Personendaten und ohne Einzelheiten zu einer noch offenen Sicherheitslücke.
 
 | # | Prüfung | Wo | Zu tun, wenn |
 |---|---|---|---|
@@ -230,7 +232,8 @@ Ergebnis je Punkt: „in Ordnung“ oder „zu tun“ mit Frist nach Abschnitt 7
 | 12 | Unterschied Testsystem zu Produktiv: was wartet auf Übergabe? | GitHub: Vergleich `produktiv...main` | Sicherheitskorrekturen warten |
 | 13 | Mitteilungen der Anbieter (Preis, Bedingungen, Abkündigungen): Supabase, Cloudflare, GitHub, Brevo, Stripe, INWX | Postfach der Konten | eine Änderung das Vereins OS betrifft |
 | 14 | E-Mail-Zustellung: Fehler und Abweisungen | Brevo; Postausgang | Quote auffällig |
-| 15 | Offene Punkte aus dem letzten Betriebs-Check | Issue des Vormonats | noch offen |
+| 15 | Offene Punkte aus dem letzten Betriebs-Check | Protokoll des Vormonats | noch offen |
+| 16 | Überwachung selbst: Prüfung der Erreichbarkeit läuft, Test-Alarm kommt an (Abschnitt 8.1) | Überwachungsdienst | kein Alarm ankommt |
 
 Die Punkte 1, 2, 11 und 12 lassen sich automatisch vorbereiten: Auftrag B1.
 
@@ -267,7 +270,7 @@ Erster Befund (24.12.2026, Stand `main`): `npm audit` meldet 0 Sicherheitslücke
 
 | Schwere | Beispiel | Frist bis Produktiv |
 |---|---|---|
-| kritisch | Lücke erlaubt Zugriff auf Daten ohne Anmeldung oder über Rechte hinaus; wird aktiv ausgenutzt | sofort, höchstens 2 Werktage; bis dahin Abschnitt 8, N5 prüfen |
+| kritisch | Lücke erlaubt Zugriff auf Daten ohne Anmeldung oder über Rechte hinaus; wird aktiv ausgenutzt | sofort, höchstens 2 Werktage; bis dahin Abschnitt 9, N5 prüfen |
 | hoch | Lücke in einer Abhängigkeit, die im ausgelieferten Code steckt | 7 Tage |
 | mittel und niedrig; Lücke nur in Entwicklungswerkzeugen | – | mit dem nächsten monatlichen Betriebs-Check |
 | Update ohne Sicherheitsbezug | neue Unterversion | gesammelt, einmal im Monat |
@@ -275,24 +278,90 @@ Erster Befund (24.12.2026, Stand `main`): `npm audit` meldet 0 Sicherheitslücke
 
 Jedes Update geht den Weg aus Abschnitt 2.3. Nichts wird direkt in Produktiv geändert.
 
-## 8. Notfallpläne
+## 8. Überwachung und Meldeschema
 
-Erste Schritte immer: (1) Was geht nicht, seit wann, bei wem? (2) Statusseiten prüfen: `https://status.supabase.com`, `https://www.cloudflarestatus.com`, `https://www.githubstatus.com`, `https://status.brevo.com`, `https://status.stripe.com`. (3) Geschäftsstelle informieren: was betroffen ist, bis wann die nächste Meldung kommt. (4) Zeitpunkt notieren; ab dann laufen die Fristen aus Abschnitt 4.1.
+Entwurf mit Vorschlägen (Auftrag Product Owner 25.12.2026). Heute überwacht niemand das Vereins OS; ein Ausfall fällt erst auf, wenn jemand ihn meldet.
+
+### 8.1 Laufende Prüfung der Erreichbarkeit (Maschine)
+
+Vorgabe des Product Owners: Ist das Vereins OS länger als 30 Minuten nicht erreichbar, muss etwas passieren.
+
+| Prüfung | Wie | In Ordnung, wenn |
+|---|---|---|
+| Oberfläche | Abruf von `https://vereins-os-leipzig.de` | Antwort 200 |
+| Supabase PROD | Abruf der Auth-Einstellungen mit dem öffentlichen Publishable Key (dieselbe Prüfung wie im Workflow „Produktiv ausrollen“) | Antwort 200 |
+
+- Rhythmus: alle 5 bis 15 Minuten, rund um die Uhr. [ANNAHME]
+- Alarm: nach 30 Minuten ohne Erfolg per E-Mail an den Product Owner und an das Postfach der Geschäftsstelle; Entwarnung, sobald die Prüfung wieder gelingt. [ANNAHME: Empfänger]
+- Die Prüfung muss außerhalb von Supabase und Cloudflare laufen, sonst fällt sie mit aus. Der Alarm darf nicht über das Vereins OS verschickt werden (Brevo wird aus Supabase angesprochen).
+- Die Prüfung braucht keine Anmeldung und sieht keine Daten.
+- Werkzeug: [OFFEN] Q-BK12.
+
+Nicht von außen prüfbar: ob zeitgesteuerte Läufe, E-Mail-Versand und Abzüge funktionieren, wenn das System erreichbar ist. Dafür: Hinweise in der Oberfläche (Auftrag B12) und der monatliche Betriebs-Check (Abschnitt 6.2, Punkt 6).
+
+### 8.2 Täglicher Betriebs-Agent (Vorschlag)
+
+Ein Agent (geplante Aufgabe in Claude, werktags morgens [ANNAHME]) prüft wie ein Administrator, was sich ohne Zugang zu Echtdaten prüfen lässt:
+
+- Oberfläche und Supabase PROD erreichbar (wie 8.1),
+- Statusseiten von Supabase, Cloudflare, GitHub, Brevo und Stripe: laufende Störung oder angekündigte Wartung,
+- GitHub: letzte Läufe von „Produktiv ausrollen“ und „TEST aktualisieren“ erfolgreich, neue Sicherheitswarnungen,
+- läuft die Version in Produktiv, die als letzte ausgerollt wurde (Seite „Über Vereins OS“ gegen das letzte Release).
+
+Regeln: Der Agent liest nur. Er hat keinen Zugang zu Supabase PROD, zum Cloudflare-Konto oder zu Bitwarden und ändert nichts. Er meldet sich nur, wenn etwas auffällt [ANNAHME]; einmal in der Woche kommt eine Kurzmeldung „alles in Ordnung“, damit ein stiller Ausfall des Agenten auffällt. Er ersetzt die Prüfung aus 8.1 nicht: Ein täglicher Lauf erkennt keinen Ausfall binnen 30 Minuten.
+
+### 8.3 Meldewege
+
+| Wer bemerkt | Meldet an | Wie |
+|---|---|---|
+| Überwachung (8.1), Agent (8.2) | Product Owner, Geschäftsstelle | E-Mail |
+| Nutzer:in (Trainer:in, Referent:in, Materialausleihe) | Geschäftsstelle | wie im Alltag üblich |
+| Geschäftsstelle | Product Owner | [OFFEN] Q-BK14 |
+| Product Owner | Geschäftsstelle, bei Bedarf Vorstand | [OFFEN] Q-BK14 |
+| Geschäftsstelle | betroffene Nutzer:innen | E-Mail aus dem eigenen Postfach, nicht aus dem Vereins OS [ANNAHME] |
+
+Eine Meldung enthält: Was geht nicht (Seite, Aktion)? Seit wann? Bei wem (eine Person, alle)? Fehlermeldung im Wortlaut oder Bildschirmfoto ohne Personendaten. Verdacht auf unbefugten Zugriff: sofort und immer telefonisch an den Product Owner. [ANNAHME]
+
+### 8.4 Stufen und Zeiten
+
+| Stufe | Beispiel | Erste Reaktion des Product Owners | Meldung an die Geschäftsstelle |
+|---|---|---|---|
+| S1 Ausfall | Oberfläche oder Anmeldung für alle nicht nutzbar | werktags binnen 4 Stunden [ANNAHME] | sofort nach der ersten Einschätzung, danach täglich bis zur Entwarnung |
+| S2 Teilausfall | ein Modul oder eine wichtige Funktion geht nicht (z. B. Ausleihe anlegen, Abrechnung abgeben) | 1 Werktag [ANNAHME] | am selben Tag |
+| S3 Störung ohne Ausfall | E-Mails bleiben liegen, nächtlicher Lauf fehlgeschlagen, Abzug fehlt | 3 Werktage [ANNAHME] | im Protokoll des Betriebs-Checks |
+| S4 Sicherheitsvorfall | Verdacht auf unbefugten Zugriff, Datenpanne | sofort | sofort; Ablauf nach Abschnitt 9, N5 |
+
+Der Product Owner betreibt das Vereins OS im Ehrenamt. Eine Bereitschaft nachts und am Wochenende gibt es nicht. [ANNAHME, siehe Q-BK13]
+
+### 8.5 Ablauf bei einem Ausfall (S1)
+
+| Ab Erkennung | Was | Wer |
+|---|---|---|
+| 30 Minuten | Alarm per E-Mail | Überwachung |
+| bis 4 Stunden (werktags) | Statusseiten prüfen, Fall nach Abschnitt 9 einordnen (N1 bis N8), erste Meldung an die Geschäftsstelle: was ist betroffen, was ist bekannt, wann kommt die nächste Meldung | Product Owner |
+| Product Owner binnen 4 Stunden nicht erreichbar | Statusseiten prüfen; liegt es am Anbieter: abwarten und Nutzer:innen informieren. Sonst nach der Anleitung „Betrieb und Notfall“ handeln (Auftrag B6) | Geschäftsstelle |
+| 1 Werktag | Notbetrieb Materialausleihe (Abschnitt 10); Trainer:innen informieren, dass sie Trainings notieren | Geschäftsstelle |
+| 3 Werktage | Notbetrieb der übrigen Module der Stufe „mittel“; Entscheidung über Wiederherstellung oder Neuaufbau | Geschäftsstelle; Product Owner |
+| Ende | Entwarnung mit Datenstand, Nacherfassung, Nachbetrachtung | Product Owner; Geschäftsstelle |
+
+## 9. Notfallpläne
+
+Meldewege, Stufen und Zeiten stehen in Abschnitt 8. Erste Schritte immer: (1) Was geht nicht, seit wann, bei wem? (2) Statusseiten prüfen: `https://status.supabase.com`, `https://www.cloudflarestatus.com`, `https://www.githubstatus.com`, `https://status.brevo.com`, `https://status.stripe.com`. (3) Geschäftsstelle informieren: was betroffen ist, bis wann die nächste Meldung kommt. (4) Zeitpunkt notieren; ab dann laufen die Fristen aus Abschnitt 4.1.
 
 | # | Fall | Erkennen | Maßnahmen |
 |---|---|---|---|
 | N1 | Oberfläche nicht erreichbar, Supabase läuft | Seite lädt nicht oder zeigt Fehler von Cloudflare | Statusseite Cloudflare; DNS und Worker im Cloudflare-Dashboard prüfen; nach einer Übergabe: Rollback der Bereitstellung. Notbehelf bei längerem Ausfall von Cloudflare: Frontend bei einem anderen Anbieter ausliefern (eigene Aufgabe, Adresse in den Auth-Einstellungen von Supabase ergänzen) |
-| N2 | Supabase PROD nicht erreichbar | Anmeldung schlägt fehl, Seiten laden ohne Daten | Statusseite Supabase; Dashboard: Projekt pausiert, Zahlung fehlgeschlagen, Grenze erreicht? Liegt es am Anbieter: abwarten, Notbetrieb nach Abschnitt 9. Nichts wiederherstellen, solange die Ursache unklar ist |
+| N2 | Supabase PROD nicht erreichbar | Anmeldung schlägt fehl, Seiten laden ohne Daten | Statusseite Supabase; Dashboard: Projekt pausiert, Zahlung fehlgeschlagen, Grenze erreicht? Liegt es am Anbieter: abwarten, Notbetrieb nach Abschnitt 10. Nichts wiederherstellen, solange die Ursache unklar ist |
 | N3 | Daten falsch oder gelöscht (Fehlbedienung, fehlerhafte Migration) | Meldung der Geschäftsstelle, auffällige Listen | Umfang klären. Wenige Werte: aus dem Abzug korrigieren. Großer Schaden und innerhalb von 7 Tagen: Schreibzugriffe stoppen (Geschäftsstelle informieren), Sicherung wiederherstellen, Eingaben seit der Sicherung nacherfassen |
 | N4 | Fehler nach einer Übergabe nach Produktiv | Fehler direkt nach „Produktiv ausrollen“ | Frontend: Rollback in Cloudflare. Datenbank: neue Migration über Testsystem und Übergabe; nie von Hand in PROD ändern. Bricht der Workflow vor dem Frontend ab, bleibt das alte Frontend aktiv; Datenbankstand prüfen |
-| N5 | Verdacht auf unbefugten Zugriff oder Datenpanne (Zugang übernommen, Schlüssel im Repository, falsche Rechte, Abzug in falschen Händen) | unerklärte Anmeldung im Protokoll, Hinweis von außen, Warnung von GitHub | Zugang sperren bzw. Schlüssel sofort wechseln; Umfang über Protokoll und Logs sichern; Datenschutzbeauftragte:n der Sektion einbinden [OFFEN] Q-BK6; Meldung an die Aufsichtsbehörde binnen 72 Stunden, wenn ein Risiko für Betroffene besteht (Art. 33 DSGVO), bei hohem Risiko auch an die Betroffenen (Art. 34 DSGVO); Vorfall schriftlich festhalten |
+| N5 | Verdacht auf unbefugten Zugriff oder Datenpanne (Zugang übernommen, Schlüssel im Repository, falsche Rechte, Abzug in falschen Händen) | unerklärte Anmeldung im Protokoll, Hinweis von außen, Warnung von GitHub | Zugang sperren bzw. Schlüssel sofort wechseln; Umfang über Protokoll und Logs sichern; Ansprechperson für Datenpannen ist der Product Owner (Product Owner 25.12.2026); Meldung an die Aufsichtsbehörde binnen 72 Stunden, wenn ein Risiko für Betroffene besteht (Art. 33 DSGVO), bei hohem Risiko auch an die Betroffenen (Art. 34 DSGVO); Vorfall schriftlich festhalten |
 | N6 | Product Owner fällt aus oder ist ausgesperrt | – | Notfall-Admin über das Postfach der Geschäftsstelle sichert den Zugang zur Oberfläche. Für die Konten der Anbieter vertritt die Geschäftsstelle den Product Owner mit den Zugangsdaten aus Bitwarden und der Anleitung „Betrieb und Notfall“ (Q-BK4; beides noch einzurichten, Aufträge B6, B9, B10). Bis dahin gibt es keine Vertretung |
 | N7 | Externer Dienst gestört (Brevo, Stripe, Google-Konto) | E-Mails bleiben im Postausgang; Zahlung schlägt fehl; keine Einladung kommt an | Vereins OS bleibt nutzbar. E-Mails: Postausgang sendet erneut, wichtige Hinweise von Hand. Zahlungen: Gebühr und Kaution bar oder per Überweisung wie vor dem Vereins OS. Login-Mails: Einladung später erneut senden |
-| N8 | Konto oder Projekt verloren (gesperrt, gelöscht, Anbieter stellt ein), Domain abgelaufen | Anmeldung beim Anbieter scheitert; Domain löst nicht auf | Anbieter kontaktieren; Notbetrieb nach Abschnitt 9; Neuaufbau nach Abschnitt 5.4. Domain: bei INWX verlängern, DNS bei Cloudflare prüfen |
+| N8 | Konto oder Projekt verloren (gesperrt, gelöscht, Anbieter stellt ein), Domain abgelaufen | Anmeldung beim Anbieter scheitert; Domain löst nicht auf | Anbieter kontaktieren; Notbetrieb nach Abschnitt 10; Neuaufbau nach Abschnitt 5.4. Domain: bei INWX verlängern, DNS bei Cloudflare prüfen |
 
-Nach jedem Vorfall: kurze Nachbetrachtung (was ist passiert, Dauer, Ursache, was wird geändert) als Issue mit Label `betrieb`, ohne Personendaten.
+Nach jedem Vorfall: kurze Nachbetrachtung (was ist passiert, Dauer, Ursache, was wird geändert) per E-Mail an die Geschäftsstelle, ohne Personendaten.
 
-## 9. Notbetrieb ohne Vereins OS
+## 10. Notbetrieb ohne Vereins OS
 
 **Auslöser:** Das Vereins OS ist länger nicht nutzbar als in Abschnitt 4.1 je Modul festgelegt, oder der Product Owner erklärt den Notbetrieb früher (z. B. vor einer Frist).
 
@@ -313,7 +382,7 @@ Nach jedem Vorfall: kurze Nachbetrachtung (was ist passiert, Dauer, Ursache, was
 3. Die Arbeitskopie wird nach der Nacherfassung gelöscht (Datenschutz), spätestens nach 4 Wochen. [ANNAHME]
 4. Was im Notbetrieb in den Listen geändert wurde, wird von Hand nacherfasst; ein automatischer Rückimport der bearbeiteten Listen ist nicht vorgesehen. [ANNAHME]
 
-## 10. Rollen im Betrieb
+## 11. Rollen im Betrieb
 
 | Rolle | Aufgaben |
 |---|---|
@@ -322,26 +391,28 @@ Nach jedem Vorfall: kurze Nachbetrachtung (was ist passiert, Dauer, Ursache, was
 | Notfall-Admin (Postfach der Geschäftsstelle) | nur Schutz vor dem Aussperren in der Oberfläche |
 | Claude Code | Updates und Korrekturen als Pull Request auf Auftrag; arbeitet nie gegen PROD |
 | Vertretung des Product Owners im Betrieb | Mitarbeitende der Geschäftsstelle, mit Zugangsdaten aus Bitwarden und der Anleitung „Betrieb und Notfall“ (Product Owner 24.12.2026); wirksam erst nach B6, B9 und B10 |
-| Datenschutzbeauftragte:r der Sektion | Bewertung von Datenpannen: [OFFEN] Q-BK6 |
+| Ansprechperson für Datenpannen | Product Owner (Product Owner 25.12.2026): Bewertung, Meldung an die Aufsichtsbehörde |
 
-## 11. Umsetzungsaufträge
+## 12. Umsetzungsaufträge
 
 Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzeptanzkriterien ausgearbeitet.
 
 | # | Auftrag | Zweck | Vorrang |
 |---|---|---|---|
-| B1 | Workflow „Betriebs-Check“: läuft am Monatsersten, führt `npm audit` und `npm outdated` aus, vergleicht `produktiv` mit `main`, legt das Issue „Betriebs-Check JJJJ-MM“ mit der Liste aus Abschnitt 6.2 an | Product Owner sieht monatlich, ob etwas zu tun ist | 1 |
+| B1 | Workflow „Betriebs-Check“: läuft am Monatsersten, führt `npm audit` und `npm outdated` aus, vergleicht `produktiv` mit `main`, bereitet das Protokoll mit der Liste aus Abschnitt 6.2 vor; Versand per E-Mail an die Geschäftsstelle nach Prüfung durch den Product Owner | Product Owner sieht monatlich, ob etwas zu tun ist | 1 |
 | B2 | Dependabot einschalten: Warnungen, Sicherheitsupdates, monatlich gesammelte Updates für npm und GitHub Actions | Sicherheitslücken zwischen den Betriebs-Checks erkennen | 1 |
 | B3 | Wöchentliche Abzüge: privaten R2-Bucket (EU) mit Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
 | B4 | Anzeige „letzter Abzug“ und Warnung bei Ausfall (BK-R5) | fehlende Abzüge fallen auf | 2 |
 | B5 | Sicherung der Fotos der Materialausleihe (Storage) | Lücke aus Abschnitt 5.2 | 3 |
 | B6 | Neuer Teil der Anleitung „Betrieb und Notfall“ in `docs/anleitung/` für Admin und Vertretung: Wiederherstellung aus der Sicherung von Supabase, Wiederherstellung aus den CSV-Tabellen (Skript, erst mit B3), Rollback des Frontends, Übergabe nach Produktiv, monatlicher Betriebs-Check. Diese Abläufe gibt es schon; der Teil kann sofort geschrieben werden. Dazu eine Probe der Wiederherstellung | Vertretung kann handeln; Wiederherstellung ist geübt | 1 |
-| B7 | Überwachung der Erreichbarkeit von Produktiv mit Benachrichtigung an den Product Owner | Ausfall wird bemerkt, bevor die Geschäftsstelle ihn meldet | 3 |
+| B7 | Überwachung der Erreichbarkeit nach Abschnitt 8.1 (Prüfung alle 5 bis 15 Minuten, Alarm nach 30 Minuten) einrichten; vorher Q-BK12 entscheiden | Ausfall wird bemerkt, bevor die Geschäftsstelle ihn meldet | 1 |
+| B11 | Täglicher Betriebs-Agent nach Abschnitt 8.2 als geplante Aufgabe einrichten | tägliche Sichtprüfung ohne Handarbeit | 2 |
+| B12 | Betriebsstatus in der Oberfläche für den Admin: letzter Lauf je zeitgesteuerter Aufgabe, Stau im Postausgang, letzter Abzug | Störungen ohne Ausfall fallen auf | 2 |
 | B8 | GitHub Actions auf Commit festlegen (Befund I-06) | Schutz der Lieferkette | 3 |
 | B9 | Notbetrieb in der Anleitung für die Geschäftsstelle (einfache Sprache: wo liegen die Abzüge, was tun je Modul, Nacherfassung); erst mit B3, weil die Anleitung nur beschreibt, was umgesetzt ist | Geschäftsstelle kann ohne Product Owner in den Notbetrieb | 2 |
 | B10 | Zugangsdaten aller Konten aus Abschnitt 3.2 in Bitwarden ablegen, Zugriff für die Geschäftsstelle einrichten, Wiederherstellungscodes der zweiten Anmeldestufe mit ablegen (Product Owner, außerhalb des Repositorys) | Vertretung | 1 |
 
-## 12. Annahmen und offene Punkte
+## 13. Annahmen und offene Punkte
 
 **Entschieden (Product Owner 24.12.2026)**
 
@@ -354,10 +425,12 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 **Offen**
 
 - Q-BK2 (vollständiger Abzug außerhalb von Supabase): mit dem Satz `tabellen/` weitgehend abgedeckt; Rest in Q-BK11.
-- [OFFEN] Q-BK6 Wer ist Datenschutzbeauftragte:r bzw. Ansprechperson für Datenpannen? Sind der Speicher der Abzüge (Cloudflare R2) und die Anbieter aus Abschnitt 2.1 im Verarbeitungsverzeichnis eingetragen, und liegen die Auftragsverarbeitungsverträge (Supabase, Cloudflare, Brevo, Stripe) vor?
-- [OFFEN] Q-BK7 Stripe: in Produktiv eingerichtet und in Nutzung?
-- [OFFEN] Q-BK8 Protokoll des Betriebs-Checks als öffentliches GitHub-Issue (ohne Einzelheiten zu offenen Lücken) oder in der Ablage der Geschäftsstelle?
-
+- Q-BK6 teilweise entschieden (Product Owner 25.12.2026): Ansprechperson für Datenpannen ist der Product Owner. [OFFEN] bleibt: Sind der Speicher der Abzüge (Cloudflare R2) und die Anbieter aus Abschnitt 2.1 im Verarbeitungsverzeichnis eingetragen, und liegen die Auftragsverarbeitungsverträge (Supabase, Cloudflare, Brevo, Stripe) vor?
+- Q-BK7 entschieden (Product Owner 25.12.2026): Konto bei Stripe eingerichtet, Anbindung in Produktiv noch nicht.
+- Q-BK8 entschieden (Product Owner 25.12.2026): Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle.
+- [OFFEN] Q-BK12 Werkzeug für die Prüfung der Erreichbarkeit (Abschnitt 8.1): externer Überwachungsdienst (neuer Anbieter, kostenfreier Tarif [ANNAHME]) oder zeitgesteuerter Workflow in GitHub (kein neuer Anbieter, aber ungenaue Startzeiten)?
+- [OFFEN] Q-BK13 Reaktionszeiten und Erreichbarkeit des Product Owners (Abschnitt 8.4): Werte bestätigen; gibt es Zeiten ohne Reaktion (Nacht, Wochenende, Urlaub)?
+- [OFFEN] Q-BK14 Meldewege (Abschnitt 8.3): Wie erreicht die Geschäftsstelle den Product Owner bei einer Störung (Anruf, Messenger, E-Mail)? Wie informiert die Geschäftsstelle Trainer:innen und Referent:innen?
 - Q-BK9 entfällt: Die E-Mail enthält nur noch den Link.
 - Q-BK10 entschieden (Product Owner 24.12.2026): kein eigener Zugriffsschutz und kein Worker; Zugriff über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden.
 - Q-BK11 und Q-BK5 entschieden (Product Owner 24.12.2026): Die Tabellen enthalten alle Daten, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle. Begründung: Der Verlust der Angaben wiegt schwerer; erfasst sind Unverträglichkeiten, keine Krankheiten. Hinweis: Auch Unverträglichkeiten sind Gesundheitsdaten nach Art. 9 DSGVO; die Ablage bei Cloudflare gehört ins Verarbeitungsverzeichnis (Q-BK6).

@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 24.12.2026 · Version 5.49
+Stand: 25.12.2026 · Version 5.50
+Änderungen v5.50: Betriebskonzept v0.6: Überwachung und Meldeschema (Entwurf); Q-BK7, Q-BK8 entschieden, Q-BK6 teilweise; neue Fragen Q-BK12 bis Q-BK14 (Product Owner 25.12.2026).
 Änderungen v5.49: Betriebskonzept v0.5: Anwesenheitserfassung 3 Werktage; Q-BK5, Q-BK10, Q-BK11 entschieden (Product Owner 24.12.2026).
 Änderungen v5.48: Betriebskonzept v0.4: Abzüge als CSV nach Cloudflare R2, E-Mail nur mit Link; Q-BK9 entfällt, Q-BK2 weitgehend abgedeckt, neue Fragen Q-BK10 und Q-BK11 (Product Owner 24.12.2026).
 Änderungen v5.47: Betriebskonzept v0.3: Q-BK1 (Abzüge automatisch, Versand per E-Mail) und Q-BK4 (Bitwarden, Vertretung Geschäftsstelle) entschieden; neue Frage Q-BK9; Hinweis für den Schnittstellen-Connector (Product Owner 24.12.2026).
@@ -306,9 +307,10 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## Übergreifend
 
-- **Betrieb** – Betriebskonzept v0.5 Entwurf (docs/betriebskonzept.md). Q-BK3 entschieden 24.12.2026: kein täglicher Abzug für Materialausleihe und Anwesenheitserfassung. Entschieden 24.12.2026 (Product Owner): höchste Ausfallzeit Materialausleihe 1 Werktag, Anwesenheitserfassung, Finanzen, Ehrenamtsmanagement und Gruppen 3 Werktage, übrige Module 1 Woche und länger; vertretbarer Datenverlust 1 Tag; Abzüge wöchentlich, automatisch im Vereins OS erzeugt, als CSV (Tabellen für die Wiederherstellung, Listen für den Notbetrieb) in einem Speicher außerhalb von Supabase, Wunsch Cloudflare R2; E-Mail über Brevo nur mit Link (Q-BK1, Fassung v0.4); Zugangsdaten in Bitwarden, Vertretung durch die Geschäftsstelle (Q-BK4).
-  - [OFFEN] Q-BK6 Ansprechperson Datenpannen, Verarbeitungsverzeichnis, Auftragsverarbeitungsverträge; Q-BK7 Stripe in Produktiv; Q-BK8 Ort des Protokolls zum Betriebs-Check; Entschieden 24.12.2026: Zugriff auf die Abzüge über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden (Q-BK10); Tabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten (Q-BK5, Q-BK11). Nach Freigabe tech-stack.md Abschnitt 3 anpassen (Cloudflare speichert Abzüge). (betriebskonzept.md Abschnitt 12)
-  - Umsetzungsaufträge B1 bis B10 (betriebskonzept.md Abschnitt 11) sind noch nicht als Stories ausgearbeitet.
+- **Betrieb** – Betriebskonzept v0.6 Entwurf (docs/betriebskonzept.md). Q-BK3 entschieden 24.12.2026: kein täglicher Abzug für Materialausleihe und Anwesenheitserfassung. Entschieden 24.12.2026 (Product Owner): höchste Ausfallzeit Materialausleihe 1 Werktag, Anwesenheitserfassung, Finanzen, Ehrenamtsmanagement und Gruppen 3 Werktage, übrige Module 1 Woche und länger; vertretbarer Datenverlust 1 Tag; Abzüge wöchentlich, automatisch im Vereins OS erzeugt, als CSV (Tabellen für die Wiederherstellung, Listen für den Notbetrieb) in einem Speicher außerhalb von Supabase, Wunsch Cloudflare R2; E-Mail über Brevo nur mit Link (Q-BK1, Fassung v0.4); Zugangsdaten in Bitwarden, Vertretung durch die Geschäftsstelle (Q-BK4).
+  - Entschieden 24./25.12.2026: Zugriff auf die Abzüge über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden (Q-BK10); Tabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten (Q-BK5, Q-BK11); Ansprechperson für Datenpannen ist der Product Owner (Q-BK6, Teil); Stripe-Konto eingerichtet, Anbindung in Produktiv fehlt (Q-BK7); Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle (Q-BK8).
+  - [OFFEN] Q-BK6 (Rest) Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge; Q-BK12 Werkzeug für die Prüfung der Erreichbarkeit; Q-BK13 Reaktionszeiten und Erreichbarkeit des Product Owners; Q-BK14 Meldewege. Nach Freigabe tech-stack.md Abschnitt 3 anpassen (Cloudflare speichert Abzüge). (betriebskonzept.md Abschnitt 13)
+  - Umsetzungsaufträge B1 bis B12 (betriebskonzept.md Abschnitt 12) sind noch nicht als Stories ausgearbeitet.
 - **Kosten** – entschieden 23.12.2026 (Product Owner): so kostensparsam wie möglich, aber nicht kostenfrei. Kostenpflichtige Dienste sind möglich, wenn sie Nutzen oder Sicherheit verbessern und wirtschaftlich vertretbar sind; gilt auch für Stripe (vision.md v0.5, Constitution 2.0.0 Prinzip VII).
 - [OFFEN] Fragen aus dem Querschnitts-Check Administration (claude/querschnitt-administration.md v0.1, mit Vorschlägen; Antwort im Chat „Überblick“):
   - Q1 Freigaben: Muster „Modul ohne Seiten“ (TKF) als Regel oder eigene Aktion „freigeben“? Vor Umsetzung des Nachtrags v0.8 entscheiden.
