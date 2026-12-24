@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useLoaderData } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/button'
 import type { FormContext } from '@/features/ez/erfassen/data'
 import { clearDraft, readDraft, type Draft } from '@/features/ez/erfassen/draft'
 import { EinsatzFormular } from '@/features/ez/erfassen/EinsatzFormular'
 import { emptyValues, type FormValues } from '@/features/ez/erfassen/values'
 import { KIND_LABELS, KINDS, type EventKind } from '@/features/ez/labels'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { formatDate, formatTime, todayIso } from '@/lib/format'
 
 // T023 (US-EZ-01, -05, -06, -08, -09, -19, -20, -21): Schritt 1 Einsatzart als große Schaltflächen, Schritt 2–3 Formular
