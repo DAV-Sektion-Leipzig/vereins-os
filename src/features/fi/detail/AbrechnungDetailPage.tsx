@@ -12,23 +12,28 @@ import {
 } from 'lucide-react'
 import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormDialog } from '@/components/FormDialog'
+import { FormError } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { KIND_LABELS, ROLE_LABELS, type EventKind } from '@/features/ez/labels'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import type { Confirmation, DetailResult, Item, SettlementDetail } from '@/features/fi/detail/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadSettlementDocuments } from '@/features/fi/export/documents'
 import { formatQuantity, hintLabel, LOG_LABELS, POSITION_LABELS, RATE_ROLE_LABELS, type RateRole } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
-import { FormDialog } from '@/features/fi/shared/FormDialog'
-import { HintBadges, StatusBadge, textareaClassName } from '@/features/fi/shared/ui'
-import { selectClassName } from '@/features/gr/shared/ui'
+import { HintBadges, StatusBadge } from '@/features/fi/shared/ui'
 import { formatEventDate } from '@/lib/dates'
+import { MESSAGES } from '@/lib/errors'
 import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
 import { DECIMAL_INPUT_HINT, parseDecimal } from '@/lib/money'
+import { useAction } from '@/lib/useAction'
 
 type Dialog =
   | { kind: 'correct'; item: Item }
@@ -49,9 +54,7 @@ export function AbrechnungDetailPage() {
     return (
       <section className="flex flex-col gap-4">
         <h1 className="text-xl font-semibold">Abrechnung</h1>
-        <p role="alert" className="text-sm text-muted-foreground">
-          {result.notFound ? FI_MESSAGES.notFound : 'Etwas ist schiefgelaufen. Bitte versuche es erneut.'}
-        </p>
+        <FormError text={result.notFound ? FI_MESSAGES.notFound : MESSAGES.unexpected} />
         <Button variant="outline" asChild className="self-start">
           <Link to="/fi">Zur Liste</Link>
         </Button>
@@ -65,8 +68,7 @@ function Detail({ detail }: { detail: SettlementDetail }) {
   const { settlement: s, info, items, confirmations, log, can_manage: canManage } = detail
   const revalidator = useRevalidator()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run } = useAction()
   const [downloading, setDownloading] = useState(false)
 
   const editable = s.status === 'draft' || s.status === 'confirmed'
@@ -80,19 +82,11 @@ function Detail({ detail }: { detail: SettlementDetail }) {
   }
 
   /** Aufruf mit Meldung im Dialog; bei Erfolg Hinweis, Dialog zu und neu laden. */
-  async function call(name: string, args: Record<string, unknown>, success: string): Promise<boolean> {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc(name, args)
-    setPending(false)
-    if (res.error) {
-      setError(res.error.text)
-      return false
-    }
+  async function call(name: string, args: Record<string, unknown>, success: string) {
+    if (!(await run(() => fiRpc(name, args)))) return
     toast.success(success)
     close()
     revalidator.revalidate()
-    return true
   }
 
   async function documents() {
@@ -159,9 +153,9 @@ function Detail({ detail }: { detail: SettlementDetail }) {
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <Link to={`/fi?hj=${s.year}-${s.half}`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+          <BackLink to={`/fi?hj=${s.year}-${s.half}`}>
             Abrechnungen {s.half}. Halbjahr {s.year}
-          </Link>
+          </BackLink>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="text-xl font-semibold text-balance">{s.display_name}</h1>
             <span className="text-xl font-semibold tabular-nums">{formatEuro(s.amount)}</span>
@@ -481,7 +475,7 @@ function ItemRow({
   )
 }
 
-type Call = (name: string, args: Record<string, unknown>, success: string) => Promise<boolean>
+type Call = (name: string, args: Record<string, unknown>, success: string) => Promise<void>
 
 function CorrectDialog({
   item,
@@ -509,7 +503,7 @@ function CorrectDialog({
       title="Position korrigieren"
       description={`${POSITION_LABELS[item.position]} am ${formatDate(item.event_date)}: berechnet ${RATE_ROLE_LABELS[item.calc_rate_role]}, Menge ${formatQuantity(item.calc_quantity)}. Leere Felder übernehmen den berechneten Wert.`}
       submitLabel="Speichern"
-      pendingLabel="Wird gespeichert …"
+      size="lg"
       pending={pending}
       error={error}
       onClose={onClose}
@@ -538,14 +532,14 @@ function CorrectDialog({
     >
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-rate-role">Satzart</Label>
-        <select id="fi-rate-role" value={role} onChange={(e) => setRole(e.target.value as RateRole | '')} className={selectClassName}>
+        <Select compact id="fi-rate-role" value={role} onChange={(e) => setRole(e.target.value as RateRole | '')}>
           <option value="">berechnet ({RATE_ROLE_LABELS[item.calc_rate_role]})</option>
           {roles.map((r) => (
             <option key={r} value={r}>
               {RATE_ROLE_LABELS[r]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-quantity">Menge</Label>
@@ -560,13 +554,12 @@ function CorrectDialog({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-reason">Begründung</Label>
-        <textarea
+        <Textarea
           id="fi-reason"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           maxLength={REASON_MAX}
           rows={3}
-          className={textareaClassName}
         />
       </div>
     </FormDialog>
@@ -600,7 +593,7 @@ function ReasonDialog({
       title={title}
       description={description}
       submitLabel={submitLabel}
-      pendingLabel="Wird gespeichert …"
+      size="lg"
       pending={pending}
       error={error}
       onClose={onClose}
@@ -608,13 +601,12 @@ function ReasonDialog({
     >
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-reason">Begründung{required ? '' : ' (leer = entfernen)'}</Label>
-        <textarea
+        <Textarea
           id="fi-reason"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           maxLength={REASON_MAX}
           rows={3}
-          className={textareaClassName}
         />
       </div>
     </FormDialog>
@@ -648,7 +640,7 @@ function SubmitDialog({
       title="Abgabe erfassen"
       description={`Datum, an dem die unterschriebene Abrechnung in der Geschäftsstelle abgegeben wurde. Frist: ${deadline ? formatDate(deadline) : '–'}.`}
       submitLabel={late ? 'Trotzdem als abgegeben erfassen' : 'Speichern'}
-      pendingLabel="Wird gespeichert …"
+      size="lg"
       pending={pending}
       error={error}
       onClose={onClose}
@@ -672,13 +664,12 @@ function SubmitDialog({
           </p>
           <div className="flex flex-col gap-2">
             <Label htmlFor="fi-late-reason">Begründung</Label>
-            <textarea
+            <Textarea
               id="fi-late-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               maxLength={REASON_MAX}
               rows={3}
-              className={textareaClassName}
             />
           </div>
         </>
