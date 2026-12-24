@@ -1,39 +1,12 @@
-import { CircleAlertIcon, RotateCwIcon, TriangleAlertIcon } from 'lucide-react'
-import { Link, useRevalidator } from 'react-router-dom'
+import { TriangleAlertIcon } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { MESSAGES } from '@/lib/errors'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { OUTBOX_LABELS, STATE_LABELS, type ConnectionState, type OutboxState, type StatusHint } from '@/features/sc/data'
 
 // Gemeinsame Bausteine der Seite „Schnittstellen“.
-
-export function LoadFailed({ title }: { title: string }) {
-  const revalidator = useRevalidator()
-  return (
-    <section className="flex flex-col items-start gap-3">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-        <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-        {MESSAGES.unexpected}
-      </p>
-      <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-        <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-        {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-      </Button>
-    </section>
-  )
-}
-
-export function ErrorText({ text }: { text: string | null }) {
-  if (!text) return null
-  return (
-    <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      {text}
-    </p>
-  )
-}
 
 export function StateBadge({ state }: { state: ConnectionState }) {
   const variant = state === 'active' ? 'default' : state === 'disabled' ? 'outline' : 'destructive'
@@ -96,19 +69,14 @@ export function FilterSelect({
       <label htmlFor={id} className="text-xs text-muted-foreground">
         {label}
       </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-8 rounded-lg border bg-background px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">alle</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   )
 }
@@ -119,13 +87,7 @@ export function FilterDate({ id, label, value, onChange }: { id: string; label: 
       <label htmlFor={id} className="text-xs text-muted-foreground">
         {label}
       </label>
-      <input
-        id={id}
-        type="date"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-8 rounded-lg border bg-background px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      />
+      <Input id={id} type="date" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   )
 }
