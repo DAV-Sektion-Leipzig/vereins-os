@@ -79,8 +79,9 @@
     },
     "DS": {
       "name": "Dashboard",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "aenderungen": [
+        { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Dialoge, Auswahlfelder und Fehlermeldungen nutzen jetzt gemeinsame Bausteine. Die Felder im Dialog „Regel“ ragen am Rechner nicht mehr über den Rand, Reiter und Zurück-Link sind am Handy leichter zu treffen." },
         { "version": "1.1.2", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
         { "version": "1.1.1", "datum": "2026-12-24", "text": "Bei gestörter Verbindung erscheint eine Fehlerseite mit „Neu laden“ statt „Kein Zugriff“." },
         { "version": "1.1.0", "datum": "2026-12-23", "text": "Tabellen: Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün; die Zuordnung der Konten wird breiter, mit Knopf „Breiter anzeigen“." },

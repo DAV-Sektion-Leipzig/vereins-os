@@ -1,5 +1,7 @@
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { AntraegeTab } from '@/features/ds/pflege/AntraegeTab'
 import { pflegeHref, TABS, type LogRow, type PflegeData } from '@/features/ds/pflege/data'
 import { FinanzplanTab } from '@/features/ds/pflege/FinanzplanTab'
@@ -7,7 +9,6 @@ import { GesamtbudgetsTab } from '@/features/ds/pflege/GesamtbudgetsTab'
 import { ImportTab } from '@/features/ds/pflege/ImportTab'
 import { LOG_ACTIONS } from '@/features/ds/pflege/shared'
 import { ZuordnungTab } from '@/features/ds/pflege/ZuordnungTab'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -23,13 +24,13 @@ export function PflegePage() {
         <h1 className="text-xl font-semibold">Budgetpflege</h1>
         <div className="flex flex-col gap-1">
           <Label htmlFor="pflege-year">Budgetjahr</Label>
-          <select id="pflege-year" className={selectClassName} value={data.year} onChange={(e) => navigate(pflegeHref(data.tab, Number(e.target.value)))}>
+          <Select id="pflege-year" compact value={data.year} onChange={(e) => navigate(pflegeHref(data.tab, Number(e.target.value)))}>
             {data.years.map((y) => (
               <option key={y} value={y}>
                 {y}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
       {data.failed && <LoadFailed />}

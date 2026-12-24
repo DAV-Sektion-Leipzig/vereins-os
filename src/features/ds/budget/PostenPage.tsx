@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeftIcon, ArrowLeftRightIcon, MessageSquareTextIcon, PrinterIcon, Undo2Icon } from 'lucide-react'
-import { Link, useLoaderData } from 'react-router-dom'
+import { ArrowLeftRightIcon, MessageSquareTextIcon, PrinterIcon, Undo2Icon } from 'lucide-react'
+import { useLoaderData } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -10,7 +12,6 @@ import { DataStand, PrintHeader, prevDateOf } from '@/features/ds/budget/Dashboa
 import { DecideDialog, NoteDialog, ReallocDialog, RekeyDialog } from '@/features/ds/budget/dialogs'
 import { AmpelBadge, BlockHeading, BudgetBar, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
-import { LoadFailed } from '@/features/gr/shared/ui'
 import { formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
 
 type SortKey = 'date' | 'account' | 'amount'
@@ -54,7 +55,7 @@ export function PostenPage() {
   if (!item) {
     return (
       <div className="flex flex-col gap-3">
-        <BackLink year={year} />
+        <BackLink to={dashboardHref(year, { kind: 'verein' })}>Zum Dashboard</BackLink>
         {failed ? <LoadFailed /> : <p className="text-sm text-muted-foreground">{DS_MESSAGES.itemUnknown}</p>}
       </div>
     )
@@ -69,7 +70,7 @@ export function PostenPage() {
       <PrintLandscape />
       <PrintHeader title={`${item.group_name} · ${item.name} · ${year}`} head={head} />
       <div className="flex flex-col gap-2 print:hidden">
-        <BackLink year={year} referatId={item.referat_id} />
+        <BackLink to={dashboardHref(year, item.referat_id ? { kind: 'referat', referatId: item.referat_id } : { kind: 'verein' })}>Zum Dashboard</BackLink>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <p className="text-sm text-muted-foreground">
@@ -285,18 +286,6 @@ export function PostenPage() {
         />
       )}
     </div>
-  )
-}
-
-function BackLink({ year, referatId }: { year: number; referatId?: string | null }) {
-  return (
-    <Link
-      to={dashboardHref(year, referatId ? { kind: 'referat', referatId } : { kind: 'verein' })}
-      className="inline-flex items-center gap-1 self-start text-sm text-primary hover:text-primary-hover"
-    >
-      <ArrowLeftIcon aria-hidden="true" className="size-4" />
-      Zum Dashboard
-    </Link>
   )
 }
 

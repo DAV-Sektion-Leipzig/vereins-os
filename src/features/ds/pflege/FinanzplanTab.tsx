@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { findPlanSheet, parsePlanSheet, type PlanSource } from '@/features/ds/budget/parse/plan'
 import { DS_MESSAGES } from '@/features/ds/errors'
 import type { PflegeData } from '@/features/ds/pflege/data'
-import { FilePick, Note, useAction } from '@/features/ds/pflege/shared'
-import { FormError } from '@/features/gr/shared/ui'
+import { FilePick, Note, useDsAction } from '@/features/ds/pflege/shared'
 import { formatDateTime, formatEuro } from '@/lib/format'
 
 type PlanPreview = {
@@ -34,7 +34,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
   const [preview, setPreview] = useState<PlanPreview | null>(null)
   const [reading, setReading] = useState(false)
   const [yearPreview, setYearPreview] = useState<YearPreview | null>(null)
-  const action = useAction()
+  const action = useDsAction()
 
   async function read(file: File) {
     setSource(null)
@@ -171,7 +171,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
                 {yearPreview.unmapped.length > 0 && `, ${yearPreview.unmapped.length} Regeln ohne passenden Posten`}.
               </Note>
               <div className="flex gap-2">
-                <Button onClick={() => fromPrevious(true)} disabled={action.pending}>
+                <Button onClick={() => fromPrevious(true)} disabled={reading || action.pending}>
                   Übernehmen
                 </Button>
                 <Button variant="outline" onClick={() => setYearPreview(null)}>
@@ -180,7 +180,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
               </div>
             </div>
           ) : (
-            <Button variant="outline" className="self-start" onClick={() => fromPrevious(false)} disabled={action.pending}>
+            <Button variant="outline" className="self-start" onClick={() => fromPrevious(false)} disabled={reading || action.pending}>
               Vorschau
             </Button>
           )}
