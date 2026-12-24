@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeftIcon, PlusIcon, XIcon } from 'lucide-react'
+import { PlusIcon, XIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { FormError } from '@/features/gr/shared/ui'
+import { Textarea } from '@/components/ui/textarea'
 import { AbsagenDialog } from '@/features/ma/AbsagenDialog'
 import { AktiveSuche, type ChosenPerson } from '@/features/ma/AktiveSuche'
 import { loadOccupancy, type LoanData, type StockPiece } from '@/features/ma/ausleihen'
@@ -13,7 +15,7 @@ import { FormField, Section } from '@/features/ma/formular'
 import { BORROWER_LABELS, pieceLabel, type BorrowerKind } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
 import { StueckDialog } from '@/features/ma/StueckDialog'
-import { ConditionBadge, FailsBadge, textareaClassName } from '@/features/ma/ui'
+import { ConditionBadge, FailsBadge } from '@/features/ma/ui'
 import { addDays, dayCount, isUsable, MAX_DAYS, nextWednesday, takenBy, type Occupancy, type Period } from '@/features/ma/zeitraum'
 import { todayIso } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -131,10 +133,7 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
       }}
     >
       <div className="flex flex-col gap-2">
-        <Link to={back} className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeftIcon aria-hidden="true" className="size-4" />
-          {loan ? 'Zurück zur Ausleihe' : 'Zurück zu den Ausleihen'}
-        </Link>
+        <BackLink to={back}>{loan ? 'Zurück zur Ausleihe' : 'Zurück zu den Ausleihen'}</BackLink>
         <h1 className="text-2xl font-semibold tracking-tight">{loan ? 'Ausleihe ändern' : 'Ausleihe anlegen'}</h1>
       </div>
 
@@ -197,15 +196,15 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
         {occupancy?.key === key && occupancy.rows === null && (
           <p className="text-sm text-muted-foreground">Die Belegung konnte nicht geladen werden. Geprüft wird beim Speichern.</p>
         )}
-        <FormError text={errors.pieces ?? null} />
+        <FormError text={errors.pieces} />
       </Section>
 
       <Section title="Bemerkung">
-        <textarea aria-label="Bemerkung (optional)" placeholder="optional" className={textareaClassName} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+        <Textarea aria-label="Bemerkung (optional)" placeholder="optional" className="min-h-24" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       </Section>
 
       <div className="sticky bottom-0 -mx-6 flex flex-col gap-2 border-t bg-background px-6 py-4 sm:static sm:mx-0 sm:border-0 sm:p-0">
-        <FormError text={errors.form ?? null} />
+        <FormError text={errors.form} />
         {Object.keys(errors).length > 0 && !errors.form && <p className="text-sm text-destructive">Bitte prüfe die markierten Angaben.</p>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={saving} className="h-11 sm:h-8">

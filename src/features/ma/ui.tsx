@@ -69,9 +69,6 @@ export function Photo({ url, name, className }: { url: string | null | undefined
 
 export const checkboxClassName = 'size-5 shrink-0 accent-primary sm:size-4'
 
-export const textareaClassName =
-  'min-h-24 w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 sm:text-sm'
-
 /** Kategorien als Schalter zum Filtern (Übersicht, Belegungsplan). */
 export function CategoryChips({ categories, active, onToggle }: { categories: { id: string; name: string }[]; active: string[]; onToggle: (id: string) => void }) {
   if (categories.length === 0) return null

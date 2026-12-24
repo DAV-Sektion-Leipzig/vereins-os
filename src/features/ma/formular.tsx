@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
+import { FormError } from '@/components/Meldungen'
 import { Label } from '@/components/ui/label'
-import { FormError } from '@/features/gr/shared/ui'
 
 // Abschnitte und Felder der Formulare der Materialausleihe (Material, Ausleihe).
 export function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
@@ -21,7 +21,7 @@ export function FormField({ id, label, hint, error, children }: { id: string; la
       <Label htmlFor={id}>{label}</Label>
       {children}
       {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
-      <FormError text={error ?? null} />
+      <FormError text={error} />
     </div>
   )
 }

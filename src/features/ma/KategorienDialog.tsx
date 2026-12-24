@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { CheckIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { FormError } from '@/features/gr/shared/ui'
 import type { Category, MaterialRow } from '@/features/ma/data'
 import { maRpc } from '@/features/ma/rpc'
+import { useAction } from '@/lib/useAction'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; materials: MaterialRow[]; categories: Category[] }
 
@@ -17,20 +18,12 @@ export function KategorienDialog({ open, onOpenChange, materials, categories }: 
   const [newName, setNewName] = useState('')
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run } = useAction()
 
   const count = (id: string) => materials.filter((m) => m.category_id === id).length
 
-  async function run(name: string, args: Record<string, unknown>, success: string) {
-    setBusy(true)
-    setError(null)
-    const res = await maRpc(name, args, 'category')
-    setBusy(false)
-    if (res.error !== null) {
-      setError(res.error)
-      return false
-    }
+  async function call(name: string, args: Record<string, unknown>, success: string) {
+    if (!(await run(() => maRpc(name, args, 'category')))) return false
     toast.success(success)
     revalidator.revalidate()
     return true
@@ -38,23 +31,23 @@ export function KategorienDialog({ open, onOpenChange, materials, categories }: 
 
   async function add() {
     if (!newName.trim()) return
-    if (await run('ma_save_category', { p_id: null, p_name: newName }, 'Kategorie angelegt.')) setNewName('')
+    if (await call('ma_save_category', { p_id: null, p_name: newName }, 'Kategorie angelegt.')) setNewName('')
   }
 
   async function rename() {
     if (!editing || !editing.name.trim()) return
-    if (await run('ma_save_category', { p_id: editing.id, p_name: editing.name }, 'Kategorie umbenannt.')) setEditing(null)
+    if (await call('ma_save_category', { p_id: editing.id, p_name: editing.name }, 'Kategorie umbenannt.')) setEditing(null)
   }
 
   async function remove(id: string) {
-    if (await run('ma_delete_category', { p_id: id }, 'Kategorie gelöscht.')) setConfirmDelete(null)
+    if (await call('ma_delete_category', { p_id: id }, 'Kategorie gelöscht.')) setConfirmDelete(null)
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(o) => {
-        if (busy) return
+        if (pending) return
         onOpenChange(o)
         if (!o) {
           setEditing(null)
@@ -77,7 +70,7 @@ export function KategorienDialog({ open, onOpenChange, materials, categories }: 
           }}
         >
           <Input aria-label="Neue Kategorie" placeholder="Neue Kategorie" maxLength={60} value={newName} onChange={(e) => setNewName(e.target.value)} className="h-11 sm:h-8" />
-          <Button type="submit" disabled={busy || !newName.trim()} className="h-11 sm:h-8">
+          <Button type="submit" disabled={pending || !newName.trim()} className="h-11 sm:h-8">
             <PlusIcon data-icon="inline-start" aria-hidden="true" />
             Anlegen
           </Button>
@@ -108,7 +101,7 @@ export function KategorienDialog({ open, onOpenChange, materials, categories }: 
                         value={editing.name}
                         onChange={(e) => setEditing({ id: c.id, name: e.target.value })}
                       />
-                      <Button type="submit" size="icon" variant="ghost" disabled={busy} aria-label="Speichern">
+                      <Button type="submit" size="icon" variant="ghost" disabled={pending} aria-label="Speichern">
                         <CheckIcon aria-hidden="true" />
                       </Button>
                       <Button type="button" size="icon" variant="ghost" onClick={() => setEditing(null)} aria-label="Abbrechen">
@@ -127,7 +120,7 @@ export function KategorienDialog({ open, onOpenChange, materials, categories }: 
                   {confirmDelete === c.id ? (
                     <span className="flex items-center gap-2">
                       <span className="text-sm">Löschen?</span>
-                      <Button size="sm" variant="destructive" disabled={busy} onClick={() => remove(c.id)}>
+                      <Button size="sm" variant="destructive" disabled={pending} onClick={() => remove(c.id)}>
                         Ja, löschen
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => setConfirmDelete(null)}>

@@ -1,11 +1,12 @@
 import { Fragment, useMemo, useState, type FormEvent } from 'react'
 import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon } from 'lucide-react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { FormError, LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { yearPeriod, type ReportData } from '@/features/ma/ausleihen'
 import { buildReport, sortRows, type ReportRow, type SortKey } from '@/features/ma/auswertung'
 import { MA_MESSAGES } from '@/features/ma/errors'
@@ -156,9 +157,10 @@ function PeriodForm({ period, onChange }: { period: Period; onChange: (p: Period
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-2">
           <Label htmlFor="ma-report-year">Zeitraum</Label>
-          <select
+          <Select
+            compact
             id="ma-report-year"
-            className={cn(selectClassName, 'h-11 sm:h-8')}
+            className="h-11 sm:h-8"
             value={free ? '' : String(year)}
             onChange={(e) => {
               if (!e.target.value) return setFree(true)
@@ -172,7 +174,7 @@ function PeriodForm({ period, onChange }: { period: Period; onChange: (p: Period
               </option>
             ))}
             <option value="">von – bis …</option>
-          </select>
+          </Select>
         </div>
         {free && (
           <>
