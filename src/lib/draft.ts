@@ -1,4 +1,5 @@
-// Entwurf im Browser (US-EZ-18, research.md R-EZ-18): nur Feldwerte und Person-IDs, keine Namen; Schlüssel je Nutzer.
+// Entwurf eines Einsatzes im Browser (US-EZ-18, research.md R-EZ-18): nur Feldwerte und Person-IDs, keine Namen; Schlüssel je Nutzer.
+// Liegt in src/lib, damit das Löschen beim Abmelden immer läuft; das Modul selbst wird erst bei Bedarf geladen.
 // Gelöscht nach erfolgreichem Speichern, beim Abbrechen und beim Abmelden. Speicher kann fehlen (privates Fenster).
 import { supabase } from '@/lib/supabase'
 

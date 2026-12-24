@@ -66,6 +66,8 @@ könnte Enter in einem späteren Schritt speichern). Beispiel: `ea/aktive/Status
 - **Listen, die über 1.000 Zeilen wachsen können**, mit `loadAllRows` und eindeutiger Sortierung oder seitenweise laden. Die
   Schnittstelle kürzt sonst ohne Meldung. Beispiel: `ma/ausleihen.ts`.
 - Neue Routen in `src/App.tsx` liegen unter `withErrorPage`, damit keine englische Fehlerseite erscheint.
+- **Module erst beim Öffnen laden:** Loader und Oberfläche je Seite stehen in `features/<modul>/routes.tsx`, `src/App.tsx` verweist
+  mit `lazy: fi('abrechnungen')` darauf. Nichts aus einem Modul direkt in `src/App.tsx` importieren, sonst landet es im Startpaket.
 - Große Pakete (PDF, Excel) erst bei Bedarf mit `import()` laden.
 
 ## 5. Gemeinsame Helfer in `src/lib`
