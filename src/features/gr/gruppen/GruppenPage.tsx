@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { PlusIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { HintBadge, LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { useGrAccess } from '@/features/gr/access'
 import {
   applyGroupFilter,
@@ -13,7 +15,6 @@ import {
   type GroupOverviewResult,
   type GroupOverviewRow,
 } from '@/features/gr/gruppen/data'
-import { HintBadge, LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { formatDate } from '@/lib/format'
 
 const SEARCH_DELAY_MS = 300
@@ -102,14 +103,14 @@ function FilterForm({ filter, referate }: { filter: GroupFilter; referate: Group
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="gr-referat">Referat</Label>
-        <select id="gr-referat" value={filter.referat} onChange={(e) => set({ referat: e.target.value })} className={selectClassName}>
+        <Select id="gr-referat" value={filter.referat} onChange={(e) => set({ referat: e.target.value })} compact>
           <option value="">alle</option>
           {referate.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <label className="flex h-8 items-center gap-2 text-sm">
         <input

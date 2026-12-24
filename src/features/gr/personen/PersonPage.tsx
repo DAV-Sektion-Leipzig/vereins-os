@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { ChevronLeftIcon, PencilIcon } from 'lucide-react'
+import { PencilIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { HintBadge, LoadFailed } from '@/components/Meldungen'
+import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/button'
-import { Section } from '@/features/ad/personen/Section'
 import { useGrAccess } from '@/features/gr/access'
 import { continueHref } from '@/features/gr/aufnahme/data'
 import { CONTRACT_STATUS_LABELS, isRunning, type ContractStatus } from '@/features/gr/gruppen/detail'
@@ -13,7 +15,6 @@ import { FotoerlaubnisAbschnitt, GesundheitAbschnitt } from '@/features/gr/perso
 import { ContactLinks } from '@/features/gr/personen/PersonFelder'
 import { StammdatenDialog } from '@/features/gr/personen/StammdatenDialog'
 import { VertragDialog, type ContractAction } from '@/features/gr/personen/VertragDialog'
-import { HintBadge, LoadFailed } from '@/features/gr/shared/ui'
 import { MESSAGES } from '@/lib/errors'
 import { ageOn, formatDate, formatEuro, personName, todayIso } from '@/lib/format'
 
@@ -33,7 +34,7 @@ export function PersonPage() {
   if (result.state !== 'ok') {
     return (
       <section className="flex flex-col gap-4">
-        <BackLink onClick={() => navigate(-1)} />
+        <BackLink onClick={() => navigate(-1)}>Zurück</BackLink>
         <LoadFailed text={result.state === 'not_found' ? NOT_FOUND : MESSAGES.unexpected} />
       </section>
     )
@@ -48,7 +49,7 @@ export function PersonPage() {
   return (
     <section className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <BackLink onClick={() => navigate(-1)} />
+        <BackLink onClick={() => navigate(-1)}>Zurück</BackLink>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-xl font-semibold">{personName(d.person)}</h1>
@@ -233,15 +234,6 @@ export function PersonPage() {
         <VertragDialog action={contractAction} holders={holders} onClose={() => setContractAction(null)} onDone={() => (setContractAction(null), reload())} />
       )}
     </section>
-  )
-}
-
-function BackLink({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
-      <ChevronLeftIcon aria-hidden="true" className="size-4" />
-      Zurück
-    </button>
   )
 }
 

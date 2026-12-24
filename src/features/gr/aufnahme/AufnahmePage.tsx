@@ -1,9 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { ChevronLeftIcon } from 'lucide-react'
-import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
+import { useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormError, HintBadge, LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useGrAccess } from '@/features/gr/access'
@@ -24,10 +25,10 @@ import {
 import { PersonWahl } from '@/features/gr/personen/PersonWahl'
 import { VertragFelder } from '@/features/gr/personen/VertragFelder'
 import { grRpc } from '@/features/gr/shared/rpc'
-import { FormError, HintBadge, LoadFailed } from '@/features/gr/shared/ui'
 import { MESSAGES } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { personName, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 import { cn } from '@/lib/utils'
 
 // T035 (US-GR-06–10, US-GR-12): Assistent in fünf Schritten; jeder Schritt speichert sofort. Abbrechen ist jederzeit
@@ -41,10 +42,7 @@ export function AufnahmePage() {
   if (result.state !== 'ok') {
     return (
       <section className="flex flex-col gap-4">
-        <Link to="/gr" className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeftIcon aria-hidden="true" className="size-4" />
-          Gruppen
-        </Link>
+        <BackLink to="/gr">Gruppen</BackLink>
         <LoadFailed text={result.state === 'not_found' ? 'Gruppe nicht gefunden.' : MESSAGES.unexpected} />
       </section>
     )
@@ -57,10 +55,7 @@ export function AufnahmePage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link to={`/gr/gruppen/${group.id}`} className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeftIcon aria-hidden="true" className="size-4" />
-          {group.name}
-        </Link>
+        <BackLink to={`/gr/gruppen/${group.id}`}>{group.name}</BackLink>
         <h1 className="text-xl font-semibold">
           Teilnehmer:in aufnehmen{person && `: ${personName(person.person)}`}
         </h1>
@@ -184,19 +179,17 @@ function ContractStep({ groupId, groupName, person }: { groupId: string; groupNa
     starts_on: todayIso(),
     purpose: `Beitrag ${groupName} ${name}`.slice(0, 140),
   })
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    setError(null)
     if (!joinedOn) return setError(MESSAGES.grContractFieldsRequired)
     const amountError = contractAmountError(contract)
     if (amountError) return setError(amountError)
-    setPending(true)
-    const result = await grRpc('gr_admit', { p_person: person.person.id, p_group: groupId, p_joined_on: joinedOn, p_contract: contractPayload(contract) })
-    setPending(false)
-    if (result.error !== null) return setError(result.error)
+    const admitted = await run(() =>
+      grRpc('gr_admit', { p_person: person.person.id, p_group: groupId, p_joined_on: joinedOn, p_contract: contractPayload(contract) }),
+    )
+    if (!admitted) return
     toast.success(`${name} ist in ${groupName} aufgenommen.`)
     navigate(`/gr/personen/${person.person.id}`)
   }
@@ -220,15 +213,10 @@ function ContractStep({ groupId, groupName, person }: { groupId: string; groupNa
 function CancelAdmission({ personId, groupId }: { personId: string; groupId: string }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
   async function cancel() {
-    setPending(true)
-    const result = await grRpc('gr_cancel_admission', { p_person: personId })
-    setPending(false)
-    if (result.error !== null) return setError(result.error)
-    navigate(`/gr/gruppen/${groupId}`, { replace: true })
+    if (await run(() => grRpc('gr_cancel_admission', { p_person: personId }))) navigate(`/gr/gruppen/${groupId}`, { replace: true })
   }
 
   return (
@@ -236,23 +224,20 @@ function CancelAdmission({ personId, groupId }: { personId: string; groupId: str
       <Button variant="ghost" onClick={() => setOpen(true)} className="h-11 sm:ml-auto sm:h-8">
         Aufnahme abbrechen
       </Button>
-      <Dialog open={open} onOpenChange={(next) => !next && !pending && setOpen(false)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Aufnahme abbrechen</DialogTitle>
-            <DialogDescription>Die Person wird aus Gruppen entfernt. Ihre Daten bleiben gespeichert.</DialogDescription>
-          </DialogHeader>
-          <FormError text={error} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
-              Zurück
-            </Button>
-            <Button variant="destructive" onClick={() => void cancel()} disabled={pending}>
-              {pending ? 'Wird abgebrochen …' : 'Aufnahme abbrechen'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={open}
+        title="Aufnahme abbrechen"
+        confirmLabel="Aufnahme abbrechen"
+        pendingLabel="Wird abgebrochen …"
+        cancelLabel="Zurück"
+        destructive
+        pending={pending}
+        error={error}
+        onConfirm={() => void cancel()}
+        onClose={() => setOpen(false)}
+      >
+        Die Person wird aus Gruppen entfernt. Ihre Daten bleiben gespeichert.
+      </ConfirmDialog>
     </>
   )
 }

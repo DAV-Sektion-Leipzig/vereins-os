@@ -1,7 +1,7 @@
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import type { PersonCore } from '@/features/gr/personen/data'
-import { selectClassName } from '@/features/gr/shared/ui'
 import { personName } from '@/lib/format'
 import type { ContractForm } from '@/features/gr/personen/fields'
 
@@ -22,14 +22,14 @@ export function VertragFelder({
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="flex flex-col gap-2">
         <Label htmlFor="gr-contract-holder">Vertragsinhaber:in</Label>
-        <select
+        <Select
           id="gr-contract-holder"
           value={value.holder_person_id}
           onChange={(e) => {
             const holder = holders.find((h) => h.id === e.target.value)
             set({ holder_person_id: e.target.value, account_holder: value.account_holder || (holder ? personName(holder) : '') })
           }}
-          className={selectClassName}
+          compact
         >
           <option value="">bitte wählen</option>
           {holders.map((h) => (
@@ -37,7 +37,7 @@ export function VertragFelder({
               {personName(h)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {withStart && (
         <div className="flex flex-col gap-2">
