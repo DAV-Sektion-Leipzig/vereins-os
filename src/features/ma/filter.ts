@@ -48,10 +48,6 @@ export function overviewSearch(filter: OverviewFilter): string {
   return q ? `?${q}` : ''
 }
 
-export function isFiltered(filter: OverviewFilter): boolean {
-  return Boolean(filter.q.trim()) || filter.categories.length > 0 || filter.onlyAvailable || filter.inspectionDue
-}
-
 /** Kleinschreibung ohne Leerzeichen am Rand; Umlaute bleiben unverändert (P11). */
 function norm(text: string | null | undefined): string {
   return (text ?? '').toLocaleLowerCase('de-DE').trim()

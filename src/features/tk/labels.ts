@@ -257,11 +257,6 @@ export function formatMoney(value: number | null | undefined, whole = false): st
   return (whole ? moneyWhole : money).format(value)
 }
 
-export function formatNumber(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '–'
-  return number.format(value)
-}
-
 export function formatKg(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '–'
   return `${number.format(Math.round(value * 10) / 10)} kg`

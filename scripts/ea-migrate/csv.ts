@@ -9,8 +9,11 @@ export type ImportRow = Record<string, unknown> & { row: number }
 export type ParseResult = { rows: ImportRow[]; formatErrors: Finding[] }
 
 export class MissingColumnError extends Error {
-  constructor(readonly column: string) {
+  readonly column: string
+
+  constructor(column: string) {
     super(`Spalte ${column} fehlt.`)
+    this.column = column
   }
 }
 

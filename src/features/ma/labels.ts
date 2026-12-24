@@ -6,7 +6,6 @@ export type Condition = 'new' | 'good' | 'used' | 'defective' | 'retired'
 export type FieldType = 'text' | 'date' | 'number'
 export type InspectionHint = 'none' | 'not_inspected' | 'due_soon' | 'overdue'
 
-export const CONDITIONS: Condition[] = ['new', 'good', 'used', 'defective', 'retired']
 /** Zustände, die „Zustand ändern“ anbietet; „ausgesondert“ hat eine eigene Aktion. */
 export const ACTIVE_CONDITIONS: Condition[] = ['new', 'good', 'used', 'defective']
 
