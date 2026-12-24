@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 24.12.2026 · Version 0.4 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 24.12.2026 · Version 0.5 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.5: Anwesenheitserfassung auf 3 Werktage umgestuft; Q-BK10 entschieden: kein eigener Zugriffsschutz, Zugriff auf die Abzüge über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden; Q-BK11 und Q-BK5 entschieden: Tabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle (Product Owner 24.12.2026).
 Änderungen v0.4: Q-BK1 geändert: Abzüge als CSV in einen Speicher außerhalb von Supabase (Wunsch: Cloudflare R2), E-Mail über Brevo enthält nur den Link; zwei Sätze je Abzug (Tabellen für die Wiederherstellung, Listen für den Notbetrieb); Q-BK9 entfällt, Q-BK2 weitgehend abgedeckt, neue Fragen Q-BK10 und Q-BK11; Prüfung des Wegs (Product Owner 24.12.2026).
 Änderungen v0.3: Q-BK1 entschieden: Abzüge entstehen automatisch im Vereins OS und gehen wöchentlich per E-Mail an die Geschäftsstelle, SharePoint nur noch optional, Microsoft Graph entfällt; Q-BK4 entschieden: Zugangsdaten in Bitwarden, Vertretung durch die Geschäftsstelle; neue Frage Q-BK9 (Echtdaten im E-Mail-Anhang); Prüfung der Machbarkeit und der Anleitung (Product Owner 24.12.2026).
 Änderungen v0.2: Q-BK3 entschieden: wöchentlicher Abzug reicht auch für Materialausleihe und Anwesenheitserfassung; Notbetrieb der Anwesenheitserfassung über Notiz und Nacherfassung (Product Owner 24.12.2026).
@@ -106,8 +107,8 @@ Im Repository, in `.env`-Dateien und im Frontend liegen keine geheimen Schlüsse
 
 | Stufe | Höchste Ausfallzeit | Module |
 |---|---|---|
-| hoch | 1 Werktag | Materialausleihe (MA), Anwesenheitserfassung (EZ) |
-| mittel | 3 Werktage | Finanzen (FI), Ehrenamtsmanagement (EA), Gruppen (GR) |
+| hoch | 1 Werktag | Materialausleihe (MA) |
+| mittel | 3 Werktage | Anwesenheitserfassung (EZ), Finanzen (FI), Ehrenamtsmanagement (EA), Gruppen (GR) |
 | niedrig | 1 Woche und länger | Planungshilfe Touren und Kurse (TK), Dashboard (DS), Administration (AD), Schnittstellen-Connector (SC) |
 
 Vertretbarer Datenverlust nach einer Wiederherstellung: 1 Tag (Product Owner 24.12.2026). Das deckt die tägliche Sicherung durch Supabase ab; minutengenaue Wiederherstellung (Point-in-Time Recovery) wird nicht gebucht.
@@ -119,7 +120,7 @@ Vertretbarer Datenverlust nach einer Wiederherstellung: 1 Tag (Product Owner 24.
 - Ziel für die Wiederherstellung des ganzen Systems: 3 Werktage. [ANNAHME]
 - Verfügbarkeit der Anbieter: Im Pro-Plan von Supabase und im kostenfreien Plan von Cloudflare gibt es keine vertraglich zugesicherte Verfügbarkeit. [ANNAHME, im ersten Betriebs-Check an den aktuellen Bedingungen prüfen] Ausfälle des Anbieters lassen sich nur abwarten; der Notbetrieb überbrückt sie.
 - **Fristen in Finanzen** (Auszahlungsrunde, SEPA-Einzug): Ein Ausfall kurz vor einer Frist wirkt wie Stufe „hoch“. Regel: Exportdateien eines Laufs nach dem Erzeugen in der gemeinsamen Ablage der Geschäftsstelle speichern, nicht nur im Download-Ordner. [ANNAHME]
-- **Alter der Abzüge:** Für Materialausleihe und Anwesenheitserfassung beginnt der Notbetrieb nach 1 Werktag, der Abzug ist bis zu 7 Tage alt. Das ist akzeptiert (Q-BK3, Product Owner 24.12.2026): Ausleihen der laufenden Woche werden aus den Übergabezetteln nachgetragen; Trainings werden notiert und nacherfasst (Abschnitt 9).
+- **Alter der Abzüge:** Für die Materialausleihe beginnt der Notbetrieb nach 1 Werktag, der Abzug ist bis zu 7 Tage alt. Das ist akzeptiert (Q-BK3, Product Owner 24.12.2026): Ausleihen der laufenden Woche werden aus den Übergabezetteln nachgetragen. Die Anwesenheitserfassung ist Stufe „mittel“, weil Trainer:innen ein Training notieren und später nacherfassen können.
 
 ## 5. Sicherung und Abzüge
 
@@ -135,7 +136,7 @@ Vertretbarer Datenverlust nach einer Wiederherstellung: 1 Tag (Product Owner 24.
 | Eingaben seit der letzten Sicherung | bis zu 1 Tag Verlust | akzeptiert (Abschnitt 4.1) |
 | Fotos im Storage | Fotos der Materialausleihe weg | Auftrag B5 |
 | Fehler, der erst nach mehr als 7 Tagen auffällt | nicht wiederherstellbar | wöchentliche Abzüge (5.3), 8 Stände |
-| Projekt oder Konto gelöscht oder gesperrt | Datenbank und alle Sicherungen weg | wöchentliche Abzüge bei Cloudflare, Satz `tabellen/` (5.3); Umfang: [OFFEN] Q-BK11 |
+| Projekt oder Konto gelöscht oder gesperrt | Datenbank und alle Sicherungen weg | wöchentliche Abzüge bei Cloudflare, Satz `tabellen/` (5.3) |
 | Einzelner Datensatz versehentlich geändert | Wiederherstellung nur als Ganzes | Wert aus dem Abzug ablesen und von Hand korrigieren |
 
 ### 5.3 Wöchentliche Abzüge als CSV (noch nicht umgesetzt)
@@ -151,7 +152,7 @@ Entschieden (Product Owner 24.12.2026): Die Abzüge entstehen automatisch im Ver
 | Hochladen aus dem Vereins OS | R2 hat eine S3-kompatible Schnittstelle. Eine Edge Function lädt die Dateien hoch; der Schlüssel (nur dieser Bucket, nur Schreiben) liegt im Vault. Bibliothek: `aws4fetch` (MIT-Lizenz, klein, läuft in Edge Functions) |
 | Zeitsteuerung | vorhanden: pg_cron ruft über pg_net eine Edge Function auf (Muster `sc_dispatch`) |
 | CSV erzeugen | keine Bibliothek nötig: Die Datenbank schreibt CSV selbst (eine Funktion je Tabelle bzw. Liste). Trennzeichen Semikolon, UTF-8 mit Kennung für Excel [ANNAHME], damit Excel die Datei direkt öffnet |
-| Zugriff der Geschäftsstelle | Bucket an eine eigene Adresse binden (z. B. `https://abzug.vereins-os-leipzig.de`) und mit Cloudflare Access schützen: Anmeldung mit Code an die eigene DAV-E-Mail-Adresse, nur für freigegebene Adressen. Reine Einstellung, kein Code. Alternative: gemeinsames Passwort aus Bitwarden; dafür bräuchte es einen kleinen Worker, also Serverlogik bei Cloudflare. Siehe [OFFEN] Q-BK10 |
+| Zugriff der Geschäftsstelle | Der Bucket bleibt privat, ohne öffentliche Adresse. Product Owner und Geschäftsstelle melden sich im Cloudflare-Dashboard an (Zugangsdaten in Bitwarden) und laden die Dateien dort herunter. Kein eigener Zugriffsschutz, kein Code bei Cloudflare (Q-BK10, Product Owner 24.12.2026) |
 | Alte Abzüge löschen | Regel am Bucket löscht Dateien nach einer festen Zahl von Tagen automatisch |
 | E-Mail | neuer Anlass im Schnittstellen-Connector mit Link, ohne Anhang und ohne Personendaten; passt zur Regel R8. Q-BK9 entfällt |
 | Kosten | keine laufenden Mehrkosten, kein neuer Anbieter |
@@ -160,7 +161,8 @@ Entschieden (Product Owner 24.12.2026): Die Abzüge entstehen automatisch im Ver
 Zu beachten:
 
 - **Datenschutz:** Cloudflare speichert damit erstmals Echtdaten, bisher nur das Frontend. Der Auftragsverarbeitungsvertrag mit Cloudflare muss R2 abdecken; Verarbeitungsverzeichnis ergänzen (Q-BK6).
-- **`docs/tech-stack.md` anpassen** nach Freigabe: Abschnitt 3 sagt „Cloudflare liefert nur das Frontend aus“. „Keine Serverlogik bei Cloudflare“ bleibt gültig, solange der Zugriff über Cloudflare Access läuft.
+- **`docs/tech-stack.md` anpassen** nach Freigabe: Abschnitt 3 sagt „Cloudflare liefert nur das Frontend aus“. „Keine Serverlogik bei Cloudflare“ bleibt gültig.
+- **Gemeinsamer Zugang zum Cloudflare-Konto:** Wer sich mit den Zugangsdaten aus Bitwarden anmeldet, kann im Konto alles, auch die Domain und das Frontend ändern oder löschen. Die zweite Anmeldestufe muss mit in Bitwarden liegen. Risiko vom Product Owner akzeptiert. Möglichkeit ohne Mehraufwand im Betrieb: je Mitarbeiter:in ein eigenes Mitglied im Cloudflare-Konto mit Leserecht nur für R2 [ANNAHME, beim Einrichten prüfen].
 - **Grenze der Unabhängigkeit:** Fällt Cloudflare aus, sind Oberfläche und Abzüge gleichzeitig nicht erreichbar; die Daten in Supabase sind dann aber unberührt. Gegen den Verlust des Cloudflare-Kontos hilft der Abzug nicht.
 - **Wiederherstellung aus CSV ist kein Ersatz für die Sicherung von Supabase.** Erste Wahl bleibt die tägliche Sicherung (Abschnitt 5.1). Die CSV-Tabellen greifen, wenn die Sicherung fehlt (älter als 7 Tage, Projekt verloren). Das Einspielen braucht ein eigenes Skript (Reihenfolge der Tabellen, Auslöser in der Datenbank) und muss geprobt werden (Auftrag B6). Das vorhandene Skript `scripts/ea-migrate` liest nur die Aktivenliste.
 
@@ -168,12 +170,12 @@ Zu beachten:
 
 - BK-R1: Einmal in der Woche (Nacht auf Montag [ANNAHME]) erzeugt das Vereins OS in Produktiv einen Abzug und legt ihn im Speicher unter `JJJJ-MM-TT/` ab. Alle Module wöchentlich, ohne Prüfung, ob sich etwas geändert hat. [ANNAHME]
 - BK-R2: Jeder Abzug hat zwei Sätze CSV-Dateien:
-  - `tabellen/<tabelle>.csv`: je Tabelle der Fachmodule eine Datei mit allen Spalten und Kennungen, unverändert. Zweck: Wiederherstellung ins Vereins OS. Umfang: [OFFEN] Q-BK11.
+  - `tabellen/<tabelle>.csv`: je Tabelle der Fachmodule eine Datei mit allen Spalten und Kennungen, unverändert. Zweck: Wiederherstellung ins Vereins OS. Umfang: alle Fachtabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten (Q-BK11, Product Owner 24.12.2026). Nicht enthalten: Zugänge mit Passwort-Hash (Schema `auth`; Nutzer werden neu eingeladen), Schlüssel aus dem Vault, Postausgang und Protokolle des Schnittstellen-Connectors, Fotos (B5). [ANNAHME: Ausnahmen]
   - `listen/<modul>_<liste>.csv`: lesbare Listen je Modul (Tabelle unten) mit Klartext statt Kennungen und deutschen Spaltenköpfen nach `docs/glossar.md`. Zweck: Notbetrieb; in Excel direkt zu öffnen.
-- BK-R3: Die E-Mail an die Geschäftsstelle und den Product Owner enthält nur den Hinweis „Abzug vom … liegt bereit“ und den Link. Der Zugriff auf die Dateien verlangt eine Anmeldung (Q-BK10).
+- BK-R3: Die E-Mail an die Geschäftsstelle und den Product Owner enthält nur den Hinweis „Abzug vom … liegt bereit“ und den Link zum Bucket im Cloudflare-Dashboard. Die Dateien sind nur nach Anmeldung im Cloudflare-Konto abrufbar; Product Owner und Geschäftsstelle sehen beide Sätze.
 - BK-R4: Abzüge werden nach 8 Wochen automatisch gelöscht (Regel am Bucket), damit sie die Löschfristen im Vereins OS nicht unterlaufen. [ANNAHME: 8 Wochen]
 - BK-R5: Schlägt ein Abzug fehl oder ist der letzte Abzug älter als 8 Tage, zeigt das Vereins OS dem Product Owner und der Geschäftsstelle einen Hinweis auf der Startseite; der Product Owner bekommt eine E-Mail. [ANNAHME]
-- BK-R6: Die Listen enthalten nur, was für den Notbetrieb nötig ist: keine Bankverbindungen [ANNAHME]; Gesundheitshinweise: [OFFEN] Q-BK5.
+- BK-R6: Die Listen enthalten, was für den Notbetrieb nötig ist, auch die Hinweise zu Unverträglichkeiten in der Liste der Teilnehmer:innen (Q-BK5) [ANNAHME: gilt wie für die Tabellen auch für die Listen]. Bankverbindungen stehen nur in den Tabellen. [ANNAHME]
 - BK-R7: Der Admin kann einen Abzug zusätzlich von Hand auslösen (z. B. vor einer Übergabe nach Produktiv mit größeren Migrationen). [ANNAHME]
 - BK-R8: Jeder Abzug enthält eine Datei `inhalt.csv` mit Gesamtversion, Zeitpunkt und Zahl der Zeilen je Datei, damit sich Vollständigkeit prüfen lässt. [ANNAHME]
 
@@ -197,7 +199,7 @@ Heute gibt es nur einzelne Exporte (Ablaufliste im Ehrenamtsmanagement als CSV, 
 |---|---|---|
 | Datenbank beschädigt oder falsch überschrieben, innerhalb von 7 Tagen bemerkt | Supabase-Dashboard → Database → Backups → Stand wählen → wiederherstellen; danach Eingaben seit der Sicherung nacherfassen | Product Owner |
 | Einzelne Werte falsch | aus dem letzten Abzug ablesen, in der Oberfläche korrigieren | Geschäftsstelle |
-| Projekt verloren | neues Supabase-Projekt, Migrationen über „Produktiv ausrollen“, Einrichtung nach `supabase/setup/README.md`, Daten aus dem Satz `tabellen/` des letzten Abzugs mit dem Skript aus B6; Zugänge neu einladen (Q-BK11) | Product Owner |
+| Projekt verloren | neues Supabase-Projekt, Migrationen über „Produktiv ausrollen“, Einrichtung nach `supabase/setup/README.md`, Daten aus dem Satz `tabellen/` des letzten Abzugs mit dem Skript aus B6; Zugänge neu einladen | Product Owner |
 | Frontend fehlerhaft | Cloudflare → Worker `vereins-os-produktiv` → Bereitstellungen → Rollback | Product Owner |
 
 Eine Wiederherstellung wurde noch nie geprobt. Probe einmal im Jahr und vor dem ersten Ernstfall: Auftrag B6. Echtdaten nie in Supabase TEST einspielen.
@@ -294,12 +296,12 @@ Nach jedem Vorfall: kurze Nachbetrachtung (was ist passiert, Dauer, Ursache, was
 
 **Auslöser:** Das Vereins OS ist länger nicht nutzbar als in Abschnitt 4.1 je Modul festgelegt, oder der Product Owner erklärt den Notbetrieb früher (z. B. vor einer Frist).
 
-**Grundlage:** die Listen (`listen/`) des letzten wöchentlichen Abzugs. Die Geschäftsstelle lädt sie über den Link aus der E-Mail herunter und öffnet sie in Excel. Die Geschäftsstelle legt eine Arbeitskopie an (Ordner `Notbetrieb JJJJ-MM-TT`) und arbeitet nur in dieser Kopie. Der Abzug selbst bleibt unverändert.
+**Grundlage:** die Listen (`listen/`) des letzten wöchentlichen Abzugs. Die Geschäftsstelle meldet sich mit den Zugangsdaten aus Bitwarden im Cloudflare-Dashboard an, lädt sie herunter und öffnet sie in Excel. Die Geschäftsstelle legt eine Arbeitskopie an (Ordner `Notbetrieb JJJJ-MM-TT`) und arbeitet nur in dieser Kopie. Der Abzug selbst bleibt unverändert.
 
 | Modul | Ab | Arbeiten im Notbetrieb |
 |---|---|---|
 | Materialausleihe (MA) | 1 Werktag | Ausleihen, Rückgaben und Zustand in der Liste „Ausleihen“ eintragen; Belegungsplan als Tabelle weiterführen; Ausleihen seit dem Abzug aus den Übergabezetteln nachtragen; Gebühr und Kaution bar oder per Überweisung |
-| Anwesenheitserfassung (EZ) | 1 Werktag | Trainer:innen notieren Training und Anwesenheit selbst (z. B. Notiz oder Nachricht an sich selbst) und erfassen den Einsatz nach, sobald das Vereins OS wieder läuft (Product Owner 24.12.2026). Die Geschäftsstelle informiert die Trainer:innen über den Ausfall. Bei längerem Ausfall: Anwesenheitsliste je Gruppe aus dem Abzug. Nacherfassung muss vor dem Abschluss der Abrechnung des Halbjahres möglich bleiben [ANNAHME] |
+| Anwesenheitserfassung (EZ) | 3 Werktage | Bis dahin und danach: Trainer:innen notieren Training und Anwesenheit selbst (z. B. Notiz oder Nachricht an sich selbst) und erfassen den Einsatz nach, sobald das Vereins OS wieder läuft (Product Owner 24.12.2026). Die Geschäftsstelle informiert die Trainer:innen über den Ausfall. Bei längerem Ausfall: Anwesenheitsliste je Gruppe aus dem Abzug. Nacherfassung muss vor dem Abschluss der Abrechnung des Halbjahres möglich bleiben [ANNAHME] |
 | Finanzen (FI) | 3 Werktage | keine neuen Läufe; bereits erzeugte SEPA-Dateien wie gewohnt bei der Bank einreichen; Auszahlungen verschieben oder auf Grundlage der Liste „Abrechnungen“ von Hand |
 | Ehrenamtsmanagement (EA), Gruppen (GR) | 3 Werktage | Auskünfte aus den Listen; Änderungen (neue Teilnehmer:innen, Austritte, Qualifikationen) in einer Liste „Änderungen“ sammeln |
 | Planungshilfe Touren und Kurse (TK), Dashboard (DS), Administration (AD), Schnittstellen-Connector (SC) | 1 Woche | warten; dringende Planungen in der bisherigen Form |
@@ -330,7 +332,7 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 |---|---|---|---|
 | B1 | Workflow „Betriebs-Check“: läuft am Monatsersten, führt `npm audit` und `npm outdated` aus, vergleicht `produktiv` mit `main`, legt das Issue „Betriebs-Check JJJJ-MM“ mit der Liste aus Abschnitt 6.2 an | Product Owner sieht monatlich, ob etwas zu tun ist | 1 |
 | B2 | Dependabot einschalten: Warnungen, Sicherheitsupdates, monatlich gesammelte Updates für npm und GitHub Actions | Sicherheitslücken zwischen den Betriebs-Checks erkennen | 1 |
-| B3 | Wöchentliche Abzüge: R2-Bucket (EU) mit Zugriffsschutz und Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); vorher Q-BK5, Q-BK10 und Q-BK11 entscheiden; Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
+| B3 | Wöchentliche Abzüge: privaten R2-Bucket (EU) mit Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
 | B4 | Anzeige „letzter Abzug“ und Warnung bei Ausfall (BK-R5) | fehlende Abzüge fallen auf | 2 |
 | B5 | Sicherung der Fotos der Materialausleihe (Storage) | Lücke aus Abschnitt 5.2 | 3 |
 | B6 | Neuer Teil der Anleitung „Betrieb und Notfall“ in `docs/anleitung/` für Admin und Vertretung: Wiederherstellung aus der Sicherung von Supabase, Wiederherstellung aus den CSV-Tabellen (Skript, erst mit B3), Rollback des Frontends, Übergabe nach Produktiv, monatlicher Betriebs-Check. Diese Abläufe gibt es schon; der Teil kann sofort geschrieben werden. Dazu eine Probe der Wiederherstellung | Vertretung kann handeln; Wiederherstellung ist geübt | 1 |
@@ -343,7 +345,7 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 
 **Entschieden (Product Owner 24.12.2026)**
 
-- Kritikalität je Modul nach Abschnitt 4.1.
+- Kritikalität je Modul nach Abschnitt 4.1; Anwesenheitserfassung von 1 Werktag auf 3 Werktage umgestuft.
 - Vertretbarer Datenverlust: 1 Tag.
 - Abzüge wöchentlich. Q-BK1 (Fassung v0.4): automatisch im Vereins OS erzeugt, als CSV, abgelegt außerhalb von Supabase (Wunsch: Cloudflare), E-Mail über Brevo nur mit Link. Ersetzt Excel, E-Mail-Anhang, SharePoint und Microsoft Graph aus v0.1 bis v0.3.
 - Q-BK4: Zugangsdaten in Bitwarden; die Geschäftsstelle vertritt den Product Owner; Wiederherstellung und Co. kommen in die Anleitung.
@@ -352,14 +354,13 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 **Offen**
 
 - Q-BK2 (vollständiger Abzug außerhalb von Supabase): mit dem Satz `tabellen/` weitgehend abgedeckt; Rest in Q-BK11.
-- [OFFEN] Q-BK5 Gehören Gesundheitshinweise von Teilnehmer:innen in den Abzug Gruppen? Dafür: im Notbetrieb für die Gruppenleitung wichtig. Dagegen: besondere Kategorie nach Art. 9 DSGVO in einer Excel-Datei.
 - [OFFEN] Q-BK6 Wer ist Datenschutzbeauftragte:r bzw. Ansprechperson für Datenpannen? Sind der Speicher der Abzüge (Cloudflare R2) und die Anbieter aus Abschnitt 2.1 im Verarbeitungsverzeichnis eingetragen, und liegen die Auftragsverarbeitungsverträge (Supabase, Cloudflare, Brevo, Stripe) vor?
 - [OFFEN] Q-BK7 Stripe: in Produktiv eingerichtet und in Nutzung?
 - [OFFEN] Q-BK8 Protokoll des Betriebs-Checks als öffentliches GitHub-Issue (ohne Einzelheiten zu offenen Lücken) oder in der Ablage der Geschäftsstelle?
 
 - Q-BK9 entfällt: Die E-Mail enthält nur noch den Link.
-- [OFFEN] Q-BK10 Zugriffsschutz für die Abzüge. Vorschlag: Cloudflare Access mit Code an die eigene DAV-E-Mail-Adresse (kein gemeinsames Passwort, Zugriff je Person entziehbar, kein Code bei Cloudflare; im kostenfreien Tarif für wenige Nutzer möglich [ANNAHME, beim Einrichten prüfen]). Alternative nach Wunsch des Product Owners: gemeinsames Passwort aus Bitwarden über einen kleinen Worker; widerspricht „keine Serverlogik bei Cloudflare“ (tech-stack.md Abschnitt 3). Hinweis: Ein Anmeldecode per E-Mail setzt voraus, dass das DAV-Postfach erreichbar ist.
-- [OFFEN] Q-BK11 Umfang des Satzes `tabellen/`: Für eine vollständige Wiederherstellung müssen auch Bankverbindungen und Gesundheitshinweise enthalten sein; sie liegen dann als CSV bei Cloudflare. Vorschlag: enthalten, weil sonst die Wiederherstellung lückenhaft ist, dafür Zugriff auf `tabellen/` nur für den Product Owner, `listen/` für die Geschäftsstelle. Nicht enthalten: Zugänge mit Passwort-Hash (Schema `auth`; Nutzer werden neu eingeladen), Schlüssel aus dem Vault, Postausgang und Protokolle des Schnittstellen-Connectors, Fotos (B5). Protokoll der Administration (`ad_audit_log`): enthalten? [ANNAHME: ja]
+- Q-BK10 entschieden (Product Owner 24.12.2026): kein eigener Zugriffsschutz und kein Worker; Zugriff über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden.
+- Q-BK11 und Q-BK5 entschieden (Product Owner 24.12.2026): Die Tabellen enthalten alle Daten, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle. Begründung: Der Verlust der Angaben wiegt schwerer; erfasst sind Unverträglichkeiten, keine Krankheiten. Hinweis: Auch Unverträglichkeiten sind Gesundheitsdaten nach Art. 9 DSGVO; die Ablage bei Cloudflare gehört ins Verarbeitungsverzeichnis (Q-BK6).
 - Hinweis zu Q-BK4: Eine Wiederherstellung aus der Sicherung sind wenige Schritte im Dashboard von Supabase und mit Anleitung für die Geschäftsstelle machbar. Ein Neuaufbau nach Verlust des Projekts (Abschnitt 5.4) ist es nicht; dafür braucht die Vertretung technische Hilfe. [ANNAHME]
 - Prüfung der Anleitung (v5.10, 24.12.2026): Sie enthält nichts zu Wiederherstellung, Abzügen, Störungen oder Notbetrieb; nur den Notfall-Admin als Schutz vor dem Aussperren.
 

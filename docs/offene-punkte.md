@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 24.12.2026 · Version 5.48
+Stand: 24.12.2026 · Version 5.49
+Änderungen v5.49: Betriebskonzept v0.5: Anwesenheitserfassung 3 Werktage; Q-BK5, Q-BK10, Q-BK11 entschieden (Product Owner 24.12.2026).
 Änderungen v5.48: Betriebskonzept v0.4: Abzüge als CSV nach Cloudflare R2, E-Mail nur mit Link; Q-BK9 entfällt, Q-BK2 weitgehend abgedeckt, neue Fragen Q-BK10 und Q-BK11 (Product Owner 24.12.2026).
 Änderungen v5.47: Betriebskonzept v0.3: Q-BK1 (Abzüge automatisch, Versand per E-Mail) und Q-BK4 (Bitwarden, Vertretung Geschäftsstelle) entschieden; neue Frage Q-BK9; Hinweis für den Schnittstellen-Connector (Product Owner 24.12.2026).
 Änderungen v5.46: Betriebskonzept v0.2: Q-BK3 entschieden, wöchentlicher Abzug reicht für Materialausleihe und Anwesenheitserfassung (Product Owner 24.12.2026).
@@ -305,8 +306,8 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 
 ## Übergreifend
 
-- **Betrieb** – Betriebskonzept v0.4 Entwurf (docs/betriebskonzept.md). Q-BK3 entschieden 24.12.2026: kein täglicher Abzug für Materialausleihe und Anwesenheitserfassung. Entschieden 24.12.2026 (Product Owner): höchste Ausfallzeit Materialausleihe und Anwesenheitserfassung 1 Werktag, Finanzen, Ehrenamtsmanagement und Gruppen 3 Werktage, übrige Module 1 Woche und länger; vertretbarer Datenverlust 1 Tag; Abzüge wöchentlich, automatisch im Vereins OS erzeugt, als CSV (Tabellen für die Wiederherstellung, Listen für den Notbetrieb) in einem Speicher außerhalb von Supabase, Wunsch Cloudflare R2; E-Mail über Brevo nur mit Link (Q-BK1, Fassung v0.4); Zugangsdaten in Bitwarden, Vertretung durch die Geschäftsstelle (Q-BK4).
-  - [OFFEN] Q-BK5 Gesundheitshinweise im Abzug Gruppen; Q-BK6 Ansprechperson Datenpannen, Verarbeitungsverzeichnis, Auftragsverarbeitungsverträge; Q-BK7 Stripe in Produktiv; Q-BK8 Ort des Protokolls zum Betriebs-Check; Q-BK10 Zugriffsschutz der Abzüge (Cloudflare Access oder gemeinsames Passwort); Q-BK11 Umfang der CSV-Tabellen (Bankverbindungen, Gesundheitshinweise bei Cloudflare). Nach Freigabe tech-stack.md Abschnitt 3 anpassen (Cloudflare speichert Abzüge). (betriebskonzept.md Abschnitt 12)
+- **Betrieb** – Betriebskonzept v0.5 Entwurf (docs/betriebskonzept.md). Q-BK3 entschieden 24.12.2026: kein täglicher Abzug für Materialausleihe und Anwesenheitserfassung. Entschieden 24.12.2026 (Product Owner): höchste Ausfallzeit Materialausleihe 1 Werktag, Anwesenheitserfassung, Finanzen, Ehrenamtsmanagement und Gruppen 3 Werktage, übrige Module 1 Woche und länger; vertretbarer Datenverlust 1 Tag; Abzüge wöchentlich, automatisch im Vereins OS erzeugt, als CSV (Tabellen für die Wiederherstellung, Listen für den Notbetrieb) in einem Speicher außerhalb von Supabase, Wunsch Cloudflare R2; E-Mail über Brevo nur mit Link (Q-BK1, Fassung v0.4); Zugangsdaten in Bitwarden, Vertretung durch die Geschäftsstelle (Q-BK4).
+  - [OFFEN] Q-BK6 Ansprechperson Datenpannen, Verarbeitungsverzeichnis, Auftragsverarbeitungsverträge; Q-BK7 Stripe in Produktiv; Q-BK8 Ort des Protokolls zum Betriebs-Check; Entschieden 24.12.2026: Zugriff auf die Abzüge über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden (Q-BK10); Tabellen vollständig, auch Bankverbindungen und Hinweise zu Unverträglichkeiten (Q-BK5, Q-BK11). Nach Freigabe tech-stack.md Abschnitt 3 anpassen (Cloudflare speichert Abzüge). (betriebskonzept.md Abschnitt 12)
   - Umsetzungsaufträge B1 bis B10 (betriebskonzept.md Abschnitt 11) sind noch nicht als Stories ausgearbeitet.
 - **Kosten** – entschieden 23.12.2026 (Product Owner): so kostensparsam wie möglich, aber nicht kostenfrei. Kostenpflichtige Dienste sind möglich, wenn sie Nutzen oder Sicherheit verbessern und wirtschaftlich vertretbar sind; gilt auch für Stripe (vision.md v0.5, Constitution 2.0.0 Prinzip VII).
 - [OFFEN] Fragen aus dem Querschnitts-Check Administration (claude/querschnitt-administration.md v0.1, mit Vorschlägen; Antwort im Chat „Überblick“):
