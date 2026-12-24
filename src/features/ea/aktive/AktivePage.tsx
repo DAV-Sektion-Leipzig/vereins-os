@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { CircleAlertIcon, PlusIcon, RotateCwIcon, TriangleAlertIcon } from 'lucide-react'
-import { Form, Link, useLoaderData, useRevalidator, useSubmit } from 'react-router-dom'
+import { PlusIcon, TriangleAlertIcon } from 'lucide-react'
+import { Form, Link, useLoaderData, useSubmit } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
@@ -19,7 +20,6 @@ import {
 } from '@/features/ea/aktive/data'
 import { Filterleiste } from '@/features/ea/aktive/Filterleiste'
 import { AblaufBadge } from '@/features/ea/shared/AblaufBadge'
-import { MESSAGES } from '@/lib/errors'
 import { formatDate, personName } from '@/lib/format'
 
 const SEARCH_DELAY_MS = 300
@@ -28,7 +28,6 @@ const SEARCH_DELAY_MS = 300
 export function AktivePage() {
   const { filter, options, rows, total, failed } = useLoaderData() as VolunteersResult
   const access = useEaAccess()
-  const revalidator = useRevalidator()
   const canCreate = access.canEditAll || access.myReferate.length > 0
   // Referent:in sieht kein Führungszeugnis (RLS von ea_v_expiry), die Spalte entfällt dann
   const columns = restrictedReferate(access) ? COLUMNS.filter((c) => c.key !== 'police') : COLUMNS
@@ -50,16 +49,7 @@ export function AktivePage() {
       <SearchForm result={{ filter, options }} access={access} showReset={hasActiveFilter(filter, access)} />
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         <>
           <ResponsiveTable

@@ -5,6 +5,7 @@ import { PAGE_SIZE } from '@/components/Pagination'
 import { loadPersonProperties, loadUserNames, type PropertiesData } from '@/features/ad/personen/data'
 import { loadEaAccess, type EaAccess } from '@/features/ea/access'
 import type { ExpiryStatus } from '@/features/ea/shared/AblaufBadge'
+import { MESSAGES } from '@/lib/errors'
 import { todayIso } from '@/lib/format'
 import { loadAllRows } from '@/lib/pages'
 import { loadActiveReferate } from '@/lib/referate'
@@ -525,21 +526,18 @@ function assignmentArgs(input: VolunteerInput) {
 }
 
 /** Neue Person mit Status „aktiv“ ab „seit“ (R4) und erster Zuordnung; Rechte und R3 prüft ea_check_create. */
-export async function createVolunteer(input: VolunteerInput): Promise<{ id: string | null; error: unknown }> {
-  const { data, error } = await supabase.rpc('ea_create_volunteer', {
+export function createVolunteer(input: VolunteerInput) {
+  return supabase.rpc('ea_create_volunteer', {
     p_first: input.first.trim(),
     p_last: input.last.trim(),
     p_preferred: input.preferred.trim() || null,
     ...assignmentArgs(input),
   })
-  if (error) return { id: null, error }
-  return { id: data as string, error: null }
 }
 
 /** Rückkehr (ausgeschieden) bzw. Übernahme (ohne Ehrenamtsstatus) mit der eingegebenen Zuordnung (US-EA-10). */
-export async function activatePerson(personId: string, input: VolunteerInput) {
-  const { error } = await supabase.rpc('ea_activate_person', { p_person: personId, ...assignmentArgs(input) })
-  return error ?? null
+export function activatePerson(personId: string, input: VolunteerInput) {
+  return supabase.rpc('ea_activate_person', { p_person: personId, ...assignmentArgs(input) })
 }
 
 // --- Lizenz und Qualifikation: Vorbelegung und Verlängern (US-EA-07; T043, T044)
@@ -568,44 +566,41 @@ export type RenewInput = {
 }
 
 /** R6: neue Eigenschaft ab „erworben bzw. verlängert am“, die bisherige endet am Vortag (ea_renew_property). */
-export async function renewProperty(propertyId: string, input: RenewInput) {
+export function renewProperty(propertyId: string, input: RenewInput) {
   const fieldValues: Record<string, string> = {}
   if (input.validUntil) fieldValues.valid_until = input.validUntil
   if (input.lastTraining) fieldValues.last_training = input.lastTraining
-  const { error } = await supabase.rpc('ea_renew_property', {
+  return supabase.rpc('ea_renew_property', {
     p_property: propertyId,
     p_valid_from: input.validFrom,
     p_field_values: fieldValues,
     p_training: input.training,
   })
-  return error ?? null
 }
 
 // --- Status ändern und Ausscheiden (US-EA-08, US-EA-09; T045, T046)
 
-/** Referate der Person aus aktuellen Zuordnungen (ea_person_referate, R7). */
-export async function loadPersonReferate(personId: string): Promise<Option[] | null> {
+/** Referate der Person aus aktuellen Zuordnungen (ea_person_referate, R7); jeder Fehler mit derselben Meldung. */
+export async function loadPersonReferate(personId: string) {
   const { data, error } = await supabase.rpc('ea_person_referate', { p_person: personId })
-  if (error || !Array.isArray(data)) return null
-  return data as Option[]
+  if (error || !Array.isArray(data)) return { data: null, error: MESSAGES.unexpected }
+  return { data: data as Option[], error: null }
 }
 
 /** aktiv bzw. ruhend (R18, R19); „ausgeschieden“ läuft über leaveVolunteer. */
-export async function changeVolunteerStatus(personId: string, status: Exclude<VolunteerStatus, 'left'>, validFrom: string) {
-  const { error } = await supabase.rpc('ea_change_volunteer_status', {
+export function changeVolunteerStatus(personId: string, status: Exclude<VolunteerStatus, 'left'>, validFrom: string) {
+  return supabase.rpc('ea_change_volunteer_status', {
     p_person: personId,
     p_status: status,
     p_valid_from: validFrom,
   })
-  return error ?? null
 }
 
 /** Ausscheiden und Beenden der gewählten Eigenschaften in einer Transaktion (R8, R20). */
-export async function leaveVolunteer(personId: string, validFrom: string, endPropertyIds: string[]) {
-  const { error } = await supabase.rpc('ea_leave', {
+export function leaveVolunteer(personId: string, validFrom: string, endPropertyIds: string[]) {
+  return supabase.rpc('ea_leave', {
     p_person: personId,
     p_valid_from: validFrom,
     p_end_property_ids: endPropertyIds,
   })
-  return error ?? null
 }

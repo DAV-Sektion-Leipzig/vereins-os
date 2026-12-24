@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ChevronLeftIcon, CircleAlertIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { findSimilarPersons } from '@/features/ad/personen/data'
 import {
   activatePerson,
@@ -12,11 +14,9 @@ import {
   type VolunteerInput,
 } from '@/features/ea/aktive/data'
 import { DublettenDialog, type SimilarPerson } from '@/features/shared/DublettenDialog'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import { todayIso } from '@/lib/format'
-
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm'
+import { useAction } from '@/lib/useAction'
 
 // T040, T041 (US-EA-05, US-EA-10): Person mit erster Zuordnung anlegen; Dublettenprüfung mit Rückkehr und Übernahme.
 export function PersonNeuPage() {
@@ -33,9 +33,8 @@ export function PersonNeuPage() {
     referatId: referatRequired && referate.length === 1 ? referate[0].id : '',
     since: todayIso(),
   })
-  const [error, setError] = useState<string | null>(null)
   const [hits, setHits] = useState<SimilarPerson[] | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
   const firstRef = useRef<HTMLInputElement>(null)
 
   const type = types.find((t) => t.id === input.typeId)
@@ -58,32 +57,17 @@ export function PersonNeuPage() {
     return null
   }
 
-  async function run(action: () => Promise<{ id: string | null; error: unknown }>) {
-    setPending(true)
-    setError(null)
-    try {
-      const result = await action()
-      if (result.error || !result.id) {
-        setError(toMessage(result.error).text)
-        setHits(null)
-        return
-      }
-      navigate(`/ea/aktive/${result.id}`, { replace: true })
-    } catch (caught) {
-      setError(toMessage(caught).text)
-      setHits(null)
-    } finally {
-      setPending(false)
-    }
+  async function create() {
+    const done = await run(() => createVolunteer(input))
+    if (done) navigate(`/ea/aktive/${done.data}`, { replace: true })
+    else setHits(null)
   }
 
-  const create = () => run(() => createVolunteer(input))
-
-  const activate = (hit: SimilarPerson) =>
-    run(async () => {
-      const err = await activatePerson(hit.person_id, input)
-      return { id: err ? null : hit.person_id, error: err }
-    })
+  async function activate(hit: SimilarPerson) {
+    const done = await run(() => activatePerson(hit.person_id, input))
+    if (done) navigate(`/ea/aktive/${hit.person_id}`, { replace: true })
+    else setHits(null)
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -93,30 +77,19 @@ export function PersonNeuPage() {
       if (problem === MESSAGES.nameRequired) firstRef.current?.focus()
       return
     }
-    setPending(true)
-    setError(null)
-    try {
-      const similar = await findSimilarPersons(input.first, input.last, '')
-      if (similar.error) return setError(toMessage(similar.error).text)
-      if (similar.hits.length > 0) return setHits(similar.hits)
-    } catch (caught) {
-      return setError(toMessage(caught).text)
-    } finally {
-      setPending(false)
-    }
+    const similar = await run<SimilarPerson[]>(async () => {
+      const { hits: data, error } = await findSimilarPersons(input.first, input.last, '')
+      return error ? { data: null, error } : { data, error: null }
+    })
+    if (!similar) return
+    if (similar.data.length > 0) return setHits(similar.data)
     await create()
   }
 
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link
-          to="/ea/aktive"
-          className="inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-4" />
-          Aktive
-        </Link>
+        <BackLink to="/ea/aktive">Aktive</BackLink>
         <h1 className="text-xl font-semibold">Person anlegen</h1>
       </div>
 
@@ -162,40 +135,40 @@ export function PersonNeuPage() {
           </legend>
           <div className="flex flex-col gap-2">
             <Label htmlFor="ea-type">Art</Label>
-            <select id="ea-type" value={input.typeId} onChange={(e) => selectType(e.target.value)} className={selectClassName}>
+            <Select id="ea-type" value={input.typeId} onChange={(e) => selectType(e.target.value)}>
               {!referatRequired && <option value="">ohne Zuordnung</option>}
               {types.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {type && (
             <>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="ea-value">{type.name}</Label>
-                <select id="ea-value" value={input.value} onChange={(e) => set('value', e.target.value)} className={selectClassName}>
+                <Select id="ea-value" value={input.value} onChange={(e) => set('value', e.target.value)}>
                   <option value="">– bitte wählen –</option>
                   {type.values.map((v) => (
                     <option key={v} value={v}>
                       {v}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="ea-referat">
                   Referat {!referatRequired && <span className="font-normal text-muted-foreground">(optional)</span>}
                 </Label>
-                <select id="ea-referat" value={input.referatId} onChange={(e) => set('referatId', e.target.value)} className={selectClassName}>
+                <Select id="ea-referat" value={input.referatId} onChange={(e) => set('referatId', e.target.value)}>
                   <option value="">{referatRequired ? '– bitte wählen –' : 'ohne Referat'}</option>
                   {referate.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </>
           )}
@@ -205,7 +178,11 @@ export function PersonNeuPage() {
           </div>
         </fieldset>
 
-        {error && <ErrorMessage text={error} />}
+        {error && (
+          <div id="ea-person-error">
+            <FormError text={error} />
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={pending}>
@@ -244,14 +221,5 @@ export function PersonNeuPage() {
         )}
       />
     </section>
-  )
-}
-
-function ErrorMessage({ text }: { text: string }) {
-  return (
-    <p id="ea-person-error" role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      {text}
-    </p>
   )
 }
