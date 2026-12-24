@@ -2,13 +2,12 @@ import { useState } from 'react'
 import { UserPlusIcon, XIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import type { ListPerson } from '@/features/ez/erfassen/data'
 import { ROLE_LABELS, STATUS_LABELS, type AttendanceStatus, type Role } from '@/features/ez/labels'
 import { AktivenSuche, type ActivePerson } from '@/features/ez/shared/AktivenSuche'
 import { SettledBadge } from '@/features/ez/shared/SettledBadge'
-import { selectClassName } from '@/features/gr/shared/ui'
 import { personName } from '@/lib/format'
-import { cn } from '@/lib/utils'
 
 export type FormPerson = { person_id: string; role: Role; status: AttendanceStatus }
 
@@ -166,19 +165,20 @@ function Row({
         {settled && <SettledBadge />}
       </label>
       {withRole && selected && (
-        <select
+        <Select
+          compact
           aria-label={`Rolle von ${name}`}
           value={selected.role}
           onChange={(e) => onRole(id, e.target.value as Role)}
           disabled={disabled || locked || settled}
-          className={cn(selectClassName, 'sm:w-36')}
+          className="sm:w-36"
         >
           {(['trainer', 'helper'] as Role[]).map((r) => (
             <option key={r} value={r}>
               {ROLE_LABELS[r]}
             </option>
           ))}
-        </select>
+        </Select>
       )}
     </li>
   )
@@ -215,32 +215,34 @@ export function PersonenEintragen({ persons, names, defaultRole, lockedIds, sett
                   {settled && <SettledBadge />}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
-                  <select
+                  <Select
+                    compact
                     aria-label={`Rolle von ${name}`}
                     value={p.role}
                     onChange={(e) => onChange(p.person_id, { role: e.target.value as Role })}
                     disabled={disabled || locked}
-                    className={cn(selectClassName, 'sm:w-32')}
+                    className="sm:w-32"
                   >
                     {(['trainer', 'helper'] as Role[]).map((r) => (
                       <option key={r} value={r}>
                         {ROLE_LABELS[r]}
                       </option>
                     ))}
-                  </select>
-                  <select
+                  </Select>
+                  <Select
+                    compact
                     aria-label={`Stand von ${name}`}
                     value={p.status}
                     onChange={(e) => onChange(p.person_id, { status: e.target.value as AttendanceStatus })}
                     disabled={disabled || settled}
-                    className={cn(selectClassName, 'sm:w-40')}
+                    className="sm:w-40"
                   >
                     {(['registered', 'present', 'absent'] as AttendanceStatus[]).map((s) => (
                       <option key={s} value={s}>
                         {STATUS_LABELS[s]}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {!locked && (
                     <Button type="button"
                       variant="ghost"
