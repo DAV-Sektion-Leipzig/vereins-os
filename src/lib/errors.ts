@@ -398,3 +398,13 @@ export function toMessage(errorOrCode: unknown): AppMessage {
 
   return { kind: 'error', text: MESSAGES.unexpected }
 }
+
+/**
+ * Meldung zu einem Fehler jeder Art: fertiger Text (grRpc, maRpc), Modulfehler mit `text` (dsRpc, ezRpc, fiRpc, tkRpc)
+ * oder Fehler der Datenbank.
+ */
+export function errorText(error: unknown): string {
+  if (typeof error === 'string') return error
+  const text = (error as { text?: unknown } | null)?.text
+  return typeof text === 'string' ? text : toMessage(error).text
+}

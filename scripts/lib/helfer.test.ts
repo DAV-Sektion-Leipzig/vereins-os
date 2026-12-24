@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { csvValue, toCsv } from '../../src/lib/csv.ts'
 import { formatEventDate, isoWeekday, weekdayOf } from '../../src/lib/dates.ts'
+import { errorText, MESSAGES } from '../../src/lib/errors.ts'
 import { currentYear, formatEuro, formatEuroPlain, formatWholeEuro, todayIso } from '../../src/lib/format.ts'
 import { hrefWith, pageParam } from '../../src/lib/url.ts'
 
@@ -50,4 +51,11 @@ test('Adresse mit Filtern', () => {
 test('CSV für Excel', () => {
   assert.equal(csvValue('a;"b"'), '"a;""b"""')
   assert.equal(toCsv([['Ä', 'b'], ['1\r2', '']]), '\uFEFFÄ;b\r\n"1\r2";\r\n')
+})
+
+test('Fehlertext aus fertigem Text, Modulfehler und Datenbankfehler', () => {
+  assert.equal(errorText('Bitte einen Grund angeben.'), 'Bitte einen Grund angeben.')
+  assert.equal(errorText({ code: 'EZ_X', details: '', text: 'Eigene Meldung' }), 'Eigene Meldung')
+  assert.equal(errorText({ code: '42501', message: 'permission denied' }), MESSAGES.forbidden)
+  assert.equal(errorText(null), MESSAGES.unexpected)
 })
