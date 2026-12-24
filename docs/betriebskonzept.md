@@ -298,7 +298,7 @@ Vorgabe des Product Owners: Ist das Vereins OS länger als 30 Minuten nicht erre
 - Alarm: nach 30 Minuten ohne Erfolg per E-Mail an den Product Owner und an das Postfach der Geschäftsstelle; Entwarnung, sobald die Prüfung wieder gelingt. [ANNAHME: Empfänger]
 - Die Prüfung muss außerhalb von Supabase und Cloudflare laufen, sonst fällt sie mit aus. Der Alarm darf nicht über das Vereins OS verschickt werden (Brevo wird aus Supabase angesprochen).
 - Die Prüfung braucht keine Anmeldung und sieht keine Daten.
-- Werkzeug: Vergleich in 8.2a, Entscheidung [OFFEN] Q-BK12.
+- Werkzeug: zeitgesteuerter Workflow in GitHub (Q-BK12, Vergleich in 8.2a).
 
 Nicht von außen prüfbar: ob zeitgesteuerte Läufe, E-Mail-Versand und Abzüge funktionieren, wenn das System erreichbar ist. Dafür: Hinweise in der Oberfläche (Auftrag B12) und der monatliche Betriebs-Check (Abschnitt 6.2, Punkt 6).
 
