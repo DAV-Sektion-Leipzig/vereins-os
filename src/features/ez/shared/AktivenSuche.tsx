@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { UserPlusIcon } from 'lucide-react'
+import { FormError } from '@/components/Meldungen'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EZ_MESSAGES } from '@/features/ez/errors'
@@ -72,7 +73,7 @@ export function AktivenSuche({ label, suggestions = [], suggestionsTitle = 'Aus 
       )}
       {trimmed.length >= 2 && results !== null && (
         <>
-          {failed && <p className="text-sm text-destructive">Die Suche ist fehlgeschlagen. Bitte versuche es erneut.</p>}
+          {failed && <FormError text="Die Suche ist fehlgeschlagen. Bitte versuche es erneut." />}
           {!failed && shownResults.length === 0 && <p className="text-sm text-muted-foreground">{EZ_MESSAGES.noActivePerson}</p>}
           {shownResults.length > 0 && <PersonList title="Alle Aktiven" persons={shownResults} onChoose={choose} />}
         </>

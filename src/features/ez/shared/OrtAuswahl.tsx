@@ -1,4 +1,4 @@
-import { selectClassName } from '@/features/gr/shared/ui'
+import { Select } from '@/components/ui/select'
 import type { Location } from '@/features/ez/shared/locations'
 
 type Props = {
@@ -14,12 +14,12 @@ type Props = {
 export function OrtAuswahl({ id, locations, value, onChange, invalid }: Props) {
   const options = locations.filter((l) => l.is_active || l.id === value)
   return (
-    <select
+    <Select
+      compact
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-invalid={invalid || undefined}
-      className={selectClassName}
     >
       <option value="">Ort wählen</option>
       {options.map((l) => (
@@ -27,6 +27,6 @@ export function OrtAuswahl({ id, locations, value, onChange, invalid }: Props) {
           {l.is_active ? l.name : `${l.name} (nicht mehr aktiv)`}
         </option>
       ))}
-    </select>
+    </Select>
   )
 }
