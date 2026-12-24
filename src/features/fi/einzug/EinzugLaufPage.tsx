@@ -2,20 +2,23 @@ import { useState } from 'react'
 import { FileDownIcon, PlusIcon, RefreshCwIcon, SendIcon, Trash2Icon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormDialog } from '@/components/FormDialog'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
+import { Textarea } from '@/components/ui/textarea'
 import { runTitle, type CollectionDetail, type CollectionLine, type DetailResult } from '@/features/fi/einzug/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
-import { downloadCollectionFiles, reportCollectionDownload } from '@/features/fi/export/collection'
+import { downloadCollectionFiles, reportCollectionDownload, type CollectionFilesResult } from '@/features/fi/export/collection'
 import { fiRpc } from '@/features/fi/rpc'
-import { FormDialog } from '@/features/fi/shared/FormDialog'
-import { HintBadges, textareaClassName } from '@/features/fi/shared/ui'
-import { FormError, LoadFailed } from '@/features/gr/shared/ui'
+import { HintBadges } from '@/features/fi/shared/ui'
 import { formatDate, formatDateTime, formatEuro } from '@/lib/format'
 import { parseEuro } from '@/lib/money'
+import { useAction } from '@/lib/useAction'
 import { cn } from '@/lib/utils'
 
 type Dialog = { kind: 'release' | 'discard' | 'refetch' } | { kind: 'extra'; line: CollectionLine } | null
@@ -27,8 +30,7 @@ export function EinzugLaufPage() {
   if (failed || !detail) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-xl font-semibold">Buchungslauf</h1>
-        <LoadFailed />
+        <LoadFailed title="Buchungslauf" />
         <Button variant="outline" asChild className="self-start">
           <Link to="/fi/einzug">Zur Liste</Link>
         </Button>
@@ -49,8 +51,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
   const navigate = useNavigate()
   const revalidator = useRevalidator()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run: execute } = useAction()
   const [dueDate, setDueDate] = useState(run.due_date)
   const draft = run.status === 'draft'
   const included = lines.filter((l) => l.included)
@@ -63,42 +64,31 @@ function Run({ detail }: { detail: CollectionDetail }) {
   }
 
   async function call(name: string, args: Record<string, unknown>, success?: string): Promise<boolean> {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc(name, args)
-    setPending(false)
-    if (res.error) {
-      setError(res.error.text)
-      return false
-    }
+    if (!(await execute(() => fiRpc(name, args)))) return false
     if (success) toast.success(success)
     revalidator.revalidate()
     return true
   }
 
   async function release() {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc('fi_release_collection_run', { p_run: run.id })
-    if (res.error) {
-      setPending(false)
-      return setError(res.error.text)
-    }
-    const files = await downloadCollectionFiles(run.id)
-    setPending(false)
+    // Ein Vorgang: gesperrt, bis auch die Dateien da sind; ein Fehler beim Download ändert nichts an der Freigabe
+    const released = await execute<CollectionFilesResult>(async () => {
+      const res = await fiRpc('fi_release_collection_run', { p_run: run.id })
+      return res.error ? res : { data: await downloadCollectionFiles(run.id), error: null }
+    })
+    if (!released) return
+    const files = released.data
     close()
     revalidator.revalidate()
-    if (files.error) return toast.error(`Der Buchungslauf ist freigegeben. ${files.error} Bitte die Dateien erneut abrufen.`)
-    reportCollectionDownload(files.bankChanged)
+    if (files.error !== null) return toast.error(`Der Buchungslauf ist freigegeben. ${files.error} Bitte die Dateien erneut abrufen.`)
+    reportCollectionDownload(files.data)
   }
 
   async function refetch() {
-    setPending(true)
-    const files = await downloadCollectionFiles(run.id)
-    setPending(false)
-    if (files.error) return setError(files.error)
+    const files = await execute<string[]>(() => downloadCollectionFiles(run.id))
+    if (!files) return
     close()
-    reportCollectionDownload(files.bankChanged)
+    reportCollectionDownload(files.data)
   }
 
   async function discard() {
@@ -109,9 +99,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <Link to="/fi/einzug" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-            Buchungsläufe Verträge
-          </Link>
+          <BackLink to="/fi/einzug">Buchungsläufe Verträge</BackLink>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="text-xl font-semibold">{runTitle(run)}</h1>
             <span className="text-xl font-semibold tabular-nums">{formatEuro(draft ? total : run.total)}</span>
@@ -279,6 +267,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
           line={dialog.line}
           pending={pending}
           error={error}
+          setError={setError}
           onClose={close}
           onSave={async (amount, text, reason) => {
             if (await call('fi_set_collection_extra', { p_collection: dialog.line.id, p_amount: amount, p_text: text, p_reason: reason }, amount === null ? 'Der Zusatzbetrag wurde entfernt.' : 'Der Zusatzbetrag wurde gespeichert.')) close()
@@ -349,19 +338,20 @@ function ExtraDialog({
   line,
   pending,
   error,
+  setError,
   onClose,
   onSave,
 }: {
   line: CollectionLine
   pending: boolean
   error: string | null
+  setError: (text: string | null) => void
   onClose: () => void
   onSave: (amount: number | null, text: string | null, reason: string | null) => void
 }) {
   const [amount, setAmount] = useState(line.extra_amount !== null ? String(line.extra_amount).replace('.', ',') : '')
   const [text, setText] = useState(line.extra_text ?? '')
   const [reason, setReason] = useState(line.extra_reason ?? '')
-  const [localError, setLocalError] = useState<string | null>(null)
   return (
     <FormDialog
       title={`Zusatzbetrag: ${line.participant_name}`}
@@ -369,7 +359,8 @@ function ExtraDialog({
       submitLabel="Speichern"
       pendingLabel="Wird gespeichert …"
       pending={pending}
-      error={localError ?? error}
+      error={error}
+      size="lg"
       onClose={onClose}
       extra={
         line.extra_amount !== null && (
@@ -381,8 +372,7 @@ function ExtraDialog({
       onSubmit={() => {
         // Zusatzbetrag nur positiv (fi_set_collection_extra: p_amount > 0); „12.50“ = 12,50 €, Tausenderpunkt ungültig
         const value = parseEuro(amount)
-        if (value === null) return setLocalError(FI_MESSAGES.amountInvalid)
-        setLocalError(null)
+        if (value === null) return setError(FI_MESSAGES.amountInvalid)
         onSave(value, text, reason)
       }}
     >
@@ -396,7 +386,7 @@ function ExtraDialog({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-extra-reason">Begründung</Label>
-        <textarea id="fi-extra-reason" value={reason} maxLength={500} rows={3} onChange={(e) => setReason(e.target.value)} className={textareaClassName} />
+        <Textarea id="fi-extra-reason" value={reason} maxLength={500} rows={3} onChange={(e) => setReason(e.target.value)} />
       </div>
     </FormDialog>
   )
