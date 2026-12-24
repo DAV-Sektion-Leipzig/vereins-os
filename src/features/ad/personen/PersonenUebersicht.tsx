@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { CircleAlertIcon, PlusIcon, RotateCwIcon, SearchIcon } from 'lucide-react'
-import { Form, Link, useLoaderData, useNavigation, useRevalidator, useSubmit } from 'react-router-dom'
+import { PlusIcon, SearchIcon } from 'lucide-react'
+import { Form, Link, useLoaderData, useNavigation, useSubmit } from 'react-router-dom'
 import { AccessStatusBadge } from '@/components/AccessStatusBadge'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { useAdAccess } from '@/features/ad/access'
 import { NotfallHinweis } from '@/features/ad/personen/NotfallHinweis'
 import {
@@ -17,7 +19,6 @@ import {
   type OverviewResult,
   type PersonRow,
 } from '@/features/ad/personen/data'
-import { MESSAGES } from '@/lib/errors'
 import { formatDate, personName } from '@/lib/format'
 import type { AccessStatus } from '@/lib/rights'
 
@@ -28,14 +29,10 @@ const STATUS_FILTERS: Record<AccessStatus, string> = {
   locked: 'gesperrt',
 }
 
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:text-sm'
-
 // T071 (US-AD-06, US-AD-15, US-AD-24): alle lesbaren Personen mit Zugang, Ehrenamtsstatus und Vorlagen.
 export function PersonenUebersicht() {
   const { filter, rows, total, failed, emergency } = useLoaderData() as OverviewResult
   const { canEdit } = useAdAccess()
-  const revalidator = useRevalidator()
 
   return (
     <section className="flex flex-col gap-4">
@@ -57,16 +54,7 @@ export function PersonenUebersicht() {
       <FilterForm key={filter.q} filter={filter} />
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         <>
           <ResponsiveTable
@@ -116,12 +104,13 @@ function FilterForm({ filter }: { filter: OverviewResult['filter'] }) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="person-status">Zugangsstatus</Label>
-        <select
+        <Select
           id="person-status"
           name="status"
           defaultValue={filter.status}
           onChange={(event) => submit(event.currentTarget.form)}
-          className={selectClassName}
+          compact
+          className="sm:max-w-none"
         >
           <option value="">alle</option>
           {(Object.keys(STATUS_FILTERS) as AccessStatus[]).map((s) => (
@@ -129,16 +118,17 @@ function FilterForm({ filter }: { filter: OverviewResult['filter'] }) {
               {STATUS_FILTERS[s]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="person-membership">Zugehörigkeit</Label>
-        <select
+        <Select
           id="person-membership"
           name="zugehoerigkeit"
           defaultValue={filter.membership}
           onChange={(event) => submit(event.currentTarget.form)}
-          className={selectClassName}
+          compact
+          className="sm:max-w-none"
         >
           <option value="">alle</option>
           {Object.entries(MEMBERSHIP_FILTERS).map(([key, label]) => (
@@ -146,7 +136,7 @@ function FilterForm({ filter }: { filter: OverviewResult['filter'] }) {
               {label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {(filter.q || filter.status || filter.membership) && (
         <Button variant="ghost" asChild className="self-start sm:self-auto">

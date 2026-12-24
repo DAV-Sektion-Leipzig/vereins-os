@@ -3,8 +3,9 @@
   "module": {
     "AD": {
       "name": "Administration",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "aenderungen": [
+        { "version": "1.0.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Navigation, Dialoge, Auswahlfelder und Meldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Navigation und die Links zurück zur Übersicht höher und leichter zu treffen. Schlägt „Sperren“ oder „Entziehen“ fehl, steht die Meldung jetzt im Dialog." },
         { "version": "1.0.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
         { "version": "1.0.1", "datum": "2026-12-24", "text": "Ist die Verbindung gestört, erscheint jetzt eine Fehlerseite mit „Neu laden“ statt „Kein Zugriff“. Sätze: Eine Zahl wie „1.250“ wird nicht mehr als 1,25 gespeichert, sondern mit einem Hinweis abgelehnt. Einladungen aus dem Testsystem verweisen nicht mehr auf Produktiv." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachträgen v0.8 bis v0.10, Anmeldung und Startseite." }

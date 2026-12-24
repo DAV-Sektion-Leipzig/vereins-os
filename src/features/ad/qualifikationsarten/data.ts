@@ -191,8 +191,6 @@ export type SaveInput = {
   note: string
 }
 
-export type SaveResult = { id: string | null; error: unknown }
-
 function toRow(input: SaveInput) {
   const rule = validityRule(input.kind)
   const validity = input.validity_years.trim() === '' ? null : Number(input.validity_years)
@@ -211,12 +209,10 @@ function toRow(input: SaveInput) {
   }
 }
 
-export async function saveQualificationType(id: string | null, input: SaveInput): Promise<SaveResult> {
+/** Gibt die ID der angelegten oder geänderten Qualifikationsart zurück. */
+export async function saveQualificationType(id: string | null, input: SaveInput) {
+  const types = supabase.from('ad_qualification_types')
   const row = toRow(input)
-  if (!id) {
-    const { data, error } = await supabase.from('ad_qualification_types').insert(row).select('id').single()
-    return { id: data?.id ?? null, error }
-  }
-  const { error } = await supabase.from('ad_qualification_types').update(row).eq('id', id)
-  return { id, error }
+  const { data, error } = id ? await types.update(row).eq('id', id) : await types.insert(row).select('id').single()
+  return error ? { data: null, error } : { data: id ?? (data!.id as string), error: null }
 }

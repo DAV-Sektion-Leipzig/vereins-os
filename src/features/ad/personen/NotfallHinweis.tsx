@@ -1,27 +1,17 @@
-import { useState } from 'react'
 import { ShieldAlertIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { acknowledgeEmergency, type EmergencyNotice } from '@/features/ad/personen/data'
-import { toMessage } from '@/lib/errors'
 import { formatDate, formatTime } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 // T072 (US-AD-15 AK2): Hinweis auf Anmeldungen des Notfall-Admins seit dem letzten „Zur Kenntnis genommen“.
 export function NotfallHinweis({ notice }: { notice: EmergencyNotice }) {
   const revalidator = useRevalidator()
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, run } = useAction()
 
   async function acknowledge() {
-    setPending(true)
-    setError(null)
-    const err = await acknowledgeEmergency()
-    setPending(false)
-    if (err) {
-      setError(toMessage(err).text)
-      return
-    }
-    revalidator.revalidate()
+    if (await run(acknowledgeEmergency)) revalidator.revalidate()
   }
 
   const count = `${notice.count}-mal`
