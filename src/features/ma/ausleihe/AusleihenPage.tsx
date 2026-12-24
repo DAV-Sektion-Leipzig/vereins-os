@@ -5,10 +5,10 @@ import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useSearchDraft } from '@/features/ma/adresse'
+import { useSearchDraft } from '@/features/ma/shared/adresse'
 import { LIST_LIMIT, pieceFails, type Loan, type LoanListData } from '@/features/ma/ausleihen'
 import { BORROWER_LABELS, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
-import { FailsBadge, Toggle } from '@/features/ma/ui'
+import { FailsBadge, Toggle } from '@/features/ma/shared/ui'
 import { cn } from '@/lib/utils'
 
 const TIMES = [

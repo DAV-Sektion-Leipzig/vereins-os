@@ -7,11 +7,11 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useMaAccess } from '@/features/ma/access'
-import { useSearchDraft } from '@/features/ma/adresse'
+import { useSearchDraft } from '@/features/ma/shared/adresse'
 import { checkProblem, type PlanData, type StockPiece } from '@/features/ma/ausleihen'
 import { formatDayMonth, MA_MESSAGES } from '@/features/ma/errors'
 import { formatPeriod, PIECE_FAILS, pieceLabel } from '@/features/ma/labels'
-import { CategoryChips, checkboxClassName, ConditionBadge, Toggle } from '@/features/ma/ui'
+import { CategoryChips, checkboxClassName, ConditionBadge, Toggle } from '@/features/ma/shared/ui'
 import {
   barOf,
   dayCount,

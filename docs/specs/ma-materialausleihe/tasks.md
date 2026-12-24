@@ -180,6 +180,8 @@ Beispiel US7: `T026` (pgTAP) und `T028` (Detailseite) gleichzeitig beginnen; `T0
 ## Abweichungen bei der Umsetzung (Pull Request 2)
 
 - Dateien liegen flach unter `src/features/ma/` statt in Unterordnern (`liste/`, `bearbeiten/`, `detail/`, `kategorien/`); das Modul ist klein genug.
+  Nachtrag 24.12.2026: Mit Ausleihe und Belegungsplan ist das Modul gewachsen, die Seiten liegen jetzt in `liste/`, `bearbeiten/`,
+  `detail/` und `ausleihe/`, gemeinsame Bausteine in `shared/`. Die Pfade in den erledigten Aufgaben sind nicht nachgezogen.
 - Der Verlauf ist ein Dialog (`VerlaufDialog.tsx`) statt einer Seitenleiste; im Projekt gibt es keine Sheet-Komponente.
 - `is_available = true` steht in einer eigenen Migration `20261223000600_ma_available.sql` (die Migration `…0500` ist schon auf `main`); pgTAP `910_ma_rights` und `010_foundation` erwarten MA verfügbar.
 - Die Tests der Foto-Zielgröße und der Zahlen der Zusatzfelder stehen mit der Filterlogik in `scripts/ma/filter.test.ts` (reine Funktionen in `filter.ts`), nicht in `scripts/ma/photo.test.ts`.

@@ -4,11 +4,11 @@ import { Link, useLoaderData, useNavigate, useRevalidator, useSearchParams } fro
 import { BackLink } from '@/components/BackLink'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { AbsagenDialog } from '@/features/ma/AbsagenDialog'
-import { AusleiheForm } from '@/features/ma/AusleiheForm'
+import { AbsagenDialog } from '@/features/ma/ausleihe/AbsagenDialog'
+import { AusleiheForm } from '@/features/ma/ausleihe/AusleiheForm'
 import { isOpen, pieceFails, type Loan, type LoanData } from '@/features/ma/ausleihen'
 import { BORROWER_LABELS, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
-import { ConditionBadge, FailsBadge } from '@/features/ma/ui'
+import { ConditionBadge, FailsBadge } from '@/features/ma/shared/ui'
 import { formatDate, formatDateTime } from '@/lib/format'
 
 // US-MA-16 bis -19 (spec.md MA B6.3, B6.4): anlegen, ansehen und mit ?bearbeiten=1 ändern; abgesagte und vergangene

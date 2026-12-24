@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { MA_MESSAGES } from '@/features/ma/errors'
 import { photoFileOk } from '@/features/ma/filter'
 import { clearPhoto, uploadPhoto } from '@/features/ma/photo'
-import { Photo } from '@/features/ma/ui'
+import { Photo } from '@/features/ma/shared/ui'
 import { useAction } from '@/lib/useAction'
 
 type Props =

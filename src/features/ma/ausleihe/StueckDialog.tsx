@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import type { StockPiece } from '@/features/ma/ausleihen'
 import { CONDITION_LABELS, formatPeriod, pieceLabel } from '@/features/ma/labels'
-import { checkboxClassName } from '@/features/ma/ui'
+import { checkboxClassName } from '@/features/ma/shared/ui'
 import { isUsable, type Occupancy, type Period } from '@/features/ma/zeitraum'
 import { cn } from '@/lib/utils'
 

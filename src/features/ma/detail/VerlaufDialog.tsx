@@ -3,7 +3,7 @@ import { FormError } from '@/components/Meldungen'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Condition } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
-import { ConditionBadge } from '@/features/ma/ui'
+import { ConditionBadge } from '@/features/ma/shared/ui'
 import { formatDateTime } from '@/lib/format'
 
 type Entry = { condition: Condition; note: string | null; recorded_at: string; recorded_by_name: string }
