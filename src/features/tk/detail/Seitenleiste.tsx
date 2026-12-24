@@ -1,8 +1,9 @@
 import { CheckIcon, CircleAlertIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import type { CalcResult } from '@/features/tk/calc'
-import { formatKg, formatMoney, missingLabel, STEPS, stepOf, WARNING_LABELS } from '@/features/tk/labels'
+import { formatKg, missingLabel, STEPS, stepOf, WARNING_LABELS } from '@/features/tk/labels'
 import type { PlanType, Rates, Results } from '@/features/tk/types'
+import { formatEuro, formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -44,31 +45,31 @@ export function Seitenleiste({ planType, calc, results, rates, minParticipants, 
           <Pill ok={beitragOk}>{beitrag}</Pill>
         </div>
         {!calc.is_free && planType !== 'community_tour' && (
-          <p className="text-2xl font-semibold tabular-nums">{formatMoney(calc.price_member_effective, true)}</p>
+          <p className="text-2xl font-semibold tabular-nums">{formatWholeEuro(calc.price_member_effective)}</p>
         )}
         <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
           <dt className="text-muted-foreground">Gesamtkosten</dt>
-          <dd className="text-right tabular-nums">{formatMoney(calc.total_costs)}</dd>
+          <dd className="text-right tabular-nums">{formatEuro(calc.total_costs)}</dd>
           {!calc.is_free && (
             <>
               <dt className="text-muted-foreground">Kostendeckend ab</dt>
               <dd className="text-right tabular-nums">{calc.break_even !== null ? `${calc.break_even} TN` : '–'}</dd>
               <dt className="text-muted-foreground">Ergebnis bei Min. / Max.</dt>
               <dd className="text-right tabular-nums">
-                {formatMoney(calc.result_min, true)} / {formatMoney(calc.result_max, true)}
+                {formatWholeEuro(calc.result_min)} / {formatWholeEuro(calc.result_max)}
               </dd>
             </>
           )}
           {calc.section_bears > 0 && (
             <>
               <dt className="text-muted-foreground">Sektion trägt</dt>
-              <dd className="text-right tabular-nums">{formatMoney(calc.section_bears)}</dd>
+              <dd className="text-right tabular-nums">{formatEuro(calc.section_bears)}</dd>
             </>
           )}
         </dl>
         {!calc.is_free && (calc.result_max ?? 0) > 0 && (
           <p className="text-xs text-muted-foreground">
-            Bei voller Belegung bleiben {formatMoney(calc.result_max, true)} übrig. Der Überschuss bleibt bei der Sektion und gleicht
+            Bei voller Belegung bleiben {formatWholeEuro(calc.result_max)} übrig. Der Überschuss bleibt bei der Sektion und gleicht
             Touren ohne Überschuss aus.
           </p>
         )}
@@ -87,7 +88,7 @@ export function Seitenleiste({ planType, calc, results, rates, minParticipants, 
           <dt className="text-muted-foreground">je Person und Tag</dt>
           <dd className="text-right tabular-nums">{formatKg(calc.co2_per_person_day_kg)}</dd>
           <dt className="text-muted-foreground">Klimaschutzbudget</dt>
-          <dd className="text-right tabular-nums">{formatMoney(calc.climate_budget_eur)}</dd>
+          <dd className="text-right tabular-nums">{formatEuro(calc.climate_budget_eur)}</dd>
         </dl>
       </section>
 

@@ -7,7 +7,7 @@ export type EaAccess = {
   /** Geschäftsstelle und Admin: EA = verwalten (Reichweite alle). */
   canManage: boolean
   /** EA ≥ bearbeiten mit Reichweite alle. */
-  canEdit: boolean
+  canEditAll: boolean
   /** Referate, in denen der Nutzer EA ≥ bearbeiten hat (Referent:in). */
   myReferate: string[]
 }
@@ -16,12 +16,12 @@ export type EaAccess = {
 export async function loadEaAccess(): Promise<EaAccess> {
   await requireSession()
   if (!(await hasAnyLevel('EA', 'read'))) throw redirect('/kein-zugriff')
-  const [canManage, canEdit, myReferate] = await Promise.all([
+  const [canManage, canEditAll, myReferate] = await Promise.all([
     hasLevel('EA', 'manage'),
     hasLevel('EA', 'edit'),
     rpcIds('ad_my_referate', { p_module: 'EA', p_min: 'edit' }),
   ])
-  return { canManage, canEdit, myReferate }
+  return { canManage, canEditAll, myReferate }
 }
 
 /** Für Seiten nur mit verwalten (Gremien, Stammdaten, Arten): sonst → /kein-zugriff (US-EA-01 AK5). */
@@ -31,5 +31,5 @@ export async function requireEaManage() {
 }
 
 export function useEaAccess(): EaAccess {
-  return (useRouteLoaderData('ea') as EaAccess | undefined) ?? { canManage: false, canEdit: false, myReferate: [] }
+  return (useRouteLoaderData('ea') as EaAccess | undefined) ?? { canManage: false, canEditAll: false, myReferate: [] }
 }

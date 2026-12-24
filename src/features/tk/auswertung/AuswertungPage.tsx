@@ -4,16 +4,16 @@ import { Button } from '@/components/ui/button'
 import { WideTableBar } from '@/components/WideTableBar'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { downloadBlob } from '@/features/fi/export/pdf'
 import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { useTkAccess } from '@/features/tk/access'
 import { reportCsv, reportHref, type ReportFilter, type ReportResult, type ReportRow } from '@/features/tk/auswertung/data'
 import { CheckField } from '@/features/tk/detail/fields'
-import { formatMoney, PLAN_TYPE_LABELS } from '@/features/tk/labels'
+import { PLAN_TYPE_LABELS } from '@/features/tk/labels'
 import { formatSpan } from '@/features/tk/liste/data'
 import { StatusBadge } from '@/features/tk/shared'
 import type { PlanType } from '@/features/tk/types'
-import { todayIso } from '@/lib/format'
+import { downloadCsv } from '@/lib/download'
+import { formatEuro, formatWholeEuro, todayIso } from '@/lib/format'
 
 const MONEY: { key: keyof ReportRow; header: string }[] = [
   { key: 'fee_total', header: 'Vergütung' },
@@ -45,7 +45,7 @@ export function AuswertungPage() {
   const thisYear = Number(todayIso().slice(0, 4))
 
   function csv() {
-    downloadBlob(new Blob([reportCsv(rows)], { type: 'text/csv;charset=utf-8' }), `Kostenauswertung_Touren_Kurse_${filter.year}.csv`)
+    downloadCsv(reportCsv(rows), `Kostenauswertung_Touren_Kurse_${filter.year}.csv`)
   }
 
   return (
@@ -139,12 +139,12 @@ export function AuswertungPage() {
                       <StatusBadge status={r.status} />
                     </TableCell>
                     {MONEY.map((m) => (
-                      <TableCell key={m.key} className="text-right tabular-nums">{formatMoney(r[m.key] as number | null)}</TableCell>
+                      <TableCell key={m.key} className="text-right tabular-nums">{formatEuro(r[m.key] as number | null)}</TableCell>
                     ))}
-                    <TableCell className="text-right tabular-nums">{formatMoney(r.price_member_effective, true)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatWholeEuro(r.price_member_effective)}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.min_participants ?? '–'}/{r.max_participants ?? '–'}</TableCell>
                     {RESULT.map((m) => (
-                      <TableCell key={m.key} className="pr-4 text-right tabular-nums">{formatMoney(r[m.key] as number | null)}</TableCell>
+                      <TableCell key={m.key} className="pr-4 text-right tabular-nums">{formatEuro(r[m.key] as number | null)}</TableCell>
                     ))}
                   </TableRow>
                 ))}
@@ -155,12 +155,12 @@ export function AuswertungPage() {
                     Summe ({rows.length} Planungen)
                   </TableCell>
                   {MONEY.map((m) => (
-                    <TableCell key={m.key} className="text-right font-medium tabular-nums">{formatMoney(sum(rows, m.key))}</TableCell>
+                    <TableCell key={m.key} className="text-right font-medium tabular-nums">{formatEuro(sum(rows, m.key))}</TableCell>
                   ))}
                   <TableCell />
                   <TableCell />
                   {RESULT.map((m) => (
-                    <TableCell key={m.key} className="pr-4 text-right font-medium tabular-nums">{formatMoney(sum(rows, m.key))}</TableCell>
+                    <TableCell key={m.key} className="pr-4 text-right font-medium tabular-nums">{formatEuro(sum(rows, m.key))}</TableCell>
                   ))}
                 </TableRow>
               </TableFooter>

@@ -5,8 +5,11 @@ import { PAGE_SIZE } from '@/components/Pagination'
 import { loadPersonProperties, loadUserNames, type PropertiesData } from '@/features/ad/personen/data'
 import { loadEaAccess, type EaAccess } from '@/features/ea/access'
 import type { ExpiryStatus } from '@/features/ea/shared/AblaufBadge'
+import { todayIso } from '@/lib/format'
 import { loadAllRows } from '@/lib/pages'
+import { loadActiveReferate } from '@/lib/referate'
 import { supabase } from '@/lib/supabase'
+import { hrefWith, pageParam } from '@/lib/url'
 
 export type VolunteerStatus = 'active' | 'dormant' | 'left'
 
@@ -108,7 +111,7 @@ export type VolunteersResult = {
 
 /** Referent:in: Reichweite nur Referat – Referatsfilter eingeschränkt und vorbelegt (US-EA-03 AK4). */
 export function restrictedReferate(access: EaAccess): string[] | null {
-  return !access.canManage && !access.canEdit && access.myReferate.length > 0 ? access.myReferate : null
+  return !access.canManage && !access.canEditAll && access.myReferate.length > 0 ? access.myReferate : null
 }
 
 export function readFilter(url: URL, access?: EaAccess): VolunteerFilter {
@@ -118,7 +121,6 @@ export function readFilter(url: URL, access?: EaAccess): VolunteerFilter {
   const own = access ? restrictedReferate(access) : null
   const referate = p.getAll('referat').filter((id) => !own || own.includes(id))
   const expiry = p.get('ablauf') ?? ''
-  const page = Number.parseInt(p.get('seite') ?? '1', 10)
   return {
     q: (p.get('q') ?? '').trim(),
     status: status.length > 0 ? status : DEFAULT_STATUS,
@@ -131,26 +133,25 @@ export function readFilter(url: URL, access?: EaAccess): VolunteerFilter {
     expiry: expiry in EXPIRY_FILTERS ? (expiry as ExpiryStatus) : '',
     withoutLicense: p.get('ohne_lizenz') === '1',
     withoutAssignment: p.get('ohne_zuordnung') === '1',
-    page: Number.isFinite(page) && page > 0 ? page : 1,
+    page: pageParam(p),
   }
 }
 
 export function filterHref(filter: VolunteerFilter, page = filter.page): string {
-  const p = new URLSearchParams()
-  if (filter.q) p.set('q', filter.q)
-  if (filter.status.join() !== DEFAULT_STATUS.join()) filter.status.forEach((s) => p.append('status', s))
-  filter.referate.forEach((id) => p.append('referat', id))
-  if (filter.func) p.set('funktion', filter.func)
-  if (filter.position) p.set('amt', filter.position)
-  if (filter.gremium) p.set('gremium', filter.gremium)
-  if (filter.qualification) p.set('qualifikation', filter.qualification)
-  if (filter.discipline) p.set('sparte', filter.discipline)
-  if (filter.expiry) p.set('ablauf', filter.expiry)
-  if (filter.withoutLicense) p.set('ohne_lizenz', '1')
-  if (filter.withoutAssignment) p.set('ohne_zuordnung', '1')
-  if (page > 1) p.set('seite', String(page))
-  const s = p.toString()
-  return s ? `/ea/aktive?${s}` : '/ea/aktive'
+  return hrefWith('/ea/aktive', {
+    q: filter.q,
+    status: filter.status.join() !== DEFAULT_STATUS.join() && filter.status,
+    referat: filter.referate,
+    funktion: filter.func,
+    amt: filter.position,
+    gremium: filter.gremium,
+    qualifikation: filter.qualification,
+    sparte: filter.discipline,
+    ablauf: filter.expiry,
+    ohne_lizenz: filter.withoutLicense,
+    ohne_zuordnung: filter.withoutAssignment,
+    seite: page,
+  })
 }
 
 /** Filter gesetzt, die über die Vorbelegung hinausgehen (für „Filter zurücksetzen“). */
@@ -180,7 +181,7 @@ function choices(types: ChoiceType[], systemKey: 'function' | 'position'): strin
 
 async function loadOptions(access: EaAccess, selectedQualification: string): Promise<FilterOptions> {
   const [referate, gremien, types, qualifications, used] = await Promise.all([
-    supabase.from('ea_referate').select('id, name').eq('is_active', true).order('sort_order'),
+    loadActiveReferate(),
     access.canManage
       ? supabase.from('ea_gremien').select('id, name').eq('is_active', true).order('sort_order')
       : Promise.resolve({ data: null }),
@@ -201,7 +202,6 @@ async function loadOptions(access: EaAccess, selectedQualification: string): Pro
   ])
 
   const own = restrictedReferate(access)
-  const allReferate = (referate.data ?? []) as Option[]
   const usedIds = new Set((used ?? []).map((r) => r.qualification_type_id))
   // Die gewählte Art bleibt wählbar, auch wenn sie nicht (mehr) vergeben ist, damit der Filter sichtbar bleibt
   const qualificationTypes = ((qualifications.data ?? []) as QualificationOption[]).filter(
@@ -210,7 +210,7 @@ async function loadOptions(access: EaAccess, selectedQualification: string): Pro
   const typeRows = (types.data ?? []) as ChoiceType[]
 
   return {
-    referate: own ? allReferate.filter((r) => own.includes(r.id)) : allReferate,
+    referate: own ? referate.filter((r) => own.includes(r.id)) : referate,
     gremien: gremien.data ? (gremien.data as Option[]) : null,
     functions: choices(typeRows, 'function'),
     positions: choices(typeRows, 'position'),
@@ -362,11 +362,9 @@ export type VolunteerDetailResult =
 
 export const NOT_FOUND_MESSAGE = 'Diese Person wurde nicht gefunden oder du hast keine Rechte.'
 
-const isoToday = () => new Date().toISOString().slice(0, 10)
-
 /** R14: aktuelle Funktion Trainer:in und keine Lizenz mit „gültig bis“ ≥ heute. */
 function isTrainerWithoutLicense(properties: PropertiesData, expiry: ExpiryRow[]): boolean {
-  const today = isoToday()
+  const today = todayIso()
   const functionType = properties.types.find((t) => t.system_key === 'function')
   const isTrainer = properties.properties.some(
     (p) =>
@@ -478,17 +476,16 @@ type AssignmentTypeRow = {
 export async function loadNewVolunteer(): Promise<NewVolunteerData> {
   const access = await loadEaAccess()
   // Anlegen mit EA ≥ bearbeiten (alle) oder in eigenen Referaten (US-EA-05 AK6)
-  if (!access.canEdit && access.myReferate.length === 0) throw redirect('/kein-zugriff')
+  if (!access.canEditAll && access.myReferate.length === 0) throw redirect('/kein-zugriff')
 
   const [types, referate] = await Promise.all([
     supabase
       .from('ea_property_types')
       .select('id, name, system_key, ea_property_fields(key, choice_values)')
       .in('system_key', ['function', 'position']),
-    supabase.from('ea_referate').select('id, name').eq('is_active', true).order('sort_order'),
+    loadActiveReferate(),
   ])
   const own = restrictedReferate(access)
-  const allReferate = (referate.data ?? []) as Option[]
 
   return {
     types: ((types.data ?? []) as AssignmentTypeRow[])
@@ -500,7 +497,7 @@ export async function loadNewVolunteer(): Promise<NewVolunteerData> {
       }))
       // Funktion vor Amt
       .sort((a, b) => Number(a.systemKey !== 'function') - Number(b.systemKey !== 'function')),
-    referate: own ? allReferate.filter((r) => own.includes(r.id)) : allReferate,
+    referate: own ? referate.filter((r) => own.includes(r.id)) : referate,
     referatRequired: own !== null,
   }
 }

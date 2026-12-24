@@ -8,12 +8,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { parseZuordnung } from '@/features/ds/budget/parse/zuordnung'
-import { euroCents, textareaClassName } from '@/features/ds/budget/ui'
+import { textareaClassName } from '@/features/ds/budget/ui'
 import type { ItemRow, PflegeData, RuleRow } from '@/features/ds/pflege/data'
 import { FilePick, Note, RULE_STATUS, useAction } from '@/features/ds/pflege/shared'
 import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro } from '@/lib/format'
 
 const RULE_TYPE: Record<RuleRow['rule_type'], string> = {
   booking: 'Einzelbuchung',
@@ -171,7 +171,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
                   {RULE_TYPE[r.rule_type]}
                   {r.rule_type === 'booking' && (
                     <span className="block text-xs text-muted-foreground">
-                      {r.b_date ? formatDate(r.b_date) : ''} {r.b_receipt ?? ''} {r.b_amount !== null ? `${euroCents(r.b_amount)} ${r.b_side ?? ''}` : ''}
+                      {r.b_date ? formatDate(r.b_date) : ''} {r.b_receipt ?? ''} {r.b_amount !== null ? `${formatEuro(r.b_amount)} ${r.b_side ?? ''}` : ''}
                     </span>
                   )}
                 </TableCell>

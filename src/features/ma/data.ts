@@ -1,12 +1,13 @@
 // Datenzugriff der Materialausleihe (contracts/routes.md): Loader je Seite. Lesen über RLS (MA ≥ lesen).
 import { redirect, type LoaderFunctionArgs } from 'react-router-dom'
 import { loadMaAccess, requireMaEdit, type MaAccess } from '@/features/ma/access'
-import { currentYear, loadStats, yearPeriod } from '@/features/ma/ausleihen'
+import { loadStats, yearPeriod } from '@/features/ma/ausleihen'
 import type { PieceStat } from '@/features/ma/auswertung'
 import type { FilterableMaterial, SizeSummary } from '@/features/ma/filter'
 import type { Condition, FieldType, InspectionHint } from '@/features/ma/labels'
 import { compareNumbers } from '@/features/ma/nummern'
 import { signedPhotoUrls } from '@/features/ma/photo'
+import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 
 export type Category = { id: string; name: string }

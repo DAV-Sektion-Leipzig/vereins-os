@@ -11,8 +11,8 @@ import type { MaterialRow, OverviewData } from '@/features/ma/data'
 import { MA_MESSAGES } from '@/features/ma/errors'
 import { filterMaterials, overviewSearch, parseOverviewFilter, type OverviewFilter } from '@/features/ma/filter'
 import { KategorienDialog } from '@/features/ma/KategorienDialog'
-import { formatEuro } from '@/features/ma/labels'
 import { CategoryChips, HintBadges, Photo, Toggle } from '@/features/ma/ui'
+import { formatEuro } from '@/lib/format'
 
 // US-MA-01, -09 (spec.md MA 6.1): Übersicht mit Suche, Filtern in der Adresse, Tabelle bzw. Karten, leere Zustände.
 export function UebersichtPage() {

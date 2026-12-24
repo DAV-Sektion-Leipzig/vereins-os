@@ -1,6 +1,6 @@
 // Ausscheiden nach R8 und R20 (T046): welche Eigenschaften beendet werden können und welche nur als Hinweis erscheinen.
 import type { PersonProperty, PropertiesData, PropertyTypeWithFields } from '@/features/ad/personen/data'
-import { formatDate } from '@/lib/format'
+import { formatDate, todayIso } from '@/lib/format'
 
 const END_KINDS = ['function', 'position', 'committee']
 
@@ -26,7 +26,7 @@ export function describeProperty(p: PersonProperty, t: PropertyTypeWithFields, d
 
 /** Zusammenstellung nach R8 und R20: auswählbar nur, was schreibbar ist und spätestens am Austrittsdatum beginnt. */
 export function buildLeavePlan(data: PropertiesData, writable: Record<string, boolean>, leaveDate: string): LeavePlan {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayIso()
   const typeById = new Map(data.types.map((t) => [t.id, t]))
   const items: LeaveItem[] = []
   const hints: string[] = []

@@ -29,7 +29,7 @@ export function AktivePage() {
   const { filter, options, rows, total, failed } = useLoaderData() as VolunteersResult
   const access = useEaAccess()
   const revalidator = useRevalidator()
-  const canCreate = access.canEdit || access.myReferate.length > 0
+  const canCreate = access.canEditAll || access.myReferate.length > 0
   // Referent:in sieht kein Führungszeugnis (RLS von ea_v_expiry), die Spalte entfällt dann
   const columns = restrictedReferate(access) ? COLUMNS.filter((c) => c.key !== 'police') : COLUMNS
 

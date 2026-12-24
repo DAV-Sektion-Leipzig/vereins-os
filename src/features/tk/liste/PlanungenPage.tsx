@@ -8,18 +8,18 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { useTkAccess } from '@/features/tk/access'
-import { formatMoney, PLAN_TYPE_LABELS, STATUS_LABELS, STATUSES } from '@/features/tk/labels'
+import { PLAN_TYPE_LABELS, STATUS_LABELS, STATUSES } from '@/features/tk/labels'
 import { formatSpan, listHref, type ListFilter, type ListResult, type PlanRow } from '@/features/tk/liste/data'
 import { tkRpc } from '@/features/tk/rpc'
 import { StatusBadge } from '@/features/tk/shared'
 import type { PlanStatus, PlanType } from '@/features/tk/types'
-import { todayIso } from '@/lib/format'
+import { formatWholeEuro, todayIso } from '@/lib/format'
 
 // T018 (US-TK-01, -02, -23): Planungen mit Filtern Status (Standard ohne abgesagt/abgeschlossen), Tourtyp, Jahr;
 // 50 je Seite, mobil als Karten; „Neue Planung“ und „Kopieren“ mit Schreibrecht.
 export function PlanungenPage() {
   const { filter, rows, total, failed } = useLoaderData() as ListResult
-  const { canEdit } = useTkAccess()
+  const { canEditAny } = useTkAccess()
   const navigate = useNavigate()
   const [copying, setCopying] = useState<string | null>(null)
   const thisYear = Number(todayIso().slice(0, 4))
@@ -62,9 +62,9 @@ export function PlanungenPage() {
       header: 'Beitrag Mitglieder',
       headerClassName: 'text-right',
       className: 'text-right tabular-nums',
-      cell: (r) => formatMoney(r.price_member_effective, true),
+      cell: (r) => formatWholeEuro(r.price_member_effective),
     },
-    ...(canEdit
+    ...(canEditAny
       ? [
           {
             key: 'actions',
@@ -88,7 +88,7 @@ export function PlanungenPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Planungen</h1>
           <p className="text-sm text-muted-foreground">Touren und Kurse von der Planung bis zur Durchführung.</p>
         </div>
-        {canEdit && (
+        {canEditAny && (
           <Link to="/tk/neu" className={buttonVariants()}>
             <PlusIcon data-icon="inline-start" aria-hidden="true" />
             Neue Planung
@@ -176,8 +176,8 @@ export function PlanungenPage() {
                   {r.lead_name ? ` · ${r.lead_name}` : ''}
                 </p>
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="tabular-nums">{formatMoney(r.price_member_effective, true)}</span>
-                  {canEdit && (
+                  <span className="tabular-nums">{formatWholeEuro(r.price_member_effective)}</span>
+                  {canEditAny && (
                     <Button variant="outline" size="sm" className="h-11 sm:h-7" onClick={() => copy(r)} disabled={copying !== null}>
                       <CopyIcon data-icon="inline-start" aria-hidden="true" />
                       Kopieren

@@ -6,15 +6,17 @@ import { LOG_KIND_LABELS,
   logMessage, LOG_RESULT_LABELS, type LogData, type LogFilter, type LogRow } from '@/features/sc/data'
 import { FilterDate, FilterSelect, LoadFailed } from '@/features/sc/ui'
 import { formatDateTime } from '@/lib/format'
-
-const PARAMS: Record<keyof LogFilter, string> = { connection: 'anbindung', kind: 'art', result: 'ergebnis', from: 'von', to: 'bis' }
+import { hrefWith } from '@/lib/url'
 
 function href(filter: LogFilter, page = 1) {
-  const p = new URLSearchParams()
-  for (const key of Object.keys(PARAMS) as (keyof LogFilter)[]) if (filter[key]) p.set(PARAMS[key], filter[key])
-  if (page > 1) p.set('seite', String(page))
-  const q = p.toString()
-  return q ? `/schnittstellen/protokoll?${q}` : '/schnittstellen/protokoll'
+  return hrefWith('/schnittstellen/protokoll', {
+    anbindung: filter.connection,
+    art: filter.kind,
+    ergebnis: filter.result,
+    von: filter.from,
+    bis: filter.to,
+    seite: page,
+  })
 }
 
 // US-SC-11: Aufrufe und Änderungen der letzten 90 Tage, neueste zuerst; ohne Key und ohne Inhalt der E-Mails (R15).

@@ -7,6 +7,7 @@ import { DATA_TYPE_LABELS, type PropertyField, type PropertyType } from '@/featu
 import type { QualificationType } from '@/features/ad/qualifikationsarten/data'
 import { QualifikationsartAuswahl } from '@/features/shared/QualifikationsartAuswahl'
 import { toMessage } from '@/lib/errors'
+import { todayIso } from '@/lib/format'
 
 // T082 (US-AD-13, US-AD-19, US-AD-22; R35, R38, R49): Eingaben aus den Feldern der Eigenschaftsart,
 // Bezug-Auswahl und gültig von/bis mit den Bezeichnungen der Art; Fehler je Feld aus dem detail der Datenbank.
@@ -93,7 +94,7 @@ export function Eigenschaftsformular({
   const [draft, setDraft] = useState<Draft>(() => toDraft(type.fields, initial?.field_values))
   const [referat, setReferat] = useState(initial?.related_referat_id ?? '')
   const [gremium, setGremium] = useState(initial?.related_gremium_id ?? '')
-  const [validFrom, setValidFrom] = useState(() => initial?.valid_from ?? new Date().toISOString().slice(0, 10))
+  const [validFrom, setValidFrom] = useState(() => initial?.valid_from ?? todayIso())
   const [validTo, setValidTo] = useState(initial?.valid_to ?? '')
   const [error, setError] = useState<string | null>(null)
   const [errorField, setErrorField] = useState<string | null>(null)

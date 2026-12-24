@@ -1,0 +1,15 @@
+// Referate für Auswahlfelder und Filter. Welche sichtbar sind, entscheidet die Datenbank (RLS).
+import { supabase } from '@/lib/supabase'
+
+export type ReferatOption = { id: string; name: string; is_active: boolean }
+
+/** Alle Referate in fester Reihenfolge, auch stillgelegte; bei einem Fehler null. */
+export async function loadReferate(): Promise<ReferatOption[] | null> {
+  const { data, error } = await supabase.from('ea_referate').select('id, name, is_active').order('sort_order').order('name')
+  return error ? null : ((data ?? []) as ReferatOption[])
+}
+
+/** Nur aktive Referate; bei einem Fehler leer. */
+export async function loadActiveReferate(): Promise<ReferatOption[]> {
+  return ((await loadReferate()) ?? []).filter((r) => r.is_active)
+}

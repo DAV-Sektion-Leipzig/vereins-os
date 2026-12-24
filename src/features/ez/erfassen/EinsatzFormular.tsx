@@ -10,13 +10,13 @@ import { loadRoster, mergeRosters, remunerationDefault, type FormContext, type L
 import { clearDraft, writeDraft } from '@/features/ez/erfassen/draft'
 import type { FormValues } from '@/features/ez/erfassen/values'
 import { EZ_MESSAGES } from '@/features/ez/errors'
-import { weekdayShort } from '@/features/ez/dates'
 import { DAY_LABELS, fixedSpan, hasGroup, needsOrganizer, type DayCategory, type Role, type Span } from '@/features/ez/labels'
 import { AktivenSuche, type ActivePerson } from '@/features/ez/shared/AktivenSuche'
 import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { OrtAuswahl } from '@/features/ez/shared/OrtAuswahl'
 import { ezRpc } from '@/features/ez/shared/rpc'
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
+import { weekdayOf } from '@/lib/dates'
 import { personName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -231,7 +231,7 @@ export function EinsatzFormular({
   const trainingTimeText =
     kind === 'training' && values.groupId && values.startDate && shownTrainingTime !== null
       ? shownTrainingTime.length > 0
-        ? `Trainingszeit: ${weekdayShort(values.startDate)} ${shownTrainingTime.map((t) => `${t.starts_at}–${t.ends_at}`).join(', ')}`
+        ? `Trainingszeit: ${weekdayOf(values.startDate)} ${shownTrainingTime.map((t) => `${t.starts_at}–${t.ends_at}`).join(', ')}`
         : 'Für diesen Wochentag ist keine Trainingszeit hinterlegt.'
       : null
 

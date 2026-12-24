@@ -80,15 +80,3 @@ export function fileSafe(text: string): string {
     .normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .replace(/[^A-Za-z0-9-]+/g, '_').replace(/^_+|_+$/g, '')
 }
-
-/** Datei im Browser herunterladen (nichts wird gespeichert, R21). */
-export function downloadBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = fileName
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}

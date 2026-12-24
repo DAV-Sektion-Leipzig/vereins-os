@@ -16,26 +16,18 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { formatEventDate } from '@/features/ez/dates'
 import { KIND_LABELS, ROLE_LABELS, type EventKind } from '@/features/ez/labels'
 import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import type { Confirmation, DetailResult, Item, SettlementDetail } from '@/features/fi/detail/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadSettlementDocuments } from '@/features/fi/export/documents'
-import {
-  formatMoney,
-  formatQuantity,
-  hintLabel,
-  LOG_LABELS,
-  POSITION_LABELS,
-  RATE_ROLE_LABELS,
-  type RateRole,
-} from '@/features/fi/labels'
+import { formatQuantity, hintLabel, LOG_LABELS, POSITION_LABELS, RATE_ROLE_LABELS, type RateRole } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
 import { FormDialog } from '@/features/fi/shared/FormDialog'
 import { HintBadges, StatusBadge, textareaClassName } from '@/features/fi/shared/ui'
 import { selectClassName } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime, todayIso } from '@/lib/format'
+import { formatEventDate } from '@/lib/dates'
+import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
 import { DECIMAL_INPUT_HINT, parseDecimal } from '@/lib/money'
 
 type Dialog =
@@ -113,7 +105,7 @@ function Detail({ detail }: { detail: SettlementDetail }) {
   const groups = groupItems(items)
   const maxHint =
     info.hints.includes('max_exceeded') && info.max.limit !== null
-      ? `Höchstbetrag überschritten (${formatMoney(info.max.total)} von ${formatMoney(info.max.limit)} im Jahr ${info.max.year})`
+      ? `Höchstbetrag überschritten (${formatEuro(info.max.total)} von ${formatEuro(info.max.limit)} im Jahr ${info.max.year})`
       : null
   const headHints = info.hints.filter((h) => h !== 'max_exceeded' && !ITEM_HINTS.has(h))
 
@@ -172,7 +164,7 @@ function Detail({ detail }: { detail: SettlementDetail }) {
           </Link>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="text-xl font-semibold text-balance">{s.display_name}</h1>
-            <span className="text-xl font-semibold tabular-nums">{formatMoney(s.amount)}</span>
+            <span className="text-xl font-semibold tabular-nums">{formatEuro(s.amount)}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             <StatusBadge status={s.status} />
@@ -228,7 +220,7 @@ function Detail({ detail }: { detail: SettlementDetail }) {
           <div key={g.label} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="font-medium">{g.label}</h3>
-              <span className="text-sm text-muted-foreground tabular-nums">Zwischensumme {formatMoney(g.total)}</span>
+              <span className="text-sm text-muted-foreground tabular-nums">Zwischensumme {formatEuro(g.total)}</span>
             </div>
             <ul className="flex flex-col divide-y rounded-xl border">
               {g.items.map((i) => (
@@ -463,7 +455,7 @@ function ItemRow({
             {i.override_quantity !== null && Number(i.override_quantity) !== Number(i.calc_quantity) && (
               <span className="text-muted-foreground"> (berechnet {formatQuantity(i.calc_quantity)})</span>
             )}{' '}
-            × {formatMoney(i.rate)} = <span className="font-medium">{formatMoney(i.amount)}</span>
+            × {formatEuro(i.rate)} = <span className="font-medium">{formatEuro(i.amount)}</span>
           </span>
         </div>
       </div>

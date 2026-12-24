@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useEzAccess } from '@/features/ez/access'
-import { formatEventDate } from '@/features/ez/dates'
 import { KIND_LABELS, KINDS, presentSummary, type EventKind } from '@/features/ez/labels'
 import {
   eventFilterHref,
@@ -19,19 +18,20 @@ import {
 } from '@/features/ez/liste/data'
 import { SettledBadge } from '@/features/ez/shared/SettledBadge'
 import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
+import { formatEventDate } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 
 // T021 (US-EZ-14, -15): Einsätze mit Filtern (Zeitraum, Referat, Gruppe, Einsatzart), 50 je Seite, mobil als Karten;
 // abgesagte Einsätze mit durchgestrichenem Titel und ausgegrauter Anzahl (R22).
 export function EinsaetzePage() {
   const { filter, page, rows, total, referate, groups, failed } = useLoaderData() as EventListResult
-  const { canEdit } = useEzAccess()
+  const { canEditAny } = useEzAccess()
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">Einsätze</h1>
-        {canEdit && (
+        {canEditAny && (
           <Button asChild>
             <Link to="/ez/neu">
               <PlusIcon data-icon="inline-start" aria-hidden="true" />

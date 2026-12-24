@@ -11,8 +11,8 @@ const CLIMBING: NavItem = { to: '/ez/kletterhalle', label: 'Kontrolle Kletterhal
 // Kontrolle Kletterhalle nur mit EZ ≥ bearbeiten oder Admin. Der Loader (access.ts) prüft EZ ≥ lesen.
 export function EzLayout() {
   const { pathname } = useLocation()
-  const { canEdit, canReadAll } = useEzAccess()
-  const nav = canEdit || canReadAll ? [EVENTS, CLIMBING] : [EVENTS]
+  const { canEditAny, canReadAll } = useEzAccess()
+  const nav = canEditAny || canReadAll ? [EVENTS, CLIMBING] : [EVENTS]
 
   return (
     <div className="flex flex-col gap-6">

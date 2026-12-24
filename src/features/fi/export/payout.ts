@@ -3,8 +3,8 @@
 import { toast } from 'sonner'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { fiRpc } from '@/features/fi/rpc'
-import { downloadBlob } from '@/features/fi/export/pdf'
 import { buildPain001, sepaProblems, type PayoutExport } from '@/features/fi/export/sepa'
+import { downloadBlob } from '@/lib/download'
 
 export type PayoutFilesResult = {
   error: string | null

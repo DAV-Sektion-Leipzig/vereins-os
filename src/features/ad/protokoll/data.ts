@@ -3,6 +3,7 @@ import type { LoaderFunctionArgs } from 'react-router-dom'
 import { PAGE_SIZE } from '@/components/Pagination'
 import { requireLevel } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
+import { pageParam } from '@/lib/url'
 
 export type AuditAction =
   | 'invited'
@@ -42,8 +43,7 @@ export type AuditResult = { rows: AuditRow[]; total: number; page: number; faile
 
 export async function loadAuditLog({ request }: LoaderFunctionArgs): Promise<AuditResult> {
   await requireLevel('AD', 'read')
-  const raw = Number.parseInt(new URL(request.url).searchParams.get('seite') ?? '1', 10)
-  const page = Number.isFinite(raw) && raw > 0 ? raw : 1
+  const page = pageParam(new URL(request.url).searchParams)
   const from = (page - 1) * PAGE_SIZE
   const { data, error, count } = await supabase
     .from('ad_v_audit_log')

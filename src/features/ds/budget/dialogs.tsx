@@ -9,9 +9,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { dsRpc, DS_MESSAGES } from '@/features/ds/errors'
 import type { Booking, OverviewItem } from '@/features/ds/budget/data'
-import { euro, euroCents, textareaClassName } from '@/features/ds/budget/ui'
+import { textareaClassName } from '@/features/ds/budget/ui'
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatEuro, formatWholeEuro } from '@/lib/format'
 import { EURO_INPUT_HINT, parseEuro } from '@/lib/money'
 
 type ShellProps = {
@@ -167,7 +167,7 @@ export function ReallocDialog({ items, from, direct = false, onClose }: ReallocP
           >
             {editable.map((i) => (
               <option key={i.item_id} value={i.item_id}>
-                {i.group_name} · {i.name} ({euro(i.plan_current)})
+                {i.group_name} · {i.name} ({formatWholeEuro(i.plan_current)})
               </option>
             ))}
           </select>
@@ -183,7 +183,7 @@ export function ReallocDialog({ items, from, direct = false, onClose }: ReallocP
             <option value="">Bitte wählen</option>
             {targets.map((i) => (
               <option key={i.item_id} value={i.item_id}>
-                {i.name} ({euro(i.plan_current)})
+                {i.name} ({formatWholeEuro(i.plan_current)})
               </option>
             ))}
           </select>
@@ -192,7 +192,7 @@ export function ReallocDialog({ items, from, direct = false, onClose }: ReallocP
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="realloc-amount">Betrag in €</Label>
         <Input id="realloc-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="sm:max-w-40" />
-        {source && <span className="text-xs text-muted-foreground">höchstens {euroCents(source.plan_current)} (aktueller Plan)</span>}
+        {source && <span className="text-xs text-muted-foreground">höchstens {formatEuro(source.plan_current)} (aktueller Plan)</span>}
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="realloc-reason">Grund</Label>
@@ -225,7 +225,7 @@ export function RekeyDialog({ booking, item, items, maintain, onClose }: RekeyPr
       title={maintain ? 'Umschlüsseln' : 'Umschlüsselung vorschlagen'}
       description={
         <>
-          {formatDate(booking.booking_date)} · Konto {booking.account} · {booking.booking_text ?? '–'} · {euroCents(booking.amount)}
+          {formatDate(booking.booking_date)} · Konto {booking.account} · {booking.booking_text ?? '–'} · {formatEuro(booking.amount)}
           {!maintain && <span className="mt-1 block">Die Budgetpflege entscheidet über den Vorschlag.</span>}
         </>
       }

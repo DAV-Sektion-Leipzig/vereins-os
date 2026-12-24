@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDsAccess } from '@/features/ds/access'
 import type { Visibility } from '@/features/ds/budget/data'
-import { euro } from '@/features/ds/budget/ui'
 import type { GroupRow, ItemRow, PflegeData } from '@/features/ds/pflege/data'
 import { useAction } from '@/features/ds/pflege/shared'
 import { FormError, selectClassName } from '@/features/gr/shared/ui'
+import { formatWholeEuro } from '@/lib/format'
 
 const VISIBILITY: Record<Visibility, string> = { referat: 'Referat', all: 'alle', none: 'ohne Referat' }
 
@@ -54,7 +54,7 @@ function GroupCard({ group, items }: { group: GroupRow; items: ItemRow[] }) {
         <button type="button" className="min-w-0 flex-1 text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="font-medium">{group.name}</span>
           <span className="ml-2 text-sm text-muted-foreground">
-            {items.length} Budgetposten · {euro(items.filter((i) => i.kind === 'expense').reduce((s, i) => s + Number(i.plan_decided ?? 0), 0))}
+            {items.length} Budgetposten · {formatWholeEuro(items.filter((i) => i.kind === 'expense').reduce((s, i) => s + Number(i.plan_decided ?? 0), 0))}
           </span>
         </button>
         <div className="flex flex-wrap items-center gap-2">
@@ -98,7 +98,7 @@ function ItemMove({ item }: { item: ItemRow }) {
   return (
     <li className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
       <span className="min-w-0 flex-1 text-sm">
-        {item.name} <span className="text-muted-foreground">· {item.kind === 'income' ? 'Einnahme' : 'Ausgabe'} · {euro(item.plan_decided)}</span>
+        {item.name} <span className="text-muted-foreground">· {item.kind === 'income' ? 'Einnahme' : 'Ausgabe'} · {formatWholeEuro(item.plan_decided)}</span>
       </span>
       <form
         className="flex items-center gap-2"

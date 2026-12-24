@@ -10,11 +10,10 @@ import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { runTitle, type CollectionRunRow, type RunsResult } from '@/features/fi/einzug/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadCollectionFiles, reportCollectionDownload } from '@/features/fi/export/collection'
-import { formatMoney } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
 import { FormDialog } from '@/features/fi/shared/FormDialog'
 import { LoadFailed } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime, todayIso } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
 
 const STATUS_LABELS = { draft: 'Entwurf', released: 'freigegeben' } as const
 
@@ -61,7 +60,7 @@ export function EinzugPage() {
     { key: 'due', header: 'Fälligkeit', cell: (r) => formatDate(r.due_date), className: 'tabular-nums' },
     { key: 'status', header: 'Zustand', cell: (r) => <Badge variant={r.status === 'released' ? 'default' : 'outline'}>{STATUS_LABELS[r.status]}</Badge> },
     { key: 'count', header: 'Lastschriften', cell: (r) => count(r), className: 'tabular-nums' },
-    { key: 'total', header: 'Summe', cell: (r) => formatMoney(total(r)), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+    { key: 'total', header: 'Summe', cell: (r) => formatEuro(total(r)), className: 'text-right tabular-nums', headerClassName: 'text-right' },
     {
       key: 'released',
       header: 'Freigegeben',
@@ -112,7 +111,7 @@ export function EinzugPage() {
                 <Badge variant={r.status === 'released' ? 'default' : 'outline'}>{STATUS_LABELS[r.status]}</Badge>
               </div>
               <span className="text-sm text-muted-foreground">
-                Fälligkeit {formatDate(r.due_date)} · {count(r)} Lastschriften · {formatMoney(total(r))}
+                Fälligkeit {formatDate(r.due_date)} · {count(r)} Lastschriften · {formatEuro(total(r))}
               </span>
               {r.status === 'released' && (
                 <Button variant="outline" size="sm" className="self-start" onClick={() => setRefetch(r)}>

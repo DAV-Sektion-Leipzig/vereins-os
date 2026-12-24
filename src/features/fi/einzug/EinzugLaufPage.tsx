@@ -10,12 +10,11 @@ import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { runTitle, type CollectionDetail, type CollectionLine, type DetailResult } from '@/features/fi/einzug/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadCollectionFiles, reportCollectionDownload } from '@/features/fi/export/collection'
-import { formatMoney } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
 import { FormDialog } from '@/features/fi/shared/FormDialog'
 import { HintBadges, textareaClassName } from '@/features/fi/shared/ui'
 import { FormError, LoadFailed } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro } from '@/lib/format'
 import { parseEuro } from '@/lib/money'
 import { cn } from '@/lib/utils'
 
@@ -115,7 +114,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
           </Link>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="text-xl font-semibold">{runTitle(run)}</h1>
-            <span className="text-xl font-semibold tabular-nums">{formatMoney(draft ? total : run.total)}</span>
+            <span className="text-xl font-semibold tabular-nums">{formatEuro(draft ? total : run.total)}</span>
           </div>
           <div>
             <Badge variant={draft ? 'outline' : 'default'}>{draft ? 'Entwurf' : 'freigegeben'}</Badge>
@@ -188,7 +187,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
             Lastschriften
           </h2>
           <span className="text-sm text-muted-foreground tabular-nums">
-            {draft ? included.length : (run.line_count ?? lines.length)} · {formatMoney(draft ? total : run.total)}
+            {draft ? included.length : (run.line_count ?? lines.length)} · {formatEuro(draft ? total : run.total)}
           </span>
         </div>
         {lines.length === 0 && <p className="text-sm text-muted-foreground">Keine Verträge zum Einziehen.</p>}
@@ -198,7 +197,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
             <div key={group} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-medium">{group}</h3>
-                <span className="text-sm text-muted-foreground tabular-nums">Summe {formatMoney(sum)}</span>
+                <span className="text-sm text-muted-foreground tabular-nums">Summe {formatEuro(sum)}</span>
               </div>
               <ul className="flex flex-col divide-y rounded-xl border">
                 {list.map((l) => (
@@ -244,7 +243,7 @@ function Run({ detail }: { detail: CollectionDetail }) {
           onConfirm={release}
           onClose={close}
         >
-          Buchungslauf {runTitle(run)} mit {included.length} Lastschriften über {formatMoney(total)} freigeben? Fälligkeit{' '}
+          Buchungslauf {runTitle(run)} mit {included.length} Lastschriften über {formatEuro(total)} freigeben? Fälligkeit{' '}
           {formatDate(run.due_date)}.
         </ConfirmDialog>
       )}
@@ -325,7 +324,7 @@ function LineRow({
           </span>
           {l.extra_amount !== null && (
             <span>
-              Zusatz {formatMoney(l.extra_amount)} „{l.extra_text}“ – {l.extra_reason}
+              Zusatz {formatEuro(l.extra_amount)} „{l.extra_text}“ – {l.extra_reason}
             </span>
           )}
           {l.remittance && <span className="text-muted-foreground">{l.remittance}</span>}
@@ -333,7 +332,7 @@ function LineRow({
         </span>
       </label>
       <div className="flex items-center gap-2 sm:flex-col sm:items-end">
-        <span className={cn('tabular-nums', l.included && 'font-medium text-foreground')}>{formatMoney(l.amount)}</span>
+        <span className={cn('tabular-nums', l.included && 'font-medium text-foreground')}>{formatEuro(l.amount)}</span>
         {draft && l.included && (
           <Button variant="ghost" size="sm" onClick={onExtra} disabled={pending}>
             <PlusIcon data-icon="inline-start" aria-hidden="true" />
@@ -366,7 +365,7 @@ function ExtraDialog({
   return (
     <FormDialog
       title={`Zusatzbetrag: ${line.participant_name}`}
-      description={`Monatsbetrag ${formatMoney(line.monthly_amount)}. Der Text wird an den Verwendungszweck angehängt, z. B. „und rückwirkend bis Mai 2026“.`}
+      description={`Monatsbetrag ${formatEuro(line.monthly_amount)}. Der Text wird an den Verwendungszweck angehängt, z. B. „und rückwirkend bis Mai 2026“.`}
       submitLabel="Speichern"
       pendingLabel="Wird gespeichert …"
       pending={pending}
