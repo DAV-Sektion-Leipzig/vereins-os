@@ -2,19 +2,21 @@ import { useState } from 'react'
 import { FileDownIcon, SendIcon, Trash2Icon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { BackLink } from '@/components/BackLink'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import type { Available, PreviewLine, RunPreview, RunResult } from '@/features/fi/auszahlungen/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
-import { downloadPayoutFiles, reportDownload } from '@/features/fi/export/payout'
+import { downloadPayoutFiles, reportDownload, type PayoutFilesResult } from '@/features/fi/export/payout'
 import { halfLabel, hintLabel, RUN_STATUS_LABELS } from '@/features/fi/labels'
 import { fiRpc } from '@/features/fi/rpc'
-import { FormError, LoadFailed } from '@/features/gr/shared/ui'
 import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 type Dialog = 'release' | 'discard' | 'refetch' | null
 
@@ -25,8 +27,7 @@ export function AuszahlungsrundePage() {
   if (failed || !preview) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-xl font-semibold">Auszahlungsrunde</h1>
-        <LoadFailed />
+        <LoadFailed title="Auszahlungsrunde" />
         <Button variant="outline" asChild className="self-start">
           <Link to="/fi/auszahlungen">Zur Liste</Link>
         </Button>
@@ -41,10 +42,9 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
   const navigate = useNavigate()
   const revalidator = useRevalidator()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [saving, setPending] = useState(false)
+  const { pending: saving, error, setError, run: execute } = useAction()
   // Bis die Runde neu geladen ist, bleibt sie gesperrt: Sonst rechnet der nächste Haken mit der alten Auswahl
   const pending = saving || revalidator.state !== 'idle'
-  const [error, setError] = useState<string | null>(null)
   const [date, setDate] = useState(run.execution_date)
   const draft = run.status === 'draft'
   const selectedIds = new Set(lines.map((l) => l.settlement_id))
@@ -56,56 +56,40 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
   }
 
   async function setSelection(ids: string[]) {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc('fi_set_payout_run_settlements', { p_run: run.id, p_ids: ids }, names)
-    setPending(false)
-    if (res.error) return setError(res.error.text)
-    revalidator.revalidate()
+    if (await execute(() => fiRpc('fi_set_payout_run_settlements', { p_run: run.id, p_ids: ids }, names))) revalidator.revalidate()
   }
 
   async function saveDate() {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc('fi_update_payout_run', { p_run: run.id, p_execution_date: date })
-    setPending(false)
-    if (res.error) return setError(res.error.text)
+    if (!(await execute(() => fiRpc('fi_update_payout_run', { p_run: run.id, p_execution_date: date })))) return
     toast.success('Das Ausführungsdatum wurde gespeichert.')
     revalidator.revalidate()
   }
 
   async function discard() {
-    setPending(true)
-    const res = await fiRpc('fi_discard_payout_run', { p_run: run.id })
-    setPending(false)
-    if (res.error) return setError(res.error.text)
+    if (!(await execute(() => fiRpc('fi_discard_payout_run', { p_run: run.id })))) return
     toast.success('Die Runde wurde verworfen.')
     navigate('/fi/auszahlungen')
   }
 
   async function release() {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc('fi_release_payout_run', { p_run: run.id }, names)
-    if (res.error) {
-      setPending(false)
-      return setError(res.error.text)
-    }
-    const files = await downloadPayoutFiles(run.id)
-    setPending(false)
+    // Ein Vorgang: gesperrt, bis auch die Dateien da sind; ein Fehler beim Download ändert nichts an der Freigabe
+    const released = await execute<PayoutFilesResult>(async () => {
+      const res = await fiRpc('fi_release_payout_run', { p_run: run.id }, names)
+      return res.error ? res : { data: await downloadPayoutFiles(run.id), error: null }
+    })
+    if (!released) return
+    const files = released.data
     close()
     revalidator.revalidate()
-    if (files.error) return toast.error(`Die Runde ist freigegeben. ${files.error} Bitte die Dateien erneut abrufen.`)
-    reportDownload(files.bankChanged)
+    if (files.error !== null) return toast.error(`Die Runde ist freigegeben. ${files.error} Bitte die Dateien erneut abrufen.`)
+    reportDownload(files.data)
   }
 
   async function refetch() {
-    setPending(true)
-    const files = await downloadPayoutFiles(run.id)
-    setPending(false)
-    if (files.error) return setError(files.error)
+    const files = await execute<string[]>(() => downloadPayoutFiles(run.id))
+    if (!files) return
     close()
-    reportDownload(files.bankChanged)
+    reportDownload(files.data)
   }
 
   const lineColumns: Column<PreviewLine>[] = [
@@ -119,9 +103,7 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <Link to="/fi/auszahlungen" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-            Auszahlungsrunden
-          </Link>
+          <BackLink to="/fi/auszahlungen">Auszahlungsrunden</BackLink>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="text-xl font-semibold">
               {halfLabel(run)} – Runde {run.number}

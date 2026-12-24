@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { FileDownIcon, PlusIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormDialog } from '@/components/FormDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
 import { runTitle, type CollectionRunRow, type RunsResult } from '@/features/fi/einzug/data'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadCollectionFiles, reportCollectionDownload } from '@/features/fi/export/collection'
 import { fiRpc } from '@/features/fi/rpc'
-import { FormDialog } from '@/features/fi/shared/FormDialog'
-import { LoadFailed } from '@/features/gr/shared/ui'
 import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 const STATUS_LABELS = { draft: 'Entwurf', released: 'freigegeben' } as const
 
@@ -23,25 +24,18 @@ export function EinzugPage() {
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
   const [refetch, setRefetch] = useState<CollectionRunRow | null>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { pending, error, setError, run } = useAction()
 
   async function create(month: string) {
-    setPending(true)
-    setError(null)
-    const res = await fiRpc<string>('fi_create_collection_run', { p_month: `${month}-01` })
-    setPending(false)
-    if (res.error) return setError(res.error.text)
-    navigate(`/fi/einzug/${res.data}`)
+    const created = await run<string>(() => fiRpc('fi_create_collection_run', { p_month: `${month}-01` }))
+    if (created) navigate(`/fi/einzug/${created.data}`)
   }
 
-  async function download(run: CollectionRunRow) {
-    setPending(true)
-    const result = await downloadCollectionFiles(run.id)
-    setPending(false)
-    if (result.error) return setError(result.error)
+  async function download(row: CollectionRunRow) {
+    const files = await run<string[]>(() => downloadCollectionFiles(row.id))
+    if (!files) return
     setRefetch(null)
-    reportCollectionDownload(result.bankChanged)
+    reportCollectionDownload(files.data)
   }
 
   const count = (r: CollectionRunRow) => (r.status === 'released' ? (r.line_count ?? 0) : r.included_count)
@@ -182,6 +176,7 @@ function NewRunDialog({
       description="Alle Verträge, die am 1. des Monats laufen und für diesen Monat noch nicht eingezogen sind, werden übernommen. Der Fälligkeitstag ist mit heute + 3 Tagen vorbelegt und danach änderbar."
       submitLabel="Erstellen"
       pendingLabel="Wird erstellt …"
+      size="lg"
       pending={pending}
       error={error}
       onClose={onClose}

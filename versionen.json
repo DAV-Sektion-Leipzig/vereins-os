@@ -63,8 +63,9 @@
     },
     "FI": {
       "name": "Finanzen",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "aenderungen": [
+        { "version": "1.0.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Reiter und die Zurück-Links größer und leichter zu treffen." },
         { "version": "1.0.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
         { "version": "1.0.1", "datum": "2026-12-24", "text": "Auszahlung: Der Hinweis auf eine geänderte Bankverbindung erscheint auch, wenn sich nur der Name der Kontoinhaber:in ändert (für neu freigegebene Runden). Schnell nacheinander gesetzte Haken gehen nicht mehr verloren. Eine Menge wie „1.250“ wird mit einem Hinweis abgelehnt. Der Filter nach Gruppe zeigt alle Gruppen." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Bereich Budget." }
