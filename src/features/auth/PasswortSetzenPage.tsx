@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { CircleAlertIcon } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import logoUrl from '@/assets/brand/DAVLogo-lg_Leipzig-1378_RGB.svg'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -56,10 +56,7 @@ export function PasswortSetzenPage() {
         <CardContent>
           {!tokenHash ? (
             <div className="flex flex-col gap-4">
-              <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-                <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-                {invalidText}
-              </p>
+              <FormError text={invalidText} />
               <Button variant="outline" asChild className="self-start">
                 <Link to="/login">Zur Anmeldung</Link>
               </Button>
@@ -74,12 +71,7 @@ export function PasswortSetzenPage() {
                 <Label htmlFor="password-repeat">Passwort wiederholen</Label>
                 <Input id="password-repeat" type="password" autoComplete="new-password" required value={repeat} onChange={(e) => setRepeat(e.target.value)} />
               </div>
-              {error && (
-                <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-                  <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-                  {error}
-                </p>
-              )}
+              <FormError text={error} />
               <Button type="submit" className="h-9" disabled={pending}>
                 {pending ? 'Speichern …' : 'Passwort speichern'}
               </Button>

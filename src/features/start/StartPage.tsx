@@ -1,9 +1,8 @@
 import { Suspense } from 'react'
-import { ChevronRightIcon, CircleAlertIcon, RotateCwIcon } from 'lucide-react'
-import { Await, Link, useLoaderData, useRevalidator, useRouteLoaderData } from 'react-router-dom'
+import { ChevronRightIcon } from 'lucide-react'
+import { Await, Link, useLoaderData, useRouteLoaderData } from 'react-router-dom'
 import welcomeUrl from '@/assets/willkommen.svg'
-import { Button } from '@/components/ui/button'
-import { MESSAGES } from '@/lib/errors'
+import { LoadFailed } from '@/components/Meldungen'
 import { LEVEL_LABELS, type Me } from '@/lib/rights'
 import { MODULE_PATHS, type loadMyModules, type MyModulesResult } from '@/features/start/modules'
 import { StartDashboard } from '@/features/start/StartDashboard'
@@ -61,22 +60,7 @@ function ModuleListLoading() {
 }
 
 function ModuleList({ result }: { result: MyModulesResult }) {
-  const revalidator = useRevalidator()
-
-  if (result.failed) {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {MESSAGES.unexpected}
-        </p>
-        <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-          <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-          {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-        </Button>
-      </div>
-    )
-  }
+  if (result.failed) return <LoadFailed />
 
   if (result.modules.length === 0) {
     return (

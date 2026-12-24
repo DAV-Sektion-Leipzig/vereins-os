@@ -1,8 +1,9 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
-import { CircleAlertIcon } from 'lucide-react'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { DATA_TYPE_LABELS, type PropertyField, type PropertyType } from '@/features/ad/eigenschaftsarten/data'
 import type { QualificationType } from '@/features/ad/qualifikationsarten/data'
 import { QualifikationsartAuswahl } from '@/features/shared/QualifikationsartAuswahl'
@@ -157,9 +158,6 @@ export function Eigenschaftsformular({
     }
   }
 
-  const selectClassName =
-    'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm'
-
   return (
     <form className="flex flex-col gap-4 rounded-xl border p-4" onSubmit={handleSubmit} noValidate>
       <p className="font-medium">{type.name}</p>
@@ -200,20 +198,20 @@ export function Eigenschaftsformular({
             <div key={f.key} className="flex flex-col gap-2">
               {label}
               {f.data_type === 'choice' ? (
-                <select {...common} value={value} onChange={(e) => setValue(e.target.value)} className={selectClassName}>
+                <Select {...common} value={value} onChange={(e) => setValue(e.target.value)}>
                   <option value="">{f.is_required ? '– bitte wählen –' : '–'}</option>
                   {(f.choice_values ?? []).map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               ) : f.data_type === 'boolean' ? (
-                <select {...common} value={value} onChange={(e) => setValue(e.target.value)} className={selectClassName}>
+                <Select {...common} value={value} onChange={(e) => setValue(e.target.value)}>
                   <option value="">{f.is_required ? '– bitte wählen –' : '–'}</option>
                   <option value="true">ja</option>
                   <option value="false">nein</option>
-                </select>
+                </Select>
               ) : f.data_type === 'date' ? (
                 <Input {...common} type="date" value={value} onChange={(e) => setValue(e.target.value)} />
               ) : f.data_type === 'year' ? (
@@ -234,7 +232,7 @@ export function Eigenschaftsformular({
               Referat
               {!type.relation_required && <span className="font-normal text-muted-foreground"> (optional)</span>}
             </Label>
-            <select id={`${id}-referat`} value={referat} onChange={(e) => setReferat(e.target.value)} required={type.relation_required} className={selectClassName}>
+            <Select id={`${id}-referat`} value={referat} onChange={(e) => setReferat(e.target.value)} required={type.relation_required}>
               <option value="">{type.relation_required ? '– bitte wählen –' : '–'}</option>
               {referatOptions.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -242,7 +240,7 @@ export function Eigenschaftsformular({
                   {!r.is_active && ' (inaktiv)'}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
         {type.relation_kind === 'gremium' && (
@@ -251,7 +249,7 @@ export function Eigenschaftsformular({
               Gremium
               {!type.relation_required && <span className="font-normal text-muted-foreground"> (optional)</span>}
             </Label>
-            <select id={`${id}-gremium`} value={gremium} onChange={(e) => setGremium(e.target.value)} required={type.relation_required} className={selectClassName}>
+            <Select id={`${id}-gremium`} value={gremium} onChange={(e) => setGremium(e.target.value)} required={type.relation_required}>
               <option value="">{type.relation_required ? '– bitte wählen –' : '–'}</option>
               {gremiumOptions.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -259,7 +257,7 @@ export function Eigenschaftsformular({
                   {!g.is_active && ' (inaktiv)'}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
 
@@ -275,12 +273,7 @@ export function Eigenschaftsformular({
         </div>
       </div>
 
-      {error && (
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      <FormError text={error} />
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>
