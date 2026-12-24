@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { MembershipRow } from '@/features/gr/gruppen/detail'
 import type { ContractRow, PersonCore } from '@/features/gr/personen/data'
-import { contractPayload, EMPTY_CONTRACT, type ContractForm } from '@/features/gr/personen/fields'
+import { contractAmountError, contractPayload, EMPTY_CONTRACT, type ContractForm } from '@/features/gr/personen/fields'
 import { VertragFelder } from '@/features/gr/personen/VertragFelder'
 import { grRpc } from '@/features/gr/shared/rpc'
 import { FormError } from '@/features/gr/shared/ui'
@@ -61,6 +61,8 @@ export function VertragDialog({
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
+    const amountError = action.kind === 'edit' || action.kind === 'follow' ? contractAmountError(contract) : null
+    if (amountError) return setError(amountError)
     let result
     if (action.kind === 'cancel') {
       if (!cancelledOn || !endsOn) return setError(MESSAGES.grContractFieldsRequired)

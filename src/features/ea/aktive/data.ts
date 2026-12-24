@@ -5,6 +5,7 @@ import { PAGE_SIZE } from '@/components/Pagination'
 import { loadPersonProperties, loadUserNames, type PropertiesData } from '@/features/ad/personen/data'
 import { loadEaAccess, type EaAccess } from '@/features/ea/access'
 import type { ExpiryStatus } from '@/features/ea/shared/AblaufBadge'
+import { loadAllRows } from '@/lib/pages'
 import { supabase } from '@/lib/supabase'
 
 export type VolunteerStatus = 'active' | 'dormant' | 'left'
@@ -189,14 +190,19 @@ async function loadOptions(access: EaAccess, selectedQualification: string): Pro
       .in('system_key', ['function', 'position']),
     supabase.from('ad_qualification_types').select('id, code, name, discipline').order('discipline').order('name'),
     // Nur Arten anbieten, die bei sichtbaren Aktiven aktuell vergeben sind (RLS von ea_v_expiry entscheidet)
-    supabase.from('ea_v_expiry').select('qualification_type_id').in('kind', ['license', 'qualification']),
+    loadAllRows<{ qualification_type_id: string | null }>((from, to) =>
+      supabase
+        .from('ea_v_expiry')
+        .select('qualification_type_id')
+        .in('kind', ['license', 'qualification'])
+        .order('property_id')
+        .range(from, to),
+    ),
   ])
 
   const own = restrictedReferate(access)
   const allReferate = (referate.data ?? []) as Option[]
-  const usedIds = new Set(
-    ((used.data ?? []) as { qualification_type_id: string | null }[]).map((r) => r.qualification_type_id),
-  )
+  const usedIds = new Set((used ?? []).map((r) => r.qualification_type_id))
   // Die gewählte Art bleibt wählbar, auch wenn sie nicht (mehr) vergeben ist, damit der Filter sichtbar bleibt
   const qualificationTypes = ((qualifications.data ?? []) as QualificationOption[]).filter(
     (q) => usedIds.has(q.id) || q.id === selectedQualification,

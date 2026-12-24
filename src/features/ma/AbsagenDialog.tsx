@@ -23,7 +23,7 @@ export function AbsagenDialog({ loanId, open, onClose, onDone }: { loanId: strin
   }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={open} onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Ausleihe absagen?</DialogTitle>
@@ -35,7 +35,7 @@ export function AbsagenDialog({ loanId, open, onClose, onDone }: { loanId: strin
         </div>
         <FormError text={error} />
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" disabled={busy} onClick={onClose}>
             Zurück
           </Button>
           <Button variant="destructive" disabled={busy} onClick={() => void cancel()}>

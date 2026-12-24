@@ -130,7 +130,7 @@ GitHub → Repository → Settings → Environments → „New environment“, N
 
 ### 4.4 TEST: Adresse für Einladungslinks
 
-Ohne Secret `SITE_URL` zeigen Einladungslinks der Edge Functions auf Produktiv. In TEST einmal setzen:
+Ohne Secret `SITE_URL` verschickt die Edge Function `ad-invite` keine Einladung (Fehler `AD_UNEXPECTED`). In TEST setzt es der Workflow „TEST aktualisieren“; von Hand nur, falls es fehlt:
 
 ```sh
 npx supabase secrets set --project-ref <Project Ref von TEST> SITE_URL=https://vereins-os.sektion-leipzig.workers.dev

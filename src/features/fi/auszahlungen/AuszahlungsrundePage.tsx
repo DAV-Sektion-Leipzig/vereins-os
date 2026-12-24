@@ -41,7 +41,9 @@ function Run({ preview, closedCount }: { preview: RunPreview; closedCount: numbe
   const navigate = useNavigate()
   const revalidator = useRevalidator()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [pending, setPending] = useState(false)
+  const [saving, setPending] = useState(false)
+  // Bis die Runde neu geladen ist, bleibt sie gesperrt: Sonst rechnet der nächste Haken mit der alten Auswahl
+  const pending = saving || revalidator.state !== 'idle'
   const [error, setError] = useState<string | null>(null)
   const [date, setDate] = useState(run.execution_date)
   const draft = run.status === 'draft'

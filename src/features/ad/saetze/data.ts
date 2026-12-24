@@ -69,14 +69,6 @@ export function formatRate(rate: Pick<Rate, 'rate_group' | 'value' | 'percent' |
   return rate.value === null ? '–' : formatNumber(rate.value, rate.unit)
 }
 
-/** Zahl aus einer Eingabe mit Komma oder Punkt; leer → null, ungültig → NaN. */
-export function parseNumber(text: string): number | null {
-  const trimmed = text.trim()
-  if (!trimmed) return null
-  // „1.234,56“ und „6,5“ deutsch, „6.5“ mit Punkt als Dezimaltrenner
-  return Number(trimmed.includes(',') ? trimmed.replace(/\./g, '').replace(',', '.') : trimmed)
-}
-
 export type NewRateInput = {
   base: Rate
   value: number | null

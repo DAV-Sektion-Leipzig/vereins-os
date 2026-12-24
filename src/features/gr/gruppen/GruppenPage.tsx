@@ -60,15 +60,31 @@ export function GruppenPage() {
 function FilterForm({ filter, referate }: { filter: GroupFilter; referate: GroupOverviewResult['referate'] }) {
   const navigate = useNavigate()
   const [q, setQ] = useState(filter.q)
+  // Wechselt die Suche in der Adresse von außen (Reiter „Gruppen“, Zurück), gilt sie; die eigene Eingabe bleibt stehen
+  const [writtenQ, setWrittenQ] = useState(filter.q)
+  const [urlQ, setUrlQ] = useState(filter.q)
+  if (urlQ !== filter.q) {
+    setUrlQ(filter.q)
+    if (filter.q !== writtenQ) {
+      setWrittenQ(filter.q)
+      setQ(filter.q)
+    }
+  }
 
   // Suche mit kurzer Verzögerung; Referat und „aufgelöst“ sofort (Filter bleiben in der URL)
   useEffect(() => {
     if (q.trim() === filter.q) return
-    const timer = window.setTimeout(() => navigate(groupFilterHref({ ...filter, q: q.trim() }), { replace: true }), SEARCH_DELAY_MS)
+    const timer = window.setTimeout(() => {
+      setWrittenQ(q.trim())
+      navigate(groupFilterHref({ ...filter, q: q.trim() }), { replace: true })
+    }, SEARCH_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [q, filter, navigate])
 
-  const set = (patch: Partial<GroupFilter>) => navigate(groupFilterHref({ ...filter, q: q.trim(), ...patch }), { replace: true })
+  const set = (patch: Partial<GroupFilter>) => {
+    setWrittenQ(q.trim())
+    navigate(groupFilterHref({ ...filter, q: q.trim(), ...patch }), { replace: true })
+  }
   const hasFilter = filter.q || filter.referat || filter.dissolved
 
   return (

@@ -12,7 +12,6 @@ import {
   formatRate,
   GROUP_LABELS,
   GROUPS,
-  parseNumber,
   ratesAt,
   saveNewRate,
   type Rate,
@@ -20,6 +19,7 @@ import {
 } from '@/features/ad/saetze/data'
 import { MESSAGES, toMessage } from '@/lib/errors'
 import { formatDate, todayIso } from '@/lib/format'
+import { DECIMAL_INPUT_HINT, parseDecimal } from '@/lib/money'
 
 // T129 (spec.md AD v0.10, R46): Sätze und Pauschalen je Gruppe mit „Stand am“, Historie und neuem Wert (nur Admin).
 export function SaetzePage() {
@@ -178,13 +178,17 @@ function NewRateDialog({ rate, onClose, onSaved }: { rate: Rate; onClose: () => 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
-    const parsed = { value: parseNumber(value), percent: parseNumber(percent), fixed: parseNumber(fixed) }
+    const parsed = { value: parseDecimal(value), percent: parseDecimal(percent), fixed: parseDecimal(fixed) }
     const numbers = isFee ? [parsed.percent, parsed.fixed] : [parsed.value]
     if (!validFrom || !source.trim() || numbers.some((n) => n === null)) {
       setError(MESSAGES.rateFieldRequired)
       return
     }
-    if (numbers.some((n) => Number.isNaN(n) || (n as number) < 0)) {
+    if (numbers.some((n) => Number.isNaN(n))) {
+      setError(DECIMAL_INPUT_HINT)
+      return
+    }
+    if (numbers.some((n) => (n as number) < 0)) {
       setError(MESSAGES.rateValue)
       return
     }

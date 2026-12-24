@@ -31,7 +31,7 @@ export function PreisDialog({ open, pieces, onClose, onDone }: Props) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={open} onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent>
         <form
           noValidate
@@ -52,7 +52,7 @@ export function PreisDialog({ open, pieces, onClose, onDone }: Props) {
           </div>
           <FormError text={error} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
               Abbrechen
             </Button>
             <Button type="submit" disabled={busy}>

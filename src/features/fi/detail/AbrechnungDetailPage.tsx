@@ -36,6 +36,7 @@ import { FormDialog } from '@/features/fi/shared/FormDialog'
 import { HintBadges, StatusBadge, textareaClassName } from '@/features/fi/shared/ui'
 import { selectClassName } from '@/features/gr/shared/ui'
 import { formatDate, formatDateTime, todayIso } from '@/lib/format'
+import { DECIMAL_INPUT_HINT, parseDecimal } from '@/lib/money'
 
 type Dialog =
   | { kind: 'correct'; item: Item }
@@ -490,12 +491,6 @@ function ItemRow({
 
 type Call = (name: string, args: Record<string, unknown>, success: string) => Promise<boolean>
 
-/** Menge mit Komma oder Punkt; leer → null (berechnete Menge gilt). */
-function parseQuantity(text: string): number | null {
-  const t = text.trim().replace(',', '.')
-  return t ? Number(t) : null
-}
-
 function CorrectDialog({
   item,
   pending,
@@ -539,8 +534,8 @@ function CorrectDialog({
         )
       }
       onSubmit={() => {
-        const q = parseQuantity(quantity)
-        if (q !== null && Number.isNaN(q)) return setError(FI_MESSAGES.quantity)
+        const q = parseDecimal(quantity)
+        if (q !== null && Number.isNaN(q)) return setError(DECIMAL_INPUT_HINT)
         if (!role && q === null) return setError('Bitte Satzart oder Menge angeben oder „Korrektur entfernen“ wählen.')
         void call(
           'fi_correct_item',

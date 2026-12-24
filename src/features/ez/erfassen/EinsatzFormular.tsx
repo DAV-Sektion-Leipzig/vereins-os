@@ -81,6 +81,9 @@ export function EinsatzFormular({
   const [pending, setPending] = useState(false)
   const [editingOrganizer, setEditingOrganizer] = useState(!initial.organizerId)
   const rosterKey = useRef<string>('')
+  // Liste nicht geladen: für welche Gruppe(n) und welches Datum; „Erneut laden“ erhöht rosterAttempt
+  const [failedKey, setFailedKey] = useState<string | null>(null)
+  const [rosterAttempt, setRosterAttempt] = useState(0)
 
   const { kind } = values
   const withGroup = hasGroup(kind)
@@ -112,6 +115,9 @@ export function EinsatzFormular({
     Promise.all(ids.split(',').map((id) => loadRoster(id, date))).then((rosters) => {
       if (cancelled) return
       const loaded = rosters.filter((r): r is Roster => r !== null)
+      // Fehlt eine Liste, bleiben die erfassten Personen unverändert; sonst gingen sie verloren oder würden zu Vertretungen
+      if (loaded.length < rosters.length) return setFailedKey(key)
+      setFailedKey(null)
       const merged = mergeRosters(loaded)
       setList(merged)
       setTrainingTime(rosters[0]?.training_times ?? null)
@@ -134,11 +140,12 @@ export function EinsatzFormular({
     return () => {
       cancelled = true
     }
-  }, [key, locked])
+  }, [key, locked, rosterAttempt])
 
   // Ohne Gruppe oder Datum keine Liste (abgeleitet statt im Effekt zurückgesetzt)
-  const shownList = key ? list : []
-  const shownTrainingTime = key ? trainingTime : null
+  const rosterFailed = key !== '' && failedKey === key
+  const shownList = key && !rosterFailed ? list : []
+  const shownTrainingTime = key && !rosterFailed ? trainingTime : null
   const groupOptions = context.groups
   const mainGroup = groupOptions.find((g) => g.id === values.groupId)
   const additionalOptions = groupOptions.filter(
@@ -525,13 +532,20 @@ export function EinsatzFormular({
         <h2 id="ez-form-attendance" className="text-lg font-semibold">
           {withGroup ? 'Anwesenheit' : 'Personen'}
         </h2>
-        {rosterNotice && (
+        {rosterNotice && !rosterFailed && (
           <p role="status" className="text-sm text-muted-foreground">
             {rosterNotice}
           </p>
         )}
         {withGroup ? (
-          values.groupId && values.startDate ? (
+          rosterFailed ? (
+            <div className="flex flex-col items-start gap-3">
+              <FormError text="Die Anwesenheitsliste konnte nicht geladen werden. Deine Eingaben bleiben erhalten." />
+              <Button type="button" variant="outline" className="h-11 sm:h-8" onClick={() => { setFailedKey(null); setRosterAttempt((n) => n + 1) }}>
+                Erneut laden
+              </Button>
+            </div>
+          ) : values.groupId && values.startDate ? (
             <AnwesenheitsListe
               list={shownList}
               persons={values.persons}
@@ -616,7 +630,7 @@ export function EinsatzFormular({
 
       <FormError text={error?.text ?? null} />
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending} className="h-11 sm:h-8">
+        <Button type="submit" disabled={pending || rosterFailed} className="h-11 sm:h-8">
           {pending ? 'Wird gespeichert …' : 'Speichern'}
         </Button>
         <Button type="button" variant="outline" onClick={cancel} disabled={pending} className="h-11 sm:h-8">

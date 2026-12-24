@@ -30,7 +30,7 @@ export function NummerDialog({ piece, onClose, onDone }: Props) {
   }
 
   return (
-    <Dialog open={piece !== null} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={piece !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent>
         <form
           noValidate
@@ -62,7 +62,7 @@ export function NummerDialog({ piece, onClose, onDone }: Props) {
           </div>
           <FormError text={error} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
               Abbrechen
             </Button>
             <Button type="submit" disabled={busy}>

@@ -1,8 +1,7 @@
 // Zugriff auf EA (US-EA-01, spec T10): lesen in irgendeiner Reichweite ist Voraussetzung.
 // Die Datenbank prüft beim Lesen und Schreiben erneut (RLS); das Frontend blendet nur aus.
 import { redirect, useRouteLoaderData } from 'react-router-dom'
-import { hasAnyLevel, hasLevel, requireSession } from '@/lib/rights'
-import { supabase } from '@/lib/supabase'
+import { hasAnyLevel, hasLevel, requireSession, rpcIds } from '@/lib/rights'
 
 export type EaAccess = {
   /** Geschäftsstelle und Admin: EA = verwalten (Reichweite alle). */
@@ -13,11 +12,6 @@ export type EaAccess = {
   myReferate: string[]
 }
 
-async function loadMyReferate(): Promise<string[]> {
-  const { data, error } = await supabase.rpc('ad_my_referate', { p_module: 'EA', p_min: 'edit' })
-  return !error && Array.isArray(data) ? (data as string[]) : []
-}
-
 /** Ohne EA ≥ lesen → /kein-zugriff, bevor Personendaten abgefragt werden (US-EA-01 AK4). */
 export async function loadEaAccess(): Promise<EaAccess> {
   await requireSession()
@@ -25,7 +19,7 @@ export async function loadEaAccess(): Promise<EaAccess> {
   const [canManage, canEdit, myReferate] = await Promise.all([
     hasLevel('EA', 'manage'),
     hasLevel('EA', 'edit'),
-    loadMyReferate(),
+    rpcIds('ad_my_referate', { p_module: 'EA', p_min: 'edit' }),
   ])
   return { canManage, canEdit, myReferate }
 }

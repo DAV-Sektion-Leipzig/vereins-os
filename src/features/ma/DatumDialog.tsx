@@ -44,7 +44,7 @@ export function DatumDialog({ kind, pieceIds, numbers, onClose, onDone }: Props)
   const which = numbers.length === 1 ? `Stück ${numbers[0]}` : `${numbers.length} Stücke (${numbers.join(', ')})`
 
   return (
-    <Dialog open={kind !== null} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={kind !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent>
         <form
           className="flex flex-col gap-4"
@@ -63,7 +63,7 @@ export function DatumDialog({ kind, pieceIds, numbers, onClose, onDone }: Props)
           </div>
           <FormError text={error} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
               Abbrechen
             </Button>
             <Button type="submit" disabled={busy}>

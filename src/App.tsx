@@ -1,4 +1,5 @@
-import { createBrowserRouter, redirect } from 'react-router-dom'
+import { createBrowserRouter, redirect, type RouteObject } from 'react-router-dom'
+import { FehlerPage } from '@/components/layout/FehlerPage'
 import { LoadingScreen } from '@/components/layout/LoadingScreen'
 import { PlaceholderPage } from '@/components/layout/PlaceholderPage'
 import { ProtectedLayout } from '@/components/layout/ProtectedLayout'
@@ -136,8 +137,13 @@ import { UeberPage } from '@/features/start/UeberPage'
 import { loadMe, requireSession } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
 
+/** Fehlerseite für alle Routen darunter, ohne eigenen Pfad; der umgebende Rahmen (Kopfzeile) bleibt stehen. */
+function withErrorPage(children: RouteObject[]): RouteObject[] {
+  return [{ errorElement: <FehlerPage />, children }]
+}
+
 // Routen nach spec.md AD Abschnitt 6 und contracts/routes.md. Noch nicht umgesetzte Seiten sind Platzhalter.
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(withErrorPage([
   {
     path: '/login',
     loader: async () => {
@@ -161,7 +167,7 @@ export const router = createBrowserRouter([
     },
     element: <ProtectedLayout />,
     HydrateFallback: LoadingScreen,
-    children: [
+    children: withErrorPage([
       { index: true, loader: loadMyModules, element: <StartPage /> },
       { path: 'kein-zugriff', element: <KeinZugriffPage /> },
       { path: 'ueber', element: <UeberPage /> },
@@ -344,7 +350,7 @@ export const router = createBrowserRouter([
           { path: '*', loader: () => redirect('/fi') },
         ],
       },
-    ],
+    ]),
   },
   { path: '*', loader: () => redirect('/') },
-])
+]))
