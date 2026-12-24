@@ -120,7 +120,7 @@ jobs:
         run: for i in 1 2; do SEED_DB_URL="$DB_URL" supabase/seed.sh; done
 
       - name: Edge Functions auf Typfehler prüfen
-        run: deno check supabase/functions/*/index.ts
+        run: deno check --node-modules-dir=none supabase/functions/*/index.ts
 
       - name: Tests der Edge Functions
         run: |
