@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { CircleAlertIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
+import { FormError } from '@/components/Meldungen'
+import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Section } from '@/features/ad/personen/Section'
 import { updatePersonName, VOLUNTEER_STATUS_LABELS, type PersonRow } from '@/features/ad/personen/data'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 // T075 (US-AD-24 AK1, AK3): Vorname, Rufname, Nachname bearbeitbar; Art und Ehrenamtsstatus nur lesen.
 export function StammdatenAbschnitt({ person, canEdit }: { person: PersonRow; canEdit: boolean }) {
@@ -58,23 +59,12 @@ function StammdatenForm({ person, onDone }: { person: PersonRow; onDone: () => v
   const [first, setFirst] = useState(person.first_name)
   const [preferred, setPreferred] = useState(person.preferred_name ?? '')
   const [last, setLast] = useState(person.last_name)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!first.trim() || !last.trim()) {
-      setError(MESSAGES.nameRequired)
-      return
-    }
-    setPending(true)
-    setError(null)
-    const err = await updatePersonName(person.person_id, { first, preferred, last })
-    setPending(false)
-    if (err) {
-      setError(toMessage(err).text)
-      return
-    }
+    if (!first.trim() || !last.trim()) return setError(MESSAGES.nameRequired)
+    if (!(await run(() => updatePersonName(person.person_id, { first, preferred, last })))) return
     revalidator.revalidate()
     onDone()
   }
@@ -95,12 +85,7 @@ function StammdatenForm({ person, onDone }: { person: PersonRow; onDone: () => v
         <Label htmlFor="stammdaten-last">Nachname</Label>
         <Input id="stammdaten-last" value={last} onChange={(e) => setLast(e.target.value)} required autoComplete="off" />
       </div>
-      {error && (
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      <FormError text={error} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? 'Speichern …' : 'Speichern'}

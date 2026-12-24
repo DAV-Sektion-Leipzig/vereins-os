@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from 'react'
-import { CircleAlertIcon, InfoIcon } from 'lucide-react'
+import { InfoIcon } from 'lucide-react'
 import { useRevalidator, useRouteLoaderData } from 'react-router-dom'
 import { AccessStatusBadge } from '@/components/AccessStatusBadge'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormError } from '@/components/Meldungen'
+import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Section } from '@/features/ad/personen/Section'
 import { saveLoginEmail, type AccessInfo, type PersonRow } from '@/features/ad/personen/data'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES, toMessage, type AppMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { callFunction } from '@/lib/functions'
 import type { Me } from '@/lib/rights'
+import { useAction } from '@/lib/useAction'
 
 // T095 (US-AD-08, US-AD-09): Login-Adresse nach R20, Einladen / Erneut einladen (R17), Sperren mit Bestätigung, Entsperren.
 type Props = { person: PersonRow; access: AccessInfo | null; lockedByName: string | null; hasTemplate: boolean; canEdit: boolean }
@@ -25,7 +27,8 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
   const [editingEmail, setEditingEmail] = useState(false)
   const [locking, setLocking] = useState(false)
   const [pending, setPending] = useState<string | null>(null)
-  const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null)
+  const [message, setMessage] = useState<AppMessage | null>(null)
+  const errorMessage = message?.kind === 'error' ? message.text : null
 
   const emailEditable = status === 'none' || status === 'invited'
   const canInvite = status === 'none' || status === 'invited'
@@ -52,6 +55,12 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
 
   async function lock() {
     if (await run('lock', () => callFunction('ad-access', { person_id: person.person_id, action: 'lock' }))) setLocking(false)
+  }
+
+  function openLock() {
+    // Meldung eines früheren Versuchs gehört nicht in die Rückfrage
+    if (errorMessage) setMessage(null)
+    setLocking(true)
   }
 
   async function unlock() {
@@ -97,13 +106,10 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
         </dl>
       )}
 
-      {message && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`flex items-center gap-2 text-sm ${message.kind === 'error' ? 'text-destructive' : ''}`}>
-          {message.kind === 'error' ? (
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          ) : (
-            <InfoIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          )}
+      <FormError text={errorMessage} />
+      {message?.kind === 'info' && (
+        <p role="status" className="flex items-center gap-2 text-sm">
+          <InfoIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
           {message.text}
         </p>
       )}
@@ -126,7 +132,7 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
               </Button>
             )}
             {(status === 'invited' || status === 'active') && !isSelf && (
-              <Button variant="destructive" onClick={() => setLocking(true)} disabled={pending !== null}>
+              <Button variant="destructive" onClick={openLock} disabled={pending !== null}>
                 Sperren
               </Button>
             )}
@@ -142,25 +148,20 @@ export function ZugangAbschnitt({ person, access, lockedByName, hasTemplate, can
         </div>
       )}
 
-      <Dialog open={locking} onOpenChange={(open) => !open && pending === null && setLocking(false)}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>Zugang sperren?</DialogTitle>
-            <DialogDescription>
-              Eine neue Anmeldung ist danach nicht mehr möglich. Bereits angemeldete Nutzer verlieren den Zugriff spätestens nach einer Stunde.
-              Eigenschaften und Rechtevorlagen bleiben erhalten.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setLocking(false)} disabled={pending !== null}>
-              Abbrechen
-            </Button>
-            <Button variant="destructive" onClick={lock} disabled={pending !== null}>
-              {pending === 'lock' ? 'Wird gesperrt …' : 'Sperren'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={locking}
+        title="Zugang sperren?"
+        confirmLabel="Sperren"
+        pendingLabel="Wird gesperrt …"
+        pending={pending !== null}
+        error={errorMessage}
+        destructive
+        onConfirm={lock}
+        onClose={() => setLocking(false)}
+      >
+        Eine neue Anmeldung ist danach nicht mehr möglich. Bereits angemeldete Nutzer verlieren den Zugriff spätestens nach einer Stunde.
+        Eigenschaften und Rechtevorlagen bleiben erhalten.
+      </ConfirmDialog>
     </Section>
   )
 }
@@ -173,31 +174,24 @@ function EmailForm({
 }: {
   person: PersonRow
   access: AccessInfo | null
-  onDone: (info: { kind: 'info'; text: string } | null) => void
+  onDone: (info: AppMessage | null) => void
   onCancel: () => void
 }) {
   const [email, setEmail] = useState(access?.login_email ?? '')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
-    setPending(true)
-    try {
-      if (person.access_status === 'invited') {
-        // R20: bei „eingeladen“ über ad-access, damit der alte Link ungültig wird (US-AD-08 AK7)
-        const result = await callFunction<{ code?: string }>('ad-access', { person_id: person.person_id, action: 'change_email', login_email: email.trim() })
-        if (!result.ok) return setError(toMessage(result.code).text)
-        onDone(result.data.code ? (toMessage(result.data.code) as { kind: 'info'; text: string }) : null)
-        return
-      }
-      const err = await saveLoginEmail(person.person_id, email, access !== null)
-      if (err) return setError(toMessage(err).text)
-      onDone(null)
-    } finally {
-      setPending(false)
+    if (person.access_status !== 'invited') {
+      if (await run(() => saveLoginEmail(person.person_id, email, access !== null))) onDone(null)
+      return
     }
+    // R20: bei „eingeladen“ über ad-access, damit der alte Link ungültig wird (US-AD-08 AK7)
+    const done = await run(async () => {
+      const result = await callFunction<{ code?: string }>('ad-access', { person_id: person.person_id, action: 'change_email', login_email: email.trim() })
+      return result.ok ? { data: result.data.code, error: null } : { data: null, error: toMessage(result.code) }
+    })
+    if (done) onDone(done.data ? toMessage(done.data) : null)
   }
 
   return (
@@ -211,12 +205,7 @@ function EmailForm({
       {person.access_status === 'invited' && (
         <p className="text-sm text-muted-foreground">Die Einladung wird zurückgenommen; der alte Link ist danach ungültig.</p>
       )}
-      {error && (
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      <FormError text={error} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending || !email.trim()}>
           {pending ? 'Speichern …' : 'Speichern'}

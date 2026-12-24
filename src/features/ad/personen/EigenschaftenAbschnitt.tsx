@@ -1,11 +1,12 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { PlusIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
+import { Section } from '@/components/Section'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { CATEGORIES, CATEGORY_LABELS, type Category, type PropertyField } from '@/features/ad/eigenschaftsarten/data'
-import { Section } from '@/features/ad/personen/Section'
 import {
   saveProperty,
   type PersonProperty,
@@ -153,19 +154,14 @@ export function EigenschaftenAbschnitt({
         <div className="flex flex-col gap-3">
           <div className="flex max-w-md flex-col gap-2">
             <Label htmlFor="new-property-type">Eigenschaftsart</Label>
-            <select
-              id="new-property-type"
-              value={newTypeId}
-              onChange={(e) => setNewTypeId(e.target.value)}
-              className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
-            >
+            <Select id="new-property-type" value={newTypeId} onChange={(e) => setNewTypeId(e.target.value)}>
               <option value="">– bitte wählen –</option>
               {addableTypes.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} ({CATEGORY_LABELS[t.category]})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {newType ? (
             <Eigenschaftsformular

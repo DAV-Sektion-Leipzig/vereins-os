@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ChevronLeftIcon, CircleAlertIcon } from 'lucide-react'
 import { Link, useLoaderData, useLocation, useNavigate } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { useAdAccess } from '@/features/ad/access'
 import {
   allowsApprove,
@@ -32,18 +34,6 @@ function rightLabel(right: Right) {
   return right.scope === 'referat' ? `${level}, Reichweite Referat` : level
 }
 
-function BackLink() {
-  return (
-    <Link
-      to="/ad/rechtevorlagen"
-      className="inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-    >
-      <ChevronLeftIcon aria-hidden="true" className="size-4" />
-      Rechtevorlagen
-    </Link>
-  )
-}
-
 // T069 (US-AD-10, US-AD-20): Vorlage anlegen (/ad/rechtevorlagen/neu) oder ansehen und ändern (/:id).
 export function RechtevorlageBearbeiten() {
   const data = useLoaderData() as EditData
@@ -52,11 +42,8 @@ export function RechtevorlageBearbeiten() {
   if (data.failed) {
     return (
       <section className="flex flex-col gap-4">
-        <BackLink />
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {MESSAGES.unexpected}
-        </p>
+        <BackLink to="/ad/rechtevorlagen">Rechtevorlagen</BackLink>
+        <FormError text={MESSAGES.unexpected} />
       </section>
     )
   }
@@ -69,7 +56,7 @@ function ReadOnlyTemplate({ data }: { data: EditData }) {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <BackLink />
+        <BackLink to="/ad/rechtevorlagen">Rechtevorlagen</BackLink>
         <h1 className="text-xl font-semibold">{data.template!.name}</h1>
         {data.template!.description && <p className="text-sm text-muted-foreground">{data.template!.description}</p>}
         <p className="text-sm text-muted-foreground tabular-nums">{personCountLabel(data.personCount)}</p>
@@ -166,7 +153,7 @@ function TemplateForm({ data }: { data: EditData }) {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <BackLink />
+        <BackLink to="/ad/rechtevorlagen">Rechtevorlagen</BackLink>
         <h1 className="text-xl font-semibold">{isNew ? 'Neue Rechtevorlage' : data.template!.name}</h1>
         {!isNew && <p className="text-sm text-muted-foreground tabular-nums">{personCountLabel(data.personCount)}</p>}
       </div>
@@ -227,10 +214,9 @@ function TemplateForm({ data }: { data: EditData }) {
 
 function ErrorMessage({ text }: { text: string }) {
   return (
-    <p id="template-error" role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      {text}
-    </p>
+    <div id="template-error">
+      <FormError text={text} />
+    </div>
   )
 }
 
@@ -242,28 +228,25 @@ type RightsProps = {
   onApproveChange: (code: string, approve: boolean) => void
 }
 
-const selectClassName =
-  'h-8 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
-
 // Reichweite nur dort wählbar, wo R30 sie erlaubt; sonst feste Anzeige „alle“
 function ScopeSelect({ module, right, onScopeChange, id }: { module: Module; right: Right; onScopeChange: RightsProps['onScopeChange']; id: string }) {
   if (!allowsReferat(module.code)) {
     return <span className="text-sm text-muted-foreground">{SCOPE_LABELS.all}</span>
   }
   return (
-    <select
+    <Select
       id={id}
       value={right.scope}
       onChange={(event) => onScopeChange(module.code, event.target.value as Scope)}
       aria-label={`${module.name}: Reichweite`}
-      className={selectClassName}
+      className="w-auto text-sm"
     >
       {SCOPES.map((scope) => (
         <option key={scope} value={scope}>
           {SCOPE_LABELS[scope]}
         </option>
       ))}
-    </select>
+    </Select>
   )
 }
 
@@ -367,18 +350,17 @@ function RightsList({ modules, rights, onChange, onScopeChange, onApproveChange 
           <label htmlFor={`level-select-${m.code}`} className="text-sm font-medium">
             {m.name}
           </label>
-          <select
+          <Select
             id={`level-select-${m.code}`}
             value={(rights[m.code] ?? NONE).level}
             onChange={(event) => onChange(m.code, event.target.value as Level)}
-            className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {LEVELS.map((level) => (
               <option key={level} value={level}>
                 {LEVEL_LABELS[level]}
               </option>
             ))}
-          </select>
+          </Select>
           {allowsReferat(m.code) && (
             <div className="flex items-center justify-between gap-3">
               <label htmlFor={`scope-select-${m.code}`} className="text-sm text-muted-foreground">

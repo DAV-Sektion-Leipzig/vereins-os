@@ -1,12 +1,14 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { CircleAlertIcon, PencilIcon, PlusIcon, RotateCwIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { PencilIcon, PlusIcon } from 'lucide-react'
 import { useLoaderData, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FormDialog } from '@/components/FormDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { useAdAccess } from '@/features/ad/access'
 import {
   DEFAULT_SLOTS,
@@ -26,12 +28,10 @@ import {
 } from '@/features/ad/abrechnungsarten/data'
 import { formatRate, ratesAt, type Rate } from '@/features/ad/saetze/data'
 import type { EventKind, Span } from '@/features/ez/labels'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import { formatDate, todayIso } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 import { cn } from '@/lib/utils'
-
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm'
 
 type KindDialogState = { kind: RemunerationKind | null }
 type PositionDialogState = { kind: RemunerationKind; position: RemunerationPosition | null }
@@ -58,21 +58,7 @@ export function AbrechnungsartenPage() {
     revalidator.revalidate()
   }
 
-  if (data.failed) {
-    return (
-      <section className="flex flex-col items-start gap-3">
-        <h1 className="text-xl font-semibold">Abrechnungsarten</h1>
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {MESSAGES.unexpected}
-        </p>
-        <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-          <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-          Erneut laden
-        </Button>
-      </section>
-    )
-  }
+  if (data.failed) return <LoadFailed title="Abrechnungsarten" />
 
   return (
     <section className="flex flex-col gap-6">
@@ -245,57 +231,6 @@ function RateRef({ label, rateKey, current }: { label: string; rateKey: string |
   )
 }
 
-function FormError({ text }: { text: string | null }) {
-  if (!text) return null
-  return (
-    <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      {text}
-    </p>
-  )
-}
-
-function DialogShell({
-  title,
-  description,
-  pending,
-  error,
-  onClose,
-  onSubmit,
-  children,
-}: {
-  title: string
-  description?: string
-  pending: boolean
-  error: string | null
-  onClose: () => void
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void
-  children: ReactNode
-}) {
-  return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent>
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            {description && <DialogDescription>{description}</DialogDescription>}
-          </DialogHeader>
-          {children}
-          <FormError text={error} />
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              Abbrechen
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? 'Speichern …' : 'Speichern'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
 function KindDialog({
   state,
   nextSort,
@@ -312,37 +247,32 @@ function KindDialog({
   const [name, setName] = useState(existing?.name ?? '')
   const [source, setSource] = useState(existing?.source ?? 'Vergütungsordnung 2025, Anhang 1')
   const [active, setActive] = useState(existing?.is_active ?? true)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    if (!name.trim() || !source.trim() || (!existing && !/^[A-Z][A-Z_]{1,29}$/.test(code.trim().toUpperCase()))) {
-      setError(MESSAGES.rateFieldRequired)
-      return
-    }
-    setPending(true)
-    const { error: saveError } = await saveKind(existing?.id ?? null, {
-      code,
-      name,
-      source,
-      is_active: active,
-      sort_order: existing?.sort_order ?? nextSort,
-    })
-    setPending(false)
-    if (saveError) setError(toMessage(saveError).text)
-    else onSaved()
+  async function save() {
+    if (!name.trim() || !source.trim() || (!existing && !/^[A-Z][A-Z_]{1,29}$/.test(code.trim().toUpperCase()))) return setError(MESSAGES.rateFieldRequired)
+    const done = await run(() =>
+      saveKind(existing?.id ?? null, {
+        code,
+        name,
+        source,
+        is_active: active,
+        sort_order: existing?.sort_order ?? nextSort,
+      }),
+    )
+    if (done) onSaved()
   }
 
   return (
-    <DialogShell
+    <FormDialog
       title={existing ? `Abrechnungsart: ${existing.name}` : 'Neue Abrechnungsart'}
       description={existing ? 'Inaktive Abrechnungsarten sind am Einsatz nicht mehr neu wählbar; vorhandene Einsätze behalten sie.' : undefined}
+      submitLabel="Speichern"
+      pendingLabel="Speichern …"
       pending={pending}
       error={error}
+      onSubmit={save}
       onClose={onClose}
-      onSubmit={onSubmit}
     >
       {!existing && (
         <div className="flex flex-col gap-2">
@@ -363,7 +293,7 @@ function KindDialog({
         <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-primary" />
         aktiv
       </label>
-    </DialogShell>
+    </FormDialog>
   )
 }
 
@@ -371,14 +301,14 @@ function RateSelect({ id, label, value, onChange, rates }: { id: string; label: 
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClassName}>
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">bitte wählen</option>
         {rates.map((r) => (
           <option key={r.rate_key} value={r.rate_key}>
             {r.label} ({formatRate(r)})
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   )
 }
@@ -402,43 +332,35 @@ function PositionDialog({
   const [trainer, setTrainer] = useState(existing?.rate_key_trainer ?? '')
   const [helper, setHelper] = useState(existing?.rate_key_helper ?? '')
   const [none, setNone] = useState(existing?.rate_key_none ?? '')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
   const noRole = isNoRolePosition(position)
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    if (noRole ? !none : !trainer || !helper) {
-      setError(MESSAGES.rateFieldRequired)
-      return
-    }
-    setPending(true)
-    const { error: saveError } = await savePosition(existing, state.kind.id, position, { trainer, helper, none })
-    setPending(false)
-    if (saveError) setError(toMessage(saveError).text)
-    else onSaved()
+  async function save() {
+    if (noRole ? !none : !trainer || !helper) return setError(MESSAGES.rateFieldRequired)
+    if (await run(() => savePosition(existing, state.kind.id, position, { trainer, helper, none }))) onSaved()
   }
 
   return (
-    <DialogShell
+    <FormDialog
       title={`${state.kind.name}: ${existing ? POSITION_LABELS[existing.position] : 'Position hinzufügen'}`}
       description="Der Betrag richtet sich nach dem Satz, der am Datum des Einsatzes gilt."
+      submitLabel="Speichern"
+      pendingLabel="Speichern …"
       pending={pending}
       error={error}
+      onSubmit={save}
       onClose={onClose}
-      onSubmit={onSubmit}
     >
       {!existing && (
         <div className="flex flex-col gap-2">
           <Label htmlFor="position-code">Position</Label>
-          <select id="position-code" value={position} onChange={(e) => setPosition(e.target.value as PositionCode)} className={selectClassName}>
+          <Select id="position-code" value={position} onChange={(e) => setPosition(e.target.value as PositionCode)}>
             {free.map((p) => (
               <option key={p} value={p}>
                 {POSITION_LABELS[p]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
       {noRole ? (
@@ -449,7 +371,7 @@ function PositionDialog({
           <RateSelect id="position-helper" label="Satz Helfer:in" value={helper} onChange={setHelper} rates={rates} />
         </>
       )}
-    </DialogShell>
+    </FormDialog>
   )
 }
 
@@ -466,47 +388,39 @@ function DefaultDialog({
 }) {
   const [kindId, setKindId] = useState('')
   const [validFrom, setValidFrom] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    if (!validFrom) {
-      setError(MESSAGES.rateFieldRequired)
-      return
-    }
-    setPending(true)
-    const { error: saveError } = await saveDefault(state.kind, state.span, kindId || null, validFrom)
-    setPending(false)
-    if (saveError) setError(toMessage(saveError).text)
-    else onSaved()
+  async function save() {
+    if (!validFrom) return setError(MESSAGES.rateFieldRequired)
+    if (await run(() => saveDefault(state.kind, state.span, kindId || null, validFrom))) onSaved()
   }
 
   return (
-    <DialogShell
+    <FormDialog
       title={`Vorbelegung: ${slotLabel(state.kind, state.span)}`}
       description="Gilt für neu angelegte Einsätze, deren Datum ab diesem Tag liegt; vorhandene Einsätze behalten ihre Abrechnungsart."
+      submitLabel="Speichern"
+      pendingLabel="Speichern …"
       pending={pending}
       error={error}
+      onSubmit={save}
       onClose={onClose}
-      onSubmit={onSubmit}
     >
       <div className="flex flex-col gap-2">
         <Label htmlFor="default-kind">Abrechnungsart</Label>
-        <select id="default-kind" value={kindId} onChange={(e) => setKindId(e.target.value)} className={selectClassName}>
+        <Select id="default-kind" value={kindId} onChange={(e) => setKindId(e.target.value)}>
           <option value="">keine Vergütung</option>
           {kinds.map((k) => (
             <option key={k.id} value={k.id}>
               {k.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="default-from">gültig ab</Label>
         <Input id="default-from" type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} />
       </div>
-    </DialogShell>
+    </FormDialog>
   )
 }
