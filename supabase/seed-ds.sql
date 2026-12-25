@@ -1,5 +1,5 @@
 -- Testdaten Bereich Budget (spec.md DS v0.2 Abschnitt 9, DT17) – nur fiktive Daten, nur für den lokalen Stack und
--- vereins-os-test. Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_DS=1 gesetzt ist (nicht in CI; die
+-- vereins-os-test. Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_DS=1 gesetzt ist (in CI erst nach den Datenbanktests; die
 -- pgTAP-Tests legen ihre Daten selbst an). Idempotent: Die Budgetdaten entstehen nur, solange es für das laufende Jahr
 -- keinen Finanzplan gibt. Buchungstexte ohne Personennamen.
 --
@@ -64,8 +64,8 @@ update public.ad_accesses set auth_user_id = 'b0000000-0000-4000-8000-0000000007
 
 do $$
 declare
-  v_y smallint := extract(year from current_date)::smallint;
-  v_n smallint := extract(year from current_date)::smallint + 1;
+  v_y smallint := extract(year from public.ad_today())::smallint;
+  v_n smallint := extract(year from public.ad_today())::smallint + 1;
   v_item record;
   v_groups text[] := array[
     -- Ausgaben in der Reihenfolge des Finanzplans → Gesamtbudget

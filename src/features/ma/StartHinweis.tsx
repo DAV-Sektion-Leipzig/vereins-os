@@ -16,6 +16,8 @@ export function StartHinweis() {
       if (!canEdit) return
       const [overdue, failed] = await Promise.all([loadOverdueCount(), loadFailedCount()])
       if (active) setCounts({ overdue, failed })
+    }).catch(() => {
+      // Ohne Rechteprüfung kein Hinweis; die Startseite bleibt nutzbar
     })
     return () => {
       active = false

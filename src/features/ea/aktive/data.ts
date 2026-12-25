@@ -5,7 +5,13 @@ import { PAGE_SIZE } from '@/components/Pagination'
 import { loadPersonProperties, loadUserNames, type PropertiesData } from '@/features/ad/personen/data'
 import { loadEaAccess, type EaAccess } from '@/features/ea/access'
 import type { ExpiryStatus } from '@/features/ea/shared/AblaufBadge'
+import { MESSAGES } from '@/lib/errors'
+import { todayIso } from '@/lib/format'
+import { loadAllRows } from '@/lib/pages'
+import { loadActiveReferate } from '@/lib/referate'
+import { RightsCheckError } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
+import { hrefWith, pageParam } from '@/lib/url'
 
 export type VolunteerStatus = 'active' | 'dormant' | 'left'
 
@@ -15,8 +21,14 @@ export const VOLUNTEER_STATUS_LABELS: Record<VolunteerStatus, string> = {
   left: 'ausgeschieden',
 }
 
-/** Ohne Statusfilter: „aktiv“ und „ruhend“ (R1). */
-export const DEFAULT_STATUS: VolunteerStatus[] = ['active', 'dormant']
+/** Ohne Statusfilter: nur „aktiv“ (Product Owner 23.12.2026, weicht von R1 ab: dort „aktiv“ und „ruhend“). */
+export const DEFAULT_STATUS: VolunteerStatus[] = ['active']
+
+/** Wählbar ohne EA = verwalten: „aktiv“ und „ruhend“; „ausgeschieden“ nur mit verwalten (R1). */
+const BASE_STATUSES: VolunteerStatus[] = ['active', 'dormant']
+
+/** Kürzel der Qualifikationsart Erste Hilfe (Migration ea_qualification_types); eigene Spalte in der Übersicht. */
+export const FIRST_AID_CODE = 'EH'
 
 export const EXPIRY_FILTERS: Record<ExpiryStatus, string> = {
   expired: 'abgelaufen',
@@ -39,8 +51,14 @@ export type VolunteerRow = {
   worst_expiry: ExpiryStatus
   trainer_without_license: boolean
   total_count: number
-  /** Abgelaufene und bald ablaufende Eigenschaften aus ea_v_expiry, abgelaufene zuerst */
+  /** Abgelaufene und bald ablaufende Lizenzen und Qualifikationen außer Erste Hilfe, abgelaufene zuerst */
   expiries: ExpiryItem[]
+  /** Schlechtester Status dieser Lizenzen und Qualifikationen (ohne Führungszeugnis und Erste Hilfe) */
+  otherExpiry: ExpiryStatus
+  /** Führungszeugnis-Einsicht mit „gültig bis“ (Ausstellung + 3 Jahre); null ohne (oder ohne Leserecht) */
+  policeClearance: ExpiryItem | null
+  /** Erste-Hilfe-Nachweis mit „gültig bis“; null ohne */
+  firstAid: ExpiryItem | null
 }
 
 export type ExpiryKind = 'license' | 'qualification' | 'police_clearance'
@@ -51,7 +69,7 @@ export type ExpiryItem = {
   /** Kürzel, sonst Bezeichnung der Qualifikationsart; beim Führungszeugnis null */
   code: string | null
   validUntil: string
-  status: 'expired' | 'expiring'
+  status: 'expired' | 'expiring' | 'valid'
 }
 
 export type VolunteerFilter = {
@@ -95,17 +113,16 @@ export type VolunteersResult = {
 
 /** Referent:in: Reichweite nur Referat – Referatsfilter eingeschränkt und vorbelegt (US-EA-03 AK4). */
 export function restrictedReferate(access: EaAccess): string[] | null {
-  return !access.canManage && !access.canEdit && access.myReferate.length > 0 ? access.myReferate : null
+  return !access.canManage && !access.canEditAll && access.myReferate.length > 0 ? access.myReferate : null
 }
 
 export function readFilter(url: URL, access?: EaAccess): VolunteerFilter {
   const p = url.searchParams
-  const allowedStatus: VolunteerStatus[] = access?.canManage ? ['active', 'dormant', 'left'] : DEFAULT_STATUS
+  const allowedStatus: VolunteerStatus[] = access?.canManage ? ['active', 'dormant', 'left'] : BASE_STATUSES
   const status = p.getAll('status').filter((s): s is VolunteerStatus => (allowedStatus as string[]).includes(s))
   const own = access ? restrictedReferate(access) : null
   const referate = p.getAll('referat').filter((id) => !own || own.includes(id))
   const expiry = p.get('ablauf') ?? ''
-  const page = Number.parseInt(p.get('seite') ?? '1', 10)
   return {
     q: (p.get('q') ?? '').trim(),
     status: status.length > 0 ? status : DEFAULT_STATUS,
@@ -118,26 +135,25 @@ export function readFilter(url: URL, access?: EaAccess): VolunteerFilter {
     expiry: expiry in EXPIRY_FILTERS ? (expiry as ExpiryStatus) : '',
     withoutLicense: p.get('ohne_lizenz') === '1',
     withoutAssignment: p.get('ohne_zuordnung') === '1',
-    page: Number.isFinite(page) && page > 0 ? page : 1,
+    page: pageParam(p),
   }
 }
 
 export function filterHref(filter: VolunteerFilter, page = filter.page): string {
-  const p = new URLSearchParams()
-  if (filter.q) p.set('q', filter.q)
-  if (filter.status.join() !== DEFAULT_STATUS.join()) filter.status.forEach((s) => p.append('status', s))
-  filter.referate.forEach((id) => p.append('referat', id))
-  if (filter.func) p.set('funktion', filter.func)
-  if (filter.position) p.set('amt', filter.position)
-  if (filter.gremium) p.set('gremium', filter.gremium)
-  if (filter.qualification) p.set('qualifikation', filter.qualification)
-  if (filter.discipline) p.set('sparte', filter.discipline)
-  if (filter.expiry) p.set('ablauf', filter.expiry)
-  if (filter.withoutLicense) p.set('ohne_lizenz', '1')
-  if (filter.withoutAssignment) p.set('ohne_zuordnung', '1')
-  if (page > 1) p.set('seite', String(page))
-  const s = p.toString()
-  return s ? `/ea/aktive?${s}` : '/ea/aktive'
+  return hrefWith('/ea/aktive', {
+    q: filter.q,
+    status: filter.status.join() !== DEFAULT_STATUS.join() && filter.status,
+    referat: filter.referate,
+    funktion: filter.func,
+    amt: filter.position,
+    gremium: filter.gremium,
+    qualifikation: filter.qualification,
+    sparte: filter.discipline,
+    ablauf: filter.expiry,
+    ohne_lizenz: filter.withoutLicense,
+    ohne_zuordnung: filter.withoutAssignment,
+    seite: page,
+  })
 }
 
 /** Filter gesetzt, die über die Vorbelegung hinausgehen (für „Filter zurücksetzen“). */
@@ -167,7 +183,7 @@ function choices(types: ChoiceType[], systemKey: 'function' | 'position'): strin
 
 async function loadOptions(access: EaAccess, selectedQualification: string): Promise<FilterOptions> {
   const [referate, gremien, types, qualifications, used] = await Promise.all([
-    supabase.from('ea_referate').select('id, name').eq('is_active', true).order('sort_order'),
+    loadActiveReferate(),
     access.canManage
       ? supabase.from('ea_gremien').select('id, name').eq('is_active', true).order('sort_order')
       : Promise.resolve({ data: null }),
@@ -177,14 +193,18 @@ async function loadOptions(access: EaAccess, selectedQualification: string): Pro
       .in('system_key', ['function', 'position']),
     supabase.from('ad_qualification_types').select('id, code, name, discipline').order('discipline').order('name'),
     // Nur Arten anbieten, die bei sichtbaren Aktiven aktuell vergeben sind (RLS von ea_v_expiry entscheidet)
-    supabase.from('ea_v_expiry').select('qualification_type_id').in('kind', ['license', 'qualification']),
+    loadAllRows<{ qualification_type_id: string | null }>((from, to) =>
+      supabase
+        .from('ea_v_expiry')
+        .select('qualification_type_id')
+        .in('kind', ['license', 'qualification'])
+        .order('property_id')
+        .range(from, to),
+    ),
   ])
 
   const own = restrictedReferate(access)
-  const allReferate = (referate.data ?? []) as Option[]
-  const usedIds = new Set(
-    ((used.data ?? []) as { qualification_type_id: string | null }[]).map((r) => r.qualification_type_id),
-  )
+  const usedIds = new Set((used ?? []).map((r) => r.qualification_type_id))
   // Die gewählte Art bleibt wählbar, auch wenn sie nicht (mehr) vergeben ist, damit der Filter sichtbar bleibt
   const qualificationTypes = ((qualifications.data ?? []) as QualificationOption[]).filter(
     (q) => usedIds.has(q.id) || q.id === selectedQualification,
@@ -192,13 +212,13 @@ async function loadOptions(access: EaAccess, selectedQualification: string): Pro
   const typeRows = (types.data ?? []) as ChoiceType[]
 
   return {
-    referate: own ? allReferate.filter((r) => own.includes(r.id)) : allReferate,
+    referate: own ? referate.filter((r) => own.includes(r.id)) : referate,
     gremien: gremien.data ? (gremien.data as Option[]) : null,
     functions: choices(typeRows, 'function'),
     positions: choices(typeRows, 'position'),
     qualificationTypes,
     disciplines: [...new Set(qualificationTypes.map((q) => q.discipline))],
-    statuses: access.canManage ? ['active', 'dormant', 'left'] : DEFAULT_STATUS,
+    statuses: access.canManage ? ['active', 'dormant', 'left'] : BASE_STATUSES,
   }
 }
 
@@ -227,10 +247,10 @@ export async function loadVolunteers({ request }: LoaderFunctionArgs): Promise<V
   ])
 
   if (list.error || !Array.isArray(list.data)) return { filter, options, rows: [], total: 0, failed: true }
-  const listed = list.data as Omit<VolunteerRow, 'expiries'>[]
+  const listed = list.data as Omit<VolunteerRow, keyof PersonExpiries>[]
   const expiries = await loadExpiries(listed.map((r) => r.id))
   if (!expiries) return { filter, options, rows: [], total: 0, failed: true }
-  const rows = listed.map((r) => ({ ...r, expiries: expiries.get(r.id) ?? [] }))
+  const rows = listed.map((r) => ({ ...r, ...(expiries.get(r.id) ?? NO_EXPIRIES) }))
   return { filter, options, rows, total: rows[0]?.total_count ?? 0, failed: false }
 }
 
@@ -240,26 +260,42 @@ type ExpiryViewRow = {
   kind: ExpiryKind
   qualification_code: string | null
   qualification_name: string | null
-  valid_until: string
-  expiry_status: 'expired' | 'expiring'
+  valid_until: string | null
+  expiry_status: ExpiryStatus
 }
 
-/** Was abgelaufen ist oder bald abläuft, je Person der Seite (RLS von ea_v_expiry; Referent:in ohne Führungszeugnis). */
-async function loadExpiries(personIds: string[]): Promise<Map<string, ExpiryItem[]> | null> {
-  const byPerson = new Map<string, ExpiryItem[]>()
+type PersonExpiries = Pick<VolunteerRow, 'expiries' | 'otherExpiry' | 'policeClearance' | 'firstAid'>
+
+const NO_EXPIRIES: PersonExpiries = { expiries: [], otherExpiry: 'none', policeClearance: null, firstAid: null }
+
+const STATUS_RANK: Record<ExpiryStatus, number> = { none: 0, valid: 1, expiring: 2, expired: 3 }
+
+/** Von mehreren Nachweisen derselben Art zählt der am längsten gültige. */
+function latest(current: ExpiryItem | null, item: ExpiryItem): ExpiryItem {
+  return !current || item.validUntil > current.validUntil ? item : current
+}
+
+/**
+ * Ablauf je Person der Seite aus ea_v_expiry (RLS; Referent:in ohne Führungszeugnis): Führungszeugnis und
+ * Erste Hilfe je eigene Spalte, übrige Lizenzen und Qualifikationen mit schlechtestem Status in „Ablauf“.
+ */
+async function loadExpiries(personIds: string[]): Promise<Map<string, PersonExpiries> | null> {
+  const byPerson = new Map<string, PersonExpiries>()
   if (personIds.length === 0) return byPerson
   const { data, error } = await supabase
     .from('ea_v_expiry')
     .select('property_id, person_id, kind, qualification_code, qualification_name, valid_until, expiry_status')
     .in('person_id', personIds)
-    .in('expiry_status', ['expired', 'expiring'])
   if (error || !data) return null
   const items = (data as ExpiryViewRow[]).toSorted(
     (a, b) =>
       Number(b.expiry_status === 'expired') - Number(a.expiry_status === 'expired') ||
-      a.valid_until.localeCompare(b.valid_until),
+      (a.valid_until ?? '').localeCompare(b.valid_until ?? ''),
   )
   for (const e of items) {
+    const entry = byPerson.get(e.person_id) ?? { ...NO_EXPIRIES, expiries: [] }
+    byPerson.set(e.person_id, entry)
+    if (e.valid_until === null || e.expiry_status === 'none') continue
     const item: ExpiryItem = {
       propertyId: e.property_id,
       kind: e.kind,
@@ -267,7 +303,14 @@ async function loadExpiries(personIds: string[]): Promise<Map<string, ExpiryItem
       validUntil: e.valid_until,
       status: e.expiry_status,
     }
-    byPerson.set(e.person_id, [...(byPerson.get(e.person_id) ?? []), item])
+    if (e.kind === 'police_clearance') {
+      entry.policeClearance = latest(entry.policeClearance, item)
+    } else if (e.kind === 'qualification' && e.qualification_code === FIRST_AID_CODE) {
+      entry.firstAid = latest(entry.firstAid, item)
+    } else {
+      if (STATUS_RANK[item.status] > STATUS_RANK[entry.otherExpiry]) entry.otherExpiry = item.status
+      if (item.status !== 'valid') entry.expiries.push(item)
+    }
   }
   return byPerson
 }
@@ -321,11 +364,9 @@ export type VolunteerDetailResult =
 
 export const NOT_FOUND_MESSAGE = 'Diese Person wurde nicht gefunden oder du hast keine Rechte.'
 
-const isoToday = () => new Date().toISOString().slice(0, 10)
-
 /** R14: aktuelle Funktion Trainer:in und keine Lizenz mit „gültig bis“ ≥ heute. */
 function isTrainerWithoutLicense(properties: PropertiesData, expiry: ExpiryRow[]): boolean {
-  const today = isoToday()
+  const today = todayIso()
   const functionType = properties.types.find((t) => t.system_key === 'function')
   const isTrainer = properties.properties.some(
     (p) =>
@@ -337,38 +378,38 @@ function isTrainerWithoutLicense(properties: PropertiesData, expiry: ExpiryRow[]
   return isTrainer && !expiry.some((e) => e.kind === 'license' && e.valid_until !== null && e.valid_until >= today)
 }
 
-async function isWritable(typeId: string, personId: string, referatId: string | null): Promise<boolean> {
-  const { data, error } = await supabase.rpc('ea_property_writable', {
-    p_property_type: typeId,
-    p_person: personId,
-    p_referat: referatId,
-  })
-  return !error && data === true
-}
-
 /**
- * Schreibrechte für das Detail (T042). Die Datenbank entscheidet (ea_property_writable, R12, R41 AD);
- * das Frontend blendet nur Knöpfe aus. Eine Art ist hinzufügbar, wenn sie ohne Bezug oder mit einem
- * eigenen Referat schreibbar ist.
+ * Schreibrechte für das Detail (T042). Die Datenbank entscheidet (ea_property_writable, R12, R41 AD), in einem Aufruf für
+ * alle Eigenschaften und Arten; das Frontend blendet nur Knöpfe aus. Eine Art ist hinzufügbar, wenn sie ohne Bezug oder mit
+ * einem eigenen Referat schreibbar ist.
  */
 async function loadWriteRights(personId: string, properties: PropertiesData, access: EaAccess) {
   const own = restrictedReferate(access)
   const candidates = properties.types.filter((t) => (own ? t.read_level === 'all' : true) && t.relation_kind !== 'group')
-  const [perProperty, perType] = await Promise.all([
-    Promise.all(
-      properties.properties.map(async (p) => [p.id, await isWritable(p.property_type_id, personId, p.related_referat_id)] as const),
-    ),
-    Promise.all(
-      candidates.map(async (t) => {
-        if (await isWritable(t.id, personId, null)) return t.id
-        if (t.relation_kind === 'referat' && own?.length && (await isWritable(t.id, personId, own[0]))) return t.id
-        return null
-      }),
-    ),
-  ])
+  // Jedes Paar aus Art und Referat nur einmal fragen
+  const pairs = new Map<string, { type: string; referat: string | null }>()
+  const ask = (type: string, referat: string | null) => {
+    const key = `${type} ${referat ?? ''}`
+    pairs.set(key, { type, referat })
+    return key
+  }
+  const perProperty = properties.properties.map((p) => [p.id, ask(p.property_type_id, p.related_referat_id)] as const)
+  const perType = candidates.map((t) => ({
+    id: t.id,
+    keys: [ask(t.id, null), ...(t.relation_kind === 'referat' && own?.length ? [ask(t.id, own[0])] : [])],
+  }))
+
+  const asked = [...pairs.values()]
+  const { data, error } = await supabase.rpc('ea_properties_writable', {
+    p_person: personId,
+    p_property_types: asked.map((a) => a.type),
+    p_referate: asked.map((a) => a.referat),
+  })
+  if (error || !Array.isArray(data) || data.length !== asked.length) throw new RightsCheckError('ea_properties_writable')
+  const writable = new Set([...pairs.keys()].filter((_, i) => data[i] === true))
   return {
-    writable: Object.fromEntries(perProperty),
-    addableTypeIds: perType.filter((id): id is string => id !== null),
+    writable: Object.fromEntries(perProperty.map(([id, key]) => [id, writable.has(key)])),
+    addableTypeIds: perType.filter((t) => t.keys.some((key) => writable.has(key))).map((t) => t.id),
     restrictReferate: own,
   }
 }
@@ -437,17 +478,17 @@ type AssignmentTypeRow = {
 export async function loadNewVolunteer(): Promise<NewVolunteerData> {
   const access = await loadEaAccess()
   // Anlegen mit EA ≥ bearbeiten (alle) oder in eigenen Referaten (US-EA-05 AK6)
-  if (!access.canEdit && access.myReferate.length === 0) throw redirect('/kein-zugriff')
+  if (!access.canEditAll && access.myReferate.length === 0) throw redirect('/kein-zugriff')
 
   const [types, referate] = await Promise.all([
     supabase
       .from('ea_property_types')
       .select('id, name, system_key, ea_property_fields(key, choice_values)')
       .in('system_key', ['function', 'position']),
-    supabase.from('ea_referate').select('id, name').eq('is_active', true).order('sort_order'),
+    loadActiveReferate(),
   ])
+  if (types.error) throw new Response('Fehler', { status: 500 })
   const own = restrictedReferate(access)
-  const allReferate = (referate.data ?? []) as Option[]
 
   return {
     types: ((types.data ?? []) as AssignmentTypeRow[])
@@ -459,7 +500,7 @@ export async function loadNewVolunteer(): Promise<NewVolunteerData> {
       }))
       // Funktion vor Amt
       .sort((a, b) => Number(a.systemKey !== 'function') - Number(b.systemKey !== 'function')),
-    referate: own ? allReferate.filter((r) => own.includes(r.id)) : allReferate,
+    referate: own ? referate.filter((r) => own.includes(r.id)) : referate,
     referatRequired: own !== null,
   }
 }
@@ -487,21 +528,18 @@ function assignmentArgs(input: VolunteerInput) {
 }
 
 /** Neue Person mit Status „aktiv“ ab „seit“ (R4) und erster Zuordnung; Rechte und R3 prüft ea_check_create. */
-export async function createVolunteer(input: VolunteerInput): Promise<{ id: string | null; error: unknown }> {
-  const { data, error } = await supabase.rpc('ea_create_volunteer', {
+export function createVolunteer(input: VolunteerInput) {
+  return supabase.rpc('ea_create_volunteer', {
     p_first: input.first.trim(),
     p_last: input.last.trim(),
     p_preferred: input.preferred.trim() || null,
     ...assignmentArgs(input),
   })
-  if (error) return { id: null, error }
-  return { id: data as string, error: null }
 }
 
 /** Rückkehr (ausgeschieden) bzw. Übernahme (ohne Ehrenamtsstatus) mit der eingegebenen Zuordnung (US-EA-10). */
-export async function activatePerson(personId: string, input: VolunteerInput) {
-  const { error } = await supabase.rpc('ea_activate_person', { p_person: personId, ...assignmentArgs(input) })
-  return error ?? null
+export function activatePerson(personId: string, input: VolunteerInput) {
+  return supabase.rpc('ea_activate_person', { p_person: personId, ...assignmentArgs(input) })
 }
 
 // --- Lizenz und Qualifikation: Vorbelegung und Verlängern (US-EA-07; T043, T044)
@@ -530,44 +568,41 @@ export type RenewInput = {
 }
 
 /** R6: neue Eigenschaft ab „erworben bzw. verlängert am“, die bisherige endet am Vortag (ea_renew_property). */
-export async function renewProperty(propertyId: string, input: RenewInput) {
+export function renewProperty(propertyId: string, input: RenewInput) {
   const fieldValues: Record<string, string> = {}
   if (input.validUntil) fieldValues.valid_until = input.validUntil
   if (input.lastTraining) fieldValues.last_training = input.lastTraining
-  const { error } = await supabase.rpc('ea_renew_property', {
+  return supabase.rpc('ea_renew_property', {
     p_property: propertyId,
     p_valid_from: input.validFrom,
     p_field_values: fieldValues,
     p_training: input.training,
   })
-  return error ?? null
 }
 
 // --- Status ändern und Ausscheiden (US-EA-08, US-EA-09; T045, T046)
 
-/** Referate der Person aus aktuellen Zuordnungen (ea_person_referate, R7). */
-export async function loadPersonReferate(personId: string): Promise<Option[] | null> {
+/** Referate der Person aus aktuellen Zuordnungen (ea_person_referate, R7); jeder Fehler mit derselben Meldung. */
+export async function loadPersonReferate(personId: string) {
   const { data, error } = await supabase.rpc('ea_person_referate', { p_person: personId })
-  if (error || !Array.isArray(data)) return null
-  return data as Option[]
+  if (error || !Array.isArray(data)) return { data: null, error: MESSAGES.unexpected }
+  return { data: data as Option[], error: null }
 }
 
 /** aktiv bzw. ruhend (R18, R19); „ausgeschieden“ läuft über leaveVolunteer. */
-export async function changeVolunteerStatus(personId: string, status: Exclude<VolunteerStatus, 'left'>, validFrom: string) {
-  const { error } = await supabase.rpc('ea_change_volunteer_status', {
+export function changeVolunteerStatus(personId: string, status: Exclude<VolunteerStatus, 'left'>, validFrom: string) {
+  return supabase.rpc('ea_change_volunteer_status', {
     p_person: personId,
     p_status: status,
     p_valid_from: validFrom,
   })
-  return error ?? null
 }
 
 /** Ausscheiden und Beenden der gewählten Eigenschaften in einer Transaktion (R8, R20). */
-export async function leaveVolunteer(personId: string, validFrom: string, endPropertyIds: string[]) {
-  const { error } = await supabase.rpc('ea_leave', {
+export function leaveVolunteer(personId: string, validFrom: string, endPropertyIds: string[]) {
+  return supabase.rpc('ea_leave', {
     p_person: personId,
     p_valid_from: validFrom,
     p_end_property_ids: endPropertyIds,
   })
-  return error ?? null
 }

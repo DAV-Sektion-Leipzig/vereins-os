@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 23.12.2026 · Version 0.10 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.5.
+Datum: 25.12.2026 · Version 0.11 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.6.
+Änderungen v0.11: Antworten des Product Owners vom 25.12.2026 zu Iteration 1b und zur Homepage: Q-MA38, Q-MA39, Q-MA42, Q-MA45, Q-MA47 entschieden, Q-MA15 und Q-MA43 teilweise; Q-MA20 und Q-MA44 bleiben offen, weil das Gebührenmodell nicht zur Ausleihordnung zu passen scheint (neue Frage Q-MA48); neue Fragen Q-MA49, Q-MA50; Vorschläge zu Erinnerungen (H5) und Homepage (Abschnitt I).
 Änderungen v0.10: Iteration 1b aufgenommen (Auftrag Product Owner 23.12.2026): Abschnitt H mit Abläufen, Daten und Regeln R33 bis R42 als Entwurf; neue Fragen Q-MA42 bis Q-MA47.
 Änderungen v0.9: Pakete (Q-MA34, Q-MA36, Q-MA37, Product Owner 22.12.2026), Iteration 1c [ANNAHME].
 Änderungen v0.8: Q-MA31 bis Q-MA33 entschieden, Annahmen zur Ausleihe bestätigt (Product Owner 22.12.2026); Anschaffungspreis je Stück; Sets mit Fragen Q-MA34 bis Q-MA37.
@@ -155,7 +156,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 
 ## H. Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (Entwurf)
 
-Auftrag Product Owner 23.12.2026. Alles in diesem Abschnitt ist [ANNAHME], wenn keine Quelle genannt ist. Bezahlt wird in 1b außerhalb des Vereins OS; Online-Zahlung über Stripe folgt in Iteration 2 (Q-MA16).
+Auftrag Product Owner 23.12.2026. Alles in diesem Abschnitt ist [ANNAHME], wenn keine Quelle genannt ist. Bisheriger Stand: Bezahlt wird in 1b außerhalb des Vereins OS; Online-Zahlung über Stripe folgt in Iteration 2 (Q-MA16). [OFFEN] Ob die Überweisung über Stripe (Q-MA43) schon in 1b kommt (Q-MA50).
 
 ### H1. Abläufe
 
@@ -187,19 +188,22 @@ Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution kein
 | ausgegeben am / von, zurückgegeben am / von | Zeitstempel, Person | bei Ausgabe bzw. Rücknahme | Mi 13.01.2027 |
 | Gebühr | Betrag, berechnet und festgehalten | ja | 12,00 € |
 | Kaution | Betrag, berechnet und festgehalten | nein | 100,00 € |
-| Zahlweg | Auswahl [OFFEN] (Q-MA43) | – | – |
+| Zahlweg | Überweisung über Stripe (Q-MA43); weitere [OFFEN] (Q-MA49) | – | Überweisung |
 | Einbehalt und Grund | Betrag ≤ Kaution, Text | nein | 20,00 €, „Schnalle fehlt“ |
 | Kaution zurückgezahlt am / von | Datum, Person | nein | 22.01.2027 |
 
 ### H4. Regeln
 
-- R33 – Gebührentage [OFFEN] (Q-MA42): Vorschlag: Rückgabedatum minus Ausgabedatum, mindestens 1; Mittwoch bis Mittwoch = 7 Tage = eine Woche. Die Auswertung zählt weiter beide Tage mit (R31: 8 Tage).
-- R34 – Gebühr je Stück [OFFEN] (Q-MA20): Vorschlag: volle Wochen zum Wochenpreis, übrige Tage zum Tagespreis, die übrigen Tage höchstens zum Wochenpreis. Beispiel 3 € je Tag, 12 € je Woche: 5 Tage 12 €, 7 Tage 12 €, 9 Tage 18 €.
+- R33 – Gebührentage: Rückgabedatum minus Ausgabedatum; Mittwoch bis Mittwoch = 7 Tage (Product Owner 25.12.2026, Q-MA42). [ANNAHME] Mindestens 1 Tag. Die Auswertung zählt weiter beide Tage mit (R31: 8 Tage).
+- R34 – Gebühr je Stück [OFFEN] (Q-MA48, Q-MA20): Vor der Berechnung ist das Gebührenmodell zu klären. Das Vereins OS führt Preise je Tag und je Woche (Q-MA18). Die Homepage nennt dagegen eine Ausleihgebühr, die für 3 Wochen gilt und ab der 4. Woche erneut anfällt (https://www.dav-leipzig.de/Verein/Gesch%C3%A4ftsstelle/Materialausleihe); seit 01.01.2026 gilt eine neue Preisliste (https://www.dav-leipzig.de/artikel/Beschlusse-des-Vorstandes-vom-11122025/150121). Quelle: Websuche 25.12.2026, Seiten nicht selbst geöffnet; Preisliste und Ausleihordnung liefert der Product Owner.
+  - Gilt die Pauschale für 3 Wochen: Gebühr = Pauschale je angefangene 3 Wochen; Q-MA20 entfällt; die Felder „Gebühr je Tag“ und „Gebühr je Woche“ am Material sind zu ersetzen. [ANNAHME]
+  - Bleibt es bei Tag und Woche, bisheriger Vorschlag: volle Wochen zum Wochenpreis, übrige Tage zum Tagespreis, die übrigen Tage höchstens zum Wochenpreis. Beispiel 3 € je Tag, 12 € je Woche: 5 Tage 12 €, 7 Tage 12 €, 9 Tage 18 €.
 - R35 – Aktive zahlen weder Gebühr noch Kaution (R1).
 - R36 – Gebühr und Kaution werden bei der Ausgabe festgehalten; spätere Preisänderungen am Material wirken nicht auf ausgegebene Ausleihen.
 - R37 – Abweichung: Die Gebühr lässt sich mit Grund von Hand ändern (z. B. Erlass).
-- R38 – Verspätete oder frühere Rückgabe [OFFEN] (Q-MA44): Vorschlag: verspätet wird nachberechnet, früher gibt es nichts zurück.
-- R39 – Kaution [OFFEN] (Q-MA45): Vorschlag: Summe der Kautionen aller Stücke.
+- R38 – Verspätete oder frühere Rückgabe [OFFEN] (Q-MA44): Angabe des Product Owners (25.12.2026): Bei verspäteter Rückgabe gilt immer die gleiche Ausleihgebühr. Widerspruch: Laut Vorstandsbeschluss vom 11.03.2025 beträgt die Überziehungsgebühr 5,00 € pro Tag und pro Teil, ohne Höchstbetrag (https://www.dav-leipzig.de/artikel/Beschlusse-des-Vorstandes-vom-11032025/150123; Websuche 25.12.2026). Mit der Ausleihordnung klären. Frühere Rückgabe: Vorschlag, es gibt nichts zurück [ANNAHME].
+- R39 – Kaution: Summe der Kautionen aller Stücke (Product Owner 25.12.2026, Q-MA45). Eine Obergrenze wird später geprüft, auch mit Blick auf die Zahlungsgebühren.
+- R43 – Rückgabe nur vollständig: Alle Stücke einer Ausleihe kommen gemeinsam zurück; einzelne Rückgabe ist nicht im Scope (Product Owner 25.12.2026, Q-MA47).
 - R40 – Einbehalt höchstens in Höhe der Kaution, mit Grund (Teil von Q-MA9); weitergehender Ersatz läuft außerhalb des Vereins OS.
 - R41 – Überfällig: Ein nicht zurückgegebenes Stück bleibt belegt, auch über das Rückgabedatum hinaus. Folgt eine andere Ausleihe, erscheint dort ein Hinweis wie bei „Stück fällt aus“ (R22).
 - R42 – Löschung: Die Frist von 6 Monaten (R24) beginnt mit der tatsächlichen Rückgabe und erst, wenn die Kaution erledigt ist. Heute zählt nur das geplante Rückgabedatum; ohne Änderung verlöre eine überfällige Ausleihe den Namen, obwohl das Material fehlt.
@@ -207,24 +211,51 @@ Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution kein
 
 ### H5. Schnittstellen und Datenschutz
 
-- **SC, E-Mail-Erinnerung** [OFFEN] (Q-MA46): Der Versand kennt bisher nur Personen aus dem Vereins OS. Für Mitglieder (Name und E-Mail an der Ausleihe) muss der Schnittstellen-Connector freie Empfängeradressen annehmen; das ändert R5 der Erhebung SC. Der Link ins Vereins OS entfällt in diesen E-Mails.
-- **Kontodaten** [OFFEN] (Q-MA43): Vorschlag: keine IBAN im Vereins OS speichern; die Geschäftsstelle nutzt den heutigen Weg.
+- **SC, E-Mail-Erinnerung** [OFFEN] (Q-MA46): Der Versand kennt bisher nur Personen aus dem Vereins OS. Für Mitglieder (Name und E-Mail an der Ausleihe) muss der Schnittstellen-Connector freie Empfängeradressen annehmen; das ändert R5 der Erhebung SC. Der Link ins Vereins OS entfällt in diesen E-Mails. Vorschlag, vom Product Owner zu bestätigen:
+
+  | Wann | An wen | Inhalt |
+  |---|---|---|
+  | 2 Tage vor Rückgabe | ausleihende Person | Termin, Stücke, Übergabezeit |
+  | 1 Tag überfällig | ausleihende Person | Bitte um Rückgabe, Hinweis auf die Gebühr |
+  | danach wöchentlich, höchstens 3-mal | ausleihende Person | erneute Erinnerung |
+  | 7 Tage überfällig | Geschäftsstelle | bitte persönlich nachfassen |
+
+- **Zahlweg und Kontodaten** (Product Owner 25.12.2026, Q-MA43): Überweisung über Stripe; Stripe meldet den Zahlungseingang. Keine SEPA-Lastschrift, weil das Mitglied sie zurückfordern kann (Q-MA39). Das Vereins OS speichert keine IBAN. Zu beachten (Dokumentation von Stripe, Websuche 25.12.2026):
+  - Erstattung der Kaution: Fehlen Stripe die Bankdaten, fragt Stripe sie per E-Mail beim Mitglied ab; ohne Antwort scheitert die Erstattung nach 45 Tagen (https://docs.stripe.com/payments/customer-balance/refunding). Die Geschäftsstelle muss das sehen [ANNAHME].
+  - Zu wenig überwiesen: Die Zahlung bleibt offen; die Ausleihe zeigt das an [ANNAHME].
+  - Das Geld muss vor der Übergabe eingegangen sein; die Zahlung braucht Vorlauf [ANNAHME].
+  - Stripe verlangt in Deutschland zusätzliche Angaben zur Freischaltung (https://support.stripe.com/questions/bank-transfers-onboarding-requirements-in-germany). [OFFEN] Gebühr je Überweisung im Stripe-Konto prüfen.
+- **Gebühren von Stripe** trägt vorerst die Sektion (Product Owner 25.12.2026, Q-MA38), wegen des geringeren Personalaufwands.
 - **FI:** Gebühren und Kautionen bucht weiterhin die Buchhaltung; das Vereins OS zeigt nur Beträge (Q-MA40).
 
 ### H6. Nicht in 1b
 
-Online-Zahlung (Iteration 2), Pakete (1c), Verlust über die Kaution hinaus, Mahngebühren, Quittung als PDF, Anfrage durch Mitglieder.
+Online-Zahlung (Iteration 2; für die Überweisung über Stripe [OFFEN] Q-MA50), einzelne Rückgabe von Stücken (Q-MA47), Pakete (1c), Verlust über die Kaution hinaus, Mahngebühren, Quittung als PDF, Anfrage durch Mitglieder.
+
+## I. Iteration 2 – Homepage (Vorüberlegung)
+
+- Die Homepage läuft mit **Pimcore** (Product Owner 25.12.2026, Q-MA15).
+- [ANNAHME] Gemeinsame Plattform des Bundesverbands (Hinweis: Adressen unter `318.alpenverein.de`); eigener Code ist dort vermutlich nicht möglich. Mit dem Bundesverband bzw. im Redaktionssystem prüfen.
+- [OFFEN] Weg der Einbindung, Vorschlag:
+
+| Weg | Bewertung |
+|---|---|
+| Eigene öffentliche Seite, von der Homepage verlinkt | Empfehlung: unabhängig von Pimcore, Bestand immer aktuell |
+| Dieselbe Seite eingebettet (iframe) | später möglich, falls das Redaktionssystem es erlaubt |
+| Datenobjekt in Pimcore | braucht Entwicklung in Pimcore und einen zweiten Datenbestand |
+
+- [OFFEN] Anfrage ohne Login, Vorschlag: Die Seite zeigt Material, freie Zeiträume und Preise, keine Namen. Mitglieder fragen mit Name, E-Mail und Mitgliedsnummer an und bestätigen ihre E-Mail; die Geschäftsstelle oder die Ehrenamtlichen geben frei (Zustand „angefragt“). Zugriff nur serverseitig, keine Rechte für `anon`.
 
 ## Offene Fragen (Frage | Wer klärt | bis wann)
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
 | Q-MA35 Aufbau eines Pakets | Product Owner | vor Iteration 1c |
-| Q-MA20 Gebühr gemischter Zeiträume (R34) | Product Owner | vor den Stories 1b |
-| Q-MA42 Zählt Mittwoch bis Mittwoch als 7 Tage? (R33) | Product Owner | vor den Stories 1b |
-| Q-MA43 Wie werden Gebühr und Kaution heute bezahlt und zurückgezahlt; woher kommen die Kontodaten? | Product Owner, Geschäftsstelle | vor den Stories 1b |
-| Q-MA44 Verspätete und frühere Rückgabe (R38) | Product Owner | vor den Stories 1b |
-| Q-MA45 Kaution bei mehreren Stücken: Summe oder Obergrenze? (R39) | Product Owner | vor den Stories 1b |
-| Q-MA46 Erinnerung: an wen, wann, wie oft? | Product Owner | vor den Stories 1b |
-| Q-MA47 Dürfen Stücke einer Ausleihe einzeln zurückkommen? | Product Owner | vor den Stories 1b |
-| Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später) | Product Owner | – |
+| Q-MA48 Gebührenmodell: Pauschale für 3 Wochen (Ausleihordnung) oder Preise je Tag und Woche? Preisliste 2026 und Ausleihordnung (R34) | Product Owner | vor den Stories 1b |
+| Q-MA20 Gebühr gemischter Zeiträume (R34); entfällt bei Pauschale | Product Owner | vor den Stories 1b |
+| Q-MA44 Verspätete Rückgabe: gleiche Ausleihgebühr oder 5 € pro Tag und Teil? Frühere Rückgabe (R38) | Product Owner | vor den Stories 1b |
+| Q-MA46 Erinnerung: Vorschlag in H5 bestätigen | Product Owner | vor den Stories 1b |
+| Q-MA49 Nur Überweisung über Stripe, oder zusätzlich Karte und PayPal (bisher Pflicht, Q-MA16)? | Product Owner | vor den Stories 1b |
+| Q-MA50 Überweisung über Stripe schon in 1b oder erst in Iteration 2? | Product Owner | vor den Stories 1b |
+| Q-MA15 Homepage (Pimcore): Weg der Einbindung, Anfrage ohne Login (Abschnitt I) | Product Owner | vor Iteration 2 |
+| Q-MA6 bis Q-MA9 (später) | Product Owner | – |

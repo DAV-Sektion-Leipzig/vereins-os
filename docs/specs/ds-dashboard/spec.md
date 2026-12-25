@@ -184,7 +184,7 @@ id, year, action (text: plan_import, group_set, rule_save, rule_end, rules_csv_i
 
 **Umschlüsseln und Vorschläge:**
 - `fi_budget_rekey(p_booking uuid, p_item uuid, p_scope text, p_reason text) returns uuid` – p_scope 'booking' (Einzelbuchungsregel) oder 'account' (Kontoregel ersetzen); nur Budgetpflege; `FI_BUDGET_REASON_REQUIRED`.
-- `fi_budget_rekey_undo(p_rule uuid)` – Einzelbuchungsregel beenden.
+- `fi_budget_rekey_undo(p_rule uuid, p_comment text default null)` – Einzelbuchungsregel beenden; die Bemerkung wird an der beendeten Regel gespeichert.
 - `fi_budget_proposal_create(p_booking uuid, p_to uuid, p_reason text) returns uuid` – Buchung muss nach `fi_budget_match` einem Posten mit `fi_budget_can_edit_item` gehören (R16); `FI_BUDGET_PROPOSAL_OPEN`, `FI_BUDGET_FORBIDDEN`.
 - `fi_budget_proposal_withdraw(p_id)` – nur Vorschlagende:r, Zustand proposed.
 - `fi_budget_proposal_decide(p_id uuid, p_accept boolean, p_scope text, p_reason text)` – Budgetpflege; annehmen ruft `fi_budget_rekey`; ablehnen mit Grund.

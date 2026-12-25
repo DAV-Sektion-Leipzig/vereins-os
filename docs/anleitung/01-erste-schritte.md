@@ -92,6 +92,12 @@ Das ganze Vereins OS hat eine Version nach dem **Datum der Übergabe**, zum Beis
 
 Ganz unten auf jeder Seite führt **„Versionen“** zur Seite **„Über Vereins OS“**. Dort siehst du alle Module mit Version und letzter Änderung.
 
+## Große Tabellen lesen
+
+Die Zeilen in Tabellen sind abwechselnd weiß und hellgrau; die Zeile unter der Maus wird hellgrün. So bleibst du beim Lesen in der richtigen Zeile.
+
+Auf einem großen Bildschirm steht über Tabellen mit vielen Spalten, zum Beispiel „Aktive“ oder „Gruppen“, rechts **„Breiter anzeigen“**. Damit wird nur die Tabelle breiter, der Rest der Seite bleibt stehen. Mit **„Schmaler anzeigen“** geht es zurück. Dein Browser merkt sich die Wahl.
+
 ## Abmelden
 
 Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem fremden Computer arbeitest.
@@ -112,6 +118,7 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Person** | Ein Mensch im Vereins OS, zum Beispiel ein:e Aktive:r, ein Kind in einer Gruppe oder ein Elternteil. Jeder Mensch gibt es nur einmal. |
 | **Testsystem** | Das Vereins OS mit erfundenen Testdaten zum Ausprobieren. Gelbes Band oben. |
 | **Produktiv** | Das Vereins OS mit echten Daten. Kennzeichen „Produktiv“ im Header. |
+| **Übergabe nach Produktiv** | Der Product Owner gibt den Stand des Testsystems für Produktiv frei. Erst dann bekommen alle die neuen Funktionen. |
 | **Version** | Nummer, an der du siehst, welcher Stand eines Moduls läuft, zum Beispiel 1.1.0. |
 | **Zugang** | Damit kann sich eine Person anmelden. Die meisten Personen haben keinen Zugang. |
 | **Login-Adresse** | Die E-Mail-Adresse, mit der du dich anmeldest (@dav-leipzig.de). |
@@ -121,7 +128,7 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Ehrenamtsstatus** | aktiv, ruhend oder ausgeschieden. |
 | **Eigenschaft** | Eine Angabe zu einer Person mit Datum, zum Beispiel Funktion, Lizenz oder Kontaktdaten. |
 | **Einsatz** | Ein Training, eine Fahrt, ein Arbeitseinsatz, ein Kurs oder eine Tour. |
-| **Stück** | In der Materialausleihe ein einzelnes Teil eines Materials mit eigener Nummer, zum Beispiel Klettergurt Nr. 3. |
+| **Stück** | In der Materialausleihe ein einzelnes Teil eines Materials mit eigener Nummer, zum Beispiel Klettergurt KG-03. |
 | **Aussondern** | Ein Stück aus dem Bestand der Materialausleihe nehmen, zum Beispiel weil es kaputt ist. |
 | **Ausleihe** | Bestimmte Stücke der Materialausleihe, die für eine Person von einem Tag bis zu einem anderen Tag reserviert sind. |
 | **Belegungsplan** | Kalender der Materialausleihe: welches Stück wann ausgeliehen ist. |
@@ -134,3 +141,7 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Schnittstellen** | Verbindung des Vereins OS zu anderen Diensten, zum Beispiel Brevo für E-Mails und Stripe für Zahlungen. |
 | **Anlass** | Der Grund für eine E-Mail aus dem Vereins OS, zum Beispiel „Anmeldung des Notfall-Admins“. Jeder Anlass hat eine eigene Vorlage. |
 | **Postausgang** | Liste der E-Mails, die das Vereins OS verschickt oder verschicken will. |
+| **Notfall-Admin** | Zweiter Admin-Zugang über das Postfach der Geschäftsstelle. Nur als Schutz vor dem Aussperren. |
+| **Störung** | Etwas im Vereins OS läuft nicht wie sonst, zum Beispiel lädt die Seite nicht. Melde es der Geschäftsstelle. |
+| **Sicherung** | Kopie aller Daten von Produktiv. Sie entsteht jeden Tag automatisch und ist 7 Tage abrufbar. |
+| **Notbetrieb** | Die Geschäftsstelle arbeitet ohne Vereins OS weiter, bis es wieder läuft. Danach wird nacherfasst. |

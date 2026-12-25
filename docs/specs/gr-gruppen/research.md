@@ -22,6 +22,7 @@ Keine `NEEDS CLARIFICATION` im Technical Context. Fachliche Lücken stehen als O
 - **Rationale:** spec.md 2 legt die Datumskonvention fest. Supabase läuft in UTC; zwischen 0 und 2 Uhr Berliner Zeit wäre `current_date` der Vortag. Die AD-Funktionen zu ändern gehört nicht zu Gruppen.
 - **Alternatives considered:** `current_date` überall (falscher Tag nachts); AD-Funktionen mit umstellen (außerhalb des Scopes, eigener Auftrag).
 - **Tests:** Erwartungen werden aus `gr_today()` berechnet, nicht aus festen Daten (Seed relativ zu `current_date`, spec.md 9 [ANNAHME bestätigt]).
+- **Nachtrag 24.12.2026:** Überholt für die übrigen Module. Alle Funktionen, auch die der Administration, nutzen `ad_today()` statt `current_date`; `gr_today()` ruft sie auf (Migrationen `20270103000100` bis `20270103000700`).
 
 ## R-GR-04 Ü1: `ea_set_status_from_group`
 

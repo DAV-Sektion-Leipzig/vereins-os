@@ -188,7 +188,11 @@ Eingebunden über `@fontsource/fira-sans`, nur der Latin-Schnitt (enthält ä, �
 
 ## Layout
 
-Eine Spalte, maximal 64rem (1024 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes). Kopfzeile und Inhalt nutzen dieselbe Breite. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
+Ein fester Rahmen für alle Seiten: maximal 80rem (1280 px) breit, mittig, 24 px Seitenrand (Schutzzone des Logos, siehe Shapes); auf einem 14-Zoll-MacBook (1512 px) bleibt so ein weißer Rand. Kopfzeile, Navigation, Überschrift, Inhalt und Fußzeile beginnen immer an derselben linken Kante (`page-frame` in `src/index.css`), egal was auf der Seite steht. Abstände auf dem 4-px-Raster: 8 px innerhalb von Gruppen, 16 px zwischen Feldern, 24 px zwischen Abschnitten.
+
+Tabellen, Listen und Karten füllen den Rahmen. Fließtext und Eingabefelder werden höchstens 48rem breit, Formulare begrenzen sich selbst (28 bis 48rem); beides linksbündig, nicht mittig.
+
+**Die Ruhe-Regel.** Beim Seitenwechsel, beim Laden, beim Öffnen von Dialogen und bei „Breiter anzeigen“ bewegt sich der Rahmen waagerecht nicht. Keine Seite ändert die Breite des Rahmens; der Platz für den Rollbalken bleibt immer frei (`scrollbar-gutter: stable`).
 
 Mobil ab 375 px: Die Kopfzeile zeigt Logo und Modulname; Name der angemeldeten Person und „Abmelden“ stehen rechts übereinander. Ohne Modul steht „Vereins OS“. Die Willkommensgrafik der Startseite ist mobil (unter 640 px) ein Streifen von 72 px, ab 640 px 176 px hoch. Tabellen werden mobil zu Karten (PRODUCT.md).
 
@@ -236,6 +240,11 @@ Signature-Komponente `AccessStatusBadge`: Pille, 20 px hoch, Symbol links, Begri
 - **Style:** 1-px-Rand in Felsgrau mittel (4,6 : 1, sichtbar abgegrenzt), weißer Grund, 10 px Ecken, 32 px hoch.
 - **Focus:** Rand und 3-px-Ring in Kaltblau. Einfügemarke in Mittelgrün dunkel.
 - **Error / Disabled:** Fehler mit Rand in Fehlerrot und Meldung darunter; deaktiviert mit 50 % Deckkraft.
+
+### Tables
+- **Breite:** Tabellen füllen den Rahmen (80rem). Ab 7 Spalten steht darüber rechts „Breiter anzeigen“ / „Schmaler anzeigen“ (erst ab 88rem Fensterbreite), links Platz für die Anzahl. Damit wächst nur die Tabelle mittig über den Rahmen hinaus, samt Seitenrand bis 94.5rem (1512 px), nie breiter; der Browser merkt sich die Wahl. `ResponsiveTable` bringt den Knopf mit, bei frei gebauten Tabellen steht `WideTableBar` direkt vor dem `div` der Tabelle.
+- **Zeilen:** im Wechsel weiß und Felsgrau-Fläche (60 %), die Zeile unter der Maus Mittelgrün hell (`status-active-bg`), damit das Auge in breiten Tabellen in der Zeile bleibt. Kein Schatten (Flach-in-Ruhe-Regel).
+- **Kopf:** Felsgrau-Fläche, 14 px Ecken am Rahmen, Namen in der ersten Spalte ohne Umbruch, wo es passt.
 
 ### Navigation (Kopfzeile)
 - **Aufbau:** 3-px-Markenband oben, dann Sektionslogo „light“ (38 px, 24 px Innenabstand rundum als Schutzzone), 24 px Abstand, 1-px-Trennlinie, „Vereins OS“ (600) und Modulname (Felsgrau mittel). Rechts Name der Person und „Abmelden“ als Ghost-Schaltfläche in Standardhöhe (32 px).

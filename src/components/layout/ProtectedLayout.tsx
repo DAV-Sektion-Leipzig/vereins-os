@@ -16,7 +16,7 @@ export function ProtectedLayout() {
       {/* Beim Seitenwechsel bleibt der alte Inhalt gedämpft stehen, bis die neuen Daten da sind */}
       <main
         aria-busy={loading}
-        className={cn('mx-auto w-full max-w-5xl flex-1 px-6 py-6 transition-opacity', loading && 'opacity-60')}
+        className={cn('page-frame flex-1 py-6 transition-opacity', loading && 'opacity-60')}
       >
         {loading && (
           <p role="status" className="sr-only">
@@ -25,7 +25,7 @@ export function ProtectedLayout() {
         )}
         <Outlet />
       </main>
-      <footer className="mx-auto w-full max-w-5xl px-6 pb-6 text-xs text-muted-foreground">
+      <footer className="page-frame pb-6 text-xs text-muted-foreground">
         <Link
           to="/ueber"
           className="rounded-sm tabular-nums underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"

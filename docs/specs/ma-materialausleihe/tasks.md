@@ -180,6 +180,8 @@ Beispiel US7: `T026` (pgTAP) und `T028` (Detailseite) gleichzeitig beginnen; `T0
 ## Abweichungen bei der Umsetzung (Pull Request 2)
 
 - Dateien liegen flach unter `src/features/ma/` statt in Unterordnern (`liste/`, `bearbeiten/`, `detail/`, `kategorien/`); das Modul ist klein genug.
+  Nachtrag 24.12.2026: Mit Ausleihe und Belegungsplan ist das Modul gewachsen, die Seiten liegen jetzt in `liste/`, `bearbeiten/`,
+  `detail/` und `ausleihe/`, gemeinsame Bausteine in `shared/`. Die Pfade in den erledigten Aufgaben sind nicht nachgezogen.
 - Der Verlauf ist ein Dialog (`VerlaufDialog.tsx`) statt einer Seitenleiste; im Projekt gibt es keine Sheet-Komponente.
 - `is_available = true` steht in einer eigenen Migration `20261223000600_ma_available.sql` (die Migration `…0500` ist schon auf `main`); pgTAP `910_ma_rights` und `010_foundation` erwarten MA verfügbar.
 - Die Tests der Foto-Zielgröße und der Zahlen der Zusatzfelder stehen mit der Filterlogik in `scripts/ma/filter.test.ts` (reine Funktionen in `filter.ts`), nicht in `scripts/ma/photo.test.ts`.
@@ -263,3 +265,12 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - Auswertung: Bestand, Preise und „Preis fehlt“ ohne ausgesonderte Stücke; Ausleihen zählen auch für inzwischen ausgesonderte Stücke (R25). Gezählt wird je Stück.
 - Liste „vergangen“ zeigt die letzten 500 Ausleihen.
 - Anschaffungspreis im Formular: ein Feld für alle neuen Stücke, auch bei mehreren Größen.
+
+## Nachtrag: Nummern frei wählbar (Product Owner 23.12.2026, plan.md P28–P32)
+
+- [x] T130 Migration `20261229000100_ma_piece_numbers.sql`: `number` als Text, `next_piece_number` entfernt, Views neu, `ma_check_numbers`, `ma_add_pieces` mit Nummern, `ma_set_piece_number`, `ma_save_material` mit `numbers`
+- [x] T131 pgTAP `910`, `920`, `940` auf Nummern umgestellt; neue Fälle: doppelt in der Eingabe, bei anderem Material, ausgesondertes Stück, Länge, leer, alte Form `add_count`, Nummer ändern mit Rechten
+- [x] T132 Seed `seed-ma.sql` mit Kürzeln (KIG-01, EG-01, HE-01, LVS-01 …)
+- [x] T133 Oberfläche: `NummernEingabe` im Formular, `NummerDialog` auf der Detailseite, Meldung `MA_NUMBER_TAKEN`, natürliche Sortierung; Unit-Tests `scripts/ma/nummern.test.ts`
+- [x] T134 Anleitung Materialausleihe (v5.8) mit neuen Bildern
+- Außerdem: Content-Security-Policy erlaubt Bilder der eigenen Supabase-Instanz (`img-src`), sonst lädt der Browser die Fotos der Materialien über signierte URLs nicht.

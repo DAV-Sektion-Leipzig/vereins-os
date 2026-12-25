@@ -3,7 +3,9 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { loadDsAccess } from '@/features/ds/access'
 import { dsRpc } from '@/features/ds/errors'
+import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
+import { hrefWith } from '@/lib/url'
 
 export type Kind = 'income' | 'expense'
 export type Visibility = 'referat' | 'all' | 'none'
@@ -91,10 +93,6 @@ export type DashboardData = {
   failed: boolean
 }
 
-export function currentYear(): number {
-  return Number(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date()))
-}
-
 /** Budgetposten nach Gesamtbudget, Reihenfolge wie in der Datenbank (Finanzplan). */
 export function groupItems(items: OverviewItem[]): Group[] {
   const groups: Group[] = []
@@ -166,10 +164,7 @@ function parseView(value: string | null, referatIds: string[], scopeAll: boolean
 }
 
 export function dashboardHref(year: number, view: View, path = '/dashboard'): string {
-  const p = new URLSearchParams()
-  if (year !== currentYear()) p.set('jahr', String(year))
-  p.set('sicht', view.kind === 'verein' ? 'verein' : view.referatId)
-  return `${path}?${p.toString()}`
+  return hrefWith(path, { jahr: year !== currentYear() && year, sicht: view.kind === 'verein' ? 'verein' : view.referatId })
 }
 
 export async function loadYears(): Promise<number[]> {

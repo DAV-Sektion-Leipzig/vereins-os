@@ -55,6 +55,15 @@ Antworte immer auf Deutsch.
   „Anleitung nachziehen“ arbeitet es werktags mit dem Skill `anleitung-nachziehen` ab und öffnet einen Pull Request.
   Manuell: `/anleitung-nachziehen`.
 
+## Architektur
+
+- **Vor jeder Entwicklung [docs/architektur.md](docs/architektur.md) lesen; die Regeln dort gelten** (Auftrag des Product
+  Owners 24.12.2026). Zuerst nachsehen, ob es den Baustein oder Helfer schon gibt.
+- `npm test` prüft einen Teil der Regeln (`scripts/architektur/`), auch im Check `frontend-checks`. Den Rest vor dem Pull
+  Request am eigenen Diff durchgehen. Der Check ist noch kein Pflicht-Check: Auto-Merge erst einschalten, wenn er grün ist.
+- Begründete Abweichung: nie still. Im Pull Request nennen (was, warum) und bei geprüften Regeln mit Grund in
+  `scripts/architektur/ausnahmen.ts` eintragen. Prüfungen nicht abschwächen, um einen Verstoß durchzubekommen.
+
 ## Offene Punkte
 
 - Offene Punkte nicht selbst entscheiden. Fehlt eine fachliche Entscheidung oder widersprechen sich Dokumente: als `[OFFEN]` kennzeichnen und melden, mit Quelle (Datei), wie in [docs/offene-punkte.md](docs/offene-punkte.md).
@@ -89,6 +98,7 @@ Antworte immer auf Deutsch.
 
 - **Nie gegen PROD arbeiten.** Lokale Entwicklung, Vorschau-Deployments und das Testsystem nutzen ausschließlich Supabase TEST (`vereins-os-test`).
 - **Stufen** (Product Owner 22.12.2026): Vorschau je Branch und Testsystem (`main`, `https://vereins-os.sektion-leipzig.workers.dev`) gegen TEST; Produktiv (`https://vereins-os-leipzig.de`) gegen PROD.
+- **TEST aktualisieren** (Product Owner 23.12.2026): Migrationen und Edge Functions kommen beim Merge auf `main` über den Workflow „TEST aktualisieren“ in TEST, nicht von Hand. Die Vorschau eines Branches läuft gegen TEST ohne dessen Migrationen; die Oberfläche muss das aushalten (keine Abstürze, Hinweis im Pull Request).
 - Keine Migrationen, Seeds, Abfragen oder CLI-Befehle gegen `vereins-os-prod`. PROD wird nur über den Workflow „Produktiv ausrollen“ angesprochen, ausgelöst durch den Merge eines Pull Requests `main → produktiv` und bestätigt vom Product Owner (`supabase/setup/README.md` Abschnitt 4). Claude Code legt diesen Pull Request nur auf Auftrag an, mergt ihn nie und bestätigt keinen Lauf.
 - **Kein `supabase config push` und kein `supabase config diff`**, weder gegen TEST noch gegen PROD. `supabase/config.toml` gilt nur für den lokalen Stack (CI); Auth-Einstellungen in TEST und PROD stellt der Product Owner manuell im Dashboard ein (Checkliste in `supabase/setup/README.md`).
 
@@ -136,6 +146,7 @@ Antworte immer auf Deutsch.
 │   ├── rollen.md
 │   ├── glossar.md
 │   ├── tech-stack.md
+│   ├── architektur.md              Regeln für den Code (Prüfung: scripts/architektur/)
 │   ├── vorlagen.md
 │   ├── marke.md                    DAV-Corporate-Design (Auszug)
 │   ├── diagrams/                   Excalidraw-Dateien

@@ -76,9 +76,41 @@ export function todayIso(): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: TIME_ZONE }).format(new Date())
 }
 
+/** Laufendes Jahr in Europe/Berlin. */
+export function currentYear(): number {
+  return Number(todayIso().slice(0, 4))
+}
+
 /** Alter in vollen Jahren am Stichtag; nur bei lesbarem Geburtsdatum (W2 GR). */
 export function ageOn(birthDate: string, day: string = todayIso()): number {
   const [by, bm, bd] = birthDate.split('-').map(Number)
   const [y, m, d] = day.split('-').map(Number)
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0)
+}
+
+const euroFormat = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
+const wholeEuroFormat = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+const amountFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+type Amount = number | string | null | undefined
+
+function formatAmountWith(format: Intl.NumberFormat, value: Amount): string {
+  if (value === null || value === undefined || value === '') return '–'
+  const n = Number(value)
+  return Number.isFinite(n) ? format.format(n) : '–'
+}
+
+/** Betrag „1.234,56 €“; ohne Wert „–“. */
+export function formatEuro(value: Amount): string {
+  return formatAmountWith(euroFormat, value)
+}
+
+/** Betrag in ganzen Euro „48.000 €“; ohne Wert „–“. */
+export function formatWholeEuro(value: Amount): string {
+  return formatAmountWith(wholeEuroFormat, value)
+}
+
+/** Betrag ohne Währungszeichen „1.234,56“, z. B. für Listen mit „€“ in der Kopfzeile. */
+export function formatEuroPlain(value: Amount): string {
+  return formatAmountWith(amountFormat, value)
 }

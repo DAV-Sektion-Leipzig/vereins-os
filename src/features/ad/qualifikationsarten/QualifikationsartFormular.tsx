@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { ChevronLeftIcon, CircleAlertIcon, InfoIcon } from 'lucide-react'
+import { InfoIcon } from 'lucide-react'
 import { Link, useLoaderData, useLocation, useNavigate } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import {
   KIND_LABELS,
   KINDS,
@@ -19,13 +22,11 @@ import {
   type SaveInput,
 } from '@/features/ad/qualifikationsarten/data'
 import { StatusBadge } from '@/features/ad/qualifikationsarten/QualifikationsartenListe'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 const VALIDITY_CHANGED = 'Die Änderung gilt für neue Einträge. Vorhandene Ablaufdaten bleiben unverändert.'
-
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm'
 
 // T078 (US-AD-17 AK2–AK5): Qualifikationsart anlegen (/neu) oder ansehen und ändern (/:id); R21–R26.
 export function QualifikationsartFormular({ basePath = '/ad/qualifikationsarten' }: { basePath?: string }) {
@@ -36,11 +37,8 @@ export function QualifikationsartFormular({ basePath = '/ad/qualifikationsarten'
   if (data.failed) {
     return (
       <section className="flex flex-col gap-4">
-        <BackLink basePath={basePath} />
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {MESSAGES.unexpected}
-        </p>
+        <BackLink to={basePath}>Qualifikationsarten</BackLink>
+        <FormError text={MESSAGES.unexpected} />
       </section>
     )
   }
@@ -48,7 +46,7 @@ export function QualifikationsartFormular({ basePath = '/ad/qualifikationsarten'
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <BackLink basePath={basePath} />
+        <BackLink to={basePath}>Qualifikationsarten</BackLink>
         <h1 className="flex flex-wrap items-center gap-3 text-xl font-semibold">
           {data.item ? (data.item.code ? `${data.item.code} – ${data.item.name}` : data.item.name) : 'Neue Qualifikationsart'}
           {data.item && <StatusBadge status={data.item.status} />}
@@ -79,18 +77,6 @@ export function QualifikationsartFormular({ basePath = '/ad/qualifikationsarten'
         <ReadOnly data={data} />
       )}
     </section>
-  )
-}
-
-function BackLink({ basePath }: { basePath: string }) {
-  return (
-    <Link
-      to={basePath}
-      className="inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-    >
-      <ChevronLeftIcon aria-hidden="true" className="size-4" />
-      Qualifikationsarten
-    </Link>
   )
 }
 
@@ -142,8 +128,7 @@ function Form({ data, basePath }: { data: EditResult; basePath: string }) {
     status: item?.status ?? 'current',
     note: item?.note ?? '',
   })
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   const rule = validityRule(input.kind)
   const set = <K extends keyof SaveInput>(key: K, value: SaveInput[K]) => setInput((c) => ({ ...c, [key]: value }))
@@ -156,7 +141,6 @@ function Form({ data, basePath }: { data: EditResult; basePath: string }) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
     // R21, R23, R24 vorab im Frontend; die Datenbank prüft erneut
     if (!input.name.trim()) return setError(MESSAGES.qualificationNameRequired)
     if (!input.discipline.trim()) return setError(MESSAGES.disciplineRequired)
@@ -166,21 +150,11 @@ function Form({ data, basePath }: { data: EditResult; basePath: string }) {
     if (rule !== 'hidden' && validity !== '' && !/^(10|[1-9])$/.test(validity)) return setError(MESSAGES.qualificationValidity)
     if (rule === 'required' && validity === '') return setError(MESSAGES.qualificationValidity)
 
-    setPending(true)
-    try {
-      const result = await saveQualificationType(item?.id ?? null, input)
-      if (result.error) {
-        setError(toMessage(result.error).text)
-        return
-      }
-      // R26: Hinweis nach geänderter Gültigkeitsdauer
-      const validityChanged = item !== null && (item.validity_years?.toString() ?? '') !== (rule === 'hidden' ? '' : validity)
-      navigate(`${basePath}/${result.id}`, { replace: true, state: validityChanged ? { info: VALIDITY_CHANGED } : null })
-    } catch (caught) {
-      setError(toMessage(caught).text)
-    } finally {
-      setPending(false)
-    }
+    const done = await run(() => saveQualificationType(item?.id ?? null, input))
+    if (!done) return
+    // R26: Hinweis nach geänderter Gültigkeitsdauer
+    const validityChanged = item !== null && (item.validity_years?.toString() ?? '') !== (rule === 'hidden' ? '' : validity)
+    navigate(`${basePath}/${done.data}`, { replace: true, state: validityChanged ? { info: VALIDITY_CHANGED } : null })
   }
 
   return (
@@ -201,24 +175,24 @@ function Form({ data, basePath }: { data: EditResult; basePath: string }) {
           </datalist>
         </Field>
         <Field label="Typ" htmlFor="qt-kind">
-          <select id="qt-kind" value={input.kind} onChange={(e) => set('kind', e.target.value as QualificationKind)} className={selectClassName}>
+          <Select id="qt-kind" value={input.kind} onChange={(e) => set('kind', e.target.value as QualificationKind)}>
             {KINDS.map((k) => (
               <option key={k} value={k}>
                 {KIND_LABELS[k]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         {input.kind === 'license' && (
           <Field label="Lizenzstufe" htmlFor="qt-level" invalid={fieldErrors.level}>
-            <select id="qt-level" value={input.level} onChange={(e) => set('level', e.target.value as LicenseLevel | '')} aria-invalid={fieldErrors.level} className={selectClassName}>
+            <Select id="qt-level" value={input.level} onChange={(e) => set('level', e.target.value as LicenseLevel | '')} aria-invalid={fieldErrors.level}>
               <option value="">– bitte wählen –</option>
               {LEVELS.map((l) => (
                 <option key={l} value={l}>
                   {LEVEL_LABELS[l]}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         )}
         <Field label="Spezifikation" hint="optional" htmlFor="qt-specification">
@@ -233,11 +207,11 @@ function Form({ data, basePath }: { data: EditResult; basePath: string }) {
           </datalist>
         </Field>
         <Field label="DOSB-lizenzfähig" htmlFor="qt-dosb">
-          <select id="qt-dosb" value={input.dosb_eligible} onChange={(e) => set('dosb_eligible', e.target.value as SaveInput['dosb_eligible'])} className={selectClassName}>
+          <Select id="qt-dosb" value={input.dosb_eligible} onChange={(e) => set('dosb_eligible', e.target.value as SaveInput['dosb_eligible'])}>
             <option value="">nicht bekannt</option>
             <option value="true">ja</option>
             <option value="false">nein</option>
-          </select>
+          </Select>
         </Field>
         {rule !== 'hidden' && (
           <Field
@@ -261,13 +235,13 @@ function Form({ data, basePath }: { data: EditResult; basePath: string }) {
           </Field>
         )}
         <Field label="Status" htmlFor="qt-status">
-          <select id="qt-status" value={input.status} onChange={(e) => set('status', e.target.value as QualificationStatus)} className={selectClassName}>
+          <Select id="qt-status" value={input.status} onChange={(e) => set('status', e.target.value as QualificationStatus)}>
             {(Object.keys(STATUS_LABELS) as QualificationStatus[]).map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABELS[s]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Hinweis" hint="optional" htmlFor="qt-note" className="sm:col-span-2">
           <Input id="qt-note" value={input.note} onChange={(e) => set('note', e.target.value)} autoComplete="off" />
@@ -279,12 +253,7 @@ function Form({ data, basePath }: { data: EditResult; basePath: string }) {
         )}
       </div>
 
-      {error && (
-        <p id="qt-error" role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      <FormError text={error} />
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>

@@ -2,19 +2,22 @@ import { useState } from 'react'
 import { CalculatorIcon, CheckIcon, CircleDashedIcon, FileDownIcon, LockIcon, TimerOffIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
+import { Select } from '@/components/ui/select'
 import { useFiAccess } from '@/features/fi/access'
 import { FI_MESSAGES } from '@/features/fi/errors'
 import { downloadSettlementDocuments } from '@/features/fi/export/documents'
-import { formatMoney, halfKey, halfLabel, halfOptions, parseHalf, STATUS_LABELS, STATUSES, type SettlementStatus } from '@/features/fi/labels'
+import { halfKey, halfLabel, halfOptions, parseHalf, STATUS_LABELS, STATUSES, type SettlementStatus } from '@/features/fi/labels'
 import { listHref, type GroupOption, type ListFilter, type ListResult, type SettlementRow } from '@/features/fi/liste/data'
 import { fiRpc } from '@/features/fi/rpc'
 import { HintBadges, StatusBadge } from '@/features/fi/shared/ui'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
+import { formatEuro } from '@/lib/format'
+import { useAction } from '@/lib/useAction'
 
 type Action = 'calculate' | 'confirm' | 'close' | 'expire' | null
 
@@ -29,8 +32,8 @@ export function AbrechnungenPage() {
   const revalidator = useRevalidator()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [action, setAction] = useState<Action>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [downloading, setDownloading] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   // Auswahl gilt nur für sichtbare Zeilen (nach Filter- oder Seitenwechsel)
   const visible = rows.filter((r) => selected.has(r.id))
@@ -51,14 +54,11 @@ export function AbrechnungenPage() {
     setError(null)
   }
 
-  async function run() {
-    setPending(true)
-    setError(null)
+  async function execute() {
     const ids = visible.map((r) => r.id)
     if (action === 'calculate') {
-      const res = await fiRpc<CalcResult>('fi_calculate_half', { p_year: filter.half.year, p_half: filter.half.half })
-      setPending(false)
-      if (res.error) return setError(res.error.text)
+      const res = await run<CalcResult>(() => fiRpc('fi_calculate_half', { p_year: filter.half.year, p_half: filter.half.half }))
+      if (!res) return
       const r = res.data
       toast.success(
         `Berechnet: ${r.created} neu angelegt, ${r.recalculated} neu berechnet, ${r.unchanged} unverändert` +
@@ -68,9 +68,7 @@ export function AbrechnungenPage() {
       )
     } else {
       const fn = action === 'confirm' ? 'fi_confirm' : action === 'close' ? 'fi_close' : 'fi_expire'
-      const res = await fiRpc(fn, { p_ids: ids }, names)
-      setPending(false)
-      if (res.error) return setError(res.error.text)
+      if (!(await run(() => fiRpc(fn, { p_ids: ids }, names)))) return
       toast.success(
         action === 'confirm'
           ? `${ids.length} Abrechnung(en) bestätigt.`
@@ -85,9 +83,9 @@ export function AbrechnungenPage() {
   }
 
   async function documents() {
-    setPending(true)
+    setDownloading(true)
     const result = await downloadSettlementDocuments(visible.map((r) => r.id), filter.half, names)
-    setPending(false)
+    setDownloading(false)
     if (result) toast.error(result)
   }
 
@@ -128,7 +126,7 @@ export function AbrechnungenPage() {
       ),
     },
     { key: 'groups', header: 'Gruppe', cell: (r) => <span className="text-sm">{r.groups.join(', ')}</span> },
-    { key: 'amount', header: 'Betrag', cell: (r) => formatMoney(r.amount), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+    { key: 'amount', header: 'Betrag', cell: (r) => formatEuro(r.amount), className: 'text-right tabular-nums', headerClassName: 'text-right' },
     { key: 'status', header: 'Zustand', cell: (r) => <StatusBadge status={r.status} /> },
     { key: 'hints', header: 'Hinweise', cell: (r) => <HintBadges hints={r.hints} year={filter.half.year} /> },
     { key: 'confirm', header: 'Bestätigung', cell: (r) => <Confirmations row={r} /> },
@@ -190,7 +188,7 @@ export function AbrechnungenPage() {
                 <LockIcon data-icon="inline-start" aria-hidden="true" />
                 Abschließen
               </Button>
-              <Button variant="outline" size="sm" disabled={visible.length === 0 || pending} onClick={documents}>
+              <Button variant="outline" size="sm" disabled={visible.length === 0 || downloading} onClick={documents}>
                 <FileDownIcon data-icon="inline-start" aria-hidden="true" />
                 Abrechnungsdokumente
               </Button>
@@ -235,7 +233,7 @@ export function AbrechnungenPage() {
           pending={pending}
           error={error}
           destructive={action === 'expire'}
-          onConfirm={run}
+          onConfirm={execute}
           onClose={close}
         >
           {dialog[action].text}
@@ -299,7 +297,7 @@ function SettlementCard({
             <span className="text-sm text-muted-foreground">{row.groups.join(', ')}</span>
           </span>
         </div>
-        <span className="font-medium tabular-nums">{formatMoney(row.amount)}</span>
+        <span className="font-medium tabular-nums">{formatEuro(row.amount)}</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
         <StatusBadge status={row.status} />
@@ -333,26 +331,26 @@ function FilterForm({
     <form role="search" onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-half">Halbjahr</Label>
-        <select
+        <Select
+          compact
           id="fi-half"
           value={halfKey(filter.half)}
           onChange={(e) => set({ half: parseHalf(e.target.value) ?? filter.half, group: '' })}
-          className={selectClassName}
         >
           {halfOptions().map((h) => (
             <option key={halfKey(h)} value={halfKey(h)}>
               {halfLabel(h)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="fi-status">Zustand</Label>
-        <select
+        <Select
+          compact
           id="fi-status"
           value={filter.status}
           onChange={(e) => set({ status: e.target.value as SettlementStatus | '' })}
-          className={selectClassName}
         >
           <option value="">alle</option>
           {STATUSES.map((s) => (
@@ -360,19 +358,19 @@ function FilterForm({
               {STATUS_LABELS[s]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {groups.length > 0 && (
         <div className="flex flex-col gap-2">
           <Label htmlFor="fi-group">Gruppe</Label>
-          <select id="fi-group" value={filter.group} onChange={(e) => set({ group: e.target.value })} className={selectClassName}>
+          <Select compact id="fi-group" value={filter.group} onChange={(e) => set({ group: e.target.value })}>
             <option value="">alle</option>
             {groups.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
       <div className="flex flex-wrap gap-2">

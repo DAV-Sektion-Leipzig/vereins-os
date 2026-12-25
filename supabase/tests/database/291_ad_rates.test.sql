@@ -52,17 +52,17 @@ select throws_ok($$ insert into public.ad_rates (rate_key, label, rate_group, un
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
 -- Seit AD v0.9 (T59) hat die Vorlage Referent:in TK bearbeiten (Reichweite Referat) und liest damit die Sätze
 -- (ad_can_read_rates, Erwartete Ergebnisse v0.9: Referent:in Klettern liest rOrg); nur über FI-Reichweite „Referat“ nicht.
-select lives_ok($$ select * from public.ad_rates_at(current_date) $$, 'Referent:in (über TK bearbeiten): liest Sätze');
+select lives_ok($$ select * from public.ad_rates_at(public.ad_today()) $$, 'Referent:in (über TK bearbeiten): liest Sätze');
 select pg_temp.as_owner();
 update public.ad_template_rights r set level = 'none', scope = 'all'
   from public.ad_templates t where r.template_id = t.id and t.name = 'Referent:in' and r.module_code = 'TK';
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
-select throws_ok($$ select * from public.ad_rates_at(current_date) $$, 'P0001', 'AD_FORBIDDEN',
+select throws_ok($$ select * from public.ad_rates_at(public.ad_today()) $$, 'P0001', 'AD_FORBIDDEN',
   'Referent:in nur mit FI-Reichweite Referat (ohne TK): keine Sätze');
 select is_empty($$ select 1 from public.ad_rates $$, 'Referent:in ohne TK: Tabelle per RLS leer');
 
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
-select throws_ok($$ select * from public.ad_rates_at(current_date) $$, 'P0001', 'AD_FORBIDDEN', 'Vorstand: keine Sätze');
+select throws_ok($$ select * from public.ad_rates_at(public.ad_today()) $$, 'P0001', 'AD_FORBIDDEN', 'Vorstand: keine Sätze');
 
 -- Pflege durch den Admin (R46)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');

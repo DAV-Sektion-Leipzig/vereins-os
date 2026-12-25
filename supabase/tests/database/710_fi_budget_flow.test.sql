@@ -17,7 +17,7 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
 end $$;
-create function pg_temp.y() returns smallint language sql as $$ select extract(year from current_date)::smallint $$;
+create function pg_temp.y() returns smallint language sql as $$ select extract(year from public.ad_today())::smallint $$;
 -- JSON mit Platzhaltern YYYY (Jahr J) und YYNN (J+1)
 create function pg_temp.j(p text) returns jsonb language sql as $$
   select replace(replace(p, 'YYYY', pg_temp.y()::text), 'YYNN', (pg_temp.y() + 1)::text)::jsonb
@@ -321,7 +321,10 @@ select lives_ok($$ select public.fi_budget_import(pg_temp.y(), (select v from da
 
 -- Rückgängig
 select lives_ok($$ select public.fi_budget_rekey_undo((select rule_id from public.fi_budget_proposals
-  where id = (select id from ids where k = 'p1'))) $$, 'Umschlüsselung zurücknehmen');
+  where id = (select id from ids where k = 'p1')), '  Doch richtig zugeordnet ') $$, 'Umschlüsselung zurücknehmen');
+select is((select r.comment from public.fi_budget_rules r join public.fi_budget_proposals p on p.rule_id = r.id
+  where p.id = (select id from ids where k = 'p1')), 'Doch richtig zugeordnet', 'Bemerkung an der beendeten Regel gespeichert');
+select ok(not has_function_privilege('anon', 'public.fi_budget_rekey_undo(uuid, text)', 'EXECUTE'), 'anon: kein Zurücknehmen');
 select is((select o.actual from public.ds_budget_overview(pg_temp.y()) o where o.name = 'Material Klettern'), 100::numeric,
   'Buchung wieder beim alten Posten');
 
@@ -364,7 +367,7 @@ select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 -- ---------------------------------------------------------------------------------------------------------------
 -- Zu tun (US-DS-17)
 select ok((select t @> '[{"type": "unassigned", "count": 1}]' and t @> '[{"type": "rules_uncertain", "count": 2}]'
-             and (t @> '[{"type": "data_stale"}]') = (current_date - make_date(pg_temp.y(), 6, 4) > 42)
+             and (t @> '[{"type": "data_stale"}]') = (public.ad_today() - make_date(pg_temp.y(), 6, 4) > 42)
             from public.ds_todo() t), 'Zu tun Budgetpflege: nicht zugeordnet, unsichere Regeln, Datenstand');
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
 select ok((select t @> '[{"type": "own_reallocation", "status": "confirmed"}]'

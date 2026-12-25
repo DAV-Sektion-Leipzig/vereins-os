@@ -1,5 +1,5 @@
 -- Testdaten der Anwesenheitserfassung (EZ spec.md Abschnitt 9, T8) – nur fiktive Daten, nur für vereins-os-test.
--- Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_EZ=1 gesetzt ist; nicht in CI, weil die Tests
+-- Wird von supabase/seed.sh nach seed.sql geladen, wenn SEED_WITH_EZ=1 gesetzt ist; in CI erst nach den Datenbanktests, weil die Tests
 -- anderer Module den Seed mit exakten Zählern prüfen (Entscheidung Product Owner 24.10.2026,
 -- docs/specs/ez-einsaetze/uebergabe-seed-umsetzung.md, Vorschlag a). Die EZ-Tests legen dieselben Daten selbst an.
 -- Voraussetzung: seed.sql (Personen 1–32, Gruppen c…01–c…04, Orte e1…01–03). Idempotent.

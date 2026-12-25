@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import type { RelationRow } from '@/features/gr/personen/data'
 import {
@@ -14,7 +15,6 @@ import {
 import { ContactLinks } from '@/features/gr/personen/PersonFelder'
 import { PersonWahl } from '@/features/gr/personen/PersonWahl'
 import { grRpc } from '@/features/gr/shared/rpc'
-import { FormError } from '@/features/gr/shared/ui'
 import { MESSAGES } from '@/lib/errors'
 import { personName } from '@/lib/format'
 

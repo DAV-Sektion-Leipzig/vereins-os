@@ -1,5 +1,6 @@
 // Feldlisten je Rolle (GR spec.md 2.2, R2, R7, R26) und Umwandlung in die Parameter der Gruppen-Funktionen.
 import type { NewPerson } from '@/features/gr/personen/data'
+import { EURO_INPUT_HINT, parseEuro } from '@/lib/money'
 
 type Field = keyof NewPerson
 
@@ -57,11 +58,15 @@ export const EMPTY_CONTRACT: ContractForm = {
   monthly_amount: '',
 }
 
-/** Für die Datenbank: Betrag mit Punkt, leere Felder bleiben leer (R27 prüft die Datenbank). */
+/** Meldung zu einem ungültigen Betrag oder null; leer prüft die Datenbank als Pflichtfeld (R27). */
+export function contractAmountError(value: ContractForm): string | null {
+  return value.monthly_amount.trim() !== '' && parseEuro(value.monthly_amount) === null ? EURO_INPUT_HINT : null
+}
+
+/** Für die Datenbank: Betrag als Zahl, leere Felder bleiben leer (R27 prüft die Datenbank). Vorher contractAmountError prüfen. */
 export function contractPayload(value: ContractForm): Record<string, string | number> {
-  const amount = Number(value.monthly_amount.replace(',', '.'))
   return {
     ...value,
-    monthly_amount: value.monthly_amount.trim() === '' || Number.isNaN(amount) ? '' : amount,
+    monthly_amount: parseEuro(value.monthly_amount) ?? '',
   }
 }

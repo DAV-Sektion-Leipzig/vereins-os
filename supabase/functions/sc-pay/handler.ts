@@ -2,18 +2,9 @@
 // POST { action: 'link' | 'sync' | 'cancel', payment_id } bzw. { action: 'test', connection_id }, Bearer-JWT.
 // Rechte prüft die Datenbank (sc_payment_context). Der Key verlässt diese Funktion nur in Richtung Stripe.
 import { corsHeaders } from '../_shared/cors.ts'
-import { bearerToken, FunctionError, isUuid, json, readJsonBody } from '../_shared/responses.ts'
+import { bearerToken, FunctionError, isUuid, json, readJsonBody, scErrorResponse } from '../_shared/responses.ts'
 import { createSession, expireSession, getSession, sessionEvent } from '../_shared/stripe.ts'
 import type { PayDeps, PaymentContext } from './types.ts'
-
-const RPC_STATUS: Record<string, number> = {
-  SC_FORBIDDEN: 403,
-  SC_CONNECTION_UNKNOWN: 404,
-  SC_PAYMENT_STATE: 409,
-  SC_KEY_MISSING: 422,
-  SC_PAYMENT_UNAVAILABLE: 422,
-  SC_MODULE_NOT_ALLOWED: 422,
-}
 
 type PaymentResult = { state: string; url: string | null }
 
@@ -114,10 +105,6 @@ export async function handlePay(req: Request, deps: PayDeps): Promise<Response> 
     }
     throw new FunctionError(400, 'SC_BAD_REQUEST')
   } catch (error) {
-    if (error instanceof FunctionError) return json(error.status, { code: error.code.replace(/^AD_/, 'SC_') }, origin)
-    const code = error instanceof Error ? error.message : ''
-    if (code in RPC_STATUS) return json(RPC_STATUS[code], { code }, origin)
-    console.error('sc-pay failed', error instanceof Error ? error.name : 'unknown')
-    return json(500, { code: 'SC_UNEXPECTED' }, origin)
+    return scErrorResponse('sc-pay', error, origin)
   }
 }

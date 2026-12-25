@@ -1,8 +1,9 @@
 # Spec: Schnittstellen-Connector (SC) – MVP E-Mail über Brevo
 
-Version: 0.3 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf · Stand: 23.12.2026 · Product Owner: Toni Werner
+Version: 0.4 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf · Stand: 25.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/sc-schnittstellen/02-stories.md (US-SC-01 bis US-SC-16, v0.2)
 Grundlage: 00-steckbrief.md v0.6, 01-erhebung.md v0.4 (Regeln R1–R16), 02-stories.md v0.2 (R17, R18), rollen.md v1.4, glossar.md v1.11, tech-stack.md v0.10, spec.md AD (Zugänge, `ad_audit_log`, Notfall-Admin, Muster der Edge Functions `ad-invite`), querschnitt-administration.md (P9, P10, P16).
+Änderungen v0.4: Beispiel der Absenderadresse nach Erhebung v0.6 (E8) angepasst (Product Owner 25.12.2026).
 Änderungen v0.3: Abschnitt 12 Bezahldienst Stripe mit R19 bis R27 und Annahmen A11 bis A19 (Auftrag Product Owner 22.12.2026); Kaution, automatische Erstattung (Stufe 2) und PayPal nach Q-MA16 (Product Owner 22.12.2026, bestätigt 23.12.2026); übrige Annahmen bestätigt (Product Owner 23.12.2026).
 Änderungen v0.2: Status Ready (Product Owner 27.10.2026); Annahmen A1 bis A10 in Abschnitt 11 bestätigt; Begriffe im Glossar v1.12.
 Änderungen v0.1: Erster Entwurf.
@@ -53,7 +54,7 @@ Alle Tabellen im Schema `public`, Präfix `sc_`, RLS auf jeder Tabelle, Grants n
 | kind | sc_connection_kind | ja | – | Art |
 | name | text | ja | – | 1–80 Zeichen, eindeutig |
 | state | sc_connection_state | ja | `disabled` | Zustand (Abschnitt 4) |
-| sender_email | citext | ja | – | Absenderadresse, z. B. `noreply@vereinsos.dav-leipzig.de` |
+| sender_email | citext | ja | – | Absenderadresse, z. B. `noreply@vereins-os-leipzig.de` |
 | sender_name | text | ja | `Vereins OS` | 1–80 Zeichen |
 | key_last4 | text | nein | – | letzte 4 Zeichen des Keys; null = kein Key |
 | key_expires_on | date | nein | – | Ablaufdatum des Keys (optional) |

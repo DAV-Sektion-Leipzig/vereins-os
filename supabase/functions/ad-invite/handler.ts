@@ -30,6 +30,11 @@ export async function handleInvite(req: Request, deps: Deps): Promise<Response> 
     if (!(await deps.db.hasActiveTemplate(personId))) throw new FunctionError(422, 'AD_NO_TEMPLATE')
     if (access.status !== 'none' && access.status !== 'invited') throw new FunctionError(409, 'AD_INVALID_STATUS')
 
+    if (!deps.siteUrl) {
+      console.error('ad-invite: SITE_URL ist nicht gesetzt, keine Einladung verschickt')
+      throw new FunctionError(500, 'AD_UNEXPECTED')
+    }
+
     // Ausgangsstand merken (für das Aufräumen bei Fehlern der Auth-Admin-API)
     const before = { status: access.status, auth_user_id: access.auth_user_id, last_invited_at: access.last_invited_at }
 

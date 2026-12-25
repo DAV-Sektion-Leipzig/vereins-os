@@ -5,6 +5,7 @@ import { previousMonth, type ReportRow } from '@/features/ez/kletterhalle/data'
 import { loadLocations, type Location } from '@/features/ez/shared/locations'
 import { requireFiManage } from '@/features/fi/access'
 import { supabase } from '@/lib/supabase'
+import { hrefWith } from '@/lib/url'
 
 export type ClimbingFilter = { location: string; from: string; to: string }
 
@@ -32,11 +33,7 @@ export type ClimbingResult = {
 }
 
 export function climbingHref(filter: ClimbingFilter): string {
-  const p = new URLSearchParams()
-  if (filter.location) p.set('ort', filter.location)
-  if (filter.from) p.set('von', filter.from)
-  if (filter.to) p.set('bis', filter.to)
-  return `/fi/kletterhalle?${p.toString()}`
+  return hrefWith('/fi/kletterhalle', { ort: filter.location, von: filter.from, bis: filter.to })
 }
 
 export async function loadClimbing({ request }: LoaderFunctionArgs): Promise<ClimbingResult> {

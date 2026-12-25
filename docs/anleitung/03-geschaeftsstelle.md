@@ -74,7 +74,7 @@ Hier verwaltest du die Gruppen im Kinder-, Jugend- und Erwachsenenbereich mit ih
 
 Die Gruppen stehen nach ihrer **Nummer** („Nr.“, zum Beispiel 1, 5a). Gruppen ohne Nummer stehen am Ende. In der Spalte **„NoLimit“** steht die Nummer des Kontos der Gruppe im NoLimit; ein Strich heißt: kein Konto. In der Suche kannst du den Namen oder die Nummer der Gruppe eingeben.
 
-In der Spalte **„Hinweise“** siehst du, wo etwas fehlt, zum Beispiel „kein Notfallkontakt“ oder „Teilnahme klären“. Mit **„Gruppe anlegen“** legst du eine neue Gruppe an. Nummer und NoLimit-Nummer kannst du im Vereins OS noch nicht eintragen oder ändern.
+In der Spalte **„Hinweise“** siehst du, wo etwas fehlt, zum Beispiel „kein Notfallkontakt“ oder „Teilnahme klären“. Mit **„Gruppe anlegen“** legst du eine neue Gruppe an. Dort kannst du auch die **Nummer** und die **NoLimit-Nummer** eintragen. Beide sind freiwillig. Eine Nummer darf es nur einmal geben; die NoLimit-Nummer dürfen sich zwei Gruppen teilen. Hat die Gruppe kein Konto im NoLimit, lässt du das Feld leer.
 
 ### Eine Gruppe ansehen
 
@@ -91,7 +91,7 @@ Oben unter dem Namen stehen die Nummer der Gruppe, das Referat und die NoLimit-N
 Oben findest du außerdem:
 
 - **„E-Mail-Adressen kopieren“:** kopiert die Adressen der Gruppe, zum Beispiel für eine Rundmail.
-- **„Gruppe ändern“** und **„Gruppe auflösen“**.
+- **„Gruppe ändern“** (Name, Referat, Nummer, NoLimit-Nummer) und **„Gruppe auflösen“**.
 
 ### Ein Kind aufnehmen
 

@@ -113,6 +113,7 @@ export const MESSAGES = {
   grGroupNotFound: 'Gruppe nicht gefunden.',
   grGroupDissolved: 'Die Gruppe ist aufgelöst und kann nicht mehr geändert werden.',
   grGroupNameTaken: 'Eine Gruppe mit diesem Namen gibt es bereits.',
+  grGroupNumberTaken: 'Diese Gruppennummer gibt es bereits.',
   grGroupFieldsRequired: 'Bitte Name und Referat angeben.',
   grReferatInactive: 'Dieses Referat ist nicht mehr aktiv.',
   grGroupHasMembers: 'Die Gruppe hat noch aktive Teilnehmer:innen.',
@@ -268,6 +269,7 @@ const CODE_MESSAGES: Record<string, string> = {
   GR_GROUP_NOT_FOUND: MESSAGES.grGroupNotFound,
   GR_GROUP_DISSOLVED: MESSAGES.grGroupDissolved,
   GR_GROUP_NAME_TAKEN: MESSAGES.grGroupNameTaken,
+  GR_GROUP_NUMBER_TAKEN: MESSAGES.grGroupNumberTaken,
   GR_GROUP_FIELDS_REQUIRED: MESSAGES.grGroupFieldsRequired,
   GR_REFERAT_INACTIVE: MESSAGES.grReferatInactive,
   GR_GROUP_HAS_MEMBERS: MESSAGES.grGroupHasMembers,
@@ -395,4 +397,14 @@ export function toMessage(errorOrCode: unknown): AppMessage {
   if (code === '42501') return { kind: 'error', text: MESSAGES.forbidden }
 
   return { kind: 'error', text: MESSAGES.unexpected }
+}
+
+/**
+ * Meldung zu einem Fehler jeder Art: fertiger Text (grRpc, maRpc), Modulfehler mit `text` (dsRpc, ezRpc, fiRpc, tkRpc)
+ * oder Fehler der Datenbank.
+ */
+export function errorText(error: unknown): string {
+  if (typeof error === 'string') return error
+  const text = (error as { text?: unknown } | null)?.text
+  return typeof text === 'string' ? text : toMessage(error).text
 }

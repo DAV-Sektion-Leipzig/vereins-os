@@ -1,5 +1,10 @@
 # Datenbanktests (pgTAP) und Tests der Edge Functions mit lokalem Supabase-Stack.
 # Greift nie auf vereins-os-test oder vereins-os-prod zu; braucht nur das Secret SEED_TEST_PASSWORD.
+#
+# Reine Dokumente: Ändert ein Pull Request nur Dateien unter docs/ oder Markdown-Dateien im Hauptordner
+# (PRODUCT.md, CLAUDE.md, DESIGN.md …), wird der Job db-tests übersprungen. GitHub wertet einen übersprungenen
+# Job als bestanden, der Pflicht-Check ist damit nach etwa 20 Sekunden statt nach 3 bis 4 Minuten erfüllt.
+# Sicher in beide Richtungen: Sobald eine andere Datei dabei ist oder die Bestimmung scheitert, laufen alle Tests.
 name: Datenbanktests
 
 on:
@@ -9,12 +14,39 @@ permissions:
   contents: read
 
 jobs:
+  aenderungen:
+    runs-on: ubuntu-latest
+    outputs:
+      nur_dokumente: ${{ steps.bestimmen.outputs.nur_dokumente }}
+    steps:
+      # Ausgecheckt wird der Merge-Commit des Pull Requests; HEAD^1 ist der Stand des Zielbranches.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Geänderte Dateien bestimmen
+        id: bestimmen
+        run: |
+          files="$(git diff --name-only HEAD^1 HEAD)"
+          echo "$files"
+          andere="$(grep -vE '^docs/|^[^/]+\.md$' <<<"$files" || true)"
+          if [[ -n "$files" && -z "$andere" ]]; then
+            echo "Nur Dokumente geändert: Datenbanktests werden übersprungen."
+            echo "nur_dokumente=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "nur_dokumente=false" >> "$GITHUB_OUTPUT"
+          fi
+
   db-tests:
+    needs: aenderungen
+    # Läuft auch, wenn die Bestimmung scheitert; übersprungen nur bei eindeutig reinen Dokumenten.
+    if: ${{ !cancelled() && !(needs.aenderungen.result == 'success' && needs.aenderungen.outputs.nur_dokumente == 'true') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.121.0
 
@@ -24,6 +56,11 @@ jobs:
 
       - name: psql bereitstellen
         run: psql --version || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+
+      # Die Ports des Stacks (supabase/config.toml) liegen im Bereich, aus dem Linux ausgehenden Verbindungen zufällige
+      # Ports gibt. Ohne Reservierung kann ein Download Port 54322 belegen; dann startet die Datenbank nicht.
+      - name: Ports des Stacks reservieren
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
 
       - name: Lokalen Stack starten
         run: supabase start
@@ -69,6 +106,21 @@ jobs:
 
       - name: "Block B: pgTAP-Tests"
         run: supabase test db supabase/tests/database
+
+      # Nach den pgTAP-Tests, weil diese mit den Grunddaten rechnen. Zweimal, weil das Skript wiederholbar sein soll.
+      - name: "Block B: Testdaten aller Module zweimal laden"
+        env:
+          SEED_TEST_PASSWORD: ${{ secrets.SEED_TEST_PASSWORD }}
+          SEED_WITH_EZ: '1'
+          SEED_WITH_FI: '1'
+          SEED_WITH_TK: '1'
+          SEED_WITH_DS: '1'
+          SEED_WITH_SC: '1'
+          SEED_WITH_MA: '1'
+        run: for i in 1 2; do SEED_DB_URL="$DB_URL" supabase/seed.sh; done
+
+      - name: Edge Functions auf Typfehler prüfen
+        run: deno check --node-modules-dir=none supabase/functions/*/index.ts
 
       - name: Tests der Edge Functions
         run: |

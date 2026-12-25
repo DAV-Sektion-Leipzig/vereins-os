@@ -1,10 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react'
-import { CircleAlertIcon, PlusIcon, RotateCwIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useLoaderData, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { FormDialog } from '@/components/FormDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAdAccess } from '@/features/ad/access'
@@ -12,14 +12,15 @@ import {
   formatRate,
   GROUP_LABELS,
   GROUPS,
-  parseNumber,
   ratesAt,
   saveNewRate,
   type Rate,
   type RatesData,
 } from '@/features/ad/saetze/data'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import { formatDate, todayIso } from '@/lib/format'
+import { DECIMAL_INPUT_HINT, parseDecimal } from '@/lib/money'
+import { useAction } from '@/lib/useAction'
 
 // T129 (spec.md AD v0.10, R46): Sätze und Pauschalen je Gruppe mit „Stand am“, Historie und neuem Wert (nur Admin).
 export function SaetzePage() {
@@ -83,16 +84,7 @@ export function SaetzePage() {
       </div>
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : current.size === 0 ? (
         <p className="text-sm text-muted-foreground">Noch keine Sätze angelegt.</p>
       ) : (
@@ -172,96 +164,65 @@ function NewRateDialog({ rate, onClose, onSaved }: { rate: Rate; onClose: () => 
   const [validFrom, setValidFrom] = useState('')
   const [source, setSource] = useState(rate.source)
   const [note, setNote] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    const parsed = { value: parseNumber(value), percent: parseNumber(percent), fixed: parseNumber(fixed) }
+  async function save() {
+    const parsed = { value: parseDecimal(value), percent: parseDecimal(percent), fixed: parseDecimal(fixed) }
     const numbers = isFee ? [parsed.percent, parsed.fixed] : [parsed.value]
-    if (!validFrom || !source.trim() || numbers.some((n) => n === null)) {
-      setError(MESSAGES.rateFieldRequired)
-      return
-    }
-    if (numbers.some((n) => Number.isNaN(n) || (n as number) < 0)) {
-      setError(MESSAGES.rateValue)
-      return
-    }
-    setPending(true)
-    const { error: saveError } = await saveNewRate({ base: rate, ...parsed, active, validFrom, source, note })
-    setPending(false)
-    if (saveError) {
-      setError(toMessage(saveError).text)
-      return
-    }
+    if (!validFrom || !source.trim() || numbers.some((n) => n === null)) return setError(MESSAGES.rateFieldRequired)
+    if (numbers.some((n) => Number.isNaN(n))) return setError(DECIMAL_INPUT_HINT)
+    if (numbers.some((n) => (n as number) < 0)) return setError(MESSAGES.rateValue)
+    if (!(await run(() => saveNewRate({ base: rate, ...parsed, active, validFrom, source, note })))) return
     toast.success(`Neuer Wert ab ${formatDate(validFrom)} gespeichert.`)
     onSaved()
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent>
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>Neuer Wert: {rate.label}</DialogTitle>
-            <DialogDescription>
-              Bisher {formatRate(rate)} ab {formatDate(rate.valid_from)}. Berechnungen ab dem neuen Datum nutzen den neuen
-              Wert; frühere Einsätze behalten ihren Satzstand.
-            </DialogDescription>
-          </DialogHeader>
-          {isFee ? (
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="rate-percent">Prozent</Label>
-                <Input id="rate-percent" inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value)} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="rate-fixed">fester Betrag (€)</Label>
-                <Input id="rate-fixed" inputMode="decimal" value={fixed} onChange={(e) => setFixed(e.target.value)} />
-              </div>
-              <label className="col-span-2 flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-primary" />
-                Zahlmethode aktiv
-              </label>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="rate-value">Wert ({rate.unit})</Label>
-              <Input id="rate-value" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} />
-            </div>
-          )}
+    <FormDialog
+      title={`Neuer Wert: ${rate.label}`}
+      description={`Bisher ${formatRate(rate)} ab ${formatDate(rate.valid_from)}. Berechnungen ab dem neuen Datum nutzen den neuen Wert; frühere Einsätze behalten ihren Satzstand.`}
+      submitLabel="Speichern"
+      pendingLabel="Speichern …"
+      pending={pending}
+      error={error}
+      onSubmit={save}
+      onClose={onClose}
+    >
+      {isFee ? (
+        <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="rate-from">gültig ab</Label>
-            <Input id="rate-from" type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} />
+            <Label htmlFor="rate-percent">Prozent</Label>
+            <Input id="rate-percent" inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value)} />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="rate-source">Quelle</Label>
-            <Input id="rate-source" value={source} onChange={(e) => setSource(e.target.value)} />
+            <Label htmlFor="rate-fixed">fester Betrag (€)</Label>
+            <Input id="rate-fixed" inputMode="decimal" value={fixed} onChange={(e) => setFixed(e.target.value)} />
           </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="rate-note">
-              Hinweis <span className="font-normal text-muted-foreground">(optional)</span>
-            </Label>
-            <Input id="rate-note" value={note} onChange={(e) => setNote(e.target.value)} />
-          </div>
-          {error && (
-            <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-              <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-              {error}
-            </p>
-          )}
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              Abbrechen
-            </Button>
-            <Button type="submit" disabled={pending}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              {pending ? 'Speichern …' : 'Speichern'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          <label className="col-span-2 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-primary" />
+            Zahlmethode aktiv
+          </label>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="rate-value">Wert ({rate.unit})</Label>
+          <Input id="rate-value" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} />
+        </div>
+      )}
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="rate-from">gültig ab</Label>
+        <Input id="rate-from" type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="rate-source">Quelle</Label>
+        <Input id="rate-source" value={source} onChange={(e) => setSource(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="rate-note">
+          Hinweis <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Input id="rate-note" value={note} onChange={(e) => setNote(e.target.value)} />
+      </div>
+    </FormDialog>
   )
 }

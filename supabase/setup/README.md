@@ -62,7 +62,7 @@ Einmal je Umgebung, nachdem die Migrationen `20261109000100`–`…0400` angekom
    ```
 
    Ohne diese Einträge ruft der Job `sc-dispatch` die Edge Function nicht auf (es geht nichts verloren; E-Mails warten).
-3. **Brevo:** je Umgebung ein eigener API-Key im Brevo-Konto der Sektion (Erhebung E9); IP-Beschränkung für API-Keys in Brevo ausschalten (die Edge Functions haben wechselnde Adressen). Absender `noreply@vereinsos.dav-leipzig.de` (E8).
+3. **Brevo:** je Umgebung ein eigener API-Key im Brevo-Konto der Sektion (Erhebung E9); IP-Beschränkung für API-Keys in Brevo ausschalten (die Edge Functions haben wechselnde Adressen). Absender `noreply@vereins-os-leipzig.de` (E8).
 4. **In der Oberfläche „Schnittstellen“** (als Admin): Anbindung „E-Mail Sektion“ anlegen (Absender wie oben, Absendername „Vereins OS“, in TEST höchstens 50 E-Mails am Tag), Key hinterlegen, Module AD und SC freigeben, Test-E-Mail senden, aktivieren.
 5. **Zustellungstest:** Test-E-Mail an eine DAV-Adresse muss im Posteingang liegen (nicht Junk, nicht Quarantäne).
 
@@ -130,7 +130,7 @@ GitHub → Repository → Settings → Environments → „New environment“, N
 
 ### 4.4 TEST: Adresse für Einladungslinks
 
-Ohne Secret `SITE_URL` zeigen Einladungslinks der Edge Functions auf Produktiv. In TEST einmal setzen:
+Ohne Secret `SITE_URL` verschickt die Edge Function `ad-invite` keine Einladung (Fehler `AD_UNEXPECTED`). In TEST setzt es der Workflow „TEST aktualisieren“; von Hand nur, falls es fehlt:
 
 ```sh
 npx supabase secrets set --project-ref <Project Ref von TEST> SITE_URL=https://vereins-os.sektion-leipzig.workers.dev
@@ -146,3 +146,22 @@ npx supabase secrets set --project-ref <Project Ref von TEST> SITE_URL=https://v
 6. Die Gesamtversion (Jahr.Monat.Lauf, z. B. 2026.12.1) steht danach in Produktiv auf der Seite „Über Vereins OS“ und unter GitHub → Releases mit den geänderten Modulen. Ein erneuter Lauf desselben Stands behält seine Version.
 
 **Zurückrollen:** Frontend in Cloudflare → Worker `vereins-os-produktiv` → Bereitstellungen → frühere Version → „Rollback“. Migrationen laufen nur vorwärts; einen Fehler behebt eine neue Migration über denselben Weg.
+
+## 5. TEST aktualisieren: einmalige Einrichtung (Product Owner)
+
+Der Workflow `.github/workflows/test-aktualisieren.yml` spielt nach jedem Merge auf `main` neue Migrationen und Edge Functions in Supabase TEST (`vereins-os-test`) ein, sobald sich unter `supabase/migrations/`, `supabase/functions/` oder `supabase/config.toml` etwas ändert. Ohne Bestätigung; der Project Ref von TEST steht fest im Workflow, PROD lehnt er ab. Manuell: Actions → „TEST aktualisieren“ → „Run workflow“ (Branch `main`).
+
+GitHub → Repository → Settings → Environments → „New environment“, Name `test`:
+
+1. **Required reviewers:** keine.
+2. **Deployment branches and tags:** „Selected branches“, nur `main`.
+3. **Environment secrets:**
+
+   | Name | Wert |
+   |---|---|
+   | `SUPABASE_ACCESS_TOKEN` | Supabase → Account → Access Tokens → neuer Token „GitHub test“ (nicht den Token von „produktiv“ wiederverwenden) |
+   | `SUPABASE_DB_PASSWORD` | Datenbank-Passwort von `vereins-os-test` |
+
+Nach der Einrichtung einmal von Hand starten; der Lauf zeigt unter „Ausstehende Migrationen anzeigen“, was fehlt (sonst „Remote database is up to date“). Das Einspielen von Hand (`supabase db push`) gegen TEST entfällt damit.
+
+Hinweis: Die Vorschau eines Branches läuft weiter gegen TEST ohne die Migrationen dieses Branches; sie kommen erst mit dem Merge auf `main` in TEST.

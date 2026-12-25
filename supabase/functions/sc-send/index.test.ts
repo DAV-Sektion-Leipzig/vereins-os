@@ -123,6 +123,22 @@ Deno.test('Job: Fehlerarten nach spec.md SC Abschnitt 4', async () => {
   assertEquals(messages[4], 'Zeitüberschreitung')
 })
 
+Deno.test('Job: 400 – Empfänger oder Absender (A7)', async () => {
+  const messages: [string, string][] = [
+    ['email is not valid in to', 'recipient'],
+    ['to is missing', 'recipient'],
+    ['sender email is not valid', 'auth'],
+    ['valid sender email required', 'auth'],
+    ['Unable to process the request', 'auth'],
+  ]
+  const f = fake({
+    mails: messages.map((_, i) => claimed(`m${i}`)),
+    brevo: messages.map(([message]) => ({ status: 400, body: { code: 'invalid_parameter', message } })),
+  })
+  await handleSend(dispatchRequest(), f.deps)
+  assertEquals(f.reports.map((r) => (r.result.ok ? 'ok' : r.result.kind)), messages.map(([, kind]) => kind))
+})
+
 Deno.test('Job: ohne Key kein Aufruf bei Brevo, Fehler „auth“', async () => {
   const f = fake({ mails: [claimed('m1')], key: null })
   await handleSend(dispatchRequest(), f.deps)
@@ -165,6 +181,13 @@ Deno.test('Test: Fehler aus der Datenbank (Recht, unbekannt)', async () => {
   const f = fake({ prepareError: 'SC_CONNECTION_UNKNOWN' })
   const res = await handleSend(testRequest({ connection_id: CONN }), f.deps)
   assertEquals([res.status, (await res.json()).code], [404, 'SC_CONNECTION_UNKNOWN'])
+})
+
+Deno.test('Test: Anbindung ist kein E-Mail-Dienst → 422', async () => {
+  const f = fake({ prepareError: 'SC_KIND_FIXED' })
+  const res = await handleSend(testRequest({ connection_id: CONN }), f.deps)
+  assertEquals([res.status, (await res.json()).code], [422, 'SC_KIND_FIXED'])
+  assertEquals(f.requests.length, 0)
 })
 
 Deno.test('Test: erfolgreich', async () => {

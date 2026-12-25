@@ -1,14 +1,15 @@
 import { PrinterIcon, TriangleAlertIcon } from 'lucide-react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useDsAccess } from '@/features/ds/access'
-import { currentYear, groupItems, type Checks, type VereinData } from '@/features/ds/budget/data'
+import { groupItems, type Checks, type VereinData } from '@/features/ds/budget/data'
 import { DataStand, GroupList, PrintHeader, prevDateOf, usePrintExpand } from '@/features/ds/budget/DashboardPage'
-import { BlockHeading, euro, euroCents, PrintLandscape, Tile } from '@/features/ds/budget/ui'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { BlockHeading, PrintLandscape, Tile } from '@/features/ds/budget/ui'
+import { currentYear, formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
 
 const AMPEL_ORDER = { no_plan: 0, over: 1, warn: 2, ok: 3 } as const
 
@@ -42,9 +43,9 @@ export function VereinPage() {
           {years.length > 1 && (
             <div className="flex flex-col gap-1">
               <Label htmlFor="verein-year">Jahr</Label>
-              <select
+              <Select
                 id="verein-year"
-                className={selectClassName}
+                compact
                 value={year}
                 onChange={(e) => navigate(Number(e.target.value) === currentYear() ? '/dashboard/verein' : `/dashboard/verein?jahr=${e.target.value}`)}
               >
@@ -53,7 +54,7 @@ export function VereinPage() {
                     {y}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
           <Button variant="outline" onClick={print}>
@@ -67,11 +68,11 @@ export function VereinPage() {
 
       {head?.has_plan && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Tile label="Ausgaben Plan" value={euro(head.expense_plan)} />
-          <Tile label="verbraucht" value={euro(head.expense_actual)} />
-          <Tile label="frei" value={euro(head.expense_free)} />
-          <Tile label="Einnahmen erreicht" value={euro(head.income_actual)}>
-            Plan {euro(head.income_plan)} · fehlt noch {euro(head.income_missing)}
+          <Tile label="Ausgaben Plan" value={formatWholeEuro(head.expense_plan)} />
+          <Tile label="verbraucht" value={formatWholeEuro(head.expense_actual)} />
+          <Tile label="frei" value={formatWholeEuro(head.expense_free)} />
+          <Tile label="Einnahmen erreicht" value={formatWholeEuro(head.income_actual)}>
+            Plan {formatWholeEuro(head.income_plan)} · fehlt noch {formatWholeEuro(head.income_missing)}
           </Tile>
         </div>
       )}
@@ -111,7 +112,7 @@ export function VereinPage() {
                       <TableCell className="tabular-nums">{u.account}</TableCell>
                       <TableCell className="max-w-80 whitespace-normal">{u.booking_text ?? '–'}</TableCell>
                       <TableCell>{u.receipt ?? '–'}</TableCell>
-                      <TableCell className="pr-4 text-right tabular-nums">{euroCents(u.amount)}</TableCell>
+                      <TableCell className="pr-4 text-right tabular-nums">{formatEuro(u.amount)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -151,8 +152,8 @@ export function CheckSection({ checks }: { checks: Checks }) {
                   <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span>
                     {WARNINGS[w.type] ?? w.type}
-                    {w.type === 'incomplete' && `: Konto ${w.konto} – Kontenübersicht ${euroCents(w.overview)}, Einzelbuchungen ${euroCents(w.rows)}`}
-                    {w.type === 'rekey_missing' && `: ${w.konto} · ${w.date ? formatDate(w.date) : '–'} · ${euroCents(w.amount)} ${w.side ?? ''}`}
+                    {w.type === 'incomplete' && `: Konto ${w.konto} – Kontenübersicht ${formatEuro(w.overview)}, Einzelbuchungen ${formatEuro(w.rows)}`}
+                    {w.type === 'rekey_missing' && `: ${w.konto} · ${w.date ? formatDate(w.date) : '–'} · ${formatEuro(w.amount)} ${w.side ?? ''}`}
                   </span>
                 </li>
               ))}
@@ -180,7 +181,7 @@ export function CheckSection({ checks }: { checks: Checks }) {
           <ul className="text-sm">
             {checks.rekeyed.map((r) => (
               <li key={r.rule_id} className={r.found ? '' : 'text-status-locked'}>
-                {r.date ? formatDate(r.date) : '–'} · {r.account} · {euroCents(r.amount)} {r.side ?? ''} → {r.item ?? '–'}
+                {r.date ? formatDate(r.date) : '–'} · {r.account} · {formatEuro(r.amount)} {r.side ?? ''} → {r.item ?? '–'}
                 {r.reason ? ` (${r.reason})` : ''}
                 {!r.found && ' · nicht im aktuellen Export'}
               </li>

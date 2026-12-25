@@ -4,6 +4,7 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { loadGrAccess } from '@/features/gr/access'
 import type { MembershipRow } from '@/features/gr/gruppen/detail'
+import { todayIso } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 
 export type PersonCore = { id: string; first_name: string; preferred_name: string | null; last_name: string }
@@ -92,7 +93,7 @@ export async function loadPersonInfos(persons: PersonCore[]): Promise<PersonInfo
       persons.map((p) => p.id),
     )
     .in('type.system_key', ['birth_date', 'contact', 'member'])
-    .or(`valid_to.is.null,valid_to.gte.${new Date().toISOString().slice(0, 10)}`)
+    .or(`valid_to.is.null,valid_to.gte.${todayIso()}`)
     .order('valid_from', { ascending: false })
   if (error) return null
   const rows = (data ?? []) as unknown as PropRow[]

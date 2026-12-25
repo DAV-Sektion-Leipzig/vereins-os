@@ -22,8 +22,7 @@ export async function loadStammdaten(): Promise<StammdatenResult> {
 }
 
 /** Neu (id = null) oder Bearbeiten; doppelte Bezeichnung meldet der Unique-Index (US-EA-14 AK3). */
-export async function saveMasterRow(table: MasterTable, id: string | null, input: MasterInput) {
+export function saveMasterRow(table: MasterTable, id: string | null, input: MasterInput) {
   const row = { name: input.name.trim(), sort_order: input.sort_order, is_active: input.is_active }
-  const { error } = id ? await supabase.from(table).update(row).eq('id', id) : await supabase.from(table).insert(row)
-  return error ?? null
+  return id ? supabase.from(table).update(row).eq('id', id) : supabase.from(table).insert(row)
 }

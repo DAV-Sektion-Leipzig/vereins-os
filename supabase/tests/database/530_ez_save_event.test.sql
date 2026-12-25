@@ -416,5 +416,22 @@ select pg_temp.as_user(pg_temp.u(9));
 select is(pg_temp.save(pg_temp.tr('2026-10-14') || '{"group_id": "c0000000-0000-4000-8000-000000000001"}',
   pg_temp.att('{26}', '{41}')), 'EZ_DUPLICATE_EVENT', 'R8 ohne Link bei nicht lesbarem Einsatz (US-EZ-17 AK4)');
 
+-- Über die Schnittstelle weist safeupdate jedes UPDATE oder DELETE ohne WHERE ab, auch auf Hilfstabellen (Code 21000).
+-- pgTAP läuft ohne safeupdate und darf es nicht laden, deshalb hier der Blick in den Funktionstext.
+select pg_temp.as_owner();
+-- Klammern (Unterabfragen) fallen vorher weg: Ein WHERE darin zählt nicht.
+select is_empty($q$
+  with recursive ohne_klammern as (
+    select regexp_replace(prosrc, '--[^\n]*', '', 'g') as text, 0 as tiefe
+      from pg_proc where oid = 'public.ez_save_event(jsonb, jsonb, jsonb, boolean)'::regprocedure
+    union all
+    select regexp_replace(text, '\([^()]*\)', '', 'g'), tiefe + 1 from ohne_klammern where text ~ '\([^()]*\)'
+  ), letzte as (select text from ohne_klammern order by tiefe desc limit 1)
+  select a.anweisung
+    from letzte cross join lateral regexp_split_to_table(letzte.text, ';') as a (anweisung)
+   where a.anweisung ~* '\m(update\s+[\w.]+(\s+\w+)?\s+set|delete\s+from)\M'
+     and a.anweisung !~* '\mwhere\M'
+$q$, 'Jedes UPDATE und DELETE in ez_save_event hat ein WHERE');
+
 select * from finish();
 rollback;

@@ -1,5 +1,6 @@
-import { CircleAlertIcon, PlusIcon, RotateCwIcon } from 'lucide-react'
-import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
+import { PlusIcon } from 'lucide-react'
+import { Link, useLoaderData } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,6 @@ import {
   type ListResult,
   type ListRow,
 } from '@/features/ad/eigenschaftsarten/data'
-import { MESSAGES } from '@/lib/errors'
 
 // T080 (US-AD-12, US-AD-22): Liste der Eigenschaftsarten mit Kategorie, Lesestufe, Bezug, Anzahl Felder, sichtbar in.
 // T051: `basePath` erlaubt dieselbe Seite unter /ea/eigenschaftsarten (US-EA-15).
@@ -19,7 +19,6 @@ export function EigenschaftsartenListe({ basePath = '/ad/eigenschaftsarten' }: {
   const { items, modules, canEdit: canEditHere, failed } = useLoaderData() as ListResult
   const adAccess = useAdAccess()
   const canEdit = canEditHere ?? adAccess.canEdit
-  const revalidator = useRevalidator()
 
   const moduleName = (code: string) => modules.find((m) => m.code === code)?.name ?? code
 
@@ -63,16 +62,7 @@ export function EigenschaftsartenListe({ basePath = '/ad/eigenschaftsarten' }: {
       </div>
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : (
         <ResponsiveTable
           rows={items}

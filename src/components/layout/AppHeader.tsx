@@ -36,7 +36,7 @@ export function AppHeader({ me }: { me: Me | null }) {
   return (
     <header className="border-t-3 border-b border-t-brand-band bg-background">
       {/* Schutzzone des Logos (docs/marke.md, DESIGN.md): Höhe des Edelweiß, bei 38 px Logo 24 px zu Band, Unterkante, Rand und Trennlinie */}
-      <div className="mx-auto flex max-w-5xl items-center gap-3 p-6">
+      <div className="page-frame flex items-center gap-3 py-6">
         <div className="flex min-w-0 flex-1 items-center">
           <Link
             to="/"

@@ -46,7 +46,7 @@ select lives_ok($$ insert into created select public.ea_create_volunteer('Nina',
   'Nina Neu mit Funktion Helfer:in im Referat Klettern (US-EA-05 AK1)');
 select results_eq(
   $$ select p.volunteer_status::text, p.volunteer_status_since, p.created_in from public.ea_persons p join created c on c.id = p.id $$,
-  $$ values ('active'::text, current_date, 'EA'::text) $$, 'aktiv ab heute, created_in EA (R4)');
+  $$ values ('active'::text, public.ad_today(), 'EA'::text) $$, 'aktiv ab heute, created_in EA (R4)');
 select lives_ok($$ select public.ea_create_volunteer('Rita', 'Zwei', null, pg_temp.art('position'), pg_temp.referat('Klettern'),
                    '{"position": "stellv. Referent:in"}', null) $$, 'Amt im eigenen Referat');
 
@@ -58,7 +58,7 @@ select lives_ok($$ select public.ea_activate_person('a0000000-0000-4000-8000-000
 select pg_temp.as_owner();
 select results_eq($$ select volunteer_status::text, volunteer_status_since from public.ea_persons
                      where id = 'a0000000-0000-4000-8000-000000000011' $$,
-  $$ values ('active'::text, current_date) $$, 'Olga aktiv ab heute');
+  $$ values ('active'::text, public.ad_today()) $$, 'Olga aktiv ab heute');
 select is((select count(*)::int from public.ea_persons where last_name = 'Ausgeschieden'), 1, 'keine neue Person');
 select is((select count(*)::int from public.ea_volunteer_status_history where person_id = 'a0000000-0000-4000-8000-000000000011'), 2,
   'Historie bleibt und erhält einen Eintrag');

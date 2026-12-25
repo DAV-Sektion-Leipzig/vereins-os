@@ -1,10 +1,12 @@
 // Budgetpflege (US-FI-22 bis -27, -29, US-DS-13, -15): Daten eines Jahres für alle Reiter. Lesen über RLS
 // (fi_budget_scope_all) bzw. ds_-Funktionen; Schreiben nur über die Funktionen der Datenbank.
-import type { LoaderFunctionArgs } from 'react-router-dom'
+import type { LoaderFunctionArgs, ShouldRevalidateFunctionArgs } from 'react-router-dom'
 import { requireBudgetMaintain } from '@/features/ds/access'
-import { currentYear, type Kind, type Request, type Visibility } from '@/features/ds/budget/data'
+import { type Kind, type Request, type Visibility } from '@/features/ds/budget/data'
 import { dsRpc } from '@/features/ds/errors'
+import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
+import { hrefWith } from '@/lib/url'
 
 export const TABS = [
   { key: 'finanzplan', label: 'Finanzplan' },
@@ -57,7 +59,6 @@ export type PayoutRun = { run_id: string; year: number; half: number; number: nu
 export type LogRow = { id: string; year: number | null; action: string; details: Record<string, unknown>; at: string }
 
 export type PflegeData = {
-  tab: TabKey
   year: number
   years: number[]
   plan: PlanRow | null
@@ -72,20 +73,29 @@ export type PflegeData = {
 }
 
 export function pflegeHref(tab: TabKey, year: number): string {
-  const p = new URLSearchParams()
-  p.set('reiter', tab)
-  if (year !== currentYear()) p.set('jahr', String(year))
-  return `/dashboard/budget/pflege?${p.toString()}`
+  return hrefWith('/dashboard/budget/pflege', { reiter: tab, jahr: year !== currentYear() && year })
+}
+
+/** Reiter und Budgetjahr aus der Adresse, mit Standard bei fehlenden oder ungültigen Werten. */
+export function readPflege(params: URLSearchParams): { tab: TabKey; year: number } {
+  const now = currentYear()
+  const wanted = Number(params.get('jahr'))
+  return {
+    tab: TABS.find((t) => t.key === params.get('reiter'))?.key ?? 'finanzplan',
+    year: wanted >= 2026 && wanted <= now + 1 ? wanted : now,
+  }
+}
+
+/** Alle Reiter teilen sich die Daten eines Budgetjahres: beim Wechsel des Reiters nicht neu laden. */
+export function pflegeShouldRevalidate({ currentUrl, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs): boolean {
+  if (currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search) return defaultShouldRevalidate
+  return readPflege(currentUrl.searchParams).year !== readPflege(nextUrl.searchParams).year
 }
 
 export async function loadPflege({ request }: LoaderFunctionArgs): Promise<PflegeData> {
   await requireBudgetMaintain()
-  const url = new URL(request.url)
-  const tabParam = url.searchParams.get('reiter')
-  const tab = (TABS.find((t) => t.key === tabParam)?.key ?? 'finanzplan') as TabKey
+  const { year } = readPflege(new URL(request.url).searchParams)
   const now = currentYear()
-  const wanted = Number(url.searchParams.get('jahr'))
-  const year = wanted >= 2026 && wanted <= now + 1 ? wanted : now
 
   const [plans, plan, groups, items, rules, imports, runs, requests, log] = await Promise.all([
     supabase.from('fi_budget_plans').select('year').order('year', { ascending: false }),
@@ -115,7 +125,6 @@ export async function loadPflege({ request }: LoaderFunctionArgs): Promise<Pfleg
     .filter((y) => y >= 2026)
     .sort((a, b) => b - a)
   return {
-    tab,
     year,
     years,
     plan: (plan.data as PlanRow | null) ?? null,

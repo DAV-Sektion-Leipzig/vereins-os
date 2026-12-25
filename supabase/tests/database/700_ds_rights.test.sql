@@ -97,7 +97,7 @@ select ok(not public.ad_has_budget_maintain(), 'entzogene Zuweisung: keine Budge
 
 select pg_temp.as_owner();
 insert into public.ad_template_assignments (person_id, template_id, valid_to)
-values ('a0000000-0000-4000-8000-000000000003', pg_temp.template('Budgetpflege'), current_date - 1);
+values ('a0000000-0000-4000-8000-000000000003', pg_temp.template('Budgetpflege'), public.ad_today() - 1);
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
 select ok(not public.ad_has_budget_maintain(), 'abgelaufene Zuweisung: keine Budgetpflege');
 

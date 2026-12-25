@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeftIcon, ArrowLeftRightIcon, MessageSquareTextIcon, PrinterIcon, Undo2Icon } from 'lucide-react'
-import { Link, useLoaderData } from 'react-router-dom'
+import { ArrowLeftRightIcon, MessageSquareTextIcon, PrinterIcon, Undo2Icon } from 'lucide-react'
+import { useLoaderData } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -8,10 +10,9 @@ import { useDsAccess } from '@/features/ds/access'
 import { dashboardHref, previewOf, type Booking, type ItemData } from '@/features/ds/budget/data'
 import { DataStand, PrintHeader, prevDateOf } from '@/features/ds/budget/DashboardPage'
 import { DecideDialog, NoteDialog, ReallocDialog, RekeyDialog } from '@/features/ds/budget/dialogs'
-import { AmpelBadge, BlockHeading, BudgetBar, euro, euroCents, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
+import { AmpelBadge, BlockHeading, BudgetBar, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
-import { LoadFailed } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
 
 type SortKey = 'date' | 'account' | 'amount'
 
@@ -43,7 +44,7 @@ export function PostenPage() {
     const list = (bookings ?? []).filter(
       (b) =>
         q === '' ||
-        [b.account, b.booking_text, b.receipt, b.contra_label, formatDate(b.booking_date), euroCents(b.amount)]
+        [b.account, b.booking_text, b.receipt, b.contra_label, formatDate(b.booking_date), formatEuro(b.amount)]
           .some((v) => (v ?? '').toLowerCase().includes(q)),
     )
     return [...list].sort((a, b) =>
@@ -54,7 +55,7 @@ export function PostenPage() {
   if (!item) {
     return (
       <div className="flex flex-col gap-3">
-        <BackLink year={year} />
+        <BackLink to={dashboardHref(year, { kind: 'verein' })}>Zum Dashboard</BackLink>
         {failed ? <LoadFailed /> : <p className="text-sm text-muted-foreground">{DS_MESSAGES.itemUnknown}</p>}
       </div>
     )
@@ -69,7 +70,7 @@ export function PostenPage() {
       <PrintLandscape />
       <PrintHeader title={`${item.group_name} · ${item.name} · ${year}`} head={head} />
       <div className="flex flex-col gap-2 print:hidden">
-        <BackLink year={year} referatId={item.referat_id} />
+        <BackLink to={dashboardHref(year, item.referat_id ? { kind: 'referat', referatId: item.referat_id } : { kind: 'verein' })}>Zum Dashboard</BackLink>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <p className="text-sm text-muted-foreground">
@@ -102,15 +103,15 @@ export function PostenPage() {
       {failed && <LoadFailed />}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Plan (aktuell)" value={euro(item.plan_current)}>
-          beschlossen {euro(item.plan_decided)}
+        <Tile label="Plan (aktuell)" value={formatWholeEuro(item.plan_current)}>
+          beschlossen {formatWholeEuro(item.plan_decided)}
         </Tile>
-        <Tile label={isIncome ? 'erreicht' : 'verbraucht'} value={euro(item.actual)}>
+        <Tile label={isIncome ? 'erreicht' : 'verbraucht'} value={formatWholeEuro(item.actual)}>
           <PrevYear value={item.actual_prev_same_day} current={Number(item.actual)} found={item.prev_found} date={prevDateOf(head)} />
-          {item.prev_found && item.actual_prev_full !== null && ` · ganzes Vorjahr ${euro(item.actual_prev_full)}`}
+          {item.prev_found && item.actual_prev_full !== null && ` · ganzes Vorjahr ${formatWholeEuro(item.actual_prev_full)}`}
         </Tile>
-        <Tile label={isIncome ? 'fehlt noch' : 'frei'} value={euro(isIncome ? Math.max(Number(item.plan_current) - Number(item.actual), 0) : Number(item.plan_current) - Number(item.actual))}>
-          {preview > 0 && `Vorschau: ${euro(preview)} abgerechnet, noch nicht gebucht`}
+        <Tile label={isIncome ? 'fehlt noch' : 'frei'} value={formatWholeEuro(isIncome ? Math.max(Number(item.plan_current) - Number(item.actual), 0) : Number(item.plan_current) - Number(item.actual))}>
+          {preview > 0 && `Vorschau: ${formatWholeEuro(preview)} abgerechnet, noch nicht gebucht`}
         </Tile>
         <Tile label="Verbrauch" value={item.pct === null ? '–' : `${Math.round(Number(item.pct))} %`}>
           {!isIncome && <AmpelBadge ampel={item.ampel} />}
@@ -122,12 +123,12 @@ export function PostenPage() {
         preview={preview}
         progress={head?.progress ?? null}
         ampel={isIncome ? 'ok' : item.ampel}
-        label={`${euro(item.actual)} von ${euro(item.plan_current)}`}
+        label={`${formatWholeEuro(item.actual)} von ${formatWholeEuro(item.plan_current)}`}
       />
       {preview > 0 && (
         <p className="text-sm text-status-invited">
-          Vorschau aus Finanzen: {euro(item.preview_runs)} in freigegebenen Auszahlungsrunden
-          {Number(item.preview_settlements ?? 0) > 0 && `, ${euro(item.preview_settlements)} in abgeschlossenen Abrechnungen`} – noch nicht gebucht, nicht im Ist.
+          Vorschau aus Finanzen: {formatWholeEuro(item.preview_runs)} in freigegebenen Auszahlungsrunden
+          {Number(item.preview_settlements ?? 0) > 0 && `, ${formatWholeEuro(item.preview_settlements)} in abgeschlossenen Abrechnungen`} – noch nicht gebucht, nicht im Ist.
         </p>
       )}
 
@@ -155,7 +156,7 @@ export function PostenPage() {
               <li key={r.id} className="flex flex-wrap gap-x-3 px-3 py-2">
                 <span className="font-medium">{r.request_type === 'reallocation' ? 'Umschichtung' : 'Vorschlag'}</span>
                 <span>
-                  {r.from_name ?? '–'} → {r.to_name}, {euro(r.amount)}
+                  {r.from_name ?? '–'} → {r.to_name}, {formatWholeEuro(r.amount)}
                 </span>
                 <span className="text-muted-foreground">
                   {REQUEST_STATUS[r.status] ?? r.status} · {r.reason}
@@ -189,7 +190,7 @@ export function PostenPage() {
                         <TableCell className="pl-4 tabular-nums">{a.account}</TableCell>
                         <TableCell>{a.account_label ?? '–'}</TableCell>
                         <TableCell className="text-right tabular-nums">{a.bookings}</TableCell>
-                        <TableCell className="pr-4 text-right tabular-nums">{euroCents(a.amount)}</TableCell>
+                        <TableCell className="pr-4 text-right tabular-nums">{formatEuro(a.amount)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -206,7 +207,7 @@ export function PostenPage() {
                 className="sm:max-w-72"
               />
               <span className="text-sm text-muted-foreground">
-                {visible.length} Buchung{visible.length === 1 ? '' : 'en'} · Summe {euroCents(sum)}
+                {visible.length} Buchung{visible.length === 1 ? '' : 'en'} · Summe {formatEuro(sum)}
               </span>
             </div>
             {visible.length === 0 ? (
@@ -245,7 +246,7 @@ export function PostenPage() {
                           </span>
                         </TableCell>
                         <TableCell>{b.receipt ?? '–'}</TableCell>
-                        <TableCell className="text-right tabular-nums">{euroCents(b.amount)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{formatEuro(b.amount)}</TableCell>
                         <TableCell className="pr-4 text-right print:hidden">
                           {maintain && b.rekeyed ? (
                             <Button variant="ghost" size="sm" onClick={() => setUndo(b)}>
@@ -275,9 +276,9 @@ export function PostenPage() {
       {undo && (
         <DecideDialog
           title="Umschlüsselung zurücknehmen"
-          description={`${formatDate(undo.booking_date)} · ${undo.booking_text ?? '–'} · ${euroCents(undo.amount)}. Die Buchung zählt danach wieder nach der Zuordnungsregel ihres Kontos.`}
+          description={`${formatDate(undo.booking_date)} · ${undo.booking_text ?? '–'} · ${formatEuro(undo.amount)}. Die Buchung zählt danach wieder nach der Zuordnungsregel ihres Kontos.`}
           fn="fi_budget_rekey_undo"
-          args={() => ({ p_rule: undo.rule_id })}
+          args={(comment) => ({ p_rule: undo.rule_id, ...(comment.trim() ? { p_comment: comment } : {}) })}
           reasonRequired={false}
           submitLabel="Zurücknehmen"
           success="Umschlüsselung zurückgenommen."
@@ -285,18 +286,6 @@ export function PostenPage() {
         />
       )}
     </div>
-  )
-}
-
-function BackLink({ year, referatId }: { year: number; referatId?: string | null }) {
-  return (
-    <Link
-      to={dashboardHref(year, referatId ? { kind: 'referat', referatId } : { kind: 'verein' })}
-      className="inline-flex items-center gap-1 self-start text-sm text-primary hover:text-primary-hover"
-    >
-      <ArrowLeftIcon aria-hidden="true" className="size-4" />
-      Zum Dashboard
-    </Link>
   )
 }
 

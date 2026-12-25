@@ -139,7 +139,7 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5, 6 → 7, 8, 9 → 11 → 12. Branch 10 p
 - **Ehrenamtsstatus aus Gruppen (Ü1, R-GR-04):** `ea_set_status_from_group` nutzt das vorhandene Kennzeichen `ea.status_change` des Triggers `ea_persons_guard`; der Trigger bleibt unverändert.
 - **Gruppenbezug in der Personenübersicht (Ü3, R-GR-05):** `gr_has_current_relation` bleibt ohne Grant. Die View `ad_v_person_overview` (security invoker) ruft eine schmale Hülle `gr_person_has_group_relation`, die nur mit AD ≥ lesen antwortet.
 - **Sichtbarkeit als Menge (R-GR-06):** `gr_person_ids` wird mengenbasiert neu geschrieben, damit die Policies auf `ea_persons` und `ea_properties` den Mengentest schaffen.
-- **Datum (R-GR-03):** Gruppen rechnet mit `gr_today()` (Europe/Berlin). Funktionen der Administration bleiben bei `current_date`.
+- **Datum (R-GR-03):** Gruppen rechnet mit `gr_today()` (Europe/Berlin). Seit 24.12.2026 rechnen alle Module so: `gr_today()` ruft `ad_today()` der Administration auf.
 - **EZ-Rechte vor Ü5 (R-GR-11):** Die Lesefunktionen prüfen `ad_has_level('EZ', …)` und `ad_my_referate('EZ', …)` schon jetzt. Ohne Modul EZ liefern beide „kein Recht“; die Tests der EZ-Pfade hängen an O2.
 - **Hinweis „unter 18 ohne Erziehungsberechtigte“ (R2, R-GR-09):** wird in der Datenbank berechnet (`gr_needs_guardian`), damit Nutzer ohne „Gruppen verwalten“ den Hinweis sehen, aber kein Alter.
 

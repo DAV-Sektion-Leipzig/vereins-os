@@ -4,6 +4,7 @@ import { PAGE_SIZE } from '@/components/Pagination'
 import { STATUSES } from '@/features/tk/labels'
 import type { PlanStatus, PlanType } from '@/features/tk/types'
 import { supabase } from '@/lib/supabase'
+import { hrefWith, pageParam } from '@/lib/url'
 
 export type PlanRow = {
   id: string
@@ -28,7 +29,7 @@ export function parseFilter(params: URLSearchParams): ListFilter {
   const status = (params.get('status') ?? '').split(',').filter((s): s is PlanStatus => STATUSES.includes(s as PlanStatus))
   const type = params.get('typ')
   const year = Number(params.get('jahr'))
-  const page = Math.max(1, Number(params.get('seite')) || 1)
+  const page = pageParam(params)
   return {
     status: status.length > 0 ? status : null,
     type: TYPES.includes(type as PlanType) ? (type as PlanType) : null,
@@ -38,13 +39,7 @@ export function parseFilter(params: URLSearchParams): ListFilter {
 }
 
 export function listHref(filter: ListFilter, page = 1): string {
-  const p = new URLSearchParams()
-  if (filter.status) p.set('status', filter.status.join(','))
-  if (filter.type) p.set('typ', filter.type)
-  if (filter.year) p.set('jahr', String(filter.year))
-  if (page > 1) p.set('seite', String(page))
-  const q = p.toString()
-  return q ? `/tk?${q}` : '/tk'
+  return hrefWith('/tk', { status: filter.status?.join(','), typ: filter.type, jahr: filter.year, seite: page })
 }
 
 export async function loadPlanList({ request }: LoaderFunctionArgs): Promise<ListResult> {

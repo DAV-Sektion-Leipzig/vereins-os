@@ -1,11 +1,12 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { PlusIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
+import { Section } from '@/components/Section'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { CATEGORIES, CATEGORY_LABELS, type Category, type PropertyField } from '@/features/ad/eigenschaftsarten/data'
-import { Section } from '@/features/ad/personen/Section'
 import {
   saveProperty,
   type PersonProperty,
@@ -15,7 +16,7 @@ import {
 import { qualificationLabel, type QualificationType } from '@/features/ad/qualifikationsarten/data'
 import { Eigenschaftsformular, type FieldValues, type PropertyInput } from '@/features/shared/Eigenschaftsformular'
 import { MESSAGES } from '@/lib/errors'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, todayIso } from '@/lib/format'
 
 // T083 (US-AD-13, US-AD-19, US-AD-22): Eigenschaften nach Kategorie; aktuelle oben, beendete als „beendet“;
 // Historie je Eigenschaft aufklappbar; Hinzufügen, Ändern und Beenden über das Eigenschaftsformular.
@@ -38,8 +39,6 @@ type Props = {
   /** T043: Vorbelegung „gültig bis“ (EA R5) */
   onDerive?: ComponentProps<typeof Eigenschaftsformular>['onDerive']
 }
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 export function EigenschaftenAbschnitt({
   personId,
@@ -111,7 +110,7 @@ export function EigenschaftenAbschnitt({
                         related_referat_id: p.related_referat_id,
                         related_gremium_id: p.related_gremium_id,
                         valid_from: p.valid_from,
-                        valid_to: editing.endOnly ? (p.valid_to ?? today()) : p.valid_to,
+                        valid_to: editing.endOnly ? (p.valid_to ?? todayIso()) : p.valid_to,
                       }}
                       onSubmit={(input) => submit(p, t.id, input)}
                       onCancel={() => setEditing(null)}
@@ -155,19 +154,14 @@ export function EigenschaftenAbschnitt({
         <div className="flex flex-col gap-3">
           <div className="flex max-w-md flex-col gap-2">
             <Label htmlFor="new-property-type">Eigenschaftsart</Label>
-            <select
-              id="new-property-type"
-              value={newTypeId}
-              onChange={(e) => setNewTypeId(e.target.value)}
-              className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
-            >
+            <Select id="new-property-type" value={newTypeId} onChange={(e) => setNewTypeId(e.target.value)}>
               <option value="">– bitte wählen –</option>
               {addableTypes.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} ({CATEGORY_LABELS[t.category]})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {newType ? (
             <Eigenschaftsformular
@@ -196,7 +190,7 @@ export function EigenschaftenAbschnitt({
 }
 
 function isEnded(p: PersonProperty) {
-  return !!p.valid_to && p.valid_to < today()
+  return !!p.valid_to && p.valid_to < todayIso()
 }
 
 function formatValue(field: PropertyField, value: FieldValues[string] | undefined, qualificationTypes: QualificationType[]) {

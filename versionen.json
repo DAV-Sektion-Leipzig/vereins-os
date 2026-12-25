@@ -3,54 +3,151 @@
   "module": {
     "AD": {
       "name": "Administration",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachträgen v0.8 bis v0.10, Anmeldung und Startseite." }]
+      "version": "1.0.10",
+      "aenderungen": [
+        { "version": "1.0.10", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel den Beginn und das Ende von Rechtevorlagen." },
+        { "version": "1.0.9", "datum": "2026-12-24", "text": "Seiten und Filter reagieren schneller: Eigene Rechte werden 30 Sekunden gemerkt. Die Datenbank prüft weiterhin jeden Zugriff." },
+        { "version": "1.0.8", "datum": "2026-12-24", "text": "Vereins OS startet schneller: Jedes Modul wird erst beim Öffnen geladen. Nach einer neuen Version lädt sich die Seite bei Bedarf selbst neu." },
+        { "version": "1.0.7", "datum": "2026-12-24", "text": "Schlägt „Sperren“ oder „Entziehen“ fehl, verschwindet die Meldung mit dem Dialog. Person: Bei einem Ladefehler gibt es „Erneut laden“. Eigenschaftsarten: Leerzeichen am Rand des Zwecks werden entfernt." },
+        { "version": "1.0.6", "datum": "2026-12-24", "text": "Protokoll: Ein Link auf eine Seite, die es nicht mehr gibt, führt zur ersten Seite." },
+        { "version": "1.0.5", "datum": "2026-12-24", "text": "Person anlegen: Ein Doppelklick auf „Speichern“ legt die Person nicht mehr doppelt an." },
+        { "version": "1.0.4", "datum": "2026-12-24", "text": "Startseite, Passwortseite und Eigenschaftsformular nutzen jetzt ebenfalls die gemeinsamen Bausteine." },
+        { "version": "1.0.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Navigation, Dialoge, Auswahlfelder und Meldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Navigation und die Links zurück zur Übersicht höher und leichter zu treffen. Schlägt „Sperren“ oder „Entziehen“ fehl, steht die Meldung jetzt im Dialog." },
+        { "version": "1.0.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
+        { "version": "1.0.1", "datum": "2026-12-24", "text": "Ist die Verbindung gestört, erscheint jetzt eine Fehlerseite mit „Neu laden“ statt „Kein Zugriff“. Sätze: Eine Zahl wie „1.250“ wird nicht mehr als 1,25 gespeichert, sondern mit einem Hinweis abgelehnt. Einladungen aus dem Testsystem verweisen nicht mehr auf Produktiv." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachträgen v0.8 bis v0.10, Anmeldung und Startseite." }
+      ]
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.1.0",
+      "version": "1.1.8",
       "aenderungen": [
+        { "version": "1.1.8", "datum": "2026-12-25", "text": "Neue E-Mail-Anbindung: Vorbelegt ist jetzt der Absender noreply@vereins-os-leipzig.de. Bestehende Anbindungen ändern sich nicht von selbst." },
+        { "version": "1.1.7", "datum": "2026-12-24", "text": "Innen vereinfacht: E-Mail-Versand und Zahlungen nutzen denselben Programmcode für Anmeldung und Fehlermeldungen. Für dich ändert sich nichts." },
+        { "version": "1.1.6", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Empfänger automatischer Mails." },
+        { "version": "1.1.5", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "1.1.4", "datum": "2026-12-24", "text": "Filter: Zwei schnell nacheinander gesetzte Filter gelten jetzt beide. Ein Link auf eine Seite, die es nicht mehr gibt, führt zur ersten Seite. Fehlt der Inhalt einer E-Mail, steht das im Dialog." },
+        { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Dialoge, Filter und Fehlermeldungen nutzen jetzt gemeinsame Bausteine. Dialoge sind am Rechner etwas breiter, Reiter am Handy höher und leichter zu treffen." },
+        { "version": "1.1.2", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
+        { "version": "1.1.1", "datum": "2026-12-24", "text": "Lehnt der E-Mail-Dienst die Absenderadresse ab, gilt das jetzt als Störung der Anbindung und nicht mehr als Fehler beim Empfänger." },
         { "version": "1.1.0", "datum": "2026-12-23", "text": "Bezahldienst Stripe: Anbindung einrichten, Reiter „Zahlungen“, Testzahlung, Zahlungen für Fachmodule." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Anbindungen, API-Keys, E-Mail über Brevo)." }
       ]
     },
     "EA": {
       "name": "Ehrenamtsmanagement",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }]
+      "version": "1.1.9",
+      "aenderungen": [
+        { "version": "1.1.9", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel den Ablauf von Lizenzen." },
+        { "version": "1.1.8", "datum": "2026-12-24", "text": "Aktive: Die Personenseite öffnet schneller, weil die Schreibrechte in einer Abfrage statt über 30 geladen werden." },
+        { "version": "1.1.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "1.1.6", "datum": "2026-12-24", "text": "Status ändern: Der Dialog lässt sich auf kleinen Bildschirmen scrollen." },
+        { "version": "1.1.5", "datum": "2026-12-24", "text": "Lassen sich Funktionen, Ämter oder Referate nicht laden, erscheint eine Fehlerseite statt leerer Auswahlfelder." },
+        { "version": "1.1.4", "datum": "2026-12-24", "text": "Person anlegen: Ein Doppelklick legt die Person nicht mehr doppelt an. Status „ausgeschieden“: Lassen sich Funktionen und Ämter nicht laden, erscheint ein Hinweis, statt dass sie unbemerkt bestehen bleiben." },
+        { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Navigation, Dialoge, Auswahlfelder und Meldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Navigation und der Link „Aktive“ zurück zur Übersicht höher und leichter zu treffen." },
+        { "version": "1.1.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
+        { "version": "1.1.1", "datum": "2026-12-24", "text": "Aktive: Der Filter nach Qualifikation zeigt auch bei sehr vielen Einträgen alle vergebenen Arten. Bei gestörter Verbindung erscheint eine Fehlerseite statt „Kein Zugriff“." },
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Aktive: Liste breiter (Knopf „Breiter anzeigen“), Zeilen im Wechsel hellgrau, am Anfang nur Status „aktiv“, Anzahl der Personen über der Tabelle, eigene Spalten „Führungszeugnis“ und „Erste Hilfe“. Beim Führungszeugnis gilt ein von Hand eingetragenes „gültig bis“ statt Ausstellungsdatum + 3 Jahre; danach bleibt es rot als „abgelaufen“, bis ein neues eingetragen ist." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }
+      ]
     },
     "GR": {
       "name": "Gruppen",
-      "version": "1.1.0",
+      "version": "1.2.7",
       "aenderungen": [
+        { "version": "1.2.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "1.2.6", "datum": "2026-12-24", "text": "Aufnahme und Einwilligungen: Nach „Abbrechen“ bleibt keine alte Meldung stehen. Die Knöpfe der Aufnahme bleiben bis zum Seitenwechsel gesperrt." },
+        { "version": "1.2.5", "datum": "2026-12-24", "text": "Person hinzufügen: Klappt „Trotzdem anlegen“ oder „Vorhandene Person übernehmen“ nicht, steht die Meldung jetzt sichtbar im Dialog. „Gruppe ändern“ meldet, wenn die Referate nicht geladen werden konnten." },
+        { "version": "1.2.4", "datum": "2026-12-24", "text": "Aufgeräumt: Alte Fassungen gemeinsamer Bausteine entfernt. Nach der Dublettenprüfung springt der Fokus wieder zum Knopf zurück." },
+        { "version": "1.2.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Reiter und die Zurück-Links größer und leichter zu treffen." },
+        { "version": "1.2.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
+        { "version": "1.2.1", "datum": "2026-12-24", "text": "Verträge: Ein Betrag wie „1.250“ wird nicht mehr als 1,25 € gespeichert, sondern mit einem Hinweis abgelehnt. Die Personensuche zeigt eine Störung an statt „Keine Person gefunden.“ und immer die Treffer zur letzten Eingabe. Der Reiter „Gruppen“ setzt die Suche zurück." },
+        { "version": "1.2.0", "datum": "2026-12-23", "text": "Nummer und NoLimit-Nummer kannst du jetzt beim Anlegen und Ändern einer Gruppe eintragen." },
         { "version": "1.1.0", "datum": "2026-12-23", "text": "Gruppen haben jetzt eine Gruppennummer und eine NoLimit-Nummer; beide stehen in der Übersicht und auf der Seite der Gruppe, die Übersicht ist nach Nummer sortiert. Die zwölf Gruppen des Kinder- und Jugendbereichs sind mit ihren Trainingszeiten ab 01.01.2027 angelegt." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }
       ]
     },
     "EZ": {
       "name": "Anwesenheitserfassung",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachtrag v0.6 (Finanzen)." }]
+      "version": "1.0.10",
+      "aenderungen": [
+        { "version": "1.0.10", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Vorbelegung der Abrechnungsart." },
+        { "version": "1.0.9", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "1.0.8", "datum": "2026-12-24", "text": "Einsatz: Dialoge zeigen keine Meldung eines früheren Versuchs mehr." },
+        { "version": "1.0.7", "datum": "2026-12-24", "text": "Einsatz erfassen: Enter in „Vertretung suchen“ speichert den Einsatz nicht mehr. Lassen sich die Referate nicht laden, erscheint eine Fehlerseite." },
+        { "version": "1.0.6", "datum": "2026-12-24", "text": "Anwesenheit: Schnelle Änderungen nacheinander gehen nicht mehr verloren. Nicht gespeicherte Eingabe: Der Entwurf wird nur noch über „Verwerfen“ gelöscht, nicht mehr durch einen Tipp neben das Fenster." },
+        { "version": "1.0.5", "datum": "2026-12-24", "text": "Aufgeräumt: Alte Fassungen gemeinsamer Bausteine entfernt. Nach „Neue Person anlegen“ springt der Fokus wieder zum Knopf zurück." },
+        { "version": "1.0.4", "datum": "2026-12-24", "text": "Einsätze und Anwesenheiten lassen sich wieder zuverlässig speichern. Ein Fehler in der Datenbankfunktion konnte das Speichern verhindern." },
+        { "version": "1.0.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Fenster, Auswahlfelder und Fehlermeldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Reiter höher und leichter zu treffen." },
+        { "version": "1.0.2", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
+        { "version": "1.0.1", "datum": "2026-12-24", "text": "Lässt sich die Anwesenheitsliste nicht laden, bleiben die erfassten Personen erhalten. Es erscheint ein Hinweis mit „Erneut laden“." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Nachtrag v0.6 (Finanzen)." }
+      ]
     },
     "TK": {
       "name": "Planungshilfe Touren und Kurse",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }]
+      "version": "1.1.9",
+      "aenderungen": [
+        { "version": "1.1.9", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel Sätze und Löschfristen." },
+        { "version": "1.1.8", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "1.1.7", "datum": "2026-12-24", "text": "Planung kopieren: Ein Doppelklick legt keine zweite Kopie mehr an." },
+        { "version": "1.1.6", "datum": "2026-12-24", "text": "Hat jemand anderes die Planung geändert, erscheint der Hinweis nur noch einmal und bleibt oben stehen, bis du neu lädst. Statusknöpfe warten auf laufendes Speichern, statt „Speichern fehlgeschlagen“ zu melden. Was du während des Speicherns tippst, bleibt erhalten." },
+        { "version": "1.1.5", "datum": "2026-12-24", "text": "Verlässt du eine Planung direkt nach einer Eingabe, wird sie vorher gespeichert. Gelingt das nicht, erscheint eine Rückfrage." },
+        { "version": "1.1.4", "datum": "2026-12-24", "text": "Innen vereinfacht: Navigation, Dialoge, Auswahlfelder und Meldungen nutzen jetzt gemeinsame Bausteine. Auf dem Handy ist die Navigation höher und leichter zu treffen." },
+        { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
+        { "version": "1.1.2", "datum": "2026-12-24", "text": "Aufgeräumt: nicht mehr benutzter Programmcode entfernt. Für dich ändert sich nichts." },
+        { "version": "1.1.1", "datum": "2026-12-24", "text": "Bei gestörter Verbindung erscheint eine Fehlerseite mit „Neu laden“ statt „Kein Zugriff“." },
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Tabellen: Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün; Planungen und Kostenauswertung werden breiter, mit Knopf „Breiter anzeigen“." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP." }
+      ]
     },
     "FI": {
       "name": "Finanzen",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Bereich Budget." }]
+      "version": "1.0.9",
+      "aenderungen": [
+        { "version": "1.0.9", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel Fälligkeiten und Ausführungsdaten." },
+        { "version": "1.0.8", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "1.0.7", "datum": "2026-12-24", "text": "Auszahlungsrunde und Buchungslauf: Dialoge zeigen keine Meldung eines früheren Versuchs mehr. Abrechnung: Bei einem Ladefehler gibt es „Erneut laden“." },
+        { "version": "1.0.6", "datum": "2026-12-24", "text": "Buchungsläufe: Bei einem Ladefehler steht dort nicht mehr fälschlich, der Stichtag sei noch nicht festgelegt." },
+        { "version": "1.0.5", "datum": "2026-12-24", "text": "Neue Auszahlungsrunde und neuer Buchungslauf: Ein Doppelklick legt nicht mehr doppelt an." },
+        { "version": "1.0.4", "datum": "2026-12-24", "text": "Aufgeräumt: Alte Fassungen gemeinsamer Bausteine entfernt." },
+        { "version": "1.0.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Auf dem Handy sind die Reiter und die Zurück-Links größer und leichter zu treffen." },
+        { "version": "1.0.2", "datum": "2026-12-24", "text": "Heute ist auch kurz nach Mitternacht das richtige Datum: Bisher galt nachts bis 1 Uhr (Sommerzeit 2 Uhr) noch der Vortag." },
+        { "version": "1.0.1", "datum": "2026-12-24", "text": "Auszahlung: Der Hinweis auf eine geänderte Bankverbindung erscheint auch, wenn sich nur der Name der Kontoinhaber:in ändert (für neu freigegebene Runden). Schnell nacheinander gesetzte Haken gehen nicht mehr verloren. Eine Menge wie „1.250“ wird mit einem Hinweis abgelehnt. Der Filter nach Gruppe zeigt alle Gruppen." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP mit Bereich Budget." }
+      ]
     },
     "DS": {
       "name": "Dashboard",
-      "version": "1.0.0",
-      "aenderungen": [{ "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Budget-Sicht)." }]
+      "version": "1.1.8",
+      "aenderungen": [
+        { "version": "1.1.8", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft das Budgetjahr zum Jahreswechsel." },
+        { "version": "1.1.7", "datum": "2026-12-24", "text": "Budgetpflege: Der Wechsel zwischen den Reitern lädt die Daten nicht mehr neu." },
+        { "version": "1.1.6", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "1.1.5", "datum": "2026-12-24", "text": "Zuordnung: „Regel beenden“ zeigt keine Meldung eines früheren Versuchs mehr." },
+        { "version": "1.1.4", "datum": "2026-12-24", "text": "Umschlüsselung zurücknehmen: Die Bemerkung wird jetzt gespeichert und steht in der Budgetpflege bei der beendeten Regel. Lassen sich die Referate nicht laden, erscheint eine Fehlerseite." },
+        { "version": "1.1.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Dialoge, Auswahlfelder und Fehlermeldungen nutzen jetzt gemeinsame Bausteine. Die Felder im Dialog „Regel“ ragen am Rechner nicht mehr über den Rand, Reiter und Zurück-Link sind am Handy leichter zu treffen." },
+        { "version": "1.1.2", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
+        { "version": "1.1.1", "datum": "2026-12-24", "text": "Bei gestörter Verbindung erscheint eine Fehlerseite mit „Neu laden“ statt „Kein Zugriff“." },
+        { "version": "1.1.0", "datum": "2026-12-23", "text": "Tabellen: Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün; die Zuordnung der Konten wird breiter, mit Knopf „Breiter anzeigen“." },
+        { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Budget-Sicht)." }
+      ]
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.0.0",
+      "version": "2.3.8",
       "aenderungen": [
+        { "version": "2.3.8", "datum": "2026-12-24", "text": "Innen aufgeräumt: Der Programmcode ist nach Seiten in Ordner sortiert. Für dich ändert sich nichts." },
+        { "version": "2.3.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
+        { "version": "2.3.6", "datum": "2026-12-24", "text": "Zusatzfelder: Sortieren klappt auch, nachdem Felder gelöscht wurden. „Absagen“ zeigt keine alte Meldung mehr. Nach dem Speichern oder Löschen bleiben die Knöpfe bis zum Seitenwechsel gesperrt." },
+        { "version": "2.3.5", "datum": "2026-12-24", "text": "Zusatzfelder: Enter im Namen speichert nur das Zusatzfeld, nicht das ganze Material. Lassen sich Kategorien, Größen oder laufende Ausleihen nicht laden, erscheint eine Meldung." },
+        { "version": "2.3.4", "datum": "2026-12-24", "text": "Innen vereinfacht: Reiter, Fenster, Meldungen und Auswahlfelder nutzen jetzt gemeinsame Bausteine. Am Rechner sind die Fenster etwas breiter, auf dem Handy die Zurück-Links größer und leichter zu treffen." },
+        { "version": "2.3.3", "datum": "2026-12-24", "text": "Innen vereinfacht: Beträge, Filter und Datenbankaufrufe nutzen jetzt gemeinsamen Programmcode. Für dich ändert sich nichts." },
+        { "version": "2.3.2", "datum": "2026-12-24", "text": "Aufgeräumt: nicht mehr benutzter Programmcode entfernt. Für dich ändert sich nichts." },
+        { "version": "2.3.1", "datum": "2026-12-24", "text": "Belegungsplan, Ausleihe und Auswertung zeigen auch bei mehr als 1.000 Stücken den ganzen Bestand. Fenster lassen sich während des Speicherns nicht mehr schließen. Bei einer ungültigen Stücknummer erscheint die passende Meldung." },
+        { "version": "2.3.0", "datum": "2026-12-23", "text": "Belegungsplan: 1, 4 oder 8 Wochen am Stück, über den Monatswechsel hinweg; der Plan beginnt 3 Tage vor heute, Blättern um eine Woche; Monate über den Tagen, Balken mit Datum; breiter mit Knopf „Breiter anzeigen“, Zeilen im Wechsel hellgrau." },
+        { "version": "2.2.0", "datum": "2026-12-23", "text": "Nummer der Stücke selbst eingeben, zum Beispiel KG-01, und später ändern; jede Nummer gibt es im ganzen Bestand nur einmal. Fotos der Materialien werden wieder angezeigt." },
+        { "version": "2.1.0", "datum": "2026-12-23", "text": "Tabellen: Zeilen im Wechsel hellgrau, Zeile unter der Maus hellgrün; Übersicht und Stückliste werden breiter, mit Knopf „Breiter anzeigen“." },
         { "version": "2.0.0", "datum": "2026-12-23", "text": "Ausleihen anlegen, ändern und absagen, Belegungsplan mit freien Stücken, Hinweis „Stück fällt aus“, Anschaffungspreis und Auswertung." },
         { "version": "1.1.0", "datum": "2026-12-23", "text": "Vorbereitung für Ausleihen und Belegungsplan in der Datenbank; in der Oberfläche noch nicht sichtbar. Material mit Ausleihen lässt sich nur aussondern, nicht löschen." },
         { "version": "1.0.0", "datum": "2026-12-22", "text": "Startwert bei Einführung der Modulversionen: MVP (Bestand)." }

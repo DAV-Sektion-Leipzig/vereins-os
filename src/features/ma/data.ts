@@ -1,11 +1,13 @@
 // Datenzugriff der Materialausleihe (contracts/routes.md): Loader je Seite. Lesen über RLS (MA ≥ lesen).
 import { redirect, type LoaderFunctionArgs } from 'react-router-dom'
 import { loadMaAccess, requireMaEdit, type MaAccess } from '@/features/ma/access'
-import { currentYear, loadStats, yearPeriod } from '@/features/ma/ausleihen'
+import { loadStats, yearPeriod } from '@/features/ma/ausleihen'
 import type { PieceStat } from '@/features/ma/auswertung'
 import type { FilterableMaterial, SizeSummary } from '@/features/ma/filter'
 import type { Condition, FieldType, InspectionHint } from '@/features/ma/labels'
+import { compareNumbers } from '@/features/ma/nummern'
 import { signedPhotoUrls } from '@/features/ma/photo'
+import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 
 export type Category = { id: string; name: string }
@@ -27,7 +29,7 @@ export type Piece = {
   size_id: string | null
   size_name: string | null
   size_sort: number | null
-  number: number
+  number: string
   condition: Condition
   retired_at: string | null
   purchased_on: string | null
@@ -53,7 +55,8 @@ const PIECE_COLUMNS =
 export type OverviewData = { materials: MaterialRow[]; categories: Category[]; photos: Record<string, string>; failed: boolean }
 
 export async function loadCategories(): Promise<Category[]> {
-  const { data } = await supabase.from('ma_categories').select('id, name').order('name')
+  const { data, error } = await supabase.from('ma_categories').select('id, name').order('name')
+  if (error) throw new Response('Fehler', { status: 500 })
   return (data as Category[] | null) ?? []
 }
 
@@ -97,7 +100,7 @@ async function fetchDetail(id: string): Promise<DetailData> {
   if (pieces.error || fields.error || values.error) throw new Response('Fehler', { status: 500 })
   return {
     material,
-    pieces: (pieces.data ?? []) as unknown as Piece[],
+    pieces: ((pieces.data ?? []) as unknown as Piece[]).sort((a, b) => compareNumbers(a.number, b.number)),
     fields: (fields.data ?? []) as Field[],
     values: ((values.data ?? []) as unknown as FieldValue[]).map(({ piece_id, field_id, value_text, value_date, value_number }) => ({
       piece_id,
@@ -130,6 +133,8 @@ export async function loadEditMaterial({ params }: LoaderFunctionArgs): Promise<
     loadCategories(),
     supabase.from('ma_sizes').select('id, name, sort_order').eq('material_id', params.id!).gte('sort_order', 0).order('sort_order'),
   ])
+  // Ohne Größen sähe das Formular aus wie ein Material „ohne Größen“
+  if (sizes.error) throw new Response('Fehler', { status: 500 })
   return { categories, detail: { ...detail, sizes: (sizes.data ?? []) as Size[] } }
 }
 

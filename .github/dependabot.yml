@@ -1,0 +1,62 @@
+# Dependabot (docs/betriebskonzept.md Abschnitt 7 und Auftrag B2): monatlich gesammelte Updates für npm und für die
+# GitHub Actions in .github/workflows/. Passend zum monatlichen Betriebs-Check (Workflow betriebs-check.yml).
+#
+# - Unter- und Korrekturversionen kommen je Ökosystem gesammelt in einem Pull Request („gesammelt, einmal im Monat“).
+# - Neue Hauptversionen kommen getrennt davon: jede ist eine eigene Aufgabe (erst Testsystem, Abnahme durch den
+#   Product Owner). React gehört zusammen und kommt in einem Pull Request.
+# - Sicherheitsupdates kommen sofort, nicht erst am Monatsersten, gesammelt in einem eigenen Pull Request. Dafür muss
+#   der Product Owner „Dependabot alerts“ und „Dependabot security updates“ in den Einstellungen einschalten.
+# - Pull Requests von Dependabot werden nie automatisch gemergt (CLAUDE.md, Git-Workflow): Sie ändern package.json
+#   bzw. .github/ und gehen den Weg über Vorschau, Testsystem und Übergabe nach Produktiv.
+#
+# Nicht erfasst: Edge Functions (supabase/functions). Sie haben keine deno.json; die Pakete stehen direkt in den
+# Importen (npm:@supabase/supabase-js@2, jsr:@std/assert@1). Ebenso nicht: die Version der Supabase CLI in den
+# Workflows (`with: version`). Beides zeigt der monatliche Betriebs-Check bzw. bleibt Handarbeit.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly # am Monatsersten
+      time: '05:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5 # gilt nicht für Sicherheitsupdates
+    # Neue Versionen erst nach 7 Tagen vorschlagen (Schutz vor zurückgezogenen oder manipulierten Veröffentlichungen).
+    # Gilt nicht für Sicherheitsupdates.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: Abhängigkeiten
+    groups:
+      npm-sicherheit:
+        applies-to: security-updates
+        patterns: ['*']
+      npm-unter-und-korrektur:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      npm-react-hauptversion:
+        applies-to: version-updates
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+        update-types: [major]
+
+  - package-ecosystem: github-actions
+    directory: / # sucht in .github/workflows
+    schedule:
+      interval: monthly
+      time: '05:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: CI
+    groups:
+      actions-unter-und-korrektur:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      actions-hauptversionen:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [major]

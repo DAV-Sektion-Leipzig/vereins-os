@@ -1,18 +1,20 @@
 import { FileDownIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
+import { WideTableBar } from '@/components/WideTableBar'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { downloadBlob } from '@/features/fi/export/pdf'
-import { LoadFailed, selectClassName } from '@/features/gr/shared/ui'
 import { useTkAccess } from '@/features/tk/access'
 import { reportCsv, reportHref, type ReportFilter, type ReportResult, type ReportRow } from '@/features/tk/auswertung/data'
 import { CheckField } from '@/features/tk/detail/fields'
-import { formatMoney, PLAN_TYPE_LABELS } from '@/features/tk/labels'
+import { PLAN_TYPE_LABELS } from '@/features/tk/labels'
 import { formatSpan } from '@/features/tk/liste/data'
 import { StatusBadge } from '@/features/tk/shared'
 import type { PlanType } from '@/features/tk/types'
-import { todayIso } from '@/lib/format'
+import { downloadCsv } from '@/lib/download'
+import { formatEuro, formatWholeEuro, todayIso } from '@/lib/format'
 
 const MONEY: { key: keyof ReportRow; header: string }[] = [
   { key: 'fee_total', header: 'Vergütung' },
@@ -44,7 +46,7 @@ export function AuswertungPage() {
   const thisYear = Number(todayIso().slice(0, 4))
 
   function csv() {
-    downloadBlob(new Blob([reportCsv(rows)], { type: 'text/csv;charset=utf-8' }), `Kostenauswertung_Touren_Kurse_${filter.year}.csv`)
+    downloadCsv(reportCsv(rows), `Kostenauswertung_Touren_Kurse_${filter.year}.csv`)
   }
 
   return (
@@ -65,35 +67,35 @@ export function AuswertungPage() {
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-r-year">Jahr</Label>
-          <select id="tk-r-year" className={selectClassName} value={filter.year} onChange={(e) => go({ year: Number(e.target.value) })}>
+          <Select id="tk-r-year" compact value={filter.year} onChange={(e) => go({ year: Number(e.target.value) })}>
             {[thisYear - 2, thisYear - 1, thisYear, thisYear + 1, thisYear + 2].map((y) => (
               <option key={y} value={y}>
                 {y}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-r-referat">Referat</Label>
-          <select id="tk-r-referat" className={selectClassName} value={filter.referat ?? ''} onChange={(e) => go({ referat: e.target.value || null })}>
+          <Select id="tk-r-referat" compact value={filter.referat ?? ''} onChange={(e) => go({ referat: e.target.value || null })}>
             <option value="">alle lesbaren</option>
             {referate.map(([id, name]) => (
               <option key={id} value={id}>
                 {name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="tk-r-type">Tourtyp</Label>
-          <select id="tk-r-type" className={selectClassName} value={filter.type ?? ''} onChange={(e) => go({ type: (e.target.value || null) as PlanType | null })}>
+          <Select id="tk-r-type" compact value={filter.type ?? ''} onChange={(e) => go({ type: (e.target.value || null) as PlanType | null })}>
             <option value="">alle</option>
             {(Object.keys(PLAN_TYPE_LABELS) as PlanType[]).map((t) => (
               <option key={t} value={t}>
                 {PLAN_TYPE_LABELS[t]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex h-8 items-center">
           <CheckField label="abgesagte anzeigen" checked={filter.cancelled} onChange={(v) => go({ cancelled: v })} />
@@ -105,6 +107,7 @@ export function AuswertungPage() {
       ) : (
         <>
           {rows.length === 0 && <p className="text-sm text-muted-foreground">Keine Planungen für diese Auswahl.</p>}
+          <WideTableBar />
           <div className="overflow-x-auto rounded-xl border">
             <Table>
               <caption className="sr-only">Kostenauswertung {filter.year}</caption>
@@ -137,12 +140,12 @@ export function AuswertungPage() {
                       <StatusBadge status={r.status} />
                     </TableCell>
                     {MONEY.map((m) => (
-                      <TableCell key={m.key} className="text-right tabular-nums">{formatMoney(r[m.key] as number | null)}</TableCell>
+                      <TableCell key={m.key} className="text-right tabular-nums">{formatEuro(r[m.key] as number | null)}</TableCell>
                     ))}
-                    <TableCell className="text-right tabular-nums">{formatMoney(r.price_member_effective, true)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatWholeEuro(r.price_member_effective)}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.min_participants ?? '–'}/{r.max_participants ?? '–'}</TableCell>
                     {RESULT.map((m) => (
-                      <TableCell key={m.key} className="pr-4 text-right tabular-nums">{formatMoney(r[m.key] as number | null)}</TableCell>
+                      <TableCell key={m.key} className="pr-4 text-right tabular-nums">{formatEuro(r[m.key] as number | null)}</TableCell>
                     ))}
                   </TableRow>
                 ))}
@@ -153,12 +156,12 @@ export function AuswertungPage() {
                     Summe ({rows.length} Planungen)
                   </TableCell>
                   {MONEY.map((m) => (
-                    <TableCell key={m.key} className="text-right font-medium tabular-nums">{formatMoney(sum(rows, m.key))}</TableCell>
+                    <TableCell key={m.key} className="text-right font-medium tabular-nums">{formatEuro(sum(rows, m.key))}</TableCell>
                   ))}
                   <TableCell />
                   <TableCell />
                   {RESULT.map((m) => (
-                    <TableCell key={m.key} className="pr-4 text-right font-medium tabular-nums">{formatMoney(sum(rows, m.key))}</TableCell>
+                    <TableCell key={m.key} className="pr-4 text-right font-medium tabular-nums">{formatEuro(sum(rows, m.key))}</TableCell>
                   ))}
                 </TableRow>
               </TableFooter>

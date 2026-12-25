@@ -248,19 +248,7 @@ export const HISTORY_LABELS: Record<string, string> = {
   ez_sync_failed: 'Einsatz konnte nicht aktualisiert werden',
 }
 
-const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
-const moneyWhole = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 })
-
-export function formatMoney(value: number | null | undefined, whole = false): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '–'
-  return (whole ? moneyWhole : money).format(value)
-}
-
-export function formatNumber(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '–'
-  return number.format(value)
-}
 
 export function formatKg(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '–'

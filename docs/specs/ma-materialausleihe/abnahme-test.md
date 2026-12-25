@@ -29,8 +29,9 @@ Legende: **erledigt** = von Claude Code geprüft · **offen (PO)** = mit Testzug
 | 1 | Rita Referentin | `/materialausleihe` | Übersicht mit 8 Materialien, keine Schaltflächen zum Ändern | US-MA-01 | offen (PO) |
 | 2 | Rita Referentin | Suche „gurt“, Filter „Prüfung fällig“ | Kinder- und Erwachsenengurt; mit Filter beide (bald fällig bzw. überfällig) | US-MA-01, 09 | offen (PO) |
 | 3 | Mia Ausleihe | Kategorie „Bibliothek (Test)“ löschen; „Helm“ löschen | erste gelöscht; zweite nicht möglich (Knopf gesperrt, Hinweis „Der Kategorie ist noch Material zugeordnet.“) | US-MA-02 | offen (PO) |
-| 4 | Mia Ausleihe | Material „Kindergurt 2“ mit Größen S 2, M 1 anlegen | 3 Stücke Nr. 1–3, Zustand neu | US-MA-03 | offen (PO) |
-| 5 | Mia Ausleihe | Anzahl Größe M um 2 erhöhen; Anzahl verringern versuchen | Stücke Nr. 4–5; Hinweis „Weniger Stücke? Sondere das Stück aus.“ | US-MA-04 | offen (PO) |
+| 4 | Mia Ausleihe | Material „Kindergurt 2“ mit Größen S (Nummern KG2-01, KG2-02) und M (KG2-03) anlegen; vorher eine Nummer doppelt bzw. „KIG-01“ eintragen | 3 Stücke mit den eingegebenen Nummern, Zustand neu; Meldung „steht doppelt in deiner Eingabe“ bzw. „Die Nummer KIG-01 gibt es schon bei Kindergurt.“ | US-MA-03 (Nummern: PO 23.12.2026) | offen (PO) |
+| 5 | Mia Ausleihe | Größe M um zwei Stücke (KG2-04, KG2-05) ergänzen; danach beim Stück KG2-05 mit dem Stift „Nummer ändern“ auf KG2-10 | Stücke KG2-04, KG2-05, dann KG2-10 in der Liste nach KG2-04; Hinweis „Weniger Stücke? Sondere das Stück aus.“ | US-MA-04 | offen (PO) |
+| 5a | Mia Ausleihe | Material mit Foto öffnen (Testsystem und Produktiv) | Foto wird in Übersicht und Detail angezeigt | US-MA-05 | offen (PO) |
 | 6 | Mia Ausleihe | Handyfoto hochladen (375 px Breite) | Foto in Übersicht und Detail, verkleinert | US-MA-05 | offen (PO) |
 | 7 | Mia Ausleihe | Zusatzfeld „Seriennummer“ an „LVS-Gerät Test“, Wert bei Stück 2; Datum-Feld mit Text | Wert gespeichert; „Bitte gib ein Datum ein.“ (Datumsauswahl lässt keinen Text zu) | US-MA-06 | offen (PO) |
 | 8 | Mia Ausleihe | „Helm Test“ Stück 1 defekt ohne Bemerkung, dann mit | Fehlermeldung, dann „verfügbar“ sinkt; Verlauf zeigt Eintrag | US-MA-07 | offen (PO) |

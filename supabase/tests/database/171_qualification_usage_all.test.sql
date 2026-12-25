@@ -26,7 +26,7 @@ select is((select count(*)::int from public.ad_qualification_usage_all() where p
 
 -- Beendete Eigenschaft zählt nicht mehr (Karl Kletters Lizenz gestern beendet)
 select pg_temp.as_owner();
-update public.ea_properties set valid_to = current_date - 1 where id = 'e0000000-0000-4000-8000-000000000049';
+update public.ea_properties set valid_to = public.ad_today() - 1 where id = 'e0000000-0000-4000-8000-000000000049';
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
 select is((select persons from public.ad_qualification_usage_all()
             where qualification_type_id = (select id from public.ad_qualification_types where code = 'TCSPI')), 2,

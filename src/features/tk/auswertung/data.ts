@@ -1,8 +1,10 @@
 // Kostenauswertung (US-TK-20): tk_cost_report je Jahr, Tourtyp, abgesagte; Referat filtert die Oberfläche.
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import type { PlanStatus, PlanType } from '@/features/tk/types'
+import { toCsv } from '@/lib/csv'
+import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
-import { todayIso } from '@/lib/format'
+import { hrefWith } from '@/lib/url'
 
 export type ReportRow = {
   id: string
@@ -35,17 +37,12 @@ const MONEY_KEYS = [
 ] as const
 
 export function reportHref(f: ReportFilter): string {
-  const p = new URLSearchParams()
-  p.set('jahr', String(f.year))
-  if (f.type) p.set('typ', f.type)
-  if (f.referat) p.set('referat', f.referat)
-  if (f.cancelled) p.set('abgesagt', '1')
-  return `/tk/auswertung?${p.toString()}`
+  return hrefWith('/tk/auswertung', { jahr: f.year, typ: f.type, referat: f.referat, abgesagt: f.cancelled })
 }
 
 export async function loadReport({ request }: LoaderFunctionArgs): Promise<ReportResult> {
   const params = new URL(request.url).searchParams
-  const year = Number(params.get('jahr')) || Number(todayIso().slice(0, 4))
+  const year = Number(params.get('jahr')) || currentYear()
   const typeParam = params.get('typ')
   const type = typeParam === 'guided_tour' || typeParam === 'course' || typeParam === 'community_tour' ? typeParam : null
   const filter: ReportFilter = { year, type, referat: params.get('referat'), cancelled: params.get('abgesagt') === '1' }
@@ -81,13 +78,10 @@ const CSV_COLUMNS: { header: string; value: (r: ReportRow) => string | number | 
 
 function cell(v: string | number | null, integer = false): string {
   if (v === null || v === undefined) return ''
-  const text = typeof v === 'number' ? (integer ? String(v) : v.toFixed(2).replace('.', ',')) : v
-  return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+  return typeof v === 'number' ? (integer ? String(v) : v.toFixed(2).replace('.', ',')) : v
 }
 
 /** CSV mit Semikolon, UTF-8 mit BOM (spec.md TK 6); keine Kontakt- oder Notfalldaten (US-TK-20 AK5). */
 export function reportCsv(rows: ReportRow[]): string {
-  const lines = [CSV_COLUMNS.map((c) => c.header).join(';')]
-  for (const r of rows) lines.push(CSV_COLUMNS.map((c) => cell(c.value(r), c.integer)).join(';'))
-  return `﻿${lines.join('\r\n')}\r\n`
+  return toCsv([CSV_COLUMNS.map((c) => c.header), ...rows.map((r) => CSV_COLUMNS.map((c) => cell(c.value(r), c.integer)))])
 }

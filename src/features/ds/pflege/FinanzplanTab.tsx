@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { euroCents } from '@/features/ds/budget/ui'
 import { findPlanSheet, parsePlanSheet, type PlanSource } from '@/features/ds/budget/parse/plan'
 import { DS_MESSAGES } from '@/features/ds/errors'
 import type { PflegeData } from '@/features/ds/pflege/data'
-import { FilePick, Note, useAction } from '@/features/ds/pflege/shared'
-import { FormError } from '@/features/gr/shared/ui'
-import { formatDateTime } from '@/lib/format'
+import { FilePick, Note, useDsAction } from '@/features/ds/pflege/shared'
+import { formatDateTime, formatEuro } from '@/lib/format'
 
 type PlanPreview = {
   items: { kind: string; name: string; group: string; plan: number; row: number; status: 'new' | 'changed' | 'same' }[]
@@ -35,7 +34,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
   const [preview, setPreview] = useState<PlanPreview | null>(null)
   const [reading, setReading] = useState(false)
   const [yearPreview, setYearPreview] = useState<YearPreview | null>(null)
-  const action = useAction()
+  const action = useDsAction()
 
   async function read(file: File) {
     setSource(null)
@@ -88,7 +87,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
       {plan ? (
         <p className="text-sm">
           Eingelesen: „{plan.source_file}“, Blatt „{plan.sheet}“, am {formatDateTime(plan.imported_at)} · Einnahmen{' '}
-          {euroCents(plan.sum_income)} · Ausgaben {euroCents(plan.sum_expense)}
+          {formatEuro(plan.sum_income)} · Ausgaben {formatEuro(plan.sum_expense)}
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">{DS_MESSAGES.noPlan(year)}</p>
@@ -103,14 +102,14 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
       {preview && (
         <section aria-label="Vorschau Finanzplan" className="flex flex-col gap-3">
           <Note>
-            Vorschau: {preview.items.length} Budgetposten · Einnahmen {euroCents(preview.sums.income)} · Ausgaben {euroCents(preview.sums.expense)}
+            Vorschau: {preview.items.length} Budgetposten · Einnahmen {formatEuro(preview.sums.income)} · Ausgaben {formatEuro(preview.sums.expense)}
             {preview.removed.length > 0 && ` · ${preview.removed.length} entfallen`}
           </Note>
           {preview.warnings.map((w, i) => (
             <Note key={i} tone="warn">
               {w.type === 'duplicate_name'
                 ? `Doppelter Name „${w.name}“ (Zeile ${w.row}) gehört zum Gesamtbudget „${w.group}“ darüber.`
-                : `Eine bestätigte Umschichtung (${euroCents(w.amount)}) betrifft einen entfallenen Posten.`}
+                : `Eine bestätigte Umschichtung (${formatEuro(w.amount)}) betrifft einen entfallenen Posten.`}
             </Note>
           ))}
           <div className="max-h-[28rem] overflow-auto rounded-xl border">
@@ -130,7 +129,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
                     <TableCell className="pl-4">{it.kind === 'income' ? 'Einnahme' : 'Ausgabe'}</TableCell>
                     <TableCell>{it.group}</TableCell>
                     <TableCell>{it.name}</TableCell>
-                    <TableCell className="text-right tabular-nums">{euroCents(it.plan)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatEuro(it.plan)}</TableCell>
                     <TableCell className="pr-4">{STATUS[it.status]}</TableCell>
                   </TableRow>
                 ))}
@@ -172,7 +171,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
                 {yearPreview.unmapped.length > 0 && `, ${yearPreview.unmapped.length} Regeln ohne passenden Posten`}.
               </Note>
               <div className="flex gap-2">
-                <Button onClick={() => fromPrevious(true)} disabled={action.pending}>
+                <Button onClick={() => fromPrevious(true)} disabled={reading || action.pending}>
                   Übernehmen
                 </Button>
                 <Button variant="outline" onClick={() => setYearPreview(null)}>
@@ -181,7 +180,7 @@ export function FinanzplanTab({ data }: { data: PflegeData }) {
               </div>
             </div>
           ) : (
-            <Button variant="outline" className="self-start" onClick={() => fromPrevious(false)} disabled={action.pending}>
+            <Button variant="outline" className="self-start" onClick={() => fromPrevious(false)} disabled={reading || action.pending}>
               Vorschau
             </Button>
           )}

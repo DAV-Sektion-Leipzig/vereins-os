@@ -1,18 +1,20 @@
 import { useMemo, useState } from 'react'
 import { PencilIcon, PlusIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormDialog } from '@/components/FormDialog'
+import { FormError } from '@/components/Meldungen'
+import { WideTableBar } from '@/components/WideTableBar'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Textarea } from '@/components/ui/textarea'
 import { parseZuordnung } from '@/features/ds/budget/parse/zuordnung'
-import { euroCents, textareaClassName } from '@/features/ds/budget/ui'
 import type { ItemRow, PflegeData, RuleRow } from '@/features/ds/pflege/data'
-import { FilePick, Note, RULE_STATUS, useAction } from '@/features/ds/pflege/shared'
-import { ConfirmDialog } from '@/features/ez/shared/ConfirmDialog'
-import { FormError, selectClassName } from '@/features/gr/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { FilePick, Note, RULE_STATUS, useDsAction } from '@/features/ds/pflege/shared'
+import { formatDate, formatDateTime, formatEuro } from '@/lib/format'
 
 const RULE_TYPE: Record<RuleRow['rule_type'], string> = {
   booking: 'Einzelbuchung',
@@ -50,7 +52,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
   const [end, setEnd] = useState<RuleRow | null>(null)
   const [csvRows, setCsvRows] = useState<unknown[] | null>(null)
   const [csvResult, setCsvResult] = useState<CsvResult | null>(null)
-  const action = useAction()
+  const action = useDsAction()
 
   const itemLabel = useMemo(() => {
     const groupName = new Map(groups.map((g) => [g.id, g.name]))
@@ -66,8 +68,15 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
       .some((v) => (v ?? '').toLowerCase().includes(q))
   })
 
+  /** Rückfrage „Regel beenden“ öffnen oder schließen, immer ohne Meldung eines früheren Versuchs. */
+  function openEnd(rule: RuleRow | null) {
+    action.setError(null)
+    setEnd(rule)
+  }
+
   async function readCsv(file: File) {
     setCsvResult(null)
+    action.setError(null)
     const parsed = parseZuordnung(await file.arrayBuffer())
     if (!parsed.ok) return action.setError('In der Datei fehlt die Kopfzeile mit „Konto“ und „Budgetposten“.')
     setCsvRows(parsed.rows)
@@ -91,14 +100,14 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
       </p>
       <div className="flex flex-wrap items-end gap-3">
         <Input type="search" aria-label="Regeln durchsuchen" placeholder="Suche: Konto, Posten, Hinweis" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-64" />
-        <select aria-label="Status" className={selectClassName} value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Select aria-label="Status" compact value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">alle Status</option>
           {Object.entries(RULE_STATUS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
           ))}
-        </select>
+        </Select>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} />
           beendete anzeigen
@@ -110,7 +119,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
         </Button>
         <FilePick accept=".csv,text/csv" label="zuordnung.csv übernehmen" onFile={readCsv} disabled={action.pending} />
       </div>
-      <FormError text={action.error} />
+      {!end && <FormError text={action.error} />}
       {csvResult && !csvResult.ok && (
         <Note tone="warn">
           Nicht übernommen. Bitte die Datei korrigieren:
@@ -143,6 +152,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
         </Note>
       )}
 
+      <WideTableBar />
       <div className="overflow-x-auto rounded-xl border">
         <Table className="min-w-[52rem]">
           <TableHeader>
@@ -169,7 +179,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
                   {RULE_TYPE[r.rule_type]}
                   {r.rule_type === 'booking' && (
                     <span className="block text-xs text-muted-foreground">
-                      {r.b_date ? formatDate(r.b_date) : ''} {r.b_receipt ?? ''} {r.b_amount !== null ? `${euroCents(r.b_amount)} ${r.b_side ?? ''}` : ''}
+                      {r.b_date ? formatDate(r.b_date) : ''} {r.b_receipt ?? ''} {r.b_amount !== null ? `${formatEuro(r.b_amount)} ${r.b_side ?? ''}` : ''}
                     </span>
                   )}
                 </TableCell>
@@ -191,7 +201,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
                     </Button>
                   )}
                   {!r.valid_to && (
-                    <Button variant="ghost" size="icon-sm" aria-label={`Regel ${r.account_text} beenden`} onClick={() => setEnd(r)}>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Regel ${r.account_text} beenden`} onClick={() => openEnd(r)}>
                       <XIcon aria-hidden="true" />
                     </Button>
                   )}
@@ -212,7 +222,7 @@ export function ZuordnungTab({ data }: { data: PflegeData }) {
           pending={action.pending}
           error={action.error}
           destructive
-          onClose={() => setEnd(null)}
+          onClose={() => openEnd(null)}
           onConfirm={async () => {
             const res = await action.run('fi_budget_rule_end', { p_rule: end.id, p_comment: null })
             if (res) {
@@ -250,7 +260,7 @@ function RuleDialog({ year, rule, items, itemLabel, onClose }: { year: number; r
   const [note, setNote] = useState(rule?.note ?? '')
   const [label, setLabel] = useState(rule?.account_label ?? '')
   const [comment, setComment] = useState('')
-  const action = useAction()
+  const action = useDsAction()
 
   async function save() {
     if (account.trim() === '') return action.setError('Bitte eine Kontoangabe eingeben.')
@@ -274,76 +284,62 @@ function RuleDialog({ year, rule, items, itemLabel, onClose }: { year: number; r
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !action.pending && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            save()
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{rule ? 'Regel ändern' : 'Neue Regel'}</DialogTitle>
-            <DialogDescription>Änderungen gelten ab sofort für alle Buchungen des Jahres {year}; die alte Regel bleibt im Verlauf.</DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="rule-account">Kontoangabe</Label>
-              <Input id="rule-account" value={account} onChange={(e) => setAccount(e.target.value)} placeholder="6326 3, 6326 oder 4000-7999" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="rule-cc">Kostenstelle (optional)</Label>
-              <Input id="rule-cc" value={costCenters} onChange={(e) => setCostCenters(e.target.value)} placeholder="z. B. 1, 3" />
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="rule-label">Kontobezeichnung (optional)</Label>
-            <Input id="rule-label" value={label} onChange={(e) => setLabel(e.target.value)} />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="rule-item">Budgetposten</Label>
-              <select id="rule-item" className={selectClassName + ' sm:max-w-none'} value={item} onChange={(e) => setItem(e.target.value)}>
-                <option value="">ohne Budgetposten (nicht zugeordnet)</option>
-                {items.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {itemLabel.get(i.id)}
-                    {i.kind === 'income' ? ' (Einnahme)' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="rule-status">Status</Label>
-              <select id="rule-status" className={selectClassName} value={status} onChange={(e) => setStatus(e.target.value)}>
-                {Object.entries(RULE_STATUS).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="rule-note">Hinweis (optional)</Label>
-            <textarea id="rule-note" className={textareaClassName} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="rule-comment">Kommentar zur Änderung (optional)</Label>
-            <Input id="rule-comment" value={comment} onChange={(e) => setComment(e.target.value)} />
-          </div>
-          <FormError text={action.error} />
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={action.pending}>
-              Abbrechen
-            </Button>
-            <Button type="submit" disabled={action.pending}>
-              {action.pending ? 'Wird gespeichert …' : 'Speichern'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      size="lg"
+      title={rule ? 'Regel ändern' : 'Neue Regel'}
+      description={`Änderungen gelten ab sofort für alle Buchungen des Jahres ${year}; die alte Regel bleibt im Verlauf.`}
+      submitLabel="Speichern"
+      pending={action.pending}
+      error={action.error}
+      onSubmit={save}
+      onClose={onClose}
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="rule-account">Kontoangabe</Label>
+          <Input id="rule-account" value={account} onChange={(e) => setAccount(e.target.value)} placeholder="6326 3, 6326 oder 4000-7999" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="rule-cc">Kostenstelle (optional)</Label>
+          <Input id="rule-cc" value={costCenters} onChange={(e) => setCostCenters(e.target.value)} placeholder="z. B. 1, 3" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="rule-label">Kontobezeichnung (optional)</Label>
+        <Input id="rule-label" value={label} onChange={(e) => setLabel(e.target.value)} />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="rule-item">Budgetposten</Label>
+          <Select id="rule-item" value={item} onChange={(e) => setItem(e.target.value)}>
+            <option value="">ohne Budgetposten (nicht zugeordnet)</option>
+            {items.map((i) => (
+              <option key={i.id} value={i.id}>
+                {itemLabel.get(i.id)}
+                {i.kind === 'income' ? ' (Einnahme)' : ''}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="rule-status">Status</Label>
+          <Select id="rule-status" compact value={status} onChange={(e) => setStatus(e.target.value)}>
+            {Object.entries(RULE_STATUS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="rule-note">Hinweis (optional)</Label>
+        <Textarea id="rule-note" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="rule-comment">Kommentar zur Änderung (optional)</Label>
+        <Input id="rule-comment" value={comment} onChange={(e) => setComment(e.target.value)} />
+      </div>
+    </FormDialog>
   )
 }

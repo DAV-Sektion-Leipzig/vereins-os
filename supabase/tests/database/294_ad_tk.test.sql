@@ -94,7 +94,7 @@ select ok(public.ad_can_approve('TK', pg_temp.referat('Touren')), 'Fritz: ad_can
 select ok(not public.ad_can_approve('TK', pg_temp.referat('Ausbildung')), 'Fritz: nicht Ausbildung');
 select results_eq($$ select id from public.ea_search_active_persons('Berg') $$, $$ values (pg_temp.p(16)) $$,
   'Fritz: „Berg“ → Bernd Berg');
-select lives_ok($$ select * from public.ad_rates_at(current_date) $$, 'Fritz: liest Sätze (TK)');
+select lives_ok($$ select * from public.ad_rates_at(public.ad_today()) $$, 'Fritz: liest Sätze (TK)');
 select results_eq($$ select code, level::text from public.ad_my_modules() where code = 'TK' $$, $$ values ('TK'::text, 'edit'::text) $$,
   'Fritz: Kachel TK auch nur mit der Vorlage Freigabe (Annahme v0.9 AD)');
 
@@ -105,10 +105,10 @@ select is((select count(*)::int from public.ea_person_licenses(array[pg_temp.p(1
   'Rita (TK bearbeiten Klettern): liest Lizenzen');
 
 select pg_temp.as_user(pg_temp.u(3));
-select throws_ok($$ select * from public.ea_person_licenses(array[pg_temp.p(16)], current_date) $$, 'P0001', 'AD_FORBIDDEN',
+select throws_ok($$ select * from public.ea_person_licenses(array[pg_temp.p(16)], public.ad_today()) $$, 'P0001', 'AD_FORBIDDEN',
   'Vorstand: keine Lizenzen');
 select throws_ok($$ select * from public.ea_search_active_persons('Berg') $$, 'P0001', 'AD_FORBIDDEN', 'Vorstand: keine Suche');
-select throws_ok($$ select * from public.ad_rates_at(current_date) $$, 'P0001', 'AD_FORBIDDEN', 'Vorstand: keine Sätze');
+select throws_ok($$ select * from public.ad_rates_at(public.ad_today()) $$, 'P0001', 'AD_FORBIDDEN', 'Vorstand: keine Sätze');
 
 -- ea_person_licenses (R47, R47a)
 select pg_temp.as_owner();
@@ -138,9 +138,9 @@ select results_eq(
   $$ select valid_from, valid_on_date from public.ea_person_licenses(array[pg_temp.p(18)], date '2027-09-01') $$,
   $$ values (date '2027-08-15', true) $$, 'nach dem Erwerb gültig');
 select results_eq(
-  $$ select right(person_id::text, 2)::int, valid_from from public.ea_person_licenses(array[pg_temp.p(16)], current_date) $$,
+  $$ select right(person_id::text, 2)::int, valid_from from public.ea_person_licenses(array[pg_temp.p(16)], public.ad_today()) $$,
   $$ values (16, date '2023-10-30') $$, 'Bernd Berg: Erwerbsdatum aus „gültig von“');
-select throws_ok($$ select * from public.ea_person_licenses(array(select gen_random_uuid() from generate_series(1, 51)), current_date) $$,
+select throws_ok($$ select * from public.ea_person_licenses(array(select gen_random_uuid() from generate_series(1, 51)), public.ad_today()) $$,
   'P0001', 'AD_TOO_MANY_IDS', 'höchstens 50 IDs');
 select pg_temp.as_owner();
 update public.ea_persons set volunteer_status = 'left' where id = pg_temp.p(16);
@@ -180,7 +180,7 @@ select is((select count(*)::int from public.ad_rates_at(date '2027-07-12') where
 -- Fritz (nur Freigabe-Vorlage, TK bearbeiten Touren): created_in = 'TK'
 select pg_temp.as_user(pg_temp.u(15));
 select lives_ok($$ select public.ea_create_volunteer('Erika', 'Extern', null, pg_temp.function_type(), pg_temp.referat('Touren'),
-                     '{"function": "Helfer:in"}', current_date, 'erika.extern@example.test') $$,
+                     '{"function": "Helfer:in"}', public.ad_today(), 'erika.extern@example.test') $$,
   'Fritz legt externe Leitung im Referat Touren an');
 select pg_temp.as_owner();
 select results_eq(
@@ -193,27 +193,27 @@ select results_eq(
   'neue Person: created_in TK, aktiv, Funktion Helfer:in im Referat Touren');
 select pg_temp.as_user(pg_temp.u(15));
 select throws_ok($$ select public.ea_create_volunteer('Xaver', 'Fremd', null, pg_temp.function_type(), pg_temp.referat('Ausbildung'),
-                      '{"function": "Helfer:in"}', current_date) $$,
+                      '{"function": "Helfer:in"}', public.ad_today()) $$,
   'P0001', 'EA_RELATION_FOREIGN_REFERAT', 'Fritz: fremdes Referat');
 select throws_ok($$ select public.ea_create_volunteer('Xaver', 'Trainer', null, pg_temp.function_type(), pg_temp.referat('Touren'),
-                      '{"function": "Trainer:in"}', current_date) $$,
+                      '{"function": "Trainer:in"}', public.ad_today()) $$,
   'P0001', 'EA_CREATE_FORBIDDEN', 'Fritz: nur Funktion Helfer:in');
 select throws_ok($$ select public.ea_create_volunteer('Xaver', 'Ohne', null, pg_temp.function_type(), null,
-                      '{"function": "Helfer:in"}', current_date) $$,
+                      '{"function": "Helfer:in"}', public.ad_today()) $$,
   'P0001', 'EA_CREATE_FORBIDDEN', 'Fritz: Referat Pflicht');
 select lives_ok($$ select * from public.ad_find_similar_persons('Erika', 'Extern', null) $$,
   'Fritz: Dublettenprüfung erlaubt');
 -- Tina (Referent:in mit EA bearbeiten Touren): EA-Weg hat Vorrang
 select pg_temp.as_user(pg_temp.u(13));
 select lives_ok($$ select public.ea_create_volunteer('Udo', 'Ueber', null, pg_temp.function_type(), pg_temp.referat('Touren'),
-                     '{"function": "Helfer:in"}', current_date) $$,
+                     '{"function": "Helfer:in"}', public.ad_today()) $$,
   'Tina legt an');
 select pg_temp.as_owner();
 select is((select created_in from public.ea_persons where last_name = 'Ueber'), 'EA', 'Tina: created_in EA (EA-Weg)');
 -- Vorstand ohne Rechte
 select pg_temp.as_user(pg_temp.u(3));
 select throws_ok($$ select public.ea_create_volunteer('Xaver', 'Vorstand', null, pg_temp.function_type(), pg_temp.referat('Touren'),
-                      '{"function": "Helfer:in"}', current_date) $$,
+                      '{"function": "Helfer:in"}', public.ad_today()) $$,
   'P0001', 'EA_CREATE_FORBIDDEN', 'Vorstand: kein Anlegen');
 select throws_ok($$ select * from public.ad_find_similar_persons('Erika', 'Extern', null) $$, 'P0001', 'AD_FORBIDDEN',
   'Vorstand: keine Dublettenprüfung');
@@ -221,7 +221,7 @@ select throws_ok($$ select * from public.ad_find_similar_persons('Erika', 'Exter
 -- Wieder aktiv eintragen über den TK-Weg: Olga Ausgeschieden (11, zuletzt Klettern) durch Fritz im Referat Touren
 select pg_temp.as_user(pg_temp.u(15));
 select lives_ok($$ select public.ea_activate_person(pg_temp.p(11), pg_temp.function_type(), pg_temp.referat('Touren'),
-                     '{"function": "Helfer:in"}', current_date) $$,
+                     '{"function": "Helfer:in"}', public.ad_today()) $$,
   'Fritz trägt Olga wieder aktiv ein');
 select pg_temp.as_owner();
 select is((select volunteer_status::text from public.ea_persons where id = pg_temp.p(11)), 'active', 'Olga wieder aktiv');

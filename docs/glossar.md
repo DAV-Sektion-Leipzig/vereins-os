@@ -1,6 +1,7 @@
 # Glossar: Vereins OS
 
-Stand: 23.12.2026 · Version 1.17
+Stand: 23.12.2026 · Version 1.18
+Änderungen v1.18: Materialausleihe: Stück trägt eine frei gewählte Nummer (z. B. KG-01), eindeutig im ganzen Bestand (Product Owner 23.12.2026).
 Änderungen v1.17: Materialausleihe: Paket aufgenommen; „Set“ für eine Zusammenstellung nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.16: Materialausleihe Iteration 1: Ausleihe präzisiert (bestimmte Stücke, Zeitraum, ausleihende Person; „Buchung“ nicht verwenden), neu Ausleihende:r und Belegungsplan, Übergabezeit als Regelfall (Product Owner 22.12.2026).
 Änderungen v1.15: Stripe, Zahlung und Zahlungslink aufgenommen (Auftrag Product Owner 22.12.2026) [ANNAHME: Definitionen].
@@ -215,7 +216,7 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Begriff | Definition | Nicht verwechseln mit | Beispiel |
 |---|---|---|---|
 | Material | Modell aus dem Bestand der Sektion, das Mitglieder und Aktive ausleihen können; mit Kategorie, Größen, Foto, Gebühr, Kaution und Prüfabstand; hat ein oder mehrere Stücke. Im Modul Materialausleihe (MA). | Ausrüstungsliste (Text der Planungshilfe für Teilnehmende); Gegenstand (nicht verwenden) | Kindergurt (Kategorie Klettergurt) |
-| Stück | Einzelnes, nummeriertes Exemplar eines Materials; entsteht aus der Anzahl; trägt Zustand, Anschaffungsdatum, letzte Prüfung und Zusatzfelder. | Material; Anzahl | Helm Nr. 3 |
+| Stück | Einzelnes Exemplar eines Materials mit eigener, frei gewählter Nummer (im ganzen Bestand eindeutig); trägt Zustand, Anschaffungsdatum, letzte Prüfung und Zusatzfelder. | Material; Anzahl | Helm HE-03, Klettergurt KG-01 |
 | Kategorie (Material) | Frei pflegbare Gruppierung von Materialien. | Referat; Gesamtbudget | Klettergurt, Helm, LVS-Gerät |
 | Größe | Ausprägung eines Materials, optional; je Größe wird die Anzahl geführt. | Kategorie | Kindergurt Größe S |
 | Zustand | Bewertung eines Stücks: neu, gut, gebraucht, defekt, ausgesondert; mit Verlauf. Verfügbar sind Stücke mit neu, gut oder gebraucht. | Status (Planung), Stand (Anwesenheit) | Helm Nr. 3 defekt |

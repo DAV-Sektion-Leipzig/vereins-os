@@ -6,22 +6,32 @@ import { requireMaEdit } from '@/features/ma/access'
 import type { PieceStat, StatPiece } from '@/features/ma/auswertung'
 import { MA_MESSAGES } from '@/features/ma/errors'
 import type { BorrowerKind, Condition, LoanStatus } from '@/features/ma/labels'
+import { compareNumbers } from '@/features/ma/nummern'
 import { maRpc } from '@/features/ma/rpc'
 import { chunks, dayCount, MAX_DAYS, parseIso, parsePlan, periodOf, type Occupancy, type Period } from '@/features/ma/zeitraum'
-import { todayIso } from '@/lib/format'
+import { currentYear, todayIso } from '@/lib/format'
+import { loadAllRows } from '@/lib/pages'
 import { supabase } from '@/lib/supabase'
 
 /** Stück mit Material und Kategorie, sortiert nach Kategorie, Material, Größe, Nummer. */
-export type StockPiece = StatPiece & { number: number; size_name: string | null; size_sort: number | null; condition: Condition }
+export type StockPiece = StatPiece & { number: string; size_name: string | null; size_sort: number | null; condition: Condition }
 
 export async function loadStock(): Promise<StockPiece[] | null> {
   const [pieces, materials] = await Promise.all([
-    supabase.from('ma_pieces_v').select('id, material_id, number, size_name, size_sort, condition, purchase_price'),
-    supabase.from('ma_materials_v').select('id, name, category_id, category_name'),
+    loadAllRows<Omit<StockPiece, 'material_name' | 'category_id' | 'category_name'>>((from, to) =>
+      supabase
+        .from('ma_pieces_v')
+        .select('id, material_id, number, size_name, size_sort, condition, purchase_price')
+        .order('id')
+        .range(from, to),
+    ),
+    loadAllRows<{ id: string; name: string; category_id: string; category_name: string }>((from, to) =>
+      supabase.from('ma_materials_v').select('id, name, category_id, category_name').order('id').range(from, to),
+    ),
   ])
-  if (pieces.error || materials.error) return null
-  const byId = new Map((materials.data as { id: string; name: string; category_id: string; category_name: string }[]).map((m) => [m.id, m]))
-  return (pieces.data as Omit<StockPiece, 'material_name' | 'category_id' | 'category_name'>[])
+  if (!pieces || !materials) return null
+  const byId = new Map(materials.map((m) => [m.id, m]))
+  return pieces
     .flatMap((p) => {
       const m = byId.get(p.material_id)
       return m ? [{ ...p, material_name: m.name, category_id: m.category_id, category_name: m.category_name }] : []
@@ -31,17 +41,23 @@ export async function loadStock(): Promise<StockPiece[] | null> {
         a.category_name.localeCompare(b.category_name, 'de') ||
         a.material_name.localeCompare(b.material_name, 'de') ||
         (a.size_sort ?? 0) - (b.size_sort ?? 0) ||
-        a.number - b.number,
+        compareNumbers(a.number, b.number),
     )
 }
 
 /** Belegung eines Zeitraums; längere Zeiträume in Abschnitten (A31). Fehler → null. */
 export async function loadOccupancy(period: Period): Promise<Occupancy[] | null> {
-  const parts = await Promise.all(chunks(period).map((c) => maRpc<Occupancy[]>('ma_occupancy', { p_from: c.from, p_to: c.to })))
+  const parts = await Promise.all(
+    chunks(period).map((c) =>
+      loadAllRows<Occupancy>((from, to) =>
+        supabase.rpc('ma_occupancy', { p_from: c.from, p_to: c.to }).order('loan_id').order('piece_id').range(from, to),
+      ),
+    ),
+  )
   const all = new Map<string, Occupancy>()
   for (const part of parts) {
-    if (part.error !== null) return null
-    for (const o of part.data) all.set(`${o.loan_id}:${o.piece_id}`, o)
+    if (!part) return null
+    for (const o of part) all.set(`${o.loan_id}:${o.piece_id}`, o)
   }
   return [...all.values()]
 }
@@ -180,15 +196,16 @@ export async function loadLoan({ params }: LoaderFunctionArgs): Promise<LoanData
 
 export type ActivePerson = { person_id: string; display_name: string; functions: string | null }
 
-/** Frühester Beginn einer laufenden oder künftigen Ausleihe je Stück (Hinweis im Zustand-Dialog, A19). */
-export async function loadUpcoming(pieceIds: string[]): Promise<Map<string, string>> {
-  const { data } = await supabase
+/** Frühester Beginn einer laufenden oder künftigen Ausleihe je Stück (Hinweis im Zustand-Dialog, A19); bei einem Fehler null. */
+export async function loadUpcoming(pieceIds: string[]): Promise<Map<string, string> | null> {
+  const { data, error } = await supabase
     .from('ma_loan_pieces')
     .select('piece_id, starts_on')
     .in('piece_id', pieceIds)
     .eq('is_active', true)
     .gte('ends_on', todayIso())
     .order('starts_on', { ascending: false })
+  if (error) return null
   return new Map(((data ?? []) as { piece_id: string; starts_on: string }[]).map((r) => [r.piece_id, r.starts_on]))
 }
 
@@ -200,12 +217,12 @@ export async function loadFailedCount(): Promise<number> {
 
 // Auswertung -------------------------------------------------------------------------------------------------------
 
-export const currentYear = (): number => Number(todayIso().slice(0, 4))
 export const yearPeriod = (year: number): Period => ({ from: `${year}-01-01`, to: `${year}-12-31` })
 
 export async function loadStats(period: Period): Promise<PieceStat[] | null> {
-  const res = await maRpc<PieceStat[]>('ma_piece_stats', { p_from: period.from, p_to: period.to })
-  return res.error === null ? res.data : null
+  return loadAllRows<PieceStat>((from, to) =>
+    supabase.rpc('ma_piece_stats', { p_from: period.from, p_to: period.to }).order('piece_id').range(from, to),
+  )
 }
 
 export type ReportData = { stock: StockPiece[]; stats: PieceStat[]; period: Period; failed: boolean }

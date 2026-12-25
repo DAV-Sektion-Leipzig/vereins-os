@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
-import { CircleAlertIcon, PlusIcon, RotateCwIcon } from 'lucide-react'
-import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router-dom'
+import { PlusIcon } from 'lucide-react'
+import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
 import {
   KIND_LABELS,
   KINDS,
@@ -16,17 +18,12 @@ import {
   type QualificationStatus,
   type QualificationType,
 } from '@/features/ad/qualifikationsarten/data'
-import { MESSAGES } from '@/lib/errors'
 import { cn } from '@/lib/utils'
-
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:text-sm'
 
 // T077 (US-AD-17 AK1): Liste gruppiert nach Sparte; Suche und Filter im Browser, weil die Liste klein ist.
 // `basePath` erlaubt dieselbe Seite unter /ea/qualifikationsarten (spec.md AD Abschnitt 6).
 export function QualifikationsartenListe({ basePath = '/ad/qualifikationsarten' }: { basePath?: string }) {
   const { items, canEdit, usage, failed } = useLoaderData() as ListResult
-  const revalidator = useRevalidator()
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
 
@@ -123,47 +120,38 @@ export function QualifikationsartenListe({ basePath = '/ad/qualifikationsarten' 
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="qt-discipline">Sparte</Label>
-          <select id="qt-discipline" value={discipline} onChange={(e) => setParam('sparte', e.target.value)} className={selectClassName}>
+          <Select id="qt-discipline" value={discipline} onChange={(e) => setParam('sparte', e.target.value)} compact className="sm:max-w-none">
             <option value="">alle</option>
             {disciplines.map((d) => (
               <option key={d} value={d}>
                 {d}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="qt-kind">Typ</Label>
-          <select id="qt-kind" value={kind} onChange={(e) => setParam('typ', e.target.value)} className={selectClassName}>
+          <Select id="qt-kind" value={kind} onChange={(e) => setParam('typ', e.target.value)} compact className="sm:max-w-none">
             <option value="">alle</option>
             {KINDS.map((k) => (
               <option key={k} value={k}>
                 {KIND_LABELS[k]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="qt-status">Status</Label>
-          <select id="qt-status" value={status} onChange={(e) => setParam('status', e.target.value)} className={selectClassName}>
+          <Select id="qt-status" value={status} onChange={(e) => setParam('status', e.target.value)} compact className="sm:max-w-none">
             <option value="current">aktuell</option>
             <option value="historic">historisch</option>
             <option value="alle">alle</option>
-          </select>
+          </Select>
         </div>
       </div>
 
       {failed ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {MESSAGES.unexpected}
-          </p>
-          <Button variant="outline" onClick={() => revalidator.revalidate()} disabled={revalidator.state === 'loading'}>
-            <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-            {revalidator.state === 'loading' ? 'Wird geladen …' : 'Erneut laden'}
-          </Button>
-        </div>
+        <LoadFailed />
       ) : groups.length === 0 ? (
         <p className="text-sm text-muted-foreground">Keine Qualifikationsarten gefunden.</p>
       ) : (

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { FormError } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -6,7 +7,6 @@ import { findSimilarPersons } from '@/features/ad/personen/data'
 import { searchPersons, EMPTY_PERSON, type NewPerson, type PersonCore } from '@/features/gr/personen/data'
 import { toPayload, type PersonChoice } from '@/features/gr/personen/fields'
 import { PersonFelder } from '@/features/gr/personen/PersonFelder'
-import { FormError } from '@/features/gr/shared/ui'
 import { DublettenDialog, type SimilarPerson } from '@/features/shared/DublettenDialog'
 import { MESSAGES } from '@/lib/errors'
 import { personName } from '@/lib/format'
@@ -44,6 +44,9 @@ export function PersonWahl({
   const [mode, setMode] = useState<'search' | 'new'>('search')
   const [term, setTerm] = useState('')
   const [results, setResults] = useState<PersonCore[]>([])
+  const [searchFailed, setSearchFailed] = useState(false)
+  // Eingabe, zu der die Treffer gehören; vorher kein „Keine Person gefunden.“
+  const [searchedTerm, setSearchedTerm] = useState('')
   const [value, setValue] = useState<NewPerson>(EMPTY_PERSON)
   const [hits, setHits] = useState<SimilarPerson[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -51,10 +54,20 @@ export function PersonWahl({
 
   useEffect(() => {
     if (mode !== 'search') return
+    // Eine ältere Antwort darf die Treffer der neuen Eingabe nicht überschreiben
+    let cancelled = false
     const timer = window.setTimeout(() => {
-      void searchPersons(term).then((r) => setResults((r ?? []).filter((p) => !exclude.includes(p.id))))
+      void searchPersons(term).then((r) => {
+        if (cancelled) return
+        setSearchFailed(r === null)
+        setSearchedTerm(term)
+        setResults((r ?? []).filter((p) => !exclude.includes(p.id)))
+      })
     }, 300)
-    return () => window.clearTimeout(timer)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
     // exclude ändert sich nur mit neuen Daten
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [term, mode])
@@ -105,7 +118,8 @@ export function PersonWahl({
             <Label htmlFor={`${idPrefix}-search`}>Name suchen</Label>
             <Input id={`${idPrefix}-search`} type="search" value={term} onChange={(e) => setTerm(e.target.value)} autoComplete="off" />
           </div>
-          {term.trim().length >= 2 && results.length === 0 && <p className="text-sm text-muted-foreground">Keine Person gefunden.</p>}
+          {searchFailed && <FormError text="Die Suche ist fehlgeschlagen. Bitte versuche es erneut." />}
+          {!searchFailed && searchedTerm === term && term.trim().length >= 2 && results.length === 0 && <p className="text-sm text-muted-foreground">Keine Person gefunden.</p>}
           {results.length > 0 && (
             <ul className="flex flex-col divide-y rounded-xl border">
               {results.map((p) => (
@@ -128,7 +142,7 @@ export function PersonWahl({
         </form>
       )}
 
-      <FormError text={error} />
+      {hits === null && <FormError text={error} />}
       {onCancel && (
         <Button type="button" variant="ghost" onClick={onCancel} disabled={pending} className="self-start">
           Abbrechen
@@ -139,7 +153,11 @@ export function PersonWahl({
         open={hits !== null}
         hits={hits ?? []}
         pending={pending}
-        onCancel={() => setHits(null)}
+        error={error}
+        onCancel={() => {
+          setHits(null)
+          setError(null)
+        }}
         onCreateAnyway={() => void choose({ newPerson: toPayload(value, fields) })}
         hitAction={(hit) => (
           <Button type="button" variant="outline" size="sm" onClick={() => void choose({ personId: hit.person_id })} disabled={pending}>

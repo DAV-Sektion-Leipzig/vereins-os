@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { FileTextIcon, RotateCcwIcon, Trash2Icon } from 'lucide-react'
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FormError, LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
@@ -16,18 +18,22 @@ import {
   type OutboxFilter,
   type OutboxRow,
 } from '@/features/sc/data'
-import { ErrorText, FilterDate, FilterSelect, LoadFailed, OutboxBadge } from '@/features/sc/ui'
+import { useNextFilter } from '@/features/sc/filter'
+import { FilterDate, FilterSelect, OutboxBadge } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
-
-const PARAMS: Record<keyof OutboxFilter, string> = { state: 'zustand', module: 'modul', occasion: 'anlass', from: 'von', to: 'bis' }
+import { hrefWith } from '@/lib/url'
+import { useAction } from '@/lib/useAction'
 
 function href(filter: OutboxFilter, page = 1) {
-  const p = new URLSearchParams()
-  for (const key of Object.keys(PARAMS) as (keyof OutboxFilter)[]) if (filter[key]) p.set(PARAMS[key], filter[key])
-  if (page > 1) p.set('seite', String(page))
-  const q = p.toString()
-  return q ? `/schnittstellen/postausgang?${q}` : '/schnittstellen/postausgang'
+  return hrefWith('/schnittstellen/postausgang', {
+    zustand: filter.state,
+    modul: filter.module,
+    anlass: filter.occasion,
+    von: filter.from,
+    bis: filter.to,
+    seite: page,
+  })
 }
 
 type Action = { kind: 'content' | 'discard'; row: OutboxRow } | null
@@ -41,10 +47,12 @@ export function PostausgangPage() {
   const [action, setAction] = useState<Action>(null)
   const [pending, setPending] = useState<string | null>(null)
 
+  const nextFilter = useNextFilter(data.filter)
+
   if (data.failed) return <LoadFailed title="Postausgang" />
 
   const occasionName = (code: string) => data.occasions.find((o) => o.code === code)?.name ?? code
-  const setFilter = (key: keyof OutboxFilter, value: string) => navigate(href({ ...data.filter, [key]: value }))
+  const setFilter = (key: keyof OutboxFilter, value: string) => navigate(href(nextFilter(key, value)))
 
   async function retry(row: OutboxRow) {
     setPending(row.id)
@@ -169,7 +177,7 @@ export function PostausgangPage() {
 }
 
 function ContentDialog({ row, onClose }: { row: OutboxRow; onClose: () => void }) {
-  const [content, setContent] = useState<{ subject: string; body: string } | null>(null)
+  const [content, setContent] = useState<{ subject: string; body: string } | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -197,9 +205,9 @@ function ContentDialog({ row, onClose }: { row: OutboxRow; onClose: () => void }
             <span className="whitespace-pre-line">{content.body}</span>
           </div>
         ) : (
-          !error && <p className="text-sm text-muted-foreground">Wird geladen …</p>
+          !error && <p className="text-sm text-muted-foreground">{content === null ? 'Diese E-Mail gibt es nicht mehr.' : 'Wird geladen …'}</p>
         )}
-        <ErrorText text={error} />
+        <FormError text={error} />
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             Schließen
@@ -211,35 +219,25 @@ function ContentDialog({ row, onClose }: { row: OutboxRow; onClose: () => void }
 }
 
 function DiscardDialog({ row, onClose, onDone }: { row: OutboxRow; onClose: () => void; onDone: () => void }) {
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, run } = useAction()
 
   async function confirm() {
-    setPending(true)
-    const { error: discardError } = await discardMail(row.id)
-    setPending(false)
-    if (discardError) setError(toMessage(discardError).text)
-    else onDone()
+    if (await run(() => discardMail(row.id))) onDone()
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>E-Mail verwerfen?</DialogTitle>
-          <DialogDescription>Die E-Mail an {row.recipient_email} wird nicht mehr gesendet.</DialogDescription>
-        </DialogHeader>
-        <ErrorText text={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-            Abbrechen
-          </Button>
-          <Button type="button" variant="destructive" onClick={confirm} disabled={pending}>
-            {pending ? 'Wird verworfen …' : 'Verwerfen'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      title="E-Mail verwerfen?"
+      confirmLabel="Verwerfen"
+      pendingLabel="Wird verworfen …"
+      pending={pending}
+      error={error}
+      destructive
+      onConfirm={confirm}
+      onClose={onClose}
+    >
+      Die E-Mail an {row.recipient_email} wird nicht mehr gesendet.
+    </ConfirmDialog>
   )
 }
 

@@ -1,5 +1,6 @@
 // Gremium-Sichten (US-EA-13; T049): je aktivem Gremium die heute gültigen Mitgliedschaften (committee).
 import { requireEaManage } from '@/features/ea/access'
+import { todayIso } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 
 export type Membership = {
@@ -30,7 +31,7 @@ type MembershipRow = {
 export async function loadGremien(): Promise<GremienResult> {
   // nur mit verwalten (US-EA-01 AK5), vor jeder Datenabfrage
   await requireEaManage()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayIso()
 
   const [gremien, type] = await Promise.all([
     supabase.from('ea_gremien').select('id, name').eq('is_active', true).order('sort_order'),

@@ -86,15 +86,16 @@ Eine neue Kategorie kannst du auch direkt beim Anlegen eines Materials anlegen.
 3. Trage die **Gebühr je Tag** und **je Woche** ein. Die **Kaution** ist freiwillig; leer heißt „keine Kaution“.
 4. **Prüfabstand:** Wie viele Monate nach einer Prüfung ist die nächste fällig? Leer heißt: Das Material wird nicht geprüft.
 5. **Stücke:**
-   - Ohne Größen: Trage die **Anzahl** ein.
-   - Mit Größen: Setze den Haken **hat Größen**, trage je Größe den Namen (zum Beispiel S, M, L) und die Anzahl ein. Mit den Pfeilen änderst du die Reihenfolge.
+   - Ohne Größen: Trage bei **Nummern der Stücke** für jedes Stück seine **Nummer** ein, zum Beispiel KG-01. Mit **Enter** oder **Stück hinzufügen** kommt das nächste Feld dazu, mit dem **×** entfernst du ein Feld. Daneben siehst du, wie viele Stücke es werden.
+   - Mit Größen: Setze den Haken **hat Größen**, trage je Größe den Namen (zum Beispiel S, M, L) und darunter die Nummern der Stücke dieser Größe ein. Mit den Pfeilen änderst du die Reihenfolge.
+   - Tipp: Hast du die Nummern schon in einer Liste (zum Beispiel in Excel, je Zeile eine)? Kopiere sie und füge sie in das erste Feld ein. Sie verteilen sich auf mehrere Felder.
    - Freiwillig: **Anschaffungspreis je Stück**. Er gilt für alle neuen Stücke.
 6. Freiwillig: **Foto** und **Zusatzfelder** (siehe unten).
 7. Klicke auf **Material anlegen**.
 
 ![Material anlegen](bilder/ma-material-neu.png)
 
-Jedes Stück bekommt eine **Nummer** (1, 2, 3 …) und den Zustand **neu**. Die Nummer schreibst du am besten auf das Stück.
+Jedes Stück bekommt die Nummer, die du eingetragen hast, und den Zustand **neu**. Nimm am besten die Nummer, die schon auf dem Stück steht. Eine Nummer gibt es im **ganzen Bestand nur einmal**, egal bei welchem Material; Groß- und Kleinschreibung zählt dabei nicht. Gibt es sie schon, steht zum Beispiel: „Die Nummer KG-01 gibt es schon bei Kindergurt.“
 
 ---
 
@@ -105,8 +106,8 @@ Jedes Stück bekommt eine **Nummer** (1, 2, 3 …) und den Zustand **neu**. Die 
 ![Material bearbeiten](bilder/ma-material-bearbeiten.png)
 
 - Du kannst alle Angaben ändern, auch Gebühren und Prüfabstand.
-- **Mehr Stücke:** Trage bei **Anzahl erhöhen um** ein, wie viele neue Stücke dazukommen. Bei Größen steht daneben, wie viele **im Bestand** sind.
-- **Weniger Stücke?** Das geht nicht über die Anzahl. Sondere das Stück aus (siehe unten). So bleibt nachvollziehbar, was mit dem Stück passiert ist.
+- **Mehr Stücke:** Klicke bei **Neue Stücke** (bei Größen: unter der Größe) auf **Stück hinzufügen** und trage die Nummer jedes neuen Stücks ein. Bei Größen steht daneben, wie viele **im Bestand** sind.
+- **Weniger Stücke?** Das geht nicht beim Bearbeiten. Sondere das Stück aus (siehe unten). So bleibt nachvollziehbar, was mit dem Stück passiert ist.
 - **Neue Größe:** **Größe hinzufügen**. Eine Größe mit Stücken im Bestand kannst du nicht entfernen.
 
 ### Foto
@@ -132,6 +133,8 @@ Klicke in der Übersicht auf den Namen. Oben stehen Foto, Gebühren, Kaution, Pr
 
 - Mit **Größe** zeigst du nur eine Größe.
 - **ausgesonderte Stücke anzeigen** zeigt auch die ausgesonderten Stücke.
+- Die Stücke stehen nach ihrer Nummer, KG-2 vor KG-10.
+- Mit dem **Stift** in der Zeile änderst du die **Nummer** eines Stücks (auf dem Handy: Stück aufklappen, **Nummer ändern**). Auch hier gibt es jede Nummer nur einmal. So kannst du Stücke, die noch eine einfache Nummer wie 1, 2, 3 haben, auf eure Kürzel umstellen.
 - Das Symbol mit der Uhr öffnet den **Verlauf** eines Stücks: Wer hat wann welchen Zustand eingetragen, mit Bemerkung. Das Neueste steht oben.
 
 Auf dem Handy tippst du auf ein Stück, um die Angaben aufzuklappen.
@@ -163,7 +166,7 @@ Du kannst mehrere Stücke auf einmal ändern:
 
 Ein Datum in der Zukunft geht nicht. Ausgesonderte Stücke werden beim Ändern übersprungen.
 
-Ist ein Stück noch ausgeliehen, steht beim Zustand „defekt“ und beim Aussondern zum Beispiel: „Stück Nr. 3 ist ab 13.01. ausgeliehen.“ Du kannst trotzdem speichern. Plane dann ein anderes Stück ein ([Ein Stück fällt aus](#ein-stück-fällt-aus)).
+Ist ein Stück noch ausgeliehen, steht beim Zustand „defekt“ und beim Aussondern zum Beispiel: „Stück Nr. KIG-03 ist ab 13.01. ausgeliehen.“ Du kannst trotzdem speichern. Plane dann ein anderes Stück ein ([Ein Stück fällt aus](#ein-stück-fällt-aus)).
 
 ### Aussondern
 
@@ -177,14 +180,20 @@ Hast du ein Stück aus Versehen ausgesondert? Sag der **Geschäftsstelle** Besch
 
 Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein grüner Balken heißt: Das Stück ist in dieser Zeit ausgeliehen.
 
-![Belegungsplan im Monat](bilder/ma-belegungsplan.png)
+![Belegungsplan über 4 Wochen](bilder/ma-belegungsplan.png)
 
-- **Woche** oder **Monat:** Damit wechselst du die Ansicht. Auf dem Handy startet der Plan mit der Woche.
-- **‹** und **›** gehen eine Woche oder einen Monat zurück oder vor. **Heute** springt zurück. Im Datumsfeld springst du zu jedem Tag.
+- **1 Woche**, **4 Wochen** oder **8 Wochen:** So viele Tage zeigt der Plan am Stück, auch über das Monatsende hinaus. Am Anfang siehst du 4 Wochen, auf dem Handy 1 Woche.
+- Der Plan beginnt **3 Tage vor heute**. So siehst du die letzten Rückgaben und vor allem die nächsten Wochen.
+- **‹** und **›** gehen eine Woche zurück oder vor. **Heute** springt zurück. Im Datumsfeld springst du zu jedem Tag; er steht dann an 4. Stelle.
+- Über den Tagen stehen die **Monate**. Ein dunkler Strich zeigt den Monatswechsel.
 - **Kategorien** und **Material:** zeigen nur, was du auswählst.
 - **ausgesonderte zeigen:** zeigt auch Stücke, die nicht mehr im Bestand sind.
 
-Gelb ist heute, grau ist das Wochenende, hellgrün ist der **Mittwoch** (Übergabezeit).
+Gelb ist heute, grau ist das Wochenende, hellgrün ist der **Mittwoch** (Übergabezeit). Vergangene Tage sind leicht schraffiert.
+
+Im Balken stehen der Name und das Datum, zum Beispiel „13.01.–20.01.“. Geht eine Ausleihe über den Rand des Plans hinaus, zeigt der Balken einen Pfeil und „seit 14.12.“ oder „bis 22.01.“. Bei 8 Wochen steht nur der Name im Balken; das Datum siehst du, wenn du mit der Maus darauf zeigst.
+
+Auf einem großen Bildschirm machst du den Plan mit **Breiter anzeigen** breiter.
 
 Klickst du auf einen Balken, öffnet sich die Ausleihe. Wer nur ansehen darf, sieht „belegt“ ohne Namen.
 

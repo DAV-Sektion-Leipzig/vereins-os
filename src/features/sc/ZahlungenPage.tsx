@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { BanIcon, CopyIcon, ExternalLinkIcon, LinkIcon, PlusIcon, RefreshCwIcon } from 'lucide-react'
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { LoadFailed } from '@/components/Meldungen'
 import { Pagination } from '@/components/Pagination'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Badge } from '@/components/ui/badge'
@@ -10,21 +12,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { useScAccess } from '@/features/sc/access'
 import { createTestPayment, type PaymentRow, type PaymentsData } from '@/features/sc/data'
-import { FilterSelect, LoadFailed } from '@/features/sc/ui'
+import { useNextFilter } from '@/features/sc/filter'
+import { FilterSelect } from '@/features/sc/ui'
 import { toMessage } from '@/lib/errors'
-import { formatDateTime } from '@/lib/format'
+import { formatDateTime, formatEuro } from '@/lib/format'
 import { cancelPayment, PAYMENT_LABELS, paymentLink, syncPayment, type PaymentState } from '@/lib/payments'
+import { hrefWith } from '@/lib/url'
 
-const EURO = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
-const euro = (cents: number) => EURO.format(cents / 100)
+const euro = (cents: number) => formatEuro(cents / 100)
 
 function href(filter: PaymentsData['filter'], page = 1) {
-  const p = new URLSearchParams()
-  if (filter.state) p.set('zustand', filter.state)
-  if (filter.module) p.set('modul', filter.module)
-  if (page > 1) p.set('seite', String(page))
-  const q = p.toString()
-  return q ? `/schnittstellen/zahlungen?${q}` : '/schnittstellen/zahlungen'
+  return hrefWith('/schnittstellen/zahlungen', { zustand: filter.state, modul: filter.module, seite: page })
 }
 
 function PaymentBadge({ state }: { state: PaymentState }) {
@@ -44,6 +42,8 @@ export function ZahlungenPage() {
   const [pending, setPending] = useState(false)
   const [link, setLink] = useState<string | null>(null)
   const [canceling, setCanceling] = useState<PaymentRow | null>(null)
+
+  const nextFilter = useNextFilter(data.filter)
 
   if (data.failed) return <LoadFailed title="Zahlungen" />
 
@@ -155,14 +155,14 @@ export function ZahlungenPage() {
           label="Zustand"
           value={data.filter.state}
           options={Object.entries(PAYMENT_LABELS).map(([value, label]) => ({ value, label }))}
-          onChange={(v) => navigate(href({ ...data.filter, state: v }))}
+          onChange={(v) => navigate(href(nextFilter('state', v)))}
         />
         <FilterSelect
           id="sc-pay-module"
           label="Modul"
           value={data.filter.module}
           options={data.modules.map((m) => ({ value: m.code, label: m.name }))}
-          onChange={(v) => navigate(href({ ...data.filter, module: v }))}
+          onChange={(v) => navigate(href(nextFilter('module', v)))}
         />
       </div>
 
@@ -191,24 +191,18 @@ export function ZahlungenPage() {
 
       {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
       {canceling && (
-        <Dialog open onOpenChange={(open) => !open && !pending && setCanceling(null)}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Zahlung stornieren?</DialogTitle>
-              <DialogDescription>
-                „{canceling.description}“ über {euro(canceling.amount_cents)}: Der Zahlungslink wird ungültig.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setCanceling(null)} disabled={pending}>
-                Abbrechen
-              </Button>
-              <Button variant="destructive" onClick={() => cancel(canceling)} disabled={pending}>
-                {pending ? 'Wird storniert …' : 'Stornieren'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <ConfirmDialog
+          title="Zahlung stornieren?"
+          confirmLabel="Stornieren"
+          pendingLabel="Wird storniert …"
+          pending={pending}
+          error={null}
+          destructive
+          onConfirm={() => cancel(canceling)}
+          onClose={() => setCanceling(null)}
+        >
+          „{canceling.description}“ über {euro(canceling.amount_cents)}: Der Zahlungslink wird ungültig.
+        </ConfirmDialog>
       )}
     </section>
   )

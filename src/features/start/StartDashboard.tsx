@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { loadDsAccess } from '@/features/ds/access'
-import { currentYear, dashboardHref, loadOverview, loadYears, type Head, type OverviewItem, type TodoEntry, type View } from '@/features/ds/budget/data'
+import { dashboardHref, loadOverview, loadYears, type Head, type OverviewItem, type TodoEntry, type View } from '@/features/ds/budget/data'
 import { DataStand, prevDateOf, Tiles, TodoList, VereinTiles } from '@/features/ds/budget/DashboardPage'
 import { dsRpc } from '@/features/ds/errors'
+import { currentYear } from '@/lib/format'
 
 type StartData = { year: number; view: View; title: string; head: Head | null; mine: OverviewItem[]; todo: TodoEntry[] }
 

@@ -25,7 +25,7 @@ Konventionen: Aufruf per `supabase.rpc('<name>', {…})`; Datum als `YYYY-MM-DD`
 
 | Funktion | Rückgabe | Fehler |
 |---|---|---|
-| `gr_save_group(p_id uuid, p_name text, p_referat_id uuid)` | uuid | `GR_FORBIDDEN`, `GR_GROUP_FIELDS_REQUIRED`, `GR_GROUP_NAME_TAKEN`, `GR_REFERAT_INACTIVE`, `GR_GROUP_DISSOLVED`, `GR_GROUP_NOT_FOUND` |
+| `gr_save_group(p_id uuid, p_name text, p_referat_id uuid, p_group_number text, p_nolimit_number text)` (v0.6; Fassung ohne Nummern lässt sie unverändert) | uuid | `GR_FORBIDDEN`, `GR_GROUP_FIELDS_REQUIRED`, `GR_GROUP_NAME_TAKEN`, `GR_GROUP_NUMBER_TAKEN`, `GR_TEXT_TOO_LONG`, `GR_REFERAT_INACTIVE`, `GR_GROUP_DISSOLVED`, `GR_GROUP_NOT_FOUND` |
 | `gr_dissolve_group(p_id uuid, p_dissolved_on date)` | jsonb `{"starts_after_dissolution": [{"kind": "function"\|"training_time", "id"}]}` | `GR_FORBIDDEN`, `GR_GROUP_HAS_MEMBERS`, `GR_GROUP_HAS_PENDING`, `GR_DATE_IN_FUTURE`, `GR_GROUP_DISSOLVED` |
 | `gr_add_training_time(p_group uuid, p_weekday smallint, p_starts time, p_ends time, p_valid_from date, p_valid_to date default null)` | jsonb `{"id"}` (v0.3 ohne `overlap`) | `GR_FORBIDDEN`, `GR_TRAINING_TIME_REQUIRED`, `GR_TRAINING_TIME_END`, `GR_VALID_TO_BEFORE_FROM`, `GR_GROUP_DISSOLVED` |
 | `gr_change_training_time(p_id uuid, p_from date, p_weekday smallint, p_starts time, p_ends time)` | jsonb `{"id"}` | wie oben, `GR_CHANGE_DATE_INVALID` |

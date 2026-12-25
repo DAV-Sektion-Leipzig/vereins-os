@@ -1,10 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, CircleAlertIcon, PlusIcon, ShieldAlertIcon } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, ShieldAlertIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
+import { FormError } from '@/components/Meldungen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import {
   CATEGORIES,
   CATEGORY_LABELS,
@@ -25,13 +29,11 @@ import {
   type TypeInput,
 } from '@/features/ad/eigenschaftsarten/data'
 import { KIND_LABELS, KINDS, type QualificationKind } from '@/features/ad/qualifikationsarten/data'
-import { MESSAGES, toMessage } from '@/lib/errors'
+import { MESSAGES } from '@/lib/errors'
 import type { ModuleCode } from '@/lib/rights'
+import { useAction } from '@/lib/useAction'
 
 const ART9_HINT = 'Erfasse keine Gesundheitsdaten, Religion, politische Meinung oder andere besondere Kategorien nach Art. 9 DSGVO.'
-
-const selectClassName =
-  'h-8 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 sm:text-sm'
 
 // T081 (US-AD-12, US-AD-19, US-AD-22): Eigenschaftsart mit Feldern anlegen (/neu) oder ändern (/:id).
 // T051: `basePath` erlaubt dieselbe Seite unter /ea/eigenschaftsarten (US-EA-15).
@@ -41,11 +43,8 @@ export function EigenschaftsartBearbeiten({ basePath = '/ad/eigenschaftsarten' }
   if (data.failed) {
     return (
       <section className="flex flex-col gap-4">
-        <BackLink basePath={basePath} />
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {MESSAGES.unexpected}
-        </p>
+        <BackLink to={basePath}>Eigenschaftsarten</BackLink>
+        <FormError text={MESSAGES.unexpected} />
       </section>
     )
   }
@@ -53,7 +52,7 @@ export function EigenschaftsartBearbeiten({ basePath = '/ad/eigenschaftsarten' }
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <BackLink basePath={basePath} />
+        <BackLink to={basePath}>Eigenschaftsarten</BackLink>
         <h1 className="flex flex-wrap items-center gap-3 text-xl font-semibold">
           {data.item?.name ?? 'Neue Eigenschaftsart'}
           {data.item?.origin === 'system' && <Badge variant="outline">System</Badge>}
@@ -64,18 +63,6 @@ export function EigenschaftsartBearbeiten({ basePath = '/ad/eigenschaftsarten' }
       </div>
       {data.canEdit ? <TypeForm key={data.item?.id ?? 'neu'} data={data} basePath={basePath} /> : <ReadOnly data={data} />}
     </section>
-  )
-}
-
-function BackLink({ basePath }: { basePath: string }) {
-  return (
-    <Link
-      to={basePath}
-      className="inline-flex items-center gap-1 self-start rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-    >
-      <ChevronLeftIcon aria-hidden="true" className="size-4" />
-      Eigenschaftsarten
-    </Link>
   )
 }
 
@@ -177,8 +164,7 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
         }))
       : [newField()],
   )
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, error, setError, run } = useAction()
 
   const set = <K extends keyof TypeInput>(key: K, value: TypeInput[K]) => setType((c) => ({ ...c, [key]: value }))
   const updateField = (uid: string, patch: Partial<FieldRow>) =>
@@ -198,7 +184,6 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
     // R9 vorab im Frontend; die Datenbank prüft erneut
     if (!type.purpose.trim()) return setError(MESSAGES.purposeRequired)
     if (fields.length === 0) return setError(MESSAGES.noFields)
@@ -218,19 +203,7 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
     if (prepared.some((f) => !f.label || !f.key)) return setError('Bitte jedem Feld eine Bezeichnung geben.')
     if (prepared.some((f) => f.data_type === 'choice' && f.choice_values.length === 0)) return setError(MESSAGES.choiceValuesRequired)
 
-    setPending(true)
-    try {
-      const result = await savePropertyType(item?.id ?? null, type, prepared)
-      if (result.error) {
-        setError(toMessage(result.error).text)
-        return
-      }
-      navigate(basePath)
-    } catch (caught) {
-      setError(toMessage(caught).text)
-    } finally {
-      setPending(false)
-    }
+    if (await run(() => savePropertyType(item?.id ?? null, type, prepared))) navigate(basePath)
   }
 
   return (
@@ -250,21 +223,20 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
           <Input id="pt-purpose" value={type.purpose} onChange={(e) => set('purpose', e.target.value)} required autoComplete="off" />
         </Field>
         <Field label="Kategorie" hint="nur Anzeige" htmlFor="pt-category">
-          <select id="pt-category" value={type.category} onChange={(e) => set('category', e.target.value as Category)} className={selectClassName}>
+          <Select id="pt-category" value={type.category} onChange={(e) => set('category', e.target.value as Category)}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {CATEGORY_LABELS[c]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Bezug" htmlFor="pt-relation" hint={data.inUse ? 'gesperrt, solange Eigenschaften existieren' : undefined}>
-          <select
+          <Select
             id="pt-relation"
             value={type.relation_kind}
             onChange={(e) => set('relation_kind', e.target.value as RelationKind)}
             disabled={data.inUse}
-            className={selectClassName}
           >
             {(['none', 'referat', 'gremium', 'group'] as RelationKind[])
               .filter((r) => r !== 'group' || data.canGroup || type.relation_kind === 'group')
@@ -273,7 +245,7 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
                   {RELATION_LABELS[r]}
                 </option>
               ))}
-          </select>
+          </Select>
         </Field>
       </div>
 
@@ -391,19 +363,18 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
                   />
                 </Field>
                 <Field label="Datentyp" htmlFor={`f-${f.uid}-type`} hint={f.id && data.inUse ? 'gesperrt' : undefined}>
-                  <select
+                  <Select
                     id={`f-${f.uid}-type`}
                     value={f.data_type}
                     onChange={(e) => updateField(f.uid, { data_type: e.target.value as DataType })}
                     disabled={!!f.id && data.inUse}
-                    className={selectClassName}
                   >
                     {DATA_TYPES.map((d) => (
                       <option key={d} value={d}>
                         {DATA_TYPE_LABELS[d]}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
                 <label className="flex items-center gap-3 self-end pb-1.5 text-sm">
                   <input
@@ -418,12 +389,12 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
                 </label>
                 {f.data_type === 'choice' && (
                   <Field label="Auswahlwerte" hint="ein Wert je Zeile; vorhandene Werte bleiben" htmlFor={`f-${f.uid}-choices`} className="sm:col-span-2">
-                    <textarea
+                    <Textarea
                       id={`f-${f.uid}-choices`}
                       value={f.choiceText}
                       onChange={(e) => updateField(f.uid, { choiceText: e.target.value })}
                       rows={4}
-                      className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
+                      className="py-1.5"
                     />
                   </Field>
                 )}
@@ -463,12 +434,7 @@ function TypeForm({ data, basePath }: { data: EditResult; basePath: string }) {
         </Button>
       </fieldset>
 
-      {error && (
-        <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      <FormError text={error} />
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>

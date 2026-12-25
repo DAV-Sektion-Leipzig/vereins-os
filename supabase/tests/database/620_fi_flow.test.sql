@@ -220,7 +220,7 @@ select is((select count(*)::int from public.fi_settlement_confirmations where se
 select ok(not public.fi_event_locked(pg_temp.e(5)), 'Sperre aufgehoben');
 
 -- Abgabe (US-FI-12)
-select throws_ok(format($$ select public.fi_record_submission(%L, current_date + 1) $$, pg_temp.sid(601)),
+select throws_ok(format($$ select public.fi_record_submission(%L, public.ad_today() + 1) $$, pg_temp.sid(601)),
   'P0001', 'FI_DATE_FUTURE', 'kein Datum in der Zukunft');
 select lives_ok(format($$ select public.fi_record_submission(%L, date '2026-07-20') $$, pg_temp.sid(601)), 'fristgerecht');
 select throws_ok(format($$ select public.fi_record_submission(%L, date '2026-08-02') $$, pg_temp.sid(604)),
@@ -232,9 +232,9 @@ select throws_ok(format($$ select public.fi_expire(array[%L]::uuid[]) $$, pg_tem
   'nur abgeschlossene verfallen');
 
 -- Auszahlungsrunde (US-FI-14 bis -16)
-select throws_ok($$ select public.fi_create_payout_run(2026::smallint, 1::smallint, current_date - 1) $$, 'P0001',
+select throws_ok($$ select public.fi_create_payout_run(2026::smallint, 1::smallint, public.ad_today() - 1) $$, 'P0001',
   'FI_EXECUTION_DATE', 'Ausführungsdatum nicht in der Vergangenheit (R30)');
-insert into ids select 'RUN', public.fi_create_payout_run(2026::smallint, 1::smallint, current_date);
+insert into ids select 'RUN', public.fi_create_payout_run(2026::smallint, 1::smallint, public.ad_today());
 select is((select number from public.fi_payout_runs where id = pg_temp.id('RUN')), 1::smallint, 'Runde 1');
 select results_eq(
   $$ select l ->> 'last_name', l ->> 'group_label', (l ->> 'amount')::numeric
@@ -261,6 +261,32 @@ select ok(not exists (select 1 from information_schema.columns
 select throws_ok($$ select public.fi_release_payout_run(pg_temp.id('RUN')) $$, 'P0001', 'FI_STATUS', 'nur einmal freigeben');
 select is((select count(*)::int from public.fi_payout_lines where run_id = pg_temp.id('RUN')
              and end_to_end_id ~ '^FI-2026-1-01-[0-9]{4}$'), 4, 'Ende-zu-Ende-IDs');
+
+-- Hinweis „Bankverbindung seit der Freigabe geändert“ (R21): IBAN und Kontoinhaber:in
+create function pg_temp.changed() returns int language sql as $$
+  select count(*)::int from jsonb_array_elements(public.fi_payout_export(pg_temp.id('RUN')) -> 'lines') l
+   where (l ->> 'bank_changed')::boolean;
+$$;
+create function pg_temp.set_bank(p_key text, p_value text) returns void language sql as $$
+  update public.ea_properties a set field_values = a.field_values || jsonb_build_object(p_key, p_value)
+    from public.ea_property_types t
+   where t.id = a.property_type_id and t.system_key = 'bank_account' and a.person_id = pg_temp.p(601);
+$$;
+select is(pg_temp.changed(), 0, 'nach der Freigabe nichts geändert');
+select pg_temp.as_owner();
+create temp table bank_before as
+  select a.id, a.field_values from public.ea_properties a join public.ea_property_types t on t.id = a.property_type_id
+   where t.system_key = 'bank_account' and a.person_id = pg_temp.p(601);
+select pg_temp.set_bank('account_holder', 'Neue Kontoinhaberin');
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
+select is(pg_temp.changed(), 1, 'nur Kontoinhaber:in geändert → Hinweis');
+select pg_temp.as_owner();
+update public.fi_payout_lines set bank_check = md5('DE89370400440532013000')
+ where run_id = pg_temp.id('RUN') and person_id = pg_temp.p(601);
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
+select is(pg_temp.changed(), 0, 'früher freigegebene Zeile (Prüfwert nur IBAN) erscheint nicht fälschlich als geändert');
+select pg_temp.as_owner();
+update public.ea_properties a set field_values = b.field_values from bank_before b where b.id = a.id;
 
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000032');
 select throws_ok($$ select public.fi_payout_export(pg_temp.id('RUN')) $$, 'P0001', 'FI_FORBIDDEN', 'Referent:in: kein Export');
