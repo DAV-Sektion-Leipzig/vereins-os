@@ -1,10 +1,10 @@
--- Schnittstellen-Connector (spec.md SC Abschnitt 13; MA C-T11): E-Mails an Adressen ohne Person, z. B. an Mitglieder,
+-- Schnittstellen-Connector (spec.md SC Abschnitt 14; MA C-T11): E-Mails an Adressen ohne Person, z. B. an Mitglieder,
 -- die Material ausleihen. sc_mail_enqueue und sc_mail_enqueue_address teilen sich den Kern sc_mail_insert; das Verhalten
 -- der bestehenden Funktionen bleibt gleich. Weiter kein Grant: Nur Fachmodule senden über ihre eigenen Funktionen.
 
 alter table public.sc_outbox alter column recipient_person_id drop not null;
 comment on column public.sc_outbox.recipient_person_id is
-  'Empfänger als Person; leer, wenn das Fachmodul nur eine Adresse kennt (spec.md SC Abschnitt 13).';
+  'Empfänger als Person; leer, wenn das Fachmodul nur eine Adresse kennt (spec.md SC Abschnitt 14).';
 comment on column public.sc_mail_occasions.link_path is
   'Pfad für den Platzhalter {link}; SC setzt die Adresse der Umgebung (Vault sc_app_url) davor (spec.md SC A6). Darf '
   'eigene Platzhalter enthalten, z. B. /materialausleihe/ausleihen/{ausleihe}; sie gelten nur im Pfad, nicht im Text.';

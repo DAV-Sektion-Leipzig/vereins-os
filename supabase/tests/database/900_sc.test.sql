@@ -177,7 +177,7 @@ select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
 select lives_ok($$ select public.sc_set_modules((select id from conn), '{SC,AD}') $$, 'AD wieder freigeben');
 select pg_temp.as_owner();
 
--- E-Mails an Adressen ohne Person (Abschnitt 13). In einem Block, der am Ende zurückgerollt wird, damit die Zahlen der
+-- E-Mails an Adressen ohne Person (Abschnitt 14). In einem Block, der am Ende zurückgerollt wird, damit die Zahlen der
 -- folgenden Tests gleich bleiben.
 savepoint adresse;
 insert into public.sc_mail_occasions (code, module_code, name, description, placeholders, link_path, subject, body)
