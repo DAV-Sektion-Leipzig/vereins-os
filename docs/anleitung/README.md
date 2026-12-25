@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 25.12.2026 · Version 6.6
+Stand: 25.12.2026 · Version 6.7
+Änderungen v6.7: Schnittstellen: Im Testsystem gehen alle E-Mails an eine Umleitungsadresse (Admin).
 Änderungen v6.6: Materialausleihe: Erinnerungen per E-Mail (Nachfrage bei nicht abgeholtem Material, vor der Rückgabe, bei Überziehung), Hinweise an der Ausleihe; Modul Materialausleihe für E-Mails freigeben (Admin).
 Änderungen v6.5: Materialausleihe: Material ausgeben, verlängern und zurücknehmen, Kosten und Eingänge, Überziehungsgebühr, Kaution freigeben, neuer Reiter „Rückzahlungen“, Einstellungen der Ausleihe, Einnahmen und Überschuss in der Auswertung; Ablaufbild Ausleihe und Bilder der Materialausleihe erneuert, neue Wörter.
 Änderungen v6.4: Schnittstellen: wöchentliche Abzüge einrichten (Speicher Cloudflare R2, Zugangsdaten, Test, „Abzug jetzt erstellen“, Abschnitt „Abzüge“) für den Admin; Hinweis zur E-Mail „Abzug liegt bereit“ für die Geschäftsstelle. Bilder folgen.

@@ -2,6 +2,7 @@
 import { assertEquals } from 'jsr:@std/assert@1'
 import { BREVO_URL, sanitize } from './brevo.ts'
 import { handleSend } from './handler.ts'
+import { mailRoute, type MailRoute, REDIRECT_MISSING } from './redirect.ts'
 import type { ClaimedMail, Mail, ScDeps, SendResult } from './types.ts'
 
 const KEY = 'xkeysib-test-0000k3x9'
@@ -25,6 +26,7 @@ function fake(options: {
   key?: string | null
   brevo?: BrevoAnswer[]
   prepareError?: string
+  route?: MailRoute
 } = {}) {
   const reports: { id: string; result: SendResult }[] = []
   const tests: { ok: boolean; message: string | null }[] = []
@@ -46,6 +48,7 @@ function fake(options: {
 
   const deps: ScDeps = {
     fetch: fetchFn,
+    route: options.route ?? { kind: 'direct' },
     db: {
       callerUserId: (jwt) => Promise.resolve(jwt === 'bad' ? null : (options.user === undefined ? 'user-1' : options.user)),
       callerHasScEdit: () => Promise.resolve(options.scEdit ?? true),
@@ -213,4 +216,54 @@ Deno.test('Test: ohne Key 422', async () => {
 
 Deno.test('sanitize kürzt auf 300 Zeichen', () => {
   assertEquals(sanitize('x'.repeat(400), KEY).length, 300)
+})
+
+const TEST_URL = 'https://zskpywhanbthaytmiqxe.supabase.co'
+const REDIRECT: MailRoute = { kind: 'redirect', to: 'postfach@example.org' }
+
+Deno.test('Umleitung: nur in TEST, ohne gültige Adresse gesperrt', () => {
+  assertEquals(mailRoute(TEST_URL, ' postfach@example.org '), REDIRECT)
+  for (const to of [undefined, '', 'postfach', 'a@example.org,b@example.org']) {
+    assertEquals(mailRoute(TEST_URL, to), { kind: 'blocked' })
+  }
+  assertEquals(mailRoute('https://bihzvargwycqdpdxysvo.supabase.co', 'postfach@example.org'), { kind: 'direct' })
+})
+
+Deno.test('Umleitung: Job sendet alles an die eine Adresse, Empfänger steht im Text', async () => {
+  const f = fake({
+    mails: [claimed('m1'), { ...claimed('m2'), recipient_email: 'paula.probe@example.test', sender_name: 'Vereins OS' }],
+    route: REDIRECT,
+  })
+  const res = await handleSend(dispatchRequest(), f.deps)
+  assertEquals(await res.json(), { sent: 2, failed: 0 })
+  assertEquals(f.requests.map((r) => r.body), [
+    {
+      sender: { email: MAIL.sender_email, name: 'Vereins OS (TEST)' },
+      to: [{ email: 'postfach@example.org' }],
+      subject: MAIL.subject,
+      textContent: '[Testsystem] Eigentlich an: test.admin@dav-leipzig.de\n\nHallo,',
+    },
+    {
+      sender: { email: MAIL.sender_email, name: 'Vereins OS (TEST)' },
+      to: [{ email: 'postfach@example.org' }],
+      subject: MAIL.subject,
+      textContent: '[Testsystem] Eigentlich an: paula.probe@example.test\n\nHallo,',
+    },
+  ])
+})
+
+Deno.test('Umleitung: Test-E-Mail geht auch an die eine Adresse', async () => {
+  const f = fake({ route: REDIRECT })
+  const res = await handleSend(testRequest({ connection_id: CONN }), f.deps)
+  assertEquals(await res.json(), { ok: true, message: null })
+  assertEquals(f.requests[0].body.to, [{ email: 'postfach@example.org' }])
+})
+
+Deno.test('Umleitung fehlt: kein Aufruf bei Brevo, weder Job noch Test', async () => {
+  const f = fake({ mails: [claimed('m1')], route: { kind: 'blocked' } })
+  await handleSend(dispatchRequest(), f.deps)
+  const res = await handleSend(testRequest({ connection_id: CONN }), f.deps)
+  assertEquals(await res.json(), { ok: false, message: REDIRECT_MISSING })
+  assertEquals(f.reports[0].result, { ok: false, kind: 'auth', message: REDIRECT_MISSING })
+  assertEquals(f.requests.length, 0)
 })
