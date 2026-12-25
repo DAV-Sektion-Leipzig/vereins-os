@@ -26,7 +26,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 
 export type Io = {
   /** Excel lesen und zerlegen */
-  parse: (path: string, options: { sheets: string[]; firstRow: number }) => Promise<ParseResult>
+  parse: (path: string, options: { sheets: string[]; skip: string[]; firstRow: number }) => Promise<ParseResult>
   writeFile: (path: string, content: string) => Promise<void>
   ask: (question: string) => Promise<string>
   /** Eingabe ohne Anzeige (Secret Key) */
@@ -39,10 +39,12 @@ export type Io = {
   repoRoot: string
 }
 
-export type Args = { file: string; mode: 'dry-run' | 'run'; importDate: string; sheets: string[]; firstRow: number }
+export type Args = {
+  file: string; mode: 'dry-run' | 'run'; importDate: string; sheets: string[]; skip: string[]; firstRow: number
+}
 
 const USAGE =
-  'Aufruf: npm run gr:import -- --file <pfad> --dry-run|--run [--import-date TT.MM.JJJJ] [--blatt "<Name>" …] [--erste-zeile 4]'
+  'Aufruf: npm run gr:import -- --file <pfad> --dry-run|--run [--import-date TT.MM.JJJJ] [--blatt "<Name>" …] [--ohne-blatt "<Name>" …] [--erste-zeile 4]'
 
 /** Exitcodes: 0 Probelauf ohne Fehler bzw. Lauf geschrieben; 1 Befunde oder Abbruch; 2 falscher Aufruf. */
 export const EXIT = { ok: 0, findings: 1, usage: 2 } as const
@@ -70,7 +72,7 @@ export function parseArgs(argv: string[], now: Date): Args | string {
   const firstRowArg = values('--erste-zeile')[0]
   const firstRow = firstRowArg ? Number(firstRowArg) : 4
   if (!Number.isInteger(firstRow) || firstRow < 2) return `Erste Zeile ${firstRowArg} ungültig (ganze Zahl ab 2).`
-  return { file, mode: dry ? 'dry-run' : 'run', importDate, sheets: values('--blatt'), firstRow }
+  return { file, mode: dry ? 'dry-run' : 'run', importDate, sheets: values('--blatt'), skip: values('--ohne-blatt'), firstRow }
 }
 
 /** Project Ref aus https://<ref>.supabase.co */
@@ -106,7 +108,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
 
   let parsed: ParseResult
   try {
-    parsed = await io.parse(args.file, { sheets: args.sheets, firstRow: args.firstRow })
+    parsed = await io.parse(args.file, { sheets: args.sheets, skip: args.skip, firstRow: args.firstRow })
   } catch {
     io.log(`Datei ${args.file} nicht lesbar.`)
     return EXIT.findings
@@ -135,7 +137,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
   const rpc = io.connect(url, key)
   const report = (mode: Args['mode'], result: ImportResult | null) =>
     buildReport({
-      file: args.file, projectRef: ref, importDate: args.importDate, sheets: args.sheets, at: io.now(), mode,
+      file: args.file, projectRef: ref, importDate: args.importDate, sheets: args.sheets, skip: args.skip, at: io.now(), mode,
       formatErrors: parsed.formatErrors, formatWarnings: parsed.warnings, result,
     })
 

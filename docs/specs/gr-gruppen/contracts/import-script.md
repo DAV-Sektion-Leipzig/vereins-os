@@ -7,13 +7,14 @@ Aufbau der Datei nach Angaben des Product Owners vom 25.12.2026 (weicht von spec
 ## Aufruf
 
 ```text
-npm run gr:import -- --file <pfad> --dry-run [--blatt "<Name>" …] [--import-date TT.MM.JJJJ] [--erste-zeile 4]
-npm run gr:import -- --file <pfad> --run     [--blatt "<Name>" …] [--import-date TT.MM.JJJJ] [--erste-zeile 4]
+npm run gr:import -- --file <pfad> --dry-run [--blatt "<Name>" …] [--ohne-blatt "<Name>" …] [--import-date TT.MM.JJJJ] [--erste-zeile 4]
+npm run gr:import -- --file <pfad> --run     [--blatt "<Name>" …] [--ohne-blatt "<Name>" …] [--import-date TT.MM.JJJJ] [--erste-zeile 4]
 npm run gr:import:beispiel   # erzeugt beispiel.xlsx und beispiel-fehler.xlsx neu
 npm run gr:import:test       # Unit-Tests des Skripts
 ```
 
 - `--import-date`: Standard heute (Europe/Berlin); Datum von Fotoerlaubnis und Einwilligung. Nicht in der Zukunft.
+- `--ohne-blatt`: diese Tabellenblätter auslassen (mehrfach möglich), z. B. `--ohne-blatt "Alpin-Gruppe"`: Die Alpingruppe wird nicht importiert und startet leer (Product Owner 25.12.2026). Ein Name, den es in der Datei nicht gibt, ist ein Fehler.
 - `--blatt`: nur diese Tabellenblätter (ohne Groß-/Kleinschreibung; mehrfach möglich). Ein Name, den es in der Datei nicht gibt, ist ein Fehler.
 - `--erste-zeile`: erste Datenzeile, Standard 4 (Zeile 2 Bereiche, Zeile 3 Spaltenköpfe).
 - Liegt die Datei im Repository-Verzeichnis: Abbruch „Die Datei darf nicht im Repository liegen.“ Ausnahme: die fiktiven `scripts/gr-import/beispiel.xlsx` und `beispiel-fehler.xlsx` für den Probelauf gegen TEST.

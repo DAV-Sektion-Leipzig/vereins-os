@@ -119,6 +119,12 @@ test('Auswahl der Tabellenblätter (--blatt): unbekanntes Blatt und Blatt ohne G
   ])
 })
 
+test('Tabellenblätter auslassen (--ohne-blatt), Tippfehler ist ein Fehler', () => {
+  const { sheets, formatErrors } = parseWorkbook(exampleWorkbook(), { skip: ['gruppe 2', 'Grupe 1'] })
+  assert.deepEqual(sheets.map((s) => s.sheet), ['Gruppe 1'])
+  assert.deepEqual(formatErrors, [{ sheet: 'grupe 1', row: 0, message: 'Tabellenblatt gibt es in der Datei nicht' }])
+})
+
 test('Fehlerdatei: Formatfehler und Warnungen ohne Namen, betroffene Kinder gehen nicht an die Datenbank', () => {
   const { sheets, formatErrors, warnings } = parseWorkbook(errorWorkbook())
   assert.deepEqual(formatErrors, [

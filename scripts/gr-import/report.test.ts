@@ -22,7 +22,7 @@ test('Bericht: Fehler sortiert, Zähler, Hinweis zur Nacharbeit', () => {
   })
   assert.match(report, /^# Prüfbericht Import der Teilnehmer:innen/)
   assert.match(report, /Datum für Fotoerlaubnis und Einwilligung: 26\.12\.2026/)
-  assert.match(report, /Tabellenblätter: alle/)
+  assert.match(report, /Tabellenblätter: alle\n/)
   assert.match(report, /## Fehler \(2\)\n\n- Blatt „Murmeltiere“, Zeile 4: IBAN ungültig\.\n- Blatt „Murmeltiere“, Zeile 8:/)
   assert.match(report, /## Warnungen \(1\)/)
   assert.match(report, /- Teilnahmen neu \(je mit Vertrag\): 2/)

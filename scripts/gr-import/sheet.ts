@@ -53,6 +53,8 @@ export type ParseResult = { sheets: ImportSheet[]; formatErrors: Finding[]; warn
 export type ParseOptions = {
   /** nur diese Tabellenblätter (Name ohne Groß-/Kleinschreibung); leer = alle */
   sheets?: string[]
+  /** diese Tabellenblätter auslassen (Name ohne Groß-/Kleinschreibung) */
+  skip?: string[]
   /** erste Datenzeile, Standard 4 (Zeile 3 = Spaltenköpfe) */
   firstRow?: number
 }
@@ -297,7 +299,9 @@ export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseRe
   const formatErrors: Finding[] = []
   const warnings: Finding[] = []
 
-  for (const want of wanted) {
+  const skipped = (options.skip ?? []).map((s) => s.trim().toLowerCase())
+  // Tippfehler bei --blatt oder --ohne-blatt fallen sofort auf
+  for (const want of [...wanted, ...skipped]) {
     if (!wb.worksheets.some((ws) => ws.name.trim().toLowerCase() === want)) {
       formatErrors.push({ sheet: want, row: 0, message: 'Tabellenblatt gibt es in der Datei nicht' })
     }
@@ -306,6 +310,7 @@ export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseRe
   for (const ws of wb.worksheets) {
     const requested = wanted.includes(ws.name.trim().toLowerCase())
     if (wanted.length > 0 && !requested) continue
+    if (skipped.includes(ws.name.trim().toLowerCase())) continue
     if (!isGroupSheet(ws)) {
       // ausdrücklich verlangt, aber kein Gruppenblatt: Fehler; sonst still übersprungen
       if (requested) formatErrors.push({ sheet: ws.name, row: 0, message: 'Kein Gruppenblatt (B1 „Gruppenname:“ fehlt)' })
