@@ -311,6 +311,9 @@ select is(pg_temp.fin('k1', 'refund_amount', 'open_amount', 'refund_ready'), '{"
 select is(pg_temp.fin('t6', 'refund_amount', 'refund_ready', 'open_amount', 'is_settled'), '{"refund_amount": 405, "refund_ready": true, "open_amount": 0, "is_settled": false}', 'abgesagt: Gebühr und Kaution zurück (A49)');
 select is(pg_temp.fin('t7', 'refund_amount', 'refund_ready', 'open_amount', 'is_settled'), '{"refund_amount": 0, "refund_ready": false, "open_amount": 0, "is_settled": true}', 'unbezahlt abgesagt: erledigt');
 -- ganze Kaution einbehalten
+select lives_ok($$ select pg_temp.out('k9', 'member', -7, 0, pg_temp.trio(11)); select pg_temp.ret('k9', 0);
+  select public.ma_set_loan_amounts(pg_temp.id('k9'), 10, 'Kulanz', null, null) $$, 'Gebühr nach dem Eingang gesenkt');
+select is(pg_temp.err($$ select public.ma_release_deposit(pg_temp.id('k9'), 360.01, 'x') $$), '{"code": "MA_RETAINED_TOO_HIGH", "detail": {"amount": 360}}', 'zu viel gezahlte Gebühr: Einbehalt trotzdem höchstens die Kaution (R49)');
 select lives_ok($$ select pg_temp.out('k2', 'member', -7, 0, pg_temp.trio(12)); select pg_temp.ret('k2', 0); select public.ma_release_deposit(pg_temp.id('k2'), 360, 'alles verloren') $$, 'ganze Kaution einbehalten');
 select is(pg_temp.fin('k2', 'refund_amount', 'refund_ready', 'is_settled'), '{"refund_amount": 0, "refund_ready": false, "is_settled": true}', 'sofort erledigt, kein Eintrag in der Liste (AK6)');
 -- später abgeholt, dadurch niedrigere Gebühr (A52)
