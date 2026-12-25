@@ -23,7 +23,7 @@ import { ZusatzfelderEditor, type PendingField } from '@/features/ma/bearbeiten/
 import { parseEuro } from '@/lib/money'
 
 type SizeRow = { key: string; id: string | null; name: string; inStock: number; numbers: NumberEntry[] }
-type Errors = Partial<Record<'name' | 'category' | 'newCategory' | 'feeDay' | 'feeWeek' | 'deposit' | 'interval' | 'sizes' | 'count' | 'price' | 'form', string>>
+type Errors = Partial<Record<'name' | 'category' | 'newCategory' | 'loanFee' | 'deposit' | 'interval' | 'sizes' | 'count' | 'price' | 'form', string>>
 
 const NEW_CATEGORY = '__neu'
 
@@ -45,8 +45,7 @@ export function MaterialForm() {
   const [categoryId, setCategoryId] = useState(m?.category_id ?? (categories.length === 0 ? NEW_CATEGORY : ''))
   const [newCategory, setNewCategory] = useState('')
   const [description, setDescription] = useState(m?.description ?? '')
-  const [feeDay, setFeeDay] = useState(euroInput(m?.fee_day))
-  const [feeWeek, setFeeWeek] = useState(euroInput(m?.fee_week))
+  const [loanFee, setLoanFee] = useState(euroInput(m?.loan_fee))
   const [deposit, setDeposit] = useState(euroInput(m?.deposit))
   const [interval, setInterval] = useState(m?.inspection_interval_months ? String(m.inspection_interval_months) : '')
   const [hasSizes, setHasSizes] = useState(initialHasSizes)
@@ -91,13 +90,10 @@ export function MaterialForm() {
     if (!name.trim()) e.name = 'Bitte gib einen Namen an.'
     if (!categoryId) e.category = 'Bitte wähle eine Kategorie.'
     if (categoryId === NEW_CATEGORY && !newCategory.trim()) e.newCategory = 'Bitte gib einen Namen für die Kategorie an.'
-    const day = parseEuro(feeDay)
-    const week = parseEuro(feeWeek)
+    const fee = parseEuro(loanFee)
     const dep = deposit.trim() ? parseEuro(deposit) : null
-    if (!feeDay.trim()) e.feeDay = 'Bitte gib die Gebühr je Tag an.'
-    else if (day === null) e.feeDay = MA_MESSAGES.invalidAmount
-    if (!feeWeek.trim()) e.feeWeek = 'Bitte gib die Gebühr je Woche an.'
-    else if (week === null) e.feeWeek = MA_MESSAGES.invalidAmount
+    if (!loanFee.trim()) e.loanFee = 'Bitte gib die Ausleihgebühr an.'
+    else if (fee === null) e.loanFee = MA_MESSAGES.invalidAmount
     if (deposit.trim() && dep === null) e.deposit = MA_MESSAGES.invalidAmount
     const months = interval.trim() ? Number(interval) : null
     if (months !== null && !(Number.isInteger(months) && months >= 1 && months <= 120)) e.interval = 'Bitte gib 1 bis 120 Monate an.'
@@ -133,8 +129,7 @@ export function MaterialForm() {
         p_id: m?.id ?? null,
         p_name: name,
         p_description: description,
-        p_fee_day: day,
-        p_fee_week: week,
+        p_loan_fee: fee,
         p_deposit: dep,
         p_interval: months,
         p_sizes: pSizes,
@@ -228,13 +223,10 @@ export function MaterialForm() {
         </FormField>
       </Section>
 
-      <Section title="Gebühren und Prüfung">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <FormField id="ma-fee-day" label="Gebühr je Tag (€)" error={errors.feeDay}>
-            <Input id="ma-fee-day" inputMode="decimal" value={feeDay} onChange={(e) => setFeeDay(e.target.value)} aria-invalid={Boolean(errors.feeDay)} />
-          </FormField>
-          <FormField id="ma-fee-week" label="Gebühr je Woche (€)" error={errors.feeWeek}>
-            <Input id="ma-fee-week" inputMode="decimal" value={feeWeek} onChange={(e) => setFeeWeek(e.target.value)} aria-invalid={Boolean(errors.feeWeek)} />
+      <Section title="Gebühr und Prüfung">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField id="ma-loan-fee" label="Ausleihgebühr (€)" hint="gilt für 3 Wochen" error={errors.loanFee}>
+            <Input id="ma-loan-fee" inputMode="decimal" value={loanFee} onChange={(e) => setLoanFee(e.target.value)} aria-invalid={Boolean(errors.loanFee)} />
           </FormField>
           <FormField id="ma-deposit" label="Kaution (€, optional)" error={errors.deposit}>
             <Input id="ma-deposit" inputMode="decimal" placeholder="keine" value={deposit} onChange={(e) => setDeposit(e.target.value)} aria-invalid={Boolean(errors.deposit)} />

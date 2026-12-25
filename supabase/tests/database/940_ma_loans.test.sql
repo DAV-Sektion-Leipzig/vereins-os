@@ -76,15 +76,15 @@ select ok((select 'security_invoker=true' = any (reloptions) from pg_class where
 -- Bestand mit Anschaffungspreis (T108)
 select pg_temp.mia();
 insert into ma_ids values ('cat', public.ma_save_category(null, 'Kategorie 940'));
-insert into ma_ids values ('helm', public.ma_save_material(null, pg_temp.id('cat'), 'Helm 940', null, 1, 4, null, null,
+insert into ma_ids values ('helm', public.ma_save_material(null, pg_temp.id('cat'), 'Helm 940', null, 4, null, null,
   '[{"name": null, "numbers": ["helm-1", "helm-2", "helm-3", "helm-4", "helm-5", "helm-6"], "purchase_price": 40.5}]'));
-insert into ma_ids values ('sonde', public.ma_save_material(null, pg_temp.id('cat'), 'Sonde 940', null, 1, 4, null, null,
+insert into ma_ids values ('sonde', public.ma_save_material(null, pg_temp.id('cat'), 'Sonde 940', null, 4, null, null,
   '[{"name": null, "numbers": ["sonde-1", "sonde-2"]}]'));
 select is((select count(*)::int from public.ma_pieces_v where material_id = pg_temp.id('helm') and purchase_price = 40.50), 6,
   'Anschaffungspreis beim Anlegen für alle Stücke');
 select is((select count(*)::int from public.ma_pieces where material_id = pg_temp.id('sonde') and purchase_price is null), 2,
   'ohne Angabe leer (bisherige Oberfläche)');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'X', null, 1, 4, null, null,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'X', null, 4, null, null,
   '[{"name": null, "numbers": ["x-1"], "purchase_price": -1}]') $$, 'P0001', 'MA_VALUE_INVALID', 'negativer Preis beim Anlegen');
 select is(public.ma_add_pieces(pg_temp.id('sonde'), null, array['sonde-3'], 12.3), array['sonde-3'], 'Stück mit Preis ergänzt');
 select is((select purchase_price from public.ma_pieces where id = pg_temp.piece('sonde', 3)), 12.30, 'Preis gespeichert');

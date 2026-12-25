@@ -64,10 +64,10 @@ select throws_ok($$ select public.ma_delete_category(pg_temp.id('cat2')) $$, 'P0
 
 -- Material anlegen (T017)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000003');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'X', null, 1, 4, null, null, '[{"name": null, "numbers": ["x-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'X', null, 4, null, null, '[{"name": null, "numbers": ["x-1"]}]') $$,
   'P0001', 'MA_FORBIDDEN', 'lesen: kein Material anlegen');
 select pg_temp.as_user('e0000000-0000-4000-8000-000000000811');
-insert into ma_ids values ('gurt', public.ma_save_material(null, pg_temp.id('cat'), 'Kindergurt', 'Beschreibung', 2, 8, 30, 12,
+insert into ma_ids values ('gurt', public.ma_save_material(null, pg_temp.id('cat'), 'Kindergurt', 'Beschreibung', 2, 30, 12,
   '[{"name": "S", "numbers": ["gurt-1", "gurt-2", "gurt-3"]}, {"name": "L", "numbers": ["gurt-4", "gurt-5"]}]'));
 select results_eq(
   $$ select pg_temp.n(p.number), s.name, p.condition::text from public.ma_pieces p join public.ma_sizes s on s.id = p.size_id
@@ -79,62 +79,62 @@ select is((select count(*)::int from public.ma_piece_conditions c join public.ma
   5, 'je Stück ein Verlaufseintrag neu');
 select results_eq($$ select name, sort_order from public.ma_sizes where material_id = pg_temp.id('gurt') order by sort_order $$,
   $$ values ('S'::text, 0), ('L', 1) $$, 'Größen in Reihenfolge der Liste');
-insert into ma_ids values ('helm', public.ma_save_material(null, pg_temp.id('cat'), 'Helm', null, 1, 4, null, null,
+insert into ma_ids values ('helm', public.ma_save_material(null, pg_temp.id('cat'), 'Helm', null, 4, null, null,
   '[{"name": null, "numbers": ["helm-1", "helm-2", "helm-3", "helm-4"]}]'));
 select results_eq($$ select pg_temp.n(number), size_id from public.ma_pieces where material_id = pg_temp.id('helm') order by 1 $$,
   $$ values (1, null::uuid), (2, null), (3, null), (4, null) $$, 'ohne Größen: 4 Stücke ohne Größe');
 
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'kindergurt', null, 1, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'kindergurt', null, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_NAME_TAKEN', 'doppelter Name in der Kategorie');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": []}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": []}]') $$,
   'P0001', 'MA_COUNT_REQUIRED', 'keine Nummer');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": "S", "numbers": ["neu-1", "neu-2"]}, {"name": "M"}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": "S", "numbers": ["neu-1", "neu-2"]}, {"name": "M"}]') $$,
   'P0001', 'MA_COUNT_REQUIRED', 'eine Größe ohne Nummern');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[]') $$,
   'P0001', 'MA_COUNT_REQUIRED', 'keine Anzahl');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, -1, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
-  'P0001', 'MA_VALUE_INVALID', 'negative Gebühr');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1.005, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, -1, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+  'P0001', 'MA_VALUE_INVALID', 'negative Ausleihgebühr');
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1.005, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'mehr als zwei Nachkommastellen');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, null, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
-  'P0001', 'MA_VALUE_INVALID', 'Gebühr je Woche fehlt');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, -5, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, null, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+  'P0001', 'MA_VALUE_INVALID', 'Ausleihgebühr fehlt');
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, -5, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'negative Kaution');
-select throws_ok($$ select public.ma_save_material(null, null, 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, null, 'Neu', null, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Kategorie fehlt');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), '', null, 1, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), '', null, 4, null, null, '[{"name": null, "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Name fehlt');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, 0, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, 0, '[{"name": null, "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Prüfabstand 0');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, 121, '[{"name": null, "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, 121, '[{"name": null, "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Prüfabstand 121');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": "S", "numbers": ["neu-1"]}, {"name": "s", "numbers": ["neu-2"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": "S", "numbers": ["neu-1"]}, {"name": "s", "numbers": ["neu-2"]}]') $$,
   'P0001', 'MA_NAME_TAKEN', 'doppelte Größe');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": "S", "numbers": ["neu-1"]}, {"name": null, "numbers": ["neu-2"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": "S", "numbers": ["neu-1"]}, {"name": null, "numbers": ["neu-2"]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Größen gemischt mit „ohne Größe“');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null,
   (select jsonb_build_array(jsonb_build_object('name', null, 'numbers', jsonb_agg('neu-' || g))) from generate_series(1, 201) g)) $$,
   'P0001', 'MA_VALUE_INVALID', 'mehr als 200 Stücke');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "add_count": 1}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "add_count": 1}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Anzahl statt Nummern (alte Form)');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": "neu-1"}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": "neu-1"}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Nummern keine Liste');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": ["  "]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": ["  "]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'leere Nummer');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": [null]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": [null]}]') $$,
   'P0001', 'MA_VALUE_INVALID', 'Nummer null');
-select throws_ok(format($$ select public.ma_save_material(null, %L, 'Neu', null, 1, 4, null, null, %L) $$, pg_temp.id('cat'),
+select throws_ok(format($$ select public.ma_save_material(null, %L, 'Neu', null, 4, null, null, %L) $$, pg_temp.id('cat'),
   jsonb_build_array(jsonb_build_object('name', null, 'numbers', jsonb_build_array(repeat('x', 21))))),
   'P0001', 'MA_VALUE_INVALID', 'Nummer über 20 Zeichen');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": ["neu-1", "NEU-1 "]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": ["neu-1", "NEU-1 "]}]') $$,
   'P0001', 'MA_NUMBER_TAKEN', 'Nummer doppelt in der Liste (Groß-/Kleinschreibung, Leerzeichen egal)');
-select is(pg_temp.detail($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": ["neu-1", "neu-1"]}]') $$),
+select is(pg_temp.detail($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": ["neu-1", "neu-1"]}]') $$),
   '{"number": "neu-1", "material": null}'::jsonb, 'Meldung nennt die doppelte Nummer');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": "S", "numbers": ["neu-1"]}, {"name": "M", "numbers": ["neu-1"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": "S", "numbers": ["neu-1"]}, {"name": "M", "numbers": ["neu-1"]}]') $$,
   'P0001', 'MA_NUMBER_TAKEN', 'Nummer doppelt in zwei Größen');
-select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": ["HELM-2"]}]') $$,
+select throws_ok($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": ["HELM-2"]}]') $$,
   'P0001', 'MA_NUMBER_TAKEN', 'Nummer gibt es schon bei einem anderen Material');
-select is(pg_temp.detail($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 1, 4, null, null, '[{"name": null, "numbers": ["neu-1", "helm-2"]}]') $$),
+select is(pg_temp.detail($$ select public.ma_save_material(null, pg_temp.id('cat'), 'Neu', null, 4, null, null, '[{"name": null, "numbers": ["neu-1", "helm-2"]}]') $$),
   '{"number": "helm-2", "material": "Helm"}'::jsonb, 'Meldung nennt Nummer und Material');
 select is((select count(*)::int from public.ma_materials where category_id = pg_temp.id('cat')), 2, 'abgelehnte Materialien nicht gespeichert');
 select throws_ok($$ select public.ma_delete_category(pg_temp.id('cat')) $$, 'P0001', 'MA_CATEGORY_IN_USE', 'Kategorie mit Material');
@@ -149,7 +149,7 @@ select throws_ok($$ select public.ma_add_pieces(pg_temp.id('helm'), (select id f
   'P0001', 'MA_SIZE_REQUIRED', 'Größe eines anderen Materials');
 
 -- Material bearbeiten (T023)
-select public.ma_save_material(pg_temp.id('gurt'), pg_temp.id('cat'), 'Kindergurt', 'neu', 2.5, 9, null, 12,
+select public.ma_save_material(pg_temp.id('gurt'), pg_temp.id('cat'), 'Kindergurt', 'neu', 2.5, null, 12,
   jsonb_build_array(
     jsonb_build_object('id', (select id from public.ma_sizes where material_id = pg_temp.id('gurt') and name = 'S'), 'name', 'S', 'numbers', jsonb_build_array('gurt-6')),
     jsonb_build_object('name', 'M', 'numbers', jsonb_build_array('gurt-7', 'gurt-8')),
@@ -158,11 +158,11 @@ select results_eq(
   $$ select pg_temp.n(p.number), s.name from public.ma_pieces p join public.ma_sizes s on s.id = p.size_id
       where p.material_id = pg_temp.id('gurt') and pg_temp.n(p.number) > 5 order by 1 $$,
   $$ values (6, 'S'::text), (7, 'M'), (8, 'M') $$, 'Stücke ergänzt und neue Größe M mit den eingegebenen Nummern');
-select results_eq($$ select fee_day, fee_week, deposit, description from public.ma_materials where id = pg_temp.id('gurt') $$,
-  $$ values (2.50::numeric, 9.00::numeric, null::numeric, 'neu'::text) $$, 'Angaben geändert, Kaution entfernt');
+select results_eq($$ select loan_fee, deposit, description from public.ma_materials where id = pg_temp.id('gurt') $$,
+  $$ values (2.50::numeric, null::numeric, 'neu'::text) $$, 'Angaben geändert, Kaution entfernt');
 select results_eq($$ select name, sort_order from public.ma_sizes where material_id = pg_temp.id('gurt') order by sort_order $$,
   $$ values ('S'::text, 0), ('M', 1), ('L', 2) $$, 'Reihenfolge S, M, L');
-select throws_ok($$ select public.ma_save_material(pg_temp.id('gurt'), pg_temp.id('cat'), 'Kindergurt', null, 2, 8, null, 12,
+select throws_ok($$ select public.ma_save_material(pg_temp.id('gurt'), pg_temp.id('cat'), 'Kindergurt', null, 8, null, 12,
   '[{"name": "S", "numbers": []}, {"name": "M"}]') $$, 'P0001', 'MA_SIZE_IN_USE',
   'Größe L mit Stücken im Bestand nicht entfernbar (Größen ohne id über den Namen erkannt)');
 
@@ -171,12 +171,12 @@ select public.ma_set_condition(array[pg_temp.piece('gurt', 4), pg_temp.piece('gu
 create temp table ma_sizes_now as
 select id, name from public.ma_sizes where material_id = pg_temp.id('gurt');
 select throws_ok(
-  format($$ select public.ma_save_material(%L, %L, 'Kindergurt', null, 2, 8, null, 12, %L) $$, pg_temp.id('gurt'), pg_temp.id('cat'),
+  format($$ select public.ma_save_material(%L, %L, 'Kindergurt', null, 8, null, 12, %L) $$, pg_temp.id('gurt'), pg_temp.id('cat'),
          jsonb_build_array(jsonb_build_object('id', (select id from ma_sizes_now where name = 'M'), 'name', 'M'),
                            jsonb_build_object('id', (select id from ma_sizes_now where name = 'L'), 'name', 'L'))),
   'P0001', 'MA_SIZE_IN_USE', 'Größe S mit Stücken im Bestand nicht entfernbar');
 select lives_ok(
-  format($$ select public.ma_save_material(%L, %L, 'Kindergurt', null, 2, 8, null, 12, %L) $$, pg_temp.id('gurt'), pg_temp.id('cat'),
+  format($$ select public.ma_save_material(%L, %L, 'Kindergurt', null, 8, null, 12, %L) $$, pg_temp.id('gurt'), pg_temp.id('cat'),
          jsonb_build_array(jsonb_build_object('id', (select id from ma_sizes_now where name = 'S'), 'name', 'S'),
                            jsonb_build_object('id', (select id from ma_sizes_now where name = 'M'), 'name', 'M'))),
   'Größe L ohne Stücke im Bestand entfernen');
@@ -190,16 +190,27 @@ select is(public.ma_add_pieces(pg_temp.id('gurt'), (select id from ma_sizes_now 
   'Stück mit neuer Nummer ergänzt');
 
 -- Wechsel ohne → mit Größen (A12)
-select throws_ok($$ select public.ma_save_material(pg_temp.id('helm'), pg_temp.id('cat'), 'Helm', null, 1, 4, null, null,
+select throws_ok($$ select public.ma_save_material(pg_temp.id('helm'), pg_temp.id('cat'), 'Helm', null, 4, null, null,
   '[{"name": "M", "numbers": ["helm-99"]}]') $$, 'P0001', 'MA_SIZES_LOCKED', 'ohne → mit Größen bei Stücken im Bestand');
-insert into ma_ids values ('lampe', public.ma_save_material(null, pg_temp.id('cat'), 'Lampe', null, 1, 4, null, null,
+insert into ma_ids values ('lampe', public.ma_save_material(null, pg_temp.id('cat'), 'Lampe', null, 4, null, null,
   '[{"name": null, "numbers": ["lampe-1"]}]'));
 select public.ma_set_condition(array[pg_temp.piece('lampe', 1)], 'retired', 'kaputt');
-select lives_ok($$ select public.ma_save_material(pg_temp.id('lampe'), pg_temp.id('cat'), 'Lampe', null, 1, 4, null, null,
+select lives_ok($$ select public.ma_save_material(pg_temp.id('lampe'), pg_temp.id('cat'), 'Lampe', null, 4, null, null,
   '[{"name": "M", "numbers": ["lampe-2", "lampe-3"]}]') $$, 'ohne → mit Größen, wenn alle Stücke ausgesondert sind');
 select results_eq($$ select pg_temp.n(number), size_id is not null from public.ma_pieces where material_id = pg_temp.id('lampe') order by 1 $$,
   $$ values (1, false), (2, true), (3, true) $$, 'neue Stücke mit Größe, ausgesondertes ohne');
-select throws_ok($$ select public.ma_save_material(gen_random_uuid(), pg_temp.id('cat'), 'X', null, 1, 4, null, null, '[]') $$,
+-- Umstellung auf die Ausleihgebühr: altes Material ohne Betrag bleibt lesbar, Speichern verlangt den Betrag
+select pg_temp.as_owner();
+update public.ma_materials set loan_fee = null, fee_day = 1, fee_week = 4 where id = pg_temp.id('lampe');
+select pg_temp.as_user('e0000000-0000-4000-8000-000000000811');
+select results_eq($$ select name, loan_fee from public.ma_materials_v where id = pg_temp.id('lampe') $$,
+  $$ values ('Lampe'::text, null::numeric) $$, 'Material ohne Ausleihgebühr steht in der Übersicht');
+select throws_ok($$ select public.ma_save_material(pg_temp.id('lampe'), pg_temp.id('cat'), 'Lampe', null, null, null, null,
+  '[{"name": "M", "numbers": []}]') $$, 'P0001', 'MA_VALUE_INVALID', 'Speichern ohne Ausleihgebühr abgelehnt');
+select lives_ok($$ select public.ma_save_material(pg_temp.id('lampe'), pg_temp.id('cat'), 'Lampe', null, 10, 50, null,
+  '[{"name": "M", "numbers": []}]') $$, 'Ausleihgebühr nachtragen');
+select is((select loan_fee from public.ma_materials_v where id = pg_temp.id('lampe')), 10.00::numeric, 'Ausleihgebühr eingetragen');
+select throws_ok($$ select public.ma_save_material(gen_random_uuid(), pg_temp.id('cat'), 'X', null, 4, null, null, '[]') $$,
   'P0001', 'MA_NOT_FOUND', 'unbekanntes Material');
 
 -- Nummer ändern (Product Owner 23.12.2026)
@@ -281,11 +292,11 @@ select lives_ok(format($$ select public.ma_set_dates(array[pg_temp.piece('helm',
 select is((select last_inspection_on from public.ma_pieces where id = pg_temp.piece('helm', 2)), null, 'Prüfung entfernt');
 
 -- nächste Prüfung am Monatsende, Prüfabstand geändert → neu berechnet
-select public.ma_save_material(pg_temp.id('helm'), pg_temp.id('cat'), 'Helm', null, 1, 4, null, 1, '[]');
+select public.ma_save_material(pg_temp.id('helm'), pg_temp.id('cat'), 'Helm', null, 4, null, 1, '[]');
 select public.ma_set_dates(array[pg_temp.piece('helm', 3)], null, '2026-01-31', false, true);
 select is((select next_inspection_on from public.ma_pieces_v where id = pg_temp.piece('helm', 3)), '2026-02-28'::date,
   '31.01. + 1 Monat = 28.02.');
-select public.ma_save_material(pg_temp.id('helm'), pg_temp.id('cat'), 'Helm', null, 1, 4, null, 13, '[]');
+select public.ma_save_material(pg_temp.id('helm'), pg_temp.id('cat'), 'Helm', null, 4, null, 13, '[]');
 select is((select next_inspection_on from public.ma_pieces_v where id = pg_temp.piece('helm', 3)), '2027-02-28'::date,
   'Prüfabstand 13 Monate: neu berechnet');
 

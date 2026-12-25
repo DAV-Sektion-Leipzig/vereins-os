@@ -33,7 +33,9 @@ So hängt alles zusammen:
 
 ## Die Übersicht
 
-Die Übersicht zeigt jedes Material mit Foto, Kategorie, wie viele Stücke **verfügbar** sind, den Größen, den Gebühren und der Kaution.
+Die Übersicht zeigt jedes Material mit Foto, Kategorie, wie viele Stücke **verfügbar** sind, den Größen, der **Ausleihgebühr** und der Kaution. Die Ausleihgebühr gilt für 3 Wochen.
+
+Steht bei der Ausleihgebühr „noch nicht eingetragen“? Früher gab es eine Gebühr je Tag und je Woche. Öffne das Material, klicke auf **Bearbeiten** und trage den Betrag aus der Preisliste ein.
 
 ![Übersicht der Materialausleihe](bilder/ma-uebersicht.png)
 
@@ -83,7 +85,7 @@ Eine neue Kategorie kannst du auch direkt beim Anlegen eines Materials anlegen.
 
 1. Klicke in der Übersicht auf **Material anlegen**.
 2. Trage **Name** und **Kategorie** ein. Eine Beschreibung ist freiwillig.
-3. Trage die **Gebühr je Tag** und **je Woche** ein. Die **Kaution** ist freiwillig; leer heißt „keine Kaution“.
+3. Trage die **Ausleihgebühr** aus der Preisliste ein. Sie gilt für 3 Wochen. Die **Kaution** ist freiwillig; leer heißt „keine Kaution“.
 4. **Prüfabstand:** Wie viele Monate nach einer Prüfung ist die nächste fällig? Leer heißt: Das Material wird nicht geprüft.
 5. **Stücke:**
    - Ohne Größen: Trage bei **Nummern der Stücke** für jedes Stück seine **Nummer** ein, zum Beispiel KG-01. Mit **Enter** oder **Stück hinzufügen** kommt das nächste Feld dazu, mit dem **×** entfernst du ein Feld. Daneben siehst du, wie viele Stücke es werden.
@@ -105,7 +107,7 @@ Jedes Stück bekommt die Nummer, die du eingetragen hast, und den Zustand **neu*
 
 ![Material bearbeiten](bilder/ma-material-bearbeiten.png)
 
-- Du kannst alle Angaben ändern, auch Gebühren und Prüfabstand.
+- Du kannst alle Angaben ändern, auch Ausleihgebühr und Prüfabstand.
 - **Mehr Stücke:** Klicke bei **Neue Stücke** (bei Größen: unter der Größe) auf **Stück hinzufügen** und trage die Nummer jedes neuen Stücks ein. Bei Größen steht daneben, wie viele **im Bestand** sind.
 - **Weniger Stücke?** Das geht nicht beim Bearbeiten. Sondere das Stück aus (siehe unten). So bleibt nachvollziehbar, was mit dem Stück passiert ist.
 - **Neue Größe:** **Größe hinzufügen**. Eine Größe mit Stücken im Bestand kannst du nicht entfernen.
@@ -127,7 +129,7 @@ Manches Material braucht weitere Angaben je Stück, zum Beispiel die **Seriennum
 
 ## Ein Material ansehen
 
-Klicke in der Übersicht auf den Namen. Oben stehen Foto, Gebühren, Kaution, Prüfabstand und wie viele Stücke im Bestand und verfügbar sind. Darunter siehst du alle **Stücke** mit Nummer, Größe, Zustand, Anschaffung, Anschaffungspreis, letzter und nächster Prüfung. **Ausleihen dieses Jahr** zeigt, wie oft und an wie vielen Tagen das Stück ausgeliehen war.
+Klicke in der Übersicht auf den Namen. Oben stehen Foto, Ausleihgebühr, Kaution, Prüfabstand und wie viele Stücke im Bestand und verfügbar sind. Darunter siehst du alle **Stücke** mit Nummer, Größe, Zustand, Anschaffung, Anschaffungspreis, letzter und nächster Prüfung. **Ausleihen dieses Jahr** zeigt, wie oft und an wie vielen Tagen das Stück ausgeliehen war.
 
 ![Material mit seinen Stücken](bilder/ma-material.png)
 

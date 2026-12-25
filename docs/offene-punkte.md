@@ -1,7 +1,8 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 25.12.2026 · Version 5.55
-Änderungen v5.55: Gruppen – Import der Teilnehmer:innen in die vorhandenen Gruppen (US-GR-16 v0.10, spec.md GR v0.7); offener Punkt zu zwei Zeiten am selben Wochentag im Import entfällt (Product Owner 25.12.2026). Entwurf Anwesenheitserfassung Iteration 1 v0.2 (Q1, Q2 beantwortet).
+Stand: 25.12.2026 · Version 5.56
+Änderungen v5.56: Gruppen – Import der Teilnehmer:innen in die vorhandenen Gruppen (US-GR-16 v0.10, spec.md GR v0.7); offener Punkt zu zwei Zeiten am selben Wochentag im Import entfällt (Product Owner 25.12.2026). Entwurf Anwesenheitserfassung Iteration 1 v0.2 (Q1, Q2 beantwortet).
+Änderungen v5.55: Schnittstellen-Connector – wöchentliche Abzüge: Annahmen A20 bis A33 bestätigt, Testsystem mit eigenem Bucket, Begriffe Abzug und Speicher im Glossar (Product Owner 25.12.2026).
 Änderungen v5.54: Schnittstellen-Connector – E8 geändert: Absender `noreply@vereins-os-leipzig.de` (Product Owner 25.12.2026).
 Änderungen v5.53: Betriebskonzept v0.9: Q-BK6 und Q-BK14 abgeschlossen; keine offenen Fragen Q-BK mehr (Product Owner 25.12.2026).
 Änderungen v5.52: Betriebskonzept v0.8: Q-BK12 entschieden (GitHub meldet, Claude-Agent unterstützt); Meldeweg bei Verdacht auf unbefugten Zugriff (Product Owner 25.12.2026).
