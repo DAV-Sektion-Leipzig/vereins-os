@@ -59,3 +59,39 @@ Funktionen und Fehlercodes nach [spec.md](../spec.md) B2.3. Abweichend bzw. erg�
 | `ma_loans`, `ma_loan_pieces` | bearbeiten bzw. lesen | `select` über RLS |
 
 `MA_PIECE_TAKEN` und `MA_PIECE_UNAVAILABLE` liefern in `details` JSON: `material`, `number`, bei `MA_PIECE_TAKEN` zusätzlich `starts_on`, `ends_on` der anderen Ausleihe (ohne Namen).
+
+## Teil C: Iteration 1b (spec.md Teil C)
+
+Lesen mit MA bearbeiten: `ma_loans` (neue Spalten siehe Migration `20270103001000_ma_issue_tables.sql`), `ma_loan_charges`, `ma_loan_mails`, `ma_settings` (eine Zeile). PostgREST liefert `numeric` als Zahl, Datumswerte als ISO-Text.
+
+### Lesende Funktionen
+
+| Aufruf | Recht | Rückgabe (Zeilen) |
+|---|---|---|
+| `ma_loan_quote(p_kind, p_starts, p_ends, p_pieces uuid[])` | edit | `piece_id`, `fee` (null = Ausleihgebühr fehlt), `deposit`, `fee_missing bool` |
+| `ma_loan_finance(p_loans uuid[])` | edit | je Ausleihe: `loan_id`, `fee_calc` (null = fehlt), `fee_due` (ohne Überziehungsgebühr; null = fehlt), `fee_is_manual bool`, `deposit_calc`, `deposit_due`, `deposit_is_manual bool`, `fee_missing bool`, `open_amount` (offene Gebühren), `open_deposit` (offene Kaution, 0 nach der Rücknahme), `late_fee_preview` (Überziehungsgebühr bei Rücknahme heute; nur `issued`, sonst 0), `retain_max` (höchster Einbehalt), `refund_amount` (bestätigt oder zu zahlen), `refund_ready bool` (jetzt zurückzuzahlen, noch nicht bestätigt), `deposit_state` (`none`, `open`, `received`, `released`, `refunded`), `is_settled bool` |
+| `ma_extension_preview(p_id, p_ends)` | edit | ein Betrag (`numeric`): zusätzliche Gebühr |
+| `ma_loan_todo()` | edit | eine Zeile: `overdue`, `due_today`, `issue_today`, `not_collected`, `refunds` (int) |
+| `ma_failed_loans()` | edit | `loan_id`, `starts_on`, `pieces text`, `reason` (`condition`, `not_back`), `piece_ids uuid[]`; je Ausleihe und Grund eine Zeile |
+| `ma_occupancy(p_from, p_to)` | read | wie Teil B, zusätzlich `is_issued`, `is_overdue` (null ohne MA bearbeiten); überfällige reichen bis heute |
+| `ma_loan_labels(p_loans)` | edit | wie Teil B, zusätzlich `issued_by_name`, `returned_by_name`, `released_by_name`, `refunded_by_name` (null, wenn nicht geschehen) |
+| `ma_piece_stats(p_from, p_to)` | read | wie Teil B, zusätzlich `income` (Zeitraum), `income_total` (gesamt) |
+
+### Schreibende Funktionen
+
+| Aufruf | Recht | Fehler (zusätzlich `MA_FORBIDDEN`, `MA_NOT_FOUND`, `MA_LOAN_LOCKED`, `MA_VALUE_INVALID`) |
+|---|---|---|
+| `ma_save_loan(…)` wie Teil B, `p_kind` auch `family` | edit | wie Teil B, `MA_LOAN_EXPIRED` |
+| `ma_cancel_loan(p_id, p_reason)` | edit | – |
+| `ma_set_loan_amounts(p_id, p_fee, p_fee_reason, p_deposit, p_deposit_reason)`; null = berechneter Betrag; nach der Ausgabe werden die Werte zur Kaution nicht beachtet | edit | `MA_REASON_REQUIRED`, `MA_DEPOSIT_TOO_HIGH` (`detail`: `{"amount": 360}`) |
+| `ma_confirm_receipt(p_id, p_kind 'fee'/'deposit', p_on)` | edit | `MA_DATE_FUTURE`, `MA_FEE_MISSING` |
+| `ma_undo_receipt(p_id, p_kind)` | edit | – |
+| `ma_issue_loan(p_id, p_on, p_pieces uuid[])` | edit | `MA_DATE_FUTURE`, `MA_LOAN_EXPIRED`, `MA_PIECES_UNCHECKED`, `MA_PIECE_UNAVAILABLE`, `MA_PIECE_NOT_BACK`, `MA_PIECE_TAKEN` (`detail` wie Teil B), `MA_FEE_MISSING` (`detail`: `{"material": …}`), `MA_PAYMENT_MISSING` |
+| `ma_extend_loan(p_id, p_ends)` | edit | `MA_LOAN_OVERDUE`, `MA_DATE_ORDER`, `MA_PIECE_TAKEN` |
+| `ma_return_loan(p_id, p_on, p_pieces jsonb, p_late_fee, p_late_fee_reason)`; `p_pieces` = `[{"piece_id", "condition", "note"}]`, `condition` null = unverändert; `p_late_fee` null = berechneter Betrag | edit | `MA_DATE_FUTURE`, `MA_DATE_ORDER`, `MA_PIECES_UNCHECKED`, `MA_NOTE_REQUIRED`, `MA_REASON_REQUIRED` |
+| `ma_release_deposit(p_id, p_retained, p_reason)` | edit | `MA_REASON_REQUIRED`, `MA_RETAINED_TOO_HIGH` (`detail`: `{"amount": 360}`) |
+| `ma_confirm_refund(p_id, p_on)` | manage | `MA_DATE_FUTURE`, `MA_NOTHING_TO_REFUND` |
+| `ma_reset_issue(p_id)`, `ma_reset_return(p_id)` | edit | `MA_RESET_LOCKED` |
+| `ma_save_settings(p_rate, p_handover, p_office_email)` | manage | `MA_EMAIL_INVALID` |
+
+Verschieben ist `ma_save_loan` mit neuem Zeitraum. Meldungen zu den Fehlercodes: spec.md C2.4.
