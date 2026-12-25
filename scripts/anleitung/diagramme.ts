@@ -5,7 +5,9 @@
 //         npm run anleitung:diagramme -- einsatz  nur Diagramme, deren Name den Text enthält
 import { readdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { build } from 'vite'
 
 const require = createRequire(import.meta.url)
 const DIR = new URL('../../docs/anleitung/diagramme/', import.meta.url)
@@ -30,6 +32,22 @@ async function fontFace(weight: number): Promise<string> {
   return `@font-face { font-family: 'Fira Sans'; font-weight: ${weight}; src: url(data:font/woff2;base64,${data}) format('woff2'); }`
 }
 
+// Mermaid und Zusatzpaket als ein Skript, das im Browser unter `diagramme` bereitsteht
+async function browserSkript(): Promise<string> {
+  const ergebnis = await build({
+    configFile: false,
+    logLevel: 'warn',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    build: {
+      write: false,
+      lib: { entry: fileURLToPath(new URL('diagramme-browser.ts', import.meta.url)), formats: ['iife'], name: 'diagramme' },
+    },
+  })
+  const [ausgabe] = Array.isArray(ergebnis) ? ergebnis : [ergebnis]
+  if (!('output' in ausgabe)) throw new Error('Mermaid ließ sich nicht bündeln.')
+  return ausgabe.output[0].code
+}
+
 async function main() {
   const filter = process.argv.slice(2)
   const files = (await readdir(DIR))
@@ -44,32 +62,32 @@ async function main() {
       #out { display: inline-block; padding: 16px; }
       small { font-size: 13px; color: #555b63; }</style></head><body><div id="out"></div></body></html>`,
   )
-  await page.addScriptTag({ path: require.resolve('mermaid/dist/mermaid.min.js') })
+  await page.addScriptTag({ content: await browserSkript() })
   await page.evaluate(() => document.fonts.load("15px 'Fira Sans'"))
 
   for (const file of files) {
     const source = await readFile(new URL(file, DIR), 'utf8')
-    const svg = await page.evaluate(
-      async ({ source, theme }) => {
-        const mermaid = (window as unknown as { mermaid: any }).mermaid
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: 'base',
-          themeVariables: theme,
-          flowchart: { curve: 'basis', padding: 14, wrappingWidth: 320, nodeSpacing: 40, rankSpacing: 45 },
-          securityLevel: 'loose',
-        })
-        const { svg } = await mermaid.render(`d${Date.now()}`, source)
-        return svg as string
+    await page.locator('#out').evaluate(
+      async (el, { id, source, theme }) => {
+        const { zeichne } = (window as unknown as { diagramme: typeof import('./diagramme-browser') }).diagramme
+        await zeichne(
+          id,
+          source,
+          {
+            startOnLoad: false,
+            theme: 'base',
+            themeVariables: theme,
+            flowchart: { curve: 'basis', padding: 14, wrappingWidth: 320, nodeSpacing: 40, rankSpacing: 45 },
+            securityLevel: 'loose',
+          },
+          el,
+        )
+        // Mermaid setzt width="100%" mit max-width; für das Bild die natürliche Breite verwenden
+        const node = el.querySelector('svg')!
+        node.style.width = node.style.maxWidth
       },
-      { source, theme: THEME },
+      { id: `d-${file.replace(/\.mmd$/, '')}`, source, theme: THEME },
     )
-    await page.locator('#out').evaluate((el, svg) => {
-      el.innerHTML = svg
-      // Mermaid setzt width="100%" mit max-width; für das Bild die natürliche Breite verwenden
-      const node = el.querySelector('svg')!
-      node.style.width = node.style.maxWidth
-    }, svg)
     const out = new URL(file.replace(/\.mmd$/, '.png'), DIR).pathname
     await page.locator('#out').screenshot({ path: out })
     console.log(`✓ ${file}`)
