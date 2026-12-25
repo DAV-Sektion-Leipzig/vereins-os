@@ -1,0 +1,108 @@
+# Monatlicher Betriebs-Check (docs/betriebskonzept.md Abschnitt 6.2, Auftrag B1): bereitet am Monatsersten das Issue
+# „Betriebs-Check JJJJ-MM“ (Label „betrieb“) als Arbeitsliste für den Product Owner vor. Automatisch geprüft werden
+# die Punkte 1, 2, 11 und 12 (npm audit, npm outdated, Versionen der Werkzeuge und Actions, Zustand der Workflows,
+# offene Pull Requests, Unterschied produktiv...main); die übrigen Punkte stehen als Checkliste zum Abhaken darin.
+# Gibt es das Issue des Monats schon, wird es aktualisiert; Notizen und die Haken der Handpunkte bleiben erhalten.
+# Schließt der Product Owner das Issue, verschickt „Betriebs-Check: Protokoll“ das Protokoll an die Geschäftsstelle.
+#
+# Greift auf keine Supabase-Umgebung und nicht auf Cloudflare zu. Braucht keine Secrets; optional
+# BETRIEB_WARNUNGEN_TOKEN (nur Leserecht „Dependabot alerts“), damit die Zahl der offenen Dependabot-Warnungen im
+# Issue steht. Ohne dieses Secret bleibt das ein Punkt von Hand.
+#
+# Öffentliches Repository: Im Issue und im Protokoll des Laufs stehen zu Sicherheitslücken nur Zahlen je Schweregrad.
+#
+# Zwei Jobs: „pruefen“ führt Code aus dem Repository und aus npm aus und darf deshalb nur lesen; nur „issue“ darf
+# Issues schreiben und führt nichts aus dem Repository aus.
+#
+# Hinweis: Die Actions sind wie im übrigen Repository per Tag eingebunden (Befund I-06, Auftrag B8).
+name: Betriebs-Check
+
+on:
+  schedule:
+    # Am Monatsersten um 04:17 UTC (05:17 bzw. 06:17 Uhr in Leipzig). GitHub startet zeitgesteuerte Läufe teils verspätet.
+    - cron: '17 4 1 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: betriebs-check
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    # Zeitgesteuert und von Hand nur auf dem Stand von main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # letzte Läufe der Workflows
+      pull-requests: read # offene Pull Requests zählen
+      issues: read # Issue des Monats und des Vormonats finden
+    outputs:
+      titel: ${{ steps.sammeln.outputs.titel }}
+      nummer: ${{ steps.sammeln.outputs.nummer }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Branch produktiv für den Vergleich produktiv...main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci --ignore-scripts
+
+      - name: Automatische Punkte prüfen und Text des Issues schreiben
+        id: sammeln
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WARNUNGEN_TOKEN: ${{ secrets.BETRIEB_WARNUNGEN_TOKEN }}
+        run: npx tsx scripts/betrieb/check/sammeln.ts "$RUNNER_TEMP/betriebs-check.md"
+
+      - name: Text für den zweiten Job aufheben
+        uses: actions/upload-artifact@v7
+        with:
+          name: betriebs-check
+          path: ${{ runner.temp }}/betriebs-check.md
+          retention-days: 7
+          overwrite: true
+
+      - name: Zusammenfassung
+        run: sed -n '/^## Zusammenfassung/,/^## Checkliste/{/^## Checkliste/!p}' "$RUNNER_TEMP/betriebs-check.md" >> "$GITHUB_STEP_SUMMARY"
+
+  # Eigener Job: nur er darf Issues schreiben. Er führt keinen Code aus dem Repository aus.
+  issue:
+    needs: pruefen
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: betriebs-check
+
+      - name: Issue des Monats anlegen oder aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITEL: ${{ needs.pruefen.outputs.titel }}
+          NUMMER: ${{ needs.pruefen.outputs.nummer }}
+        run: |
+          if [[ ! "$TITEL" =~ ^Betriebs-Check\ [0-9]{4}-[0-9]{2}$ || ! "$NUMMER" =~ ^[0-9]*$ ]]; then
+            echo "::error::Unerwarteter Titel oder unerwartete Nummer aus dem Job „pruefen“."; exit 1
+          fi
+          gh label create betrieb --color 0e7490 \
+            --description "Betrieb: monatlicher Betriebs-Check" >/dev/null 2>&1 || true
+          gh label create protokoll-versendet --color c5def5 \
+            --description "Protokoll des Betriebs-Checks wurde per E-Mail verschickt" >/dev/null 2>&1 || true
+
+          if [[ -n "$NUMMER" ]]; then
+            gh issue edit "$NUMMER" --body-file betriebs-check.md
+            echo "Issue #$NUMMER aktualisiert."
+          else
+            gh issue create --title "$TITEL" --label betrieb --body-file betriebs-check.md
+          fi

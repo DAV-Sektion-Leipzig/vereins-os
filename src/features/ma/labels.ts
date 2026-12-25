@@ -1,5 +1,6 @@
 import type { Field, FieldValue } from '@/features/ma/data'
-import { formatDate } from '@/lib/format'
+import type { DepositState } from '@/features/ma/kosten'
+import { formatDate, formatEuro } from '@/lib/format'
 
 // Begriffe der Materialausleihe nach glossar.md v1.13 (Abschnitt „Materialausleihe“).
 export type Condition = 'new' | 'good' | 'used' | 'defective' | 'retired'
@@ -29,11 +30,13 @@ export const HINT_LABELS: Record<Exclude<InspectionHint, 'none'>, string> = {
   not_inspected: 'nicht geprüft',
 }
 
-export type BorrowerKind = 'active' | 'member'
-export type LoanStatus = 'reserved' | 'cancelled'
+export type BorrowerKind = 'active' | 'member' | 'family'
+export type LoanStatus = 'reserved' | 'cancelled' | 'issued' | 'returned'
 
-export const BORROWER_LABELS: Record<BorrowerKind, string> = { active: 'Aktive:r', member: 'Mitglied' }
-export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = { reserved: 'reserviert', cancelled: 'abgesagt' }
+export const BORROWER_LABELS: Record<BorrowerKind, string> = { member: 'Mitglied', active: 'Aktive:r', family: 'Familie einer/eines Aktiven' }
+export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = { reserved: 'reserviert', issued: 'ausgegeben', returned: 'zurückgegeben', cancelled: 'abgesagt' }
+export const DEPOSIT_STATE_LABELS: Record<DepositState, string> = { none: 'keine', open: 'offen', received: 'erhalten', released: 'freigegeben', refunded: 'zurückgezahlt' }
+export const FEE_MISSING = 'Ausleihgebühr fehlt'
 /** Hinweis bei Ausleihen mit defektem oder ausgesondertem Stück (R22). */
 export const PIECE_FAILS = 'Stück fällt aus'
 
@@ -64,6 +67,11 @@ export function euroInput(value: number | string | null | undefined): string {
   if (value === null || value === undefined || value === '') return ''
   const n = typeof value === 'number' ? value : Number(value)
   return Number.isFinite(n) ? n.toFixed(2).replace('.', ',') : ''
+}
+
+/** Ausleihgebühr für die Anzeige; leer, bis sie nach der Preisliste eingetragen ist. */
+export function loanFeeText(fee: number | null): string {
+  return fee === null ? 'noch nicht eingetragen' : formatEuro(fee)
 }
 
 /** Zahl eines Zusatzfelds für die Anzeige: Komma statt Punkt. */

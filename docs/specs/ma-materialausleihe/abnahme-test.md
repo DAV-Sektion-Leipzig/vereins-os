@@ -85,3 +85,38 @@ Umsetzungsdatei zu B-T13 (tasks.md T126). Grundlage: spec.md v0.5 Teil B. Stand:
 | B11 | Mia Ausleihe | Auswertung: Jahr, von–bis, Kategorie aufklappen, sortieren | Zahlen je Kategorie und Material, „Preis fehlt bei …“ | US-MA-21 | erledigt (PO, 23.12.2026) |
 | B12 | Geschäftsstelle | „LVS-Gerät Test“ löschen | „Dieses Material war schon ausgeliehen. …“ | US-MA-11 AK4 | erledigt (PO, 23.12.2026) |
 | B13 | Mia Ausleihe | Plan und „Ausleihe anlegen“ auf dem Handy | Plan startet mit der Woche; Zeilenkopf bleibt stehen; Formular einspaltig | US-MA-14, 16 | erledigt (PO, 23.12.2026) |
+
+# Teil C: Iteration 1b (Ausgabe, Rücknahme und Bezahlung)
+
+Umsetzungsdatei zu C-T10 (tasks.md T163). Grundlage: spec.md Teil C. Stand: 25.12.2026.
+
+## C1. Voraussetzungen
+
+| Punkt | Stand |
+|---|---|
+| Migrationen `20270104000400`–`…0800` in TEST (Merge von Pull Request 1) | offen |
+| Ausleihgebühren aller Materialien eingetragen, sonst „Ausleihgebühr fehlt“ | offen (PO) |
+
+## C2. Automatische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| pgTAP `951_ma_issue`, `952_ma_issue_money` (491 Tests, unabhängig aus der Spec geschrieben) | erledigt |
+| Umstellung der Ausleihen aus 1a an einem Bestand vor der Migration | erledigt |
+| Oberfläche am lokalen Stack (Playwright, echte Datenbank, 375 px und 1280 px): ausgeben, verlängern, Eingang, zurücksetzen, zurücknehmen mit Überziehung und Schaden, Kaution, Rückzahlung, verschieben, Betrag ändern, absagen, Einstellungen | erledigt, keine Fehler |
+
+## C3. Durchklicken (Testsystem nach dem Merge)
+
+| # | Zugang | Schritt | Erwartet | Story | Ergebnis |
+|---|---|---|---|---|---|
+| C1 | Mia Ausleihe | Ausleihe für ein Mitglied anlegen, Rückgabe auf mehr als 21 Tage legen | Kosten je Stück und Summe, Gebühr verdoppelt sich | US-MA-24 | offen |
+| C2 | Mia Ausleihe | dieselbe Ausleihe für „Familie einer/eines Aktiven“ | keine Kaution | US-MA-24 | offen |
+| C3 | Mia Ausleihe | Ausgeben ohne Eingang, dann beide Eingänge bestätigen | zuerst Meldung, dann möglich | US-MA-25, 26 | offen |
+| C4 | Mia Ausleihe | auf dem Handy ausgeben, ein Stück nicht abhaken | „Bitte hake alle Stücke ab.“ | US-MA-26 | offen |
+| C5 | Mia Ausleihe | verlängern über die 3 Wochen hinaus | „zusätzlich … €“, danach offener Betrag | US-MA-27 | offen |
+| C6 | Mia Ausleihe | überfällige Ausleihe zurücknehmen, ein Stück defekt | Überziehungsgebühr mit Rechenweg, Bemerkung Pflicht | US-MA-28 | offen |
+| C7 | Mia Ausleihe | Kaution mit Einbehalt freigeben | Grund Pflicht, Rückzahlung stimmt | US-MA-30 | offen |
+| C8 | Geschäftsstelle | Rückzahlung bestätigen | Eintrag verschwindet; Mia hat die Schaltfläche nicht | US-MA-30 | offen |
+| C9 | Mia Ausleihe | bezahlte, nicht abgeholte Ausleihe verschieben | „keine weiteren Kosten“, Eingänge bleiben | US-MA-36 | offen |
+| C10 | Mia Ausleihe | Ausgabe und Rücknahme zurücksetzen | vorheriger Zustand | US-MA-34 | offen |
+| C11 | Rita Referentin | Belegungsplan | „belegt“ ohne Namen, keine Beträge | US-MA-29 | offen |

@@ -1,7 +1,9 @@
 # Steckbrief: Schnittstellen-Connector
 
-Stand: 23.12.2026 · Version 0.8 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 0.10 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
 Grundlage: vision.md (Basis: Administration und Schnittstellen-Connector), modul-landkarte.md v2.18, tech-stack.md (Abschnitte 1 und 4), rollen.md (Rechte-Matrix), glossar.md v1.8 („Basismodul“, „API-Key“), offene-punkte.md v5.19 (Abschnitt SC), querschnitt-administration.md (P8, P9, P10, P16), Anforderungen aus den Steckbriefen und Specs von AD, EA, FI, DS, TK, AM (siehe „Abhängigkeiten“).
+Änderungen v0.10: Bezahldienst: Q-SC12 entschieden, zum Start nur Überweisung über Stripe, Stufe 2 vor Iteration 3 der Materialausleihe (Product Owner 25.12.2026, Q-MA38, Q-MA49, Q-MA50).
+Änderungen v0.9: Absender (E8) geändert auf `noreply@vereins-os-leipzig.de`, Domain in Brevo verifiziert (Product Owner 25.12.2026).
 Änderungen v0.8: Q-SC12 teilweise entschieden: Gebühren von Stripe sind zulässig (Product Owner 23.12.2026).
 Änderungen v0.7: Bezahldienst **Stripe** aufgenommen (Auftrag Product Owner 22.12.2026); Q-SC3 dafür geändert, Q-SC7 teilweise entschieden, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16 (bestätigt 23.12.2026).
 Änderungen v0.6.2: Spec v0.2 Ready (Product Owner 27.10.2026).
@@ -63,8 +65,8 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 **Bezahldienst Stripe** (Auftrag Product Owner 22.12.2026; kommt vor Iteration 1 DATEV, Q-SC11, Product Owner 23.12.2026):
 - Fachmodule legen Zahlungen über SC an; zuerst die Materialausleihe (Q-MA16). Mitglieder zahlen über einen Zahlungslink auf der Bezahlseite von Stripe.
 - SC führt den Stand jeder Zahlung (offen, bezahlt, erstattet …) und erhält ihn über signierte Meldungen von Stripe.
-- Stufe 2, vor Iteration 2 der Materialausleihe: Kaution online als Zahlung mit automatischer Erstattung, bei Schaden teilweise (Q-MA16, Product Owner 22.12.2026; specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md). Bis dahin Erstattung nur im Stripe-Konto.
-- Zahlarten: Karte und PayPal sind Pflicht (Q-MA16).
+- Stufe 2, vor Iteration 3 der Materialausleihe (Online-Zahlung): Kaution online als Zahlung mit automatischer Erstattung, bei Schaden teilweise (Q-MA16, Product Owner 22.12.2026; specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md). Bis dahin Erstattung nur im Stripe-Konto.
+- Zahlart zum Start: nur Überweisung über Stripe; keine Karte, kein PayPal, keine SEPA-Lastschrift (Product Owner 25.12.2026, Q-MA39, Q-MA49; ersetzt „Karte und PayPal sind Pflicht“).
 - Nicht enthalten: Kartenterminal, Abos [ANNAHME].
 - Regeln: spec.md Abschnitt 12.
 
@@ -90,7 +92,7 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - SC → DS: indirekt über FI (DATEV-Import, Datenstand); Kennzahlen der Öffentlichkeitsarbeit später (sichten.md, „C“).
 - SC → OA: Instagram, Umfrage-Dienst.
 - SC → AM: E-Mail-Versand für Erinnerungen an Aufgaben, auch an Personen ohne Zugang (querschnitt P8, Q7).
-- SC → MA: Zahlungen über Stripe ab Iteration 2 der Materialausleihe (Q-MA16).
+- SC → MA: Zahlungen über Stripe ab Iteration 3 der Materialausleihe (Q-MA16, Q-MA50).
 - SC → TK: keine im MVP (Yolawo nur manuell).
 - Extern: Brevo (API-Key), Supabase Vault, Edge Functions, pg_cron; später DATEV, Meta (Instagram), Umfrage-Dienst, ggf. Microsoft Graph.
 
@@ -99,7 +101,7 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - **Datenschutz E-Mail:** Brevo ist Auftragsverarbeiter; das Konto der Sektion ist angelegt, Auftragsverarbeitungsvertrag prüft der Product Owner (Erhebung E9). Mails bleiben trotzdem ohne Personendaten außer Empfänger und Link, Anrede ohne Namen (Erhebung E2). Empfängeradressen von Aktiven außerhalb von @dav-leipzig.de (Kontakt-E-Mail) sind Personendaten im Postausgang und im Protokoll; Löschfrist 90 Tage (Q-SC10).
 - **Datenschutz DATEV:** Buchungstexte enthalten Namen von Personen; gleiche Regeln wie beim CSV-Import des Bereichs Budget (ds-dashboard/00-steckbrief.md, Risiken). Auftragsverarbeitung mit DATEV klären.
 - **Grenzen der Dienste:** kostenloser Brevo-Tarif mit höchstens **300 E-Mails am Tag** (Erhebung E10, R13), TEST und PROD im selben Konto; Supabase Free-Plan begrenzt Aufrufe von Edge Functions. Für ca. 4 bis 30 Nutzer und einige Dutzend Erinnerungen im Monat ausreichend [ANNAHME].
-- **Zustellung:** Absender `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo eingerichtet (Erhebung E8); Zustellung an DAV-Adressen (Microsoft-Tenant) vor Go-live in TEST prüfen.
+- **Zustellung:** Absender `noreply@vereins-os-leipzig.de`, Domain in Brevo verifiziert (Erhebung E8); Zustellung an DAV-Adressen (Microsoft-Tenant) vor Go-live in TEST prüfen.
 - **Kosten Stripe:** Gebühr je Zahlung, sonst keine Grundgebühr [ANNAHME, im Vertrag prüfen]. Zulässig nach Constitution VII (Product Owner 23.12.2026); wer die Gebühren trägt: [OFFEN] (Q-SC12).
 - **Datenschutz Stripe:** Das Vereins OS übergibt nur Modul, Referenz, Zweck und Betrag, keine Namen. Name, E-Mail und Zahlungsdaten gibt die zahlende Person direkt bei Stripe ein; Vertrag zur Auftragsverarbeitung und Datenschutzhinweis klärt der Product Owner (Q-SC13).
 - **Kosten:** Brevo im kostenlosen Tarif (Erhebung E10); DATEV-Schnittstelle, Instagram-Freigabe und Umfrage-Dienst ggf. kostenpflichtig [OFFEN].
@@ -118,6 +120,6 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - Q-SC10 – **entschieden 27.10.2026:** Erinnerung 30 Tage vor Ablauf eines Keys; Protokoll und Postausgang werden nach 90 Tagen gelöscht.
 - Fragen zu Einzelheiten des MVP: 01-erhebung.md, „Offene Fragen“ (alle entschieden, 27.10.2026).
 - Q-SC11 – **entschieden 23.12.2026:** Der Bezahldienst kommt vor DATEV (Iteration 1). Der DATEV Datenservice Zahlungsdienstleister wird nicht genutzt; Stripe-Zahlungen kommen per Export oder von Hand in die Buchhaltung [OFFEN: welcher Weg, Q-MA40]. Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.
-- [OFFEN] **Q-SC12** Teilweise entschieden 23.12.2026: Gebühren von Stripe sind zulässig (Constitution VII, kostensparsam statt kostenfrei). Offen: Wer trägt sie, Sektion oder zahlende Person? Klärt: Product Owner, vor dem Livebetrieb.
-- [OFFEN] **Q-SC13** Stripe-Konto der Sektion, Auftragsverarbeitung, Datenschutzhinweis. Entschieden (Q-MA16): eigenes Konto der Sektion, Zahlarten Karte und PayPal. Klärt: Product Owner, vor dem Livebetrieb.
+- Q-SC12 – **entschieden 25.12.2026:** Die Gebühren von Stripe trägt vorerst die Sektion (Q-MA38). Dass Gebühren zulässig sind: entschieden 23.12.2026 (Constitution VII, kostensparsam statt kostenfrei).
+- [OFFEN] **Q-SC13** Stripe-Konto der Sektion, Auftragsverarbeitung, Datenschutzhinweis. Entschieden (Q-MA16): eigenes Konto der Sektion; Zahlart Überweisung (Q-MA49, 25.12.2026). Klärt: Product Owner, vor dem Livebetrieb.
 - Q-SC14 – **entschieden 23.12.2026:** Annahmen A11, A12, A14, A15 und A17 bis A19 in spec.md Abschnitt 12 bestätigt (A13 und A16 mit Q-MA16 entschieden). [OFFEN] Reichen 5 Jahre bis zur Löschung für die Aufbewahrung von Belegen? Klärt: Product Owner mit der Buchhaltung, vor dem Livebetrieb.

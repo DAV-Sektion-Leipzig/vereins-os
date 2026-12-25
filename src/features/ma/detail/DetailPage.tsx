@@ -17,7 +17,7 @@ import { removePhotoFile } from '@/features/ma/photo'
 import { maRpc } from '@/features/ma/rpc'
 import { checkboxClassName, ConditionBadge, HintBadge, HintBadges, Photo } from '@/features/ma/shared/ui'
 import { VerlaufDialog } from '@/features/ma/detail/VerlaufDialog'
-import { fieldText, loanCountText } from '@/features/ma/labels'
+import { fieldText, loanCountText, loanFeeText } from '@/features/ma/labels'
 import { ZusatzfeldZelle } from '@/features/ma/detail/ZusatzfeldZelle'
 import { ZustandDialog, type ConditionMode } from '@/features/ma/detail/ZustandDialog'
 import type { MaAccess } from '@/features/ma/access'
@@ -131,8 +131,7 @@ export function DetailPage() {
           </div>
           {m.description && <p className="text-sm whitespace-pre-line">{m.description}</p>}
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
-            <Fact label="Gebühr je Tag" value={formatEuro(m.fee_day)} />
-            <Fact label="Gebühr je Woche" value={formatEuro(m.fee_week)} />
+            <Fact label="Ausleihgebühr (3 Wochen)" value={loanFeeText(m.loan_fee)} />
             <Fact label="Kaution" value={m.deposit === null ? 'keine' : formatEuro(m.deposit)} />
             <Fact label="Prüfabstand" value={m.inspection_interval_months ? `${m.inspection_interval_months} Monate` : 'keine Prüfung'} />
             <Fact label="Im Bestand" value={String(m.pieces_in_stock)} />

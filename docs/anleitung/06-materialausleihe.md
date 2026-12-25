@@ -8,21 +8,22 @@ Für alle mit der Rechtevorlage „Materialausleihe“: die Ehrenamtlichen, die 
 
 ## Was du tust
 
-In der Materialausleihe steht der ganze Bestand: Klettergurte, Helme, LVS-Geräte und anderes Material, das die Sektion verleiht. Du legst Material an, trägst ein, in welchem **Zustand** jedes **Stück** ist und wann es zuletzt **geprüft** wurde. Du legst **Ausleihen** an und siehst im **Belegungsplan**, wann welches Stück ausgeliehen ist. Die alte Excel-Liste und den Excel-Kalender brauchst du nicht mehr.
+In der Materialausleihe steht der ganze Bestand: Klettergurte, Helme, LVS-Geräte und anderes Material, das die Sektion verleiht. Du legst Material an, trägst ein, in welchem **Zustand** jedes **Stück** ist und wann es zuletzt **geprüft** wurde. Du legst **Ausleihen** an, **gibst Material aus** und **nimmst es zurück**. Im **Belegungsplan** siehst du, wann welches Stück ausgeliehen ist. Die alte Excel-Liste und den Excel-Kalender brauchst du nicht mehr.
 
-Du findest das Modul auf der Startseite unter **Materialausleihe**. Oben gibt es vier Reiter:
+Du findest das Modul auf der Startseite unter **Materialausleihe**. Oben gibt es fünf Reiter:
 
 | Reiter | Was du dort findest |
 |---|---|
 | **Bestand** | alles Material mit seinen Stücken, Zustand und Prüfung |
 | **Belegungsplan** | welches Stück wann ausgeliehen ist |
-| **Ausleihen** | die Liste aller Ausleihen (nur mit dem Recht „bearbeiten“) |
-| **Auswertung** | wie oft Material ausgeliehen war |
+| **Ausleihen** | was heute ansteht und die Liste aller Ausleihen (nur mit dem Recht „bearbeiten“) |
+| **Rückzahlungen** | Geld, das die Sektion zurückzahlen muss (nur mit dem Recht „bearbeiten“) |
+| **Auswertung** | wie oft Material ausgeliehen war und was es eingebracht hat |
 
 | Wer | Was er oder sie darf |
 |---|---|
-| Rechtevorlage „Materialausleihe“ (du) | alles ansehen, Material anlegen und ändern, Zustand und Prüfung eintragen, aussondern, Ausleihen anlegen, ändern und absagen |
-| Geschäftsstelle | zusätzlich: ausgesonderte Stücke zurückholen, Material löschen |
+| Rechtevorlage „Materialausleihe“ (du) | alles ansehen, Material anlegen und ändern, Zustand und Prüfung eintragen, aussondern, Ausleihen anlegen, ändern und absagen, Eingänge bestätigen, ausgeben, verlängern, zurücknehmen, Kaution freigeben |
+| Geschäftsstelle | zusätzlich: Rückzahlungen bestätigen, Einstellungen der Ausleihe ändern, ausgesonderte Stücke zurückholen, Material löschen |
 | alle anderen mit Zugang | nur ansehen; im Belegungsplan steht „belegt“ statt des Namens |
 
 So hängt alles zusammen:
@@ -33,7 +34,9 @@ So hängt alles zusammen:
 
 ## Die Übersicht
 
-Die Übersicht zeigt jedes Material mit Foto, Kategorie, wie viele Stücke **verfügbar** sind, den Größen, den Gebühren und der Kaution.
+Die Übersicht zeigt jedes Material mit Foto, Kategorie, wie viele Stücke **verfügbar** sind, den Größen, der **Ausleihgebühr** und der Kaution. Die Ausleihgebühr gilt für 3 Wochen.
+
+Steht bei der Ausleihgebühr „noch nicht eingetragen“? Früher gab es eine Gebühr je Tag und je Woche. Öffne das Material, klicke auf **Bearbeiten** und trage den Betrag aus der Preisliste ein.
 
 ![Übersicht der Materialausleihe](bilder/ma-uebersicht.png)
 
@@ -83,7 +86,7 @@ Eine neue Kategorie kannst du auch direkt beim Anlegen eines Materials anlegen.
 
 1. Klicke in der Übersicht auf **Material anlegen**.
 2. Trage **Name** und **Kategorie** ein. Eine Beschreibung ist freiwillig.
-3. Trage die **Gebühr je Tag** und **je Woche** ein. Die **Kaution** ist freiwillig; leer heißt „keine Kaution“.
+3. Trage die **Ausleihgebühr** aus der Preisliste ein. Sie gilt für 3 Wochen. Die **Kaution** ist freiwillig; leer heißt „keine Kaution“.
 4. **Prüfabstand:** Wie viele Monate nach einer Prüfung ist die nächste fällig? Leer heißt: Das Material wird nicht geprüft.
 5. **Stücke:**
    - Ohne Größen: Trage bei **Nummern der Stücke** für jedes Stück seine **Nummer** ein, zum Beispiel KG-01. Mit **Enter** oder **Stück hinzufügen** kommt das nächste Feld dazu, mit dem **×** entfernst du ein Feld. Daneben siehst du, wie viele Stücke es werden.
@@ -105,7 +108,7 @@ Jedes Stück bekommt die Nummer, die du eingetragen hast, und den Zustand **neu*
 
 ![Material bearbeiten](bilder/ma-material-bearbeiten.png)
 
-- Du kannst alle Angaben ändern, auch Gebühren und Prüfabstand.
+- Du kannst alle Angaben ändern, auch Ausleihgebühr und Prüfabstand.
 - **Mehr Stücke:** Klicke bei **Neue Stücke** (bei Größen: unter der Größe) auf **Stück hinzufügen** und trage die Nummer jedes neuen Stücks ein. Bei Größen steht daneben, wie viele **im Bestand** sind.
 - **Weniger Stücke?** Das geht nicht beim Bearbeiten. Sondere das Stück aus (siehe unten). So bleibt nachvollziehbar, was mit dem Stück passiert ist.
 - **Neue Größe:** **Größe hinzufügen**. Eine Größe mit Stücken im Bestand kannst du nicht entfernen.
@@ -127,7 +130,7 @@ Manches Material braucht weitere Angaben je Stück, zum Beispiel die **Seriennum
 
 ## Ein Material ansehen
 
-Klicke in der Übersicht auf den Namen. Oben stehen Foto, Gebühren, Kaution, Prüfabstand und wie viele Stücke im Bestand und verfügbar sind. Darunter siehst du alle **Stücke** mit Nummer, Größe, Zustand, Anschaffung, Anschaffungspreis, letzter und nächster Prüfung. **Ausleihen dieses Jahr** zeigt, wie oft und an wie vielen Tagen das Stück ausgeliehen war.
+Klicke in der Übersicht auf den Namen. Oben stehen Foto, Ausleihgebühr, Kaution, Prüfabstand und wie viele Stücke im Bestand und verfügbar sind. Darunter siehst du alle **Stücke** mit Nummer, Größe, Zustand, Anschaffung, Anschaffungspreis, letzter und nächster Prüfung. **Ausleihen dieses Jahr** zeigt, wie oft und an wie vielen Tagen das Stück ausgeliehen war.
 
 ![Material mit seinen Stücken](bilder/ma-material.png)
 
@@ -178,7 +181,7 @@ Hast du ein Stück aus Versehen ausgesondert? Sag der **Geschäftsstelle** Besch
 
 ## Der Belegungsplan
 
-Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein grüner Balken heißt: Das Stück ist in dieser Zeit ausgeliehen.
+Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein Balken heißt: Das Stück ist in dieser Zeit belegt. **Grün** ist reserviert, **dunkel** mit Zeichen ist ausgegeben, **rot** mit „überfällig“ ist noch nicht zurück.
 
 ![Belegungsplan über 4 Wochen](bilder/ma-belegungsplan.png)
 
@@ -222,28 +225,55 @@ Prüfen kannst du höchstens drei Monate auf einmal.
 
 So läuft es ab:
 
-![Ablauf: Anfrage per E-Mail, Zeitraum prüfen, freie Stücke auswählen, Ausleihe anlegen, reserviert; ändern oder absagen; 6 Monate nach der Rückgabe werden Name und E-Mail unkenntlich](diagramme/materialausleihe-ausleihe.png)
+![Ablauf: Ausleihe anlegen, reserviert; Gebühr und Kaution gehen per Überweisung ein; ausgeben; bei Bedarf verlängern; zurücknehmen; Kaution freigeben; Geschäftsstelle zahlt zurück; reservierte Ausleihen lassen sich verschieben oder absagen](diagramme/materialausleihe-ausleihe.png)
 
 1. Klicke bei **Ausleihen** oder im **Belegungsplan** auf **Ausleihe anlegen**.
 2. **Für wen?**
    - **Aktive:r:** Tippe mindestens zwei Buchstaben des Namens und wähle die Person aus. Es erscheinen nur Personen mit Ehrenamtsstatus „aktiv“.
    - **Mitglied:** Trage Name und E-Mail ein.
+   - **Familie einer/eines Aktiven:** Trage Name und E-Mail ein. Die Familie zahlt die Gebühr, aber keine Kaution.
 3. **Wann?** Vorgeschlagen ist der nächste Mittwoch für eine Woche. Du kannst jedes andere Datum wählen, nur die Ausgabe nicht in der Vergangenheit.
 4. **Was?** Klicke auf **Stück hinzufügen**, wähle das Material und setze Haken bei den Stücken. Du kannst mehrere Materialien nacheinander wählen. Klicke dann auf **Fertig**.
-5. Eine **Bemerkung** ist freiwillig.
-6. Klicke auf **Ausleihe anlegen**.
+5. **Kosten:** Das Vereins OS rechnet Gebühr und Kaution aus und zeigt sie je Stück und als Summe.
+6. Eine **Bemerkung** ist freiwillig.
+7. Klicke auf **Ausleihe anlegen**.
 
 ![Ausleihe anlegen](bilder/ma-ausleihe-neu.png)
 
 Die Stücke sind jetzt für diese Zeit **reserviert**. Niemand kann sie doppelt vergeben. Ist ein Stück inzwischen belegt, sagt dir das Vereins OS, von wann bis wann. Nimm dann ein anderes Stück oder einen anderen Zeitraum.
 
-Das Vereins OS schickt dem Mitglied **keine E-Mail**. Sag selbst Bescheid.
+Zur Reservierung schickt das Vereins OS **keine E-Mail**. Sag selbst Bescheid und nenne den Betrag für die Überweisung. Später erinnert es von allein, siehe [Erinnerungen per E-Mail](#erinnerungen-per-e-mail).
+
+### Was kostet eine Ausleihe?
+
+| Wer leiht? | Ausleihgebühr | Kaution | Überziehungsgebühr |
+|---|---|---|---|
+| Mitglied | ja | ja | ja |
+| Familie einer/eines Aktiven | ja | nein | ja |
+| Aktive:r | nein | nein | ja |
+
+- Die Ausleihgebühr gilt für **3 Wochen**. Dauert die Ausleihe länger, kommt je angefangene 3 Wochen noch einmal die Gebühr dazu.
+- Steht dort **„Ausleihgebühr fehlt“**, trage sie zuerst beim Material ein.
+- Mit **Betrag ändern** kannst du einen anderen Betrag eintragen. Dafür brauchst du einen **Grund**. Ändert sich danach die berechnete Gebühr, gilt dein Betrag nicht mehr.
+
+### Eingang bestätigen
+
+Gebühr und Kaution kommen per **Überweisung**. Ist das Geld da, öffne die Ausleihe und klicke bei **Kosten** auf **Eingang bestätigen**. Gebühr und Kaution bestätigst du einzeln. Vor der Ausgabe kannst du einen Eingang wieder **zurücknehmen**.
+
+![Kosten und Eingänge einer Ausleihe](bilder/ma-kosten.png)
 
 ---
 
 ## Ausleihen ansehen, ändern und absagen
 
-Unter **Ausleihen** siehst du alle laufenden und künftigen Ausleihen. Mit **vergangen** siehst du die alten, mit **abgesagte zeigen** auch die abgesagten. Du kannst nach dem **Namen** suchen.
+Oben unter **Ausleihen** steht, was heute ansteht:
+
+- **Überfällig:** Das Material sollte schon zurück sein.
+- **Heute zurück:** Das Material kommt heute zurück.
+- **Heute auszugeben:** Das Material wird heute abgeholt.
+- **Nicht abgeholt:** Der Tag der Ausgabe ist vorbei, das Material liegt noch da. Frage nach.
+
+Darunter stehen alle Ausleihen, die noch nicht erledigt sind. Mit **vergangen** siehst du die alten, mit **abgesagte zeigen** auch die abgesagten. Mit **offene Beträge** und **Kaution zurückzuzahlen** siehst du nur diese. Du kannst nach dem **Namen** suchen.
 
 ![Liste der Ausleihen](bilder/ma-ausleihen.png)
 
@@ -252,7 +282,9 @@ Klicke auf den Zeitraum, um eine Ausleihe zu öffnen.
 - **Ändern:** Du kannst Person, Zeitraum, Stücke und Bemerkung ändern. Um ein Stück zu **tauschen**, entferne es mit dem **×** und füge ein anderes hinzu.
 - **Absagen:** Die Stücke sind sofort wieder frei. Einen Grund kannst du eintragen. Eine Absage lässt sich **nicht zurücknehmen**; lege sonst eine neue Ausleihe an.
 
-Nach dem Tag der Rückgabe kannst du eine Ausleihe nicht mehr ändern.
+- **Verschieben:** Wurde das Material nicht abgeholt, lege die Ausleihe auf einen neuen Zeitraum. Bezahlte Beträge gelten weiter. Du siehst vorher, ob weitere Kosten entstehen.
+
+Hat die Person schon bezahlt und du sagst ab, steht der Betrag unter **Rückzahlungen**. Nach der Ausgabe kannst du Person, Zeitraum und Stücke nicht mehr ändern; du kannst die Ausleihe dann nur noch verlängern.
 
 ### Ein Stück fällt aus
 
@@ -260,15 +292,103 @@ Ist ein Stück einer laufenden oder künftigen Ausleihe defekt oder ausgesondert
 
 ![Ausleihe mit ausgefallenem Stück](bilder/ma-ausleihe.png)
 
+### Erinnerungen per E-Mail
+
+Das Vereins OS erinnert von allein, jeden Morgen gegen 8 Uhr (im Sommer 9 Uhr). Du musst nichts tun.
+
+| Wann | Wer bekommt die E-Mail | Was steht darin |
+|---|---|---|
+| 1 Tag nach der geplanten Ausgabe, wenn das Material nicht abgeholt ist | ausleihende Person | Das Material liegt bereit. Brauchst du es noch? |
+| 2 Tage vor der Rückgabe | ausleihende Person | Tag der Rückgabe, Stücke und Übergabezeit |
+| 1, 8, 15 und 22 Tage zu spät | ausleihende Person | Bitte um Rückgabe und Hinweis auf die Überziehungsgebühr |
+| 7 Tage zu spät | Geschäftsstelle | Bitte nachfragen, mit Link zur Ausleihe |
+
+- Jede E-Mail kommt nur **einmal**. Bekommt die Ausleihe ein neues Datum, gelten die Erinnerungen für das neue Datum.
+- Ist das Material zurück, kommt keine E-Mail mehr.
+- Liegen Ausgabe und Rückgabe weniger als 2 Tage auseinander, entfällt die Erinnerung vor der Rückgabe.
+- In den E-Mails steht **kein Name**. Antworten gehen an die Geschäftsstelle.
+
+Öffne eine Ausleihe: Unter **E-Mails** siehst du, was wann verschickt wurde. Achte auf diese Hinweise:
+
+| Hinweis | Was du tust |
+|---|---|
+| **Keine E-Mail-Adresse, bitte selbst erinnern.** | Ruf die Person an oder sprich sie an. |
+| **nicht zugestellt** | Die E-Mail kam nicht an. Prüfe die Adresse und erinnere die Person selbst. |
+| **nicht verschickt** | Meist ist die Materialausleihe für E-Mails nicht freigegeben. Sag einem **Admin** Bescheid. |
+
+Die Texte ändert ein Admin unter **Schnittstellen**, **Vorlagen**.
+
 ### Was mit den Namen passiert
 
-**6 Monate** nach der Rückgabe löscht das Vereins OS automatisch Name, E-Mail und Bemerkung. Das gilt auch für abgesagte Ausleihen. Dann steht dort „unkenntlich“. In der Auswertung zählt die Ausleihe weiter.
+**6 Monate** nach der Rückgabe löscht das Vereins OS automatisch Name, E-Mail, Bemerkung und eingetragene Gründe. Voraussetzung: Alles ist bezahlt und zurückgezahlt. Die Beträge bleiben. Das gilt auch für abgesagte Ausleihen. Dann steht dort „unkenntlich“. In der Auswertung zählt die Ausleihe weiter.
+
+---
+
+## Material ausgeben
+
+Das geht gut auf dem **Handy**, wenn du das Material übergibst.
+
+1. Öffne die Ausleihe und klicke auf **Ausgeben**.
+2. Setze bei **jedem Stück** einen Haken. Ist eines kaputt, klicke auf **tauschen**.
+3. Prüfe die **Eingänge**. Ohne Gebühr und Kaution geht es nicht weiter.
+4. Prüfe das **Datum** und klicke auf **Ausgeben**.
+
+![Ausgeben auf dem Handy](bilder/ma-ausgeben-mobil.png)
+
+Ab jetzt stehen die Beträge fest. Ändert sich später der Preis beim Material, ändert sich an dieser Ausleihe nichts.
+
+**Ist ein Stück noch nicht zurück?** Dann sagt dir das Vereins OS, welches. Nimm ein anderes Stück oder kläre zuerst die alte Ausleihe.
+
+**Aus Versehen ausgegeben?** Klicke auf **Ausgabe zurücksetzen**. Die Ausleihe ist dann wieder reserviert.
+
+### Verlängern
+
+Klicke auf **Verlängern** und wähle die neue Rückgabe. Du siehst sofort, ob es etwas kostet. Verlängern geht nur **bis zum Tag der Rückgabe** und nur, wenn niemand anderes das Stück reserviert hat.
+
+---
+
+## Material zurücknehmen
+
+1. Öffne die Ausleihe und klicke auf **Zurücknehmen**.
+2. Wähle bei **jedem Stück**, wie es aussieht: „unverändert“, ein neuer Zustand oder **verloren**. Bei „defekt“ schreibst du dazu, was los ist. Verlorene Stücke sondert das Vereins OS aus.
+3. Prüfe das **Datum**.
+4. Klicke auf **Zurücknehmen**.
+
+![Zurücknehmen auf dem Handy](bilder/ma-zuruecknehmen-mobil.png)
+
+**Zu spät zurück?** Dann kommt eine **Überziehungsgebühr** dazu: je Stück und Tag. Das Vereins OS rechnet sie aus und zeigt den Rechenweg. Mit **ändern** kannst du sie senken oder erlassen; schreib den Grund dazu.
+
+**Aus Versehen zurückgenommen?** Klicke auf **Rücknahme zurücksetzen**. Das geht, bis die Rückzahlung bestätigt ist.
+
+### Kaution freigeben
+
+Nach der Rücknahme öffnet sich gleich **Kaution freigeben**.
+
+- Ist alles in Ordnung, klicke auf **Kaution freigeben**.
+- Ist etwas kaputt oder verloren, trage ein, was du **einbehältst**, und den Grund.
+- Offene Gebühren zieht das Vereins OS automatisch von der Kaution ab.
+
+Du siehst, wie viel die Person zurückbekommt.
+
+![Kaution freigeben](bilder/ma-kaution.png)
+
+### Rückzahlungen
+
+Unter **Rückzahlungen** steht, wer noch Geld zurückbekommt, mit Rechenweg. Die **Geschäftsstelle** überweist und klickt dann auf **Zurückgezahlt …**. Die Bankverbindung steht in der eingegangenen Überweisung, nicht im Vereins OS.
+
+![Rückzahlungen](bilder/ma-rueckzahlungen.png)
+
+---
+
+## Einstellungen der Ausleihe
+
+Nur für die Geschäftsstelle: Klicke unter **Ausleihen** auf **Einstellungen**. Dort stehen die Überziehungsgebühr pro Teil und Tag, die Übergabezeit und die E-Mail-Adresse der Geschäftsstelle.
 
 ---
 
 ## Die Auswertung
 
-Die Auswertung zeigt je Kategorie, wie oft und an wie vielen Tagen Material ausgeliehen war und was die Stücke gekostet haben. Namen stehen dort nicht.
+Die Auswertung zeigt je Kategorie, wie oft und an wie vielen Tagen Material ausgeliehen war, was die Stücke gekostet und was sie eingebracht haben. Namen stehen dort nicht.
 
 ![Auswertung](bilder/ma-auswertung.png)
 
@@ -276,4 +396,6 @@ Die Auswertung zeigt je Kategorie, wie oft und an wie vielen Tagen Material ausg
 - Klicke auf eine **Kategorie**, um das Material darin zu sehen.
 - Klicke auf eine **Überschrift**, um danach zu sortieren.
 
-Gezählt wird je Stück: Eine Ausleihe mit drei Helmen zählt bei Helm dreimal. Abgesagte Ausleihen zählen nicht. „Preis fehlt bei 2 Stücken“ heißt: Trage dort noch den Anschaffungspreis ein.
+Gezählt wird je Stück: Eine Ausleihe mit drei Helmen zählt bei Helm dreimal. Eine Ausleihe zählt ab dem Tag der Ausgabe. Reservierte und abgesagte Ausleihen zählen nicht. „Preis fehlt bei 2 Stücken“ heißt: Trage dort noch den Anschaffungspreis ein.
+
+**Einnahmen** sind die Ausleihgebühren im gewählten Zeitraum, ohne Überziehungsgebühren und einbehaltene Kautionen. **Überschuss** ist alles, was die Stücke seit der Anschaffung eingebracht haben, minus Anschaffungspreis. Steht dort ein Minus, hat sich das Material noch nicht bezahlt gemacht.

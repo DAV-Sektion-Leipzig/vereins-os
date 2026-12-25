@@ -1,0 +1,80 @@
+# Erreichbarkeit: prüft von außen, ob das Vereins OS in Produktiv erreichbar ist, und meldet einen Ausfall.
+# Betriebskonzept Abschnitt 8.1 und 8.2a, Auftrag B7 (Product Owner 25.12.2026): „GitHub meldet, Claude hilft“.
+#
+# Prüfungen (ohne Anmeldung, sehen keine Daten):
+#   - Oberfläche: https://vereins-os-leipzig.de antwortet mit 200 und liefert die Seite des Vereins OS.
+#   - Supabase PROD: Auth-Einstellungen mit dem öffentlichen Publishable Key, wie in „Produktiv ausrollen“.
+#
+# 30-Minuten-Regel: Ein einzelner Fehlschlag ist kein Alarm. Schlägt eine Prüfung fehl, bleibt der Lauf stehen,
+# prüft jede Minute erneut und meldet erst, wenn 30 Minuten lang keine Prüfung gelungen ist. Bis der nächste Lauf
+# startet, vergehen bis zu 15 Minuten (bei Verzögerung in GitHub mehr): Der Alarm kommt 30 bis etwa 50 Minuten
+# nach Beginn des Ausfalls.
+#
+# Alarm: Issue mit Label „betrieb“ („Störung: Vereins OS nicht erreichbar seit …“) und, wenn eingerichtet, E-Mail
+# über Brevo an Product Owner und Geschäftsstelle. Der Lauf, der den Alarm auslöst, endet rot. Solange das Issue
+# offen ist, entsteht kein zweites. Gelingt die Prüfung wieder: Kommentar mit Dauer, Issue zu, E-Mail „Entwarnung“.
+# Der Alarm läuft nicht über Supabase (Schnittstellen-Connector): Das wäre bei einem Ausfall mit ausgefallen.
+#
+# Einrichtung (Variablen, Secrets) und Test-Alarm: scripts/betrieb/erreichbarkeit/README.md.
+# Nutzt bewusst nicht die GitHub-Umgebung „produktiv“ (die verlangt eine Bestätigung) und keine Zugangsdaten für
+# PROD: nur den öffentlichen Publishable Key als Repository-Variable. Fehlt er, prüft der Workflow nur, ob das
+# Gateway von Supabase antwortet, und schreibt einen Hinweis in die Zusammenfassung.
+#
+# Das Skript läuft direkt mit Node 22, ohne npm ci: Die Überwachung hängt so an keinem Paket und keiner Registry.
+# Hinweis: GitHub startet zeitgesteuerte Läufe ungenau und schaltet sie in einem Repository ohne Aktivität nach
+# 60 Tagen ab. Ob die Prüfung läuft, gehört deshalb in den monatlichen Betriebs-Check (Abschnitt 6.2, Punkt 16).
+name: Erreichbarkeit
+
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *' # alle 15 Minuten (UTC), nicht zur vollen Stunde: dann ist GitHub am stärksten belastet
+  workflow_dispatch:
+    inputs:
+      testalarm:
+        description: 'Test-Alarm: nur eine Test-E-Mail senden (kein Issue), z. B. im monatlichen Betriebs-Check'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Nie zwei Läufe gleichzeitig: Während ein Lauf 30 Minuten beobachtet, wartet höchstens einer; so entsteht kein
+# doppelter Alarm. Ein laufender Lauf wird nie abgebrochen.
+concurrency:
+  group: erreichbarkeit
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write # Störungs-Issue anlegen, kommentieren, schließen
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/betrieb/erreichbarkeit
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Erreichbarkeit prüfen und melden
+        env:
+          # Öffentliche Werte von PROD (Repository-Variablen). Fehlen sie, gilt die bekannte Adresse von PROD und
+          # die eingeschränkte Prüfung.
+          PROD_SUPABASE_URL: ${{ vars.PROD_SUPABASE_URL }}
+          PROD_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PROD_SUPABASE_PUBLISHABLE_KEY }}
+          # Optional: GitHub-Namen, denen das Störungs-Issue zugewiesen wird (kommagetrennt).
+          BETRIEB_ISSUE_ZUSTAENDIG: ${{ vars.BETRIEB_ISSUE_ZUSTAENDIG }}
+          # E-Mail über Brevo (optional): alle drei Secrets sind nötig. Der Absender kommt nur aus dem Secret, im Code
+          # steht keine Ersatzadresse.
+          BETRIEB_BREVO_API_KEY: ${{ secrets.BETRIEB_BREVO_API_KEY }}
+          BETRIEB_ALARM_EMPFAENGER: ${{ secrets.BETRIEB_ALARM_EMPFAENGER }}
+          BETRIEB_ALARM_ABSENDER: ${{ secrets.BETRIEB_ALARM_ABSENDER }}
+          ERREICHBARKEIT_TESTALARM: ${{ inputs.testalarm }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/betrieb/erreichbarkeit/index.ts

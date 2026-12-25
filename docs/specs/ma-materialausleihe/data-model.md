@@ -20,7 +20,7 @@ ma_categories 1 ── n ma_materials 1 ── n ma_sizes
 | Tabelle | Constraint / Index |
 |---|---|
 | `ma_categories` | `check (char_length(btrim(name)) between 1 and 60)`; `unique index on (lower(btrim(name)))` |
-| `ma_materials` | `check (char_length(btrim(name)) between 1 and 80)`; `check (description is null or char_length(description) <= 1000)`; `check (fee_day >= 0 and fee_week >= 0 and (deposit is null or deposit >= 0))`; `check (inspection_interval_months is null or inspection_interval_months between 1 and 120)`; `unique index on (category_id, lower(btrim(name)))`; `index on (category_id)` |
+| `ma_materials` | `check (char_length(btrim(name)) between 1 and 80)`; `check (description is null or char_length(description) <= 1000)`; `check (loan_fee is null or loan_fee >= 0)` (leer nur bei Material von vor der Umstellung am 25.12.2026; `fee_day`, `fee_week` ungenutzt), `check (deposit is null or deposit >= 0)`; `check (inspection_interval_months is null or inspection_interval_months between 1 and 120)`; `unique index on (category_id, lower(btrim(name)))`; `index on (category_id)` |
 | `ma_sizes` | `check (char_length(btrim(name)) between 1 and 20)`; `unique index on (material_id, lower(btrim(name)))`; `sort_order = -1` = ausgeblendet (A12) |
 | `ma_pieces` | `number text`: `check (char_length(number) between 1 and 20 and number = btrim(number))`, `unique index on (material_id, lower(number))`, `index on (lower(number))`, im ganzen Bestand eindeutig über `ma_check_numbers` (Migration `20261229000100`; vorher `int` aus `ma_materials.next_piece_number`, entfallen); `check ((condition = 'retired') = (retired_at is not null))`; `check (purchased_on is null or purchased_on <= current_date + 1)` [Grobprüfung; genaue Prüfung mit `ma_today()` in den Funktionen]; `index on (material_id, condition)`; `index on (retired_at) where retired_at is not null` |
 | `ma_piece_conditions` | `check (note is null or char_length(note) <= 500)`; `index on (piece_id, recorded_at desc)` |
@@ -90,3 +90,17 @@ Spalten, Checks und Funktionen stehen in spec.md B2; hier nur die technischen Er
 - **Trigger `ma_loans_person_removed`** (vor Änderung): `person_id` wird leer und `anonymized_at` ist leer → Ausleihe unkenntlich (P18).
 - **Datum:** überall `ma_today()`, in pgTAP mit festem Wert.
 - **Kopierte Daten:** `ma_loan_pieces.starts_on/ends_on/is_active` schreibt nur `ma_save_loan` und `ma_cancel_loan`.
+
+# Teil C: Iteration 1b
+
+Tabellen, Spalten und Funktionen: spec.md MA C2 und [contracts/database-api.md](contracts/database-api.md) Teil C.
+
+| Zustand | Bedeutung | Übergänge |
+|---|---|---|
+| `reserved` | reserviert (auch „nicht abgeholt“, wenn `starts_on` vorbei ist) | `ma_issue_loan` → `issued`; `ma_cancel_loan` → `cancelled` |
+| `issued` | ausgegeben (überfällig, wenn `ends_on` vorbei ist) | `ma_return_loan` → `returned`; `ma_reset_issue` → `reserved` |
+| `returned` | zurückgegeben | `ma_reset_return` → `issued`, solange keine Rückzahlung bestätigt ist |
+| `cancelled` | abgesagt | – |
+
+- „Erledigt“ ist kein eigener Zustand, sondern wird berechnet (`ma_loan_money.is_settled`): nichts offen, Kaution freigegeben, Rückzahlung bestätigt.
+- `ma_loan_charges`: je Ausleihe und Stück Gebühr und Einnahme, ab der Ausgabe. `ma_loan_mails`: verschickte Erinnerungen (Pull Request 3). `ma_settings`: genau eine Zeile.

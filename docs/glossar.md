@@ -1,6 +1,8 @@
 # Glossar: Vereins OS
 
-Stand: 23.12.2026 · Version 1.18
+Stand: 25.12.2026 · Version 1.20
+Änderungen v1.20: Materialausleihe: Ausleihgebühr gilt für 3 Wochen (statt je Tag und je Woche), neu Überziehungsgebühr, Kaution präzisiert (Product Owner 25.12.2026, Ausleihordnung und Preisliste).
+Änderungen v1.19: Abzug und Speicher aufgenommen (wöchentliche Abzüge, Product Owner 25.12.2026).
 Änderungen v1.18: Materialausleihe: Stück trägt eine frei gewählte Nummer (z. B. KG-01), eindeutig im ganzen Bestand (Product Owner 23.12.2026).
 Änderungen v1.17: Materialausleihe: Paket aufgenommen; „Set“ für eine Zusammenstellung nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.16: Materialausleihe Iteration 1: Ausleihe präzisiert (bestimmte Stücke, Zeitraum, ausleihende Person; „Buchung“ nicht verwenden), neu Ausleihende:r und Belegungsplan, Übergabezeit als Regelfall (Product Owner 22.12.2026).
@@ -162,6 +164,8 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Anbindung | Konfigurierte Verbindung zu einem Dienst im Schnittstellen-Connector mit Art, Name, Zustand (aktiv, abgeschaltet, gestört, abgelaufen), API-Key und freigegebenen Modulen. | Dienst; API-Key | Anbindung „E-Mail Sektion“ (Brevo), aktiv, freigegeben für AD und SC |
 | Aufruf | Einzelne Anfrage über eine Anbindung mit Ergebnis (erfolgreich, fehlgeschlagen); steht im Protokoll des Schnittstellen-Connectors. | Protokoll der Administration | Versand einer E-Mail an Brevo am 27.10.2026 10:15, erfolgreich |
 | Postausgang | Warteschlange der E-Mails im Schnittstellen-Connector mit Stand wartet, versendet, fehlgeschlagen oder verworfen; Löschung nach 90 Tagen. | Postfach eines Nutzers | E-Mail „Anmeldung des Notfall-Admins“, wartet, Versuch 1 |
+| Abzug | Wöchentliche Kopie aller Fachtabellen als CSV-Dateien, abgelegt im Speicher außerhalb von Supabase; für den Notfall, wenn die tägliche Sicherung nicht reicht. Löschung nach 8 Wochen. | Sicherung (tägliche Sicherung durch Supabase) | Abzug vom 04.01.2027, erfolgreich |
+| Speicher | Dienst für die Ablage der Abzüge (Cloudflare R2), angebunden über den Schnittstellen-Connector; je Umgebung ein eigener, nicht öffentlicher Bucket im Rechtsraum EU. | Datenbank; Ablage der Fotos (Supabase Storage) | Anbindung der Art „Speicher (Cloudflare R2)“, aktiv |
 | Anlass | Grund einer E-Mail aus einem Ablauf mit eigener Vorlage (Betreff, Text, erlaubte Platzhalter); gehört genau einem Modul, Texte pflegt der Admin. | Einsatzart | „Ablauf eines API-Keys“ (SC), „Anmeldung des Notfall-Admins“ (AD) |
 | Sicht | Zusammenstellung von Kennzahlen für eine Nutzergruppe im Dashboard (Vorstand, Referat, Geschäftsstelle, später Gruppe). | Ansicht, Bericht (Synonyme, nicht verwenden); Sichtbarkeit von Personen; Reichweite | Sicht des Referats Kinder und Jugend |
 | Kennzahl | Anzahl, Summe oder Quote, die ein Fachmodul für das Dashboard liefert; keine Personenliste. | KPI (nicht verwenden); Auswertung | Anwesenheitsquote der Gruppe „Jugendgruppe Test 1“: 72 % |
@@ -223,8 +227,9 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Prüfung | Kontrolle eines Stücks; gepflegt wird das Datum der letzten Prüfung; die nächste Prüfung berechnet das Modul aus dem Prüfabstand. | Nachweis (Personen) | letzte Prüfung 01.05.2026 |
 | Prüfabstand | Monate zwischen zwei Prüfungen; beim Material, gilt für alle seine Stücke. | – | 12 Monate |
 | Zusatzfeld | Frei benannte weitere Angabe eines Materials (Art Text, Datum oder Zahl), wie eine zusätzliche Spalte; der Wert wird am Stück gepflegt. | Eigenschaftsart (Personen) | Seriennummer |
-| Gebühr (Ausleihe) | Betrag für die Ausleihe eines Materials je Tag und je Woche; für alle Mitglieder gleich; Aktive zahlen keine. | Teilnahmebeitrag; Vergütung | 3,00 € je Tag |
-| Kaution | Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird; Aktive zahlen keine. | Gebühr | 100 € für ein LVS-Gerät |
+| Ausleihgebühr | Betrag für die Ausleihe eines Materials, gültig für 3 Wochen; bei Verlängerung erneut; für alle Mitglieder gleich; Aktive zahlen für sich selbst keine. | Gebühr je Tag oder je Woche (bis Iteration 1b in der Oberfläche); Überziehungsgebühr; Teilnahmebeitrag; Vergütung | 10,00 € für einen Kletterhelm |
+| Überziehungsgebühr | Betrag bei verspäteter Rückgabe ohne Verlängerung: 5 € pro Teil und Tag. | Ausleihgebühr; Mahngebühr | 2 Stücke, 3 Tage zu spät: 30,00 € |
+| Kaution | Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird; Aktive und ihre Familienangehörigen zahlen keine. | Ausleihgebühr | 240 € für ein LVS-Gerät |
 | Ausleihe | Ein oder mehrere bestimmte Stücke für eine:n Ausleihende:n von einem Ausgabedatum bis zu einem Rückgabedatum; die Stücke sind in dem Zeitraum geblockt (ab Iteration 1). „Ausleihe anlegen“ statt „buchen“. | Buchung (nicht verwenden); Reservierung (Material für eine Planung, [OFFEN]) | LVS-Gerät Nr. 13 und Schaufel Nr. 2 vom 13.01. bis 20.01. |
 | Ausleihende:r | Person, für die eine Ausleihe angelegt ist: Aktive:r aus den Personen oder Mitglied mit Name und E-Mail-Adresse. | Nutzer (mit Zugang) | Mia Fiktiv |
 | Paket | Feste Zusammenstellung von Materialien, die nur vollständig ausgeliehen wird; mit eigener Gebühr und Kaution (ab Iteration 1c). | Set (nicht verwenden, Teil von Materialnamen wie „Klettersteigset“); Material | Paket „Lawine“: LVS-Gerät, Schaufel, Sonde |

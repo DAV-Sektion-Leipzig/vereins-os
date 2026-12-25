@@ -44,6 +44,16 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - [ ] ST25 Abnahme mit dem echten Stripe-Konto im Testmodus ([abnahme-test.md](abnahme-test.md) Abschnitt 4)
 - [ ] ST26 Materialausleihe: Zahlung je Ausleihe anlegen (braucht die Ausleihen aus MA Iteration 1; Zahlung bisher für Iteration 2 vorgesehen, Zeitpunkt [OFFEN] Q-MA16; nicht Teil dieses Pull Requests)
 
+## Phase 4: Wöchentliche Abzüge, Teil 1 (Merge durch den Product Owner; [nachtrag-abzuege.md](nachtrag-abzuege.md))
+
+- [x] ST27 (T20–T25) Datenbank: Art `storage_r2`, `sc_backup_runs`, CSV, `inhalt.csv`, Läufe, Anlässe, pg_cron (`20270104000100`, `…0200`)
+- [x] ST28 (T26) Edge Function `sc-backup` mit Deno-Tests (R2 und Datenbank simuliert)
+- [x] ST29 (T27) pgTAP `950_sc_backup.test.sql`; `900_sc.test.sql` kennt die zwei neuen Anlässe
+- [x] ST30 (T28) Oberfläche: Speicher anbinden, „Abzug jetzt erstellen“, Abschnitt „Abzüge“
+- [x] ST31 (T29) Seed, `supabase/setup/README.md` 2c, Fehlercodes, Anleitung v5.11 (Bilder fehlen: `sc-anbindungen` neu erzeugen, sobald TEST die Migration hat)
+- [ ] ST32 (T30) Einrichtung bei Cloudflare und erster echter Abzug in Produktiv durch den Product Owner; der Upload nach R2 ist bisher nur simuliert getestet
+- [ ] ST33 Teil 2: Listen je Modul (`listen/`), Hinweis auf der Startseite (BK-R5), Skript zum Wiedereinspielen (B6), Fotos (B5)
+
 ## Abweichungen und Präzisierungen gegenüber spec.md (zur Kenntnis des Product Owners)
 
 - `sc_status()` liefert die Spalten `kind, amount, message` (plan.md P9).

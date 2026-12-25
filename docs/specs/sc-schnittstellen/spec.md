@@ -1,8 +1,12 @@
 # Spec: Schnittstellen-Connector (SC) – MVP E-Mail über Brevo
 
-Version: 0.3 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf · Stand: 23.12.2026 · Product Owner: Toni Werner
+Version: 0.7 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf, Abschnitt 14 Ready (freigegeben 25.12.2026) · Stand: 25.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/sc-schnittstellen/02-stories.md (US-SC-01 bis US-SC-16, v0.2)
 Grundlage: 00-steckbrief.md v0.6, 01-erhebung.md v0.4 (Regeln R1–R16), 02-stories.md v0.2 (R17, R18), rollen.md v1.4, glossar.md v1.11, tech-stack.md v0.10, spec.md AD (Zugänge, `ad_audit_log`, Notfall-Admin, Muster der Edge Functions `ad-invite`), querschnitt-administration.md (P9, P10, P16).
+Änderungen v0.7: Abschnitt 14: E-Mails an Adressen ohne Person für die Materialausleihe (Abhängigkeit bestätigt, Product Owner 25.12.2026).
+Änderungen v0.6: Abschnitt 12: zum Start nur Überweisung über Stripe, Stufe 2 vor Iteration 3 der Materialausleihe (Product Owner 25.12.2026, Q-MA49, Q-MA50).
+Änderungen v0.5: Abschnitt 13 Speicher für wöchentliche Abzüge mit Verweis auf nachtrag-abzuege.md (R28 bis R41, A20 bis A33) (Product Owner 25.12.2026).
+Änderungen v0.4: Beispiel der Absenderadresse nach Erhebung v0.6 (E8) angepasst (Product Owner 25.12.2026).
 Änderungen v0.3: Abschnitt 12 Bezahldienst Stripe mit R19 bis R27 und Annahmen A11 bis A19 (Auftrag Product Owner 22.12.2026); Kaution, automatische Erstattung (Stufe 2) und PayPal nach Q-MA16 (Product Owner 22.12.2026, bestätigt 23.12.2026); übrige Annahmen bestätigt (Product Owner 23.12.2026).
 Änderungen v0.2: Status Ready (Product Owner 27.10.2026); Annahmen A1 bis A10 in Abschnitt 11 bestätigt; Begriffe im Glossar v1.12.
 Änderungen v0.1: Erster Entwurf.
@@ -14,7 +18,7 @@ Regelverweise: „R…“ = 01-erhebung.md SC (R1–R16) bzw. 02-stories.md SC (
 **Ziel:** Das Vereins OS versendet E-Mails aus Abläufen zentral über Brevo. Fachmodule legen E-Mails eines eigenen Anlasses in den Postausgang, ohne Dienst, Key oder Adresse zu kennen. Der Admin pflegt Anbindung, Key, Freigaben und Texte in der Oberfläche „Schnittstellen“; die Geschäftsstelle sieht Zustand, Postausgang (ohne Inhalt) und Protokoll.
 
 **Im Scope (MVP):**
-- Rahmen für Anbindungen (Art im MVP: nur „E-Mail (Brevo)“), API-Key in Supabase Vault, Freigabe je Modul, Testaufruf, Zustände (US-SC-01 bis US-SC-06).
+- Rahmen für Anbindungen (Art im MVP: nur „E-Mail (Brevo)“; später dazu: „Bezahldienst (Stripe)“, Abschnitt 12, und „Speicher (Cloudflare R2)“, Abschnitt 13), API-Key in Supabase Vault, Freigabe je Modul, Testaufruf, Zustände (US-SC-01 bis US-SC-06).
 - Anlässe mit Vorlagen, Postausgang, Versand über die Brevo-API mit Wiederholungen und Grenzen (100 je Stunde, 300 je Tag), Postausgang ansehen, erneut senden, verwerfen (US-SC-07 bis US-SC-10).
 - Protokoll, Erinnerung vor Ablauf eines Keys, Hinweise auf Störungen, Löschlauf nach 90 Tagen (US-SC-11 bis US-SC-13, US-SC-15).
 - Anlässe „Test-E-Mail“, „Ablauf eines API-Keys“ (SC) und „Anmeldung des Notfall-Admins“ (AD) (US-SC-14).
@@ -53,7 +57,7 @@ Alle Tabellen im Schema `public`, Präfix `sc_`, RLS auf jeder Tabelle, Grants n
 | kind | sc_connection_kind | ja | – | Art |
 | name | text | ja | – | 1–80 Zeichen, eindeutig |
 | state | sc_connection_state | ja | `disabled` | Zustand (Abschnitt 4) |
-| sender_email | citext | ja | – | Absenderadresse, z. B. `noreply@vereinsos.dav-leipzig.de` |
+| sender_email | citext | ja | – | Absenderadresse, z. B. `noreply@vereins-os-leipzig.de` |
 | sender_name | text | ja | `Vereins OS` | 1–80 Zeichen |
 | key_last4 | text | nein | – | letzte 4 Zeichen des Keys; null = kein Key |
 | key_expires_on | date | nein | – | Ablaufdatum des Keys (optional) |
@@ -308,7 +312,7 @@ Offene Punkte: keine. Abhängig: Iteration 1 (DATEV, Q-SC4) und Iteration 2 (Ins
 
 **Stufen** (Q-MA16, Product Owner 22.12.2026, bestätigt 23.12.2026; specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md):
 - **Stufe 1:** Zahlungen anlegen, bezahlen, Stand übernehmen; Erstattung im Stripe-Konto.
-- **Stufe 2, vor Iteration 2 der Materialausleihe:** Kaution als Zahlung mit automatischer Erstattung aus dem Vereins OS. Eigene Stories, Regeln und Rechte folgen vor der Umsetzung.
+- **Stufe 2, vor Iteration 3 der Materialausleihe (Online-Zahlung):** Kaution als Zahlung mit automatischer Erstattung aus dem Vereins OS. Eigene Stories, Regeln und Rechte folgen vor der Umsetzung.
 
 ### Regeln
 
@@ -343,5 +347,30 @@ Annahmen A11, A12, A14, A15 und A17 bis A19 **bestätigt (Product Owner 23.12.20
 - A17 Löschung nach 5 Jahren.
 - A18 Einzige eingehende Schnittstelle sind die Meldungen von Stripe (Q-SC7).
 - A19 Rechte wie oben; das Modul braucht „bearbeiten“, nicht SC.
-- **Entschieden (Q-MA16):** Eigenes Stripe-Konto der Sektion; Karte und PayPal sind Pflicht. SEPA-Lastschrift [OFFEN] (Materialausleihe).
+- **Entschieden (Q-MA16):** Eigenes Stripe-Konto der Sektion. **Geändert (Product Owner 25.12.2026, Q-MA39, Q-MA49):** zum Start nur Überweisung über Stripe, keine Karte, kein PayPal, keine SEPA-Lastschrift. [OFFEN] Ein Zahlungslink gilt höchstens 24 Stunden (R24), eine Überweisung dauert länger; vor Stufe 2 anpassen.
 - [OFFEN] Stufe 2: Gebühr und Kaution als zwei Zahlungen oder als eine Zahlung mit getrennt ausgewiesenen Beträgen (berührt R20)? Klärt: Product Owner, vor Stufe 2.
+
+## 13. Speicher für wöchentliche Abzüge (Product Owner 25.12.2026)
+
+**Ziel:** Einmal in der Woche liegt ein vollständiger Abzug aller Fachtabellen als CSV außerhalb von Supabase, im Speicher Cloudflare R2.
+
+**Maßgeblich ist [nachtrag-abzuege.md](nachtrag-abzuege.md)** (Status Ready): Stories US-SC-21 bis US-SC-25, Regeln R28 bis R41, Annahmen A20 bis A33, Datenmodell, Rechte und Tests. Hier steht nur, was sich am Rahmen dieser Spec ändert:
+
+- **Art der Anbindung:** neu „Speicher (Cloudflare R2)“ (`storage_r2`) mit Account-ID und Bucket statt Absender; Test, Aktivieren, Zustände und Protokoll wie in den Abschnitten 2 bis 4 (R1, R3, R4, R11, R15).
+- **Zugangsdaten:** Access Key ID und Secret Access Key, nur im Vault (R29).
+- **Edge Function:** `sc-backup` neben `sc-send`; Aufruf zeitgesteuert über pg_cron und pg_net oder von Hand (R39, R41).
+- **Anlässe:** „Abzug liegt bereit“ und „Abzug fehlgeschlagen“; E-Mail nur mit Hinweis und Link, ohne Daten (R37, R38).
+- **Umgebungen:** je Umgebung ein eigener Bucket; zuerst Testsystem, dann Produktiv.
+
+**Folgt in Teil 2:** lesbare Listen je Modul, Hinweis auf der Startseite bei fehlendem Abzug, Skript zum Wiedereinspielen, Sicherung der Fotos.
+
+## 14. E-Mails an Adressen ohne Person (für MA Iteration 1b)
+
+Anlass: Mitglieder, die Material ausleihen, sind keine Personen im Vereins OS (spec.md MA C5.4). Abhängigkeit bestätigt vom Product Owner 25.12.2026. Ergänzt R5: Die Adresse kommt entweder aus der Person oder vom Fachmodul.
+
+- `sc_outbox.recipient_person_id` wird optional; alles Übrige (Vorlagen, Zustände, Wiederholung, Löschung nach 90 Tagen) bleibt.
+- Neue Funktion `sc_mail_enqueue_address(p_occasion text, p_email text, p_values jsonb, p_dedupe_key text) returns uuid`: Prüfungen wie `sc_mail_enqueue` (Anlass, Freigabe des Moduls, Platzhalter, Doppelversand), statt R5 eine Formprüfung der Adresse (`SC_NO_EMAIL`). Dazu `sc_mail_try_enqueue_address` ohne Fehler, mit Eintrag im Protokoll. Beide teilen sich den Kern mit den bestehenden Funktionen.
+- Kein `grant` an `authenticated`: Nur Fachmodule können über ihre eigenen Funktionen senden, niemand direkt an beliebige Adressen.
+- `{link}` steht nur in Vorlagen, deren Anlass ihn erlaubt. Anlässe an Mitglieder haben ihn nicht, weil sie keinen Zugang haben.
+- Postausgang: ohne Person zeigt die Spalte „Empfänger“ nur die Adresse.
+- Task: Migration, pgTAP und Anzeige im Postausgang (MA C-T11).

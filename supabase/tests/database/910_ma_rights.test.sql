@@ -129,11 +129,11 @@ create temp table ma_ids (key text primary key, id uuid) on commit drop;
 grant all on ma_ids to authenticated, service_role;
 insert into ma_ids values ('cat', public.ma_save_category(null, 'Klettergurt (Test 910)'));
 insert into ma_ids values ('gurt', public.ma_save_material(null, (select id from ma_ids where key = 'cat'), 'Gurt', null,
-  2, 8, 30, 12, '[{"name": "S", "numbers": ["gurt-1", "gurt-2", "gurt-3"]}, {"name": "L", "numbers": ["gurt-4", "gurt-5"]}]'));
+  8, 30, 12, '[{"name": "S", "numbers": ["gurt-1", "gurt-2", "gurt-3"]}, {"name": "L", "numbers": ["gurt-4", "gurt-5"]}]'));
 insert into ma_ids values ('helm', public.ma_save_material(null, (select id from ma_ids where key = 'cat'), 'Helm', null,
-  1, 4, null, 12, '[{"name": null, "numbers": ["helm-1", "helm-2", "helm-3", "helm-4", "helm-5", "helm-6"]}]'));
+  4, null, 12, '[{"name": null, "numbers": ["helm-1", "helm-2", "helm-3", "helm-4", "helm-5", "helm-6"]}]'));
 insert into ma_ids values ('schaufel', public.ma_save_material(null, (select id from ma_ids where key = 'cat'), 'Schaufel',
-  null, 1, 4, null, null, '[{"name": null, "numbers": ["schaufel-1"]}]'));
+  null, 4, null, null, '[{"name": null, "numbers": ["schaufel-1"]}]'));
 
 create function pg_temp.piece(p_key text, p_number int) returns uuid language sql as $$
   select p.id from public.ma_pieces p where p.material_id = (select id from ma_ids where key = p_key) and p.number = p_key || '-' || p_number

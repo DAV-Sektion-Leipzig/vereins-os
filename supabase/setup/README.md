@@ -52,7 +52,7 @@ Die Mailvorlagen enthalten nur einen kurzen Hinweistext und den Link, keine Pers
 
 Einmal je Umgebung, nachdem die Migrationen `20261109000100`–`…0400` angekommen sind. Werte nie ins Repository.
 
-1. **Edge Function `sc-send` bereitstellen** ohne JWT-Prüfung des Gateways (der Versand-Job ruft ohne JWT auf; die Funktion prüft das Geheimnis bzw. das JWT selbst), in PROD über den Workflow „Produktiv ausrollen“ (`verify_jwt = false` aus `config.toml`), in TEST z. B. `supabase functions deploy sc-send --no-verify-jwt --project-ref <ref>`.
+1. **Edge Function `sc-send` bereitstellen** ohne JWT-Prüfung des Gateways (der Versand-Job ruft ohne JWT auf; die Funktion prüft das Geheimnis bzw. das JWT selbst), in PROD über den Workflow „Produktiv ausrollen“ (`verify_jwt = false` aus `config.toml`), in TEST z. B. `supabase functions deploy sc-send --no-verify-jwt --remote=<ref>`.
 2. **Drei Einträge im Vault** (SQL-Editor des Dashboards; je Umgebung eigene Werte):
 
    ```sql
@@ -62,7 +62,7 @@ Einmal je Umgebung, nachdem die Migrationen `20261109000100`–`…0400` angekom
    ```
 
    Ohne diese Einträge ruft der Job `sc-dispatch` die Edge Function nicht auf (es geht nichts verloren; E-Mails warten).
-3. **Brevo:** je Umgebung ein eigener API-Key im Brevo-Konto der Sektion (Erhebung E9); IP-Beschränkung für API-Keys in Brevo ausschalten (die Edge Functions haben wechselnde Adressen). Absender `noreply@vereinsos.dav-leipzig.de` (E8).
+3. **Brevo:** je Umgebung ein eigener API-Key im Brevo-Konto der Sektion (Erhebung E9); IP-Beschränkung für API-Keys in Brevo ausschalten (die Edge Functions haben wechselnde Adressen). Absender `noreply@vereins-os-leipzig.de` (E8).
 4. **In der Oberfläche „Schnittstellen“** (als Admin): Anbindung „E-Mail Sektion“ anlegen (Absender wie oben, Absendername „Vereins OS“, in TEST höchstens 50 E-Mails am Tag), Key hinterlegen, Module AD und SC freigeben, Test-E-Mail senden, aktivieren.
 5. **Zustellungstest:** Test-E-Mail an eine DAV-Adresse muss im Posteingang liegen (nicht Junk, nicht Quarantäne).
 
@@ -75,6 +75,30 @@ Nach den Migrationen `20261224000100`–`…0300`. TEST nur mit dem Testmodus vo
 3. **Stripe-Konto:** Zahlarten im Dashboard wählen; eingeschränkten Key nur mit „Checkout Sessions: Write“ erzeugen.
 4. **In der Oberfläche „Schnittstellen“** (als Admin): Anbindung anlegen, Key hinterlegen, „Meldungen einrichten“ (Adresse und Ereignisse in Stripe als Webhook eintragen, Signaturschlüssel zurück ins Vereins OS), „Verbindung testen“, aktivieren, Module freigeben.
 5. **Testzahlung** nach `docs/specs/sc-schnittstellen/abnahme-test.md` Abschnitt 4.
+
+## 2c. Schnittstellen: Speicher für die wöchentlichen Abzüge (Cloudflare R2; nachtrag-abzuege.md, Betriebskonzept 5.3)
+
+Einmal je Umgebung, nachdem die Migrationen `20270104000100` und `…0200` und die Edge Function `sc-backup` angekommen sind.
+Zuerst in TEST proben, mit eigenem Bucket und eigenem Token (Product Owner 25.12.2026); TEST enthält nur erfundene Daten. Nie
+derselbe Bucket für TEST und PROD: Die Ordner heißen nur nach dem Tag, die Abzüge würden sich überschreiben.
+Werte nie ins Repository.
+
+1. **Voraussetzung:** Abschnitt 2a ist erledigt (Vault-Einträge `sc_dispatch_url`, `sc_dispatch_secret`, `sc_app_url`; aktive
+   E-Mail-Anbindung, für „Schnittstellen“ freigegeben). Die Adresse von `sc-backup` leitet die Datenbank aus `sc_dispatch_url` ab
+   (`…/functions/v1/sc-send` → `…/functions/v1/sc-backup`); ein neuer Vault-Eintrag ist nicht nötig.
+2. **Cloudflare, R2 → Bucket anlegen:** Name z. B. `vereins-os-abzuege`, unter „Location“ **„Specify jurisdiction“ → „European
+   Union (EU)“** wählen (lässt sich später nicht ändern; ein Bucket ohne Rechtsraum EU wird vom Vereins OS nicht gefunden).
+   Kein öffentlicher Zugriff, keine eigene Domain, `r2.dev`-Adresse aus.
+3. **Löschregel am Bucket:** Bucket → Settings → Object Lifecycle Rules → Add rule: alle Objekte (kein Präfix), löschen nach
+   **56 Tagen** (8 Wochen, BK-R4).
+4. **API-Token für R2:** R2 → „Manage API Tokens“ → Token anlegen mit **„Object Read & Write“, nur für diesen Bucket**.
+   „Access Key ID“ und „Secret Access Key“ werden nur einmal angezeigt: gleich in Bitwarden ablegen. Die Account-ID steht auf
+   der Übersichtsseite von R2.
+5. **In der Oberfläche „Schnittstellen“** (als Admin): „Anbindung anlegen“ → Art „Speicher (Cloudflare R2)“, Account-ID und
+   Bucket eintragen → „Key hinterlegen“ (Access Key ID und Secret Access Key) → „Verbindung testen“ (legt die Datei
+   `verbindungstest.txt` ohne Daten in den Bucket) → „aktivieren“ → „Abzug jetzt erstellen“.
+6. **Prüfen:** Im Bucket liegt der Ordner `JJJJ-MM-TT/` mit `inhalt.csv` und `tabellen/`; die E-Mail „Abzug liegt bereit“ kommt an.
+   Danach läuft der Abzug jede Nacht auf Montag von selbst.
 
 ## 3. GitHub-Secret für die Datenbanktests
 
@@ -133,7 +157,7 @@ GitHub → Repository → Settings → Environments → „New environment“, N
 Ohne Secret `SITE_URL` verschickt die Edge Function `ad-invite` keine Einladung (Fehler `AD_UNEXPECTED`). In TEST setzt es der Workflow „TEST aktualisieren“; von Hand nur, falls es fehlt:
 
 ```sh
-npx supabase secrets set --project-ref <Project Ref von TEST> SITE_URL=https://vereins-os.sektion-leipzig.workers.dev
+npx supabase secrets set --remote=<Project Ref von TEST> SITE_URL=https://vereins-os.sektion-leipzig.workers.dev
 ```
 
 ### 4.5 Freigabe (jedes Mal)

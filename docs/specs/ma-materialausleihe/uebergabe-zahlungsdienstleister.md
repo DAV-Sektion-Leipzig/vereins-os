@@ -1,6 +1,7 @@
 # Übergabe: Materialausleihe → Schnittstellen-Connector und Finanzen (Zahlungsdienstleister)
 
-Stand: 23.12.2026 · Version 1.1 · Status: offen (einzuarbeiten vor Iteration 2 der Materialausleihe)
+Stand: 25.12.2026 · Version 1.2 · Status: offen (einzuarbeiten vor Iteration 3 der Materialausleihe, Online-Zahlung)
+Änderungen v1.2: Zum Start nur Überweisung über Stripe, keine Karte, kein PayPal, keine SEPA-Lastschrift; Gebühren trägt vorerst die Sektion; Online-Zahlung erst in Iteration 3 (Product Owner 25.12.2026, Q-MA38, Q-MA39, Q-MA49, Q-MA50). Die Begründung vom 22.12.2026 bleibt als Stand der Recherche stehen.
 Änderungen v1.1: Bezahldienst vor DATEV und ohne DATEV Datenservice Zahlungsdienstleister (Product Owner 23.12.2026, Q-SC11); Stand von S1; Fragen umbenannt in Q-MA38 bis Q-MA41.
 Änderungen v1.0: Ersterstellung nach der Entscheidung Q-MA16 (Product Owner 22.12.2026).
 Grundlage: specs/ma-materialausleihe/00-steckbrief.md v1.1 (Q-MA16, Q-MA38 bis Q-MA41), 01-erhebung.md v0.6, specs/sc-schnittstellen/00-steckbrief.md v0.7 (Q-SC3, Q-SC11), specs/sc-schnittstellen/spec.md v0.3 (Abschnitt 12), tech-stack.md v0.13.
@@ -11,7 +12,7 @@ Kennzeichnung: **[ANNAHME]** = Vorschlag, mit dem Product Owner zu bestätigen. 
 
 - Zahlungsdienstleister für Gebühr und Kaution der Materialausleihe ist **Stripe** mit einem **eigenen Konto der Sektion**.
 - Das bestehende Stripe-Subkonto unter dem Hauptkonto von Yolawo (Kursbuchung) ist dafür nicht nutzbar: Die Sektion sieht dort nur Zahlungen und löst Auszahlungen aus, hat aber keine Einstellungen.
-- **PayPal ist Pflicht.** Erwartet werden mehr als 200 Ausleihen im Jahr.
+- **PayPal ist Pflicht** (geändert 25.12.2026: zum Start nur Überweisung über Stripe, Q-MA49). Erwartet werden mehr als 200 Ausleihen im Jahr.
 - Die Kaution wird als **Zahlung eingezogen und nach Freigabe automatisch erstattet** (Karte, PayPal), bei Schaden teilweise. Keine Kartenreservierung.
 
 ## Begründung (Recherche 22.12.2026)
@@ -48,8 +49,8 @@ Quellen:
 |---|---|---|
 | S1 | Neue Anbindung „Stripe“ (Dienst) mit eigenem Konto der Sektion; API-Keys nur im Supabase Vault, getrennt für TEST (Testmodus) und PROD. Berührt Q-SC3 („vorerst keine weiteren Dienste“). | entschieden: vor DATEV (Q-SC11, Product Owner 23.12.2026); Stufe 1 |
 | S2 | Zahlung anlegen für eine Ausleihe: Gebühr und Kaution als getrennt ausgewiesene Beträge; Bezahlseite von Stripe (keine Kartendaten im Vereins OS). | [ANNAHME] |
-| S3 | Zahlarten Karte und PayPal; PayPal mit Abwicklung über das Stripe-Guthaben. SEPA-Lastschrift nur nach Q-MA39. | PayPal entschieden |
-| S4 | Erstattung der Kaution ganz oder teilweise auf dasselbe Zahlungsmittel, ausgelöst durch „Kaution freigegeben“ in der Materialausleihe. | entschieden |
+| S3 | Zahlart Überweisung über Stripe; Karte und PayPal nicht zum Start, keine SEPA-Lastschrift (Q-MA39, Q-MA49). | entschieden (Product Owner 25.12.2026) |
+| S4 | Erstattung der Kaution ganz oder teilweise auf dasselbe Zahlungsmittel, ausgelöst durch „Kaution freigegeben“ in der Materialausleihe. Bei Überweisung geht sie auf ein Bankkonto; fehlen Stripe die Bankdaten, fragt Stripe sie beim Mitglied ab (01-erhebung.md Abschnitt J). | entschieden |
 | S5 | Rückmeldungen von Stripe (Webhooks) serverseitig mit Signaturprüfung: bezahlt, fehlgeschlagen, erstattet, Rückbuchung; Status an der Ausleihe. | [ANNAHME] |
 | S6 | Protokoll je Aufruf wie bei den anderen Anbindungen, ohne Zahlungsdaten; im Vereins OS nur Stripe-Kennung, Betrag, Status und Zeitpunkt. | [ANNAHME] |
 | S7 | Datenschutz: Auftragsverarbeitung mit Stripe, Eintrag im Verarbeitungsverzeichnis, Datenschutzhinweis der Buchung. | [OFFEN], Product Owner |

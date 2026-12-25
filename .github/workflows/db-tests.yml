@@ -20,7 +20,7 @@ jobs:
       nur_dokumente: ${{ steps.bestimmen.outputs.nur_dokumente }}
     steps:
       # Ausgecheckt wird der Merge-Commit des Pull Requests; HEAD^1 ist der Stand des Zielbranches.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -44,11 +44,11 @@ jobs:
     if: ${{ !cancelled() && !(needs.aenderungen.result == 'success' && needs.aenderungen.outputs.nur_dokumente == 'true') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
-          version: 2.121.0
+          version: 3.7.0
 
       - uses: denoland/setup-deno@v2
         with:

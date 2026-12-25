@@ -1,10 +1,10 @@
 // Fehlercodes der Materialausleihe → Meldungen nach docs/specs/ad-administration/contracts/error-codes.md
 // (Abschnitt MA; spec.md MA 2.3 und B2.3). Codes anderer Module übernimmt toMessage.
 import { MESSAGES, toMessage } from '@/lib/errors'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatEuro } from '@/lib/format'
 
 /** Wofür der Aufruf war: bestimmt die Meldung bei MA_NAME_TAKEN, MA_DATE_FUTURE und MA_VALUE_INVALID. */
-export type MaContext = 'material' | 'category' | 'field' | 'size' | 'inspection' | 'purchase' | 'date' | 'number' | 'amount' | 'piece-number'
+export type MaContext = 'material' | 'category' | 'field' | 'size' | 'inspection' | 'purchase' | 'date' | 'number' | 'amount' | 'piece-number' | 'loan' | 'return'
 
 export const MA_MESSAGES = {
   forbidden: 'Dafür fehlt dir das Recht.',
@@ -35,6 +35,18 @@ export const MA_MESSAGES = {
   rangeTooLong: 'Bitte wähle höchstens drei Monate.',
   hasLoans: 'Dieses Material war schon ausgeliehen. Sondere die Stücke aus, statt es zu löschen.',
   invalidPrice: 'Bitte gib einen Betrag ab 0 ein.',
+  // Ausgabe und Rücknahme (spec.md C2.4)
+  reasonRequired: 'Bitte gib einen Grund an.',
+  piecesUnchecked: 'Bitte hake alle Stücke ab.',
+  piecesUncheckedReturn: 'Bitte prüfe alle Stücke.',
+  paymentMissing: 'Bitte bestätige zuerst, dass Gebühr und Kaution eingegangen sind.',
+  loanDateFuture: 'Das Datum kann nicht in der Zukunft liegen.',
+  returnBeforeIssue: 'Die Rücknahme kann nicht vor der Ausgabe liegen.',
+  loanExpired: 'Der Zeitraum ist vorbei. Bitte wähle einen neuen.',
+  loanOverdue: 'Diese Ausleihe ist überfällig und lässt sich nicht mehr verlängern.',
+  nothingToRefund: 'Hier ist nichts zurückzuzahlen.',
+  handoverRequired: 'Bitte gib die Übergabezeit an.',
+  resetLocked: 'Das lässt sich nicht mehr zurücksetzen.',
   // Nummer eines Stücks (Product Owner 23.12.2026)
   numberRequired: 'Bitte gib jedem neuen Stück eine Nummer.',
   numberTooLong: 'Eine Nummer hat höchstens 20 Zeichen.',
@@ -73,6 +85,12 @@ const SIMPLE: Record<string, string> = {
   MA_LOAN_LOCKED: MA_MESSAGES.loanLocked,
   MA_RANGE_TOO_LONG: MA_MESSAGES.rangeTooLong,
   MA_HAS_LOANS: MA_MESSAGES.hasLoans,
+  MA_REASON_REQUIRED: MA_MESSAGES.reasonRequired,
+  MA_PAYMENT_MISSING: MA_MESSAGES.paymentMissing,
+  MA_LOAN_EXPIRED: MA_MESSAGES.loanExpired,
+  MA_LOAN_OVERDUE: MA_MESSAGES.loanOverdue,
+  MA_NOTHING_TO_REFUND: MA_MESSAGES.nothingToRefund,
+  MA_RESET_LOCKED: MA_MESSAGES.resetLocked,
 }
 
 /** Tag und Monat, z. B. „13.01.“. */
@@ -107,6 +125,15 @@ export function takenMessage(number: string, startsOn: string, endsOn: string): 
   return `Stück Nr. ${number} ist vom ${formatDayMonth(startsOn)} bis ${formatDayMonth(endsOn)} schon ausgeliehen.`
 }
 
+/** Betrag oder Material aus `details` (MA_DEPOSIT_TOO_HIGH, MA_RETAINED_TOO_HIGH, MA_FEE_MISSING). */
+function detailValue(error: unknown, key: 'amount' | 'material'): unknown {
+  try {
+    return (JSON.parse(field(error, 'details')) as Record<string, unknown>)[key]
+  } catch {
+    return undefined
+  }
+}
+
 export function maMessage(error: unknown, context?: MaContext): string {
   const code = field(error, 'message')
   if (code === 'MA_NAME_TAKEN') {
@@ -114,6 +141,18 @@ export function maMessage(error: unknown, context?: MaContext): string {
     if (context === 'field') return MA_MESSAGES.nameTakenField
     if (context === 'size') return MA_MESSAGES.nameTakenSize
     return MA_MESSAGES.nameTakenMaterial
+  }
+  if (code === 'MA_DATE_FUTURE' && (context === 'loan' || context === 'return')) return MA_MESSAGES.loanDateFuture
+  if (code === 'MA_DATE_ORDER' && context === 'return') return MA_MESSAGES.returnBeforeIssue
+  if (code === 'MA_PIECES_UNCHECKED') return context === 'return' ? MA_MESSAGES.piecesUncheckedReturn : MA_MESSAGES.piecesUnchecked
+  if (code === 'MA_DEPOSIT_TOO_HIGH' || code === 'MA_RETAINED_TOO_HIGH') {
+    const amount = Number(detailValue(error, 'amount'))
+    if (!Number.isFinite(amount)) return MESSAGES.unexpected
+    return code === 'MA_DEPOSIT_TOO_HIGH' ? `Die Kaution kann nicht höher sein als ${formatEuro(amount)}.` : `Du kannst höchstens ${formatEuro(amount)} einbehalten.`
+  }
+  if (code === 'MA_FEE_MISSING') {
+    const name = detailValue(error, 'material')
+    return typeof name === 'string' ? `Beim Material ${name} fehlt die Ausleihgebühr.` : 'Beim Material fehlt die Ausleihgebühr.'
   }
   if (code === 'MA_DATE_FUTURE') return context === 'purchase' ? MA_MESSAGES.purchaseFuture : MA_MESSAGES.inspectionFuture
   if (code === 'MA_VALUE_INVALID') {
@@ -124,9 +163,10 @@ export function maMessage(error: unknown, context?: MaContext): string {
     return MESSAGES.unexpected
   }
   if (code === 'MA_NUMBER_TAKEN') return numberTakenMessage(error)
-  if (code === 'MA_PIECE_TAKEN' || code === 'MA_PIECE_UNAVAILABLE') {
+  if (code === 'MA_PIECE_TAKEN' || code === 'MA_PIECE_UNAVAILABLE' || code === 'MA_PIECE_NOT_BACK') {
     const d = pieceDetail(error)
     if (!d) return MESSAGES.unexpected
+    if (code === 'MA_PIECE_NOT_BACK') return `Stück ${d.number} ist noch nicht zurück.`
     if (code === 'MA_PIECE_UNAVAILABLE') return `Stück Nr. ${d.number} ist defekt oder ausgesondert.`
     return d.starts_on && d.ends_on ? takenMessage(d.number, d.starts_on, d.ends_on) : MESSAGES.unexpected
   }

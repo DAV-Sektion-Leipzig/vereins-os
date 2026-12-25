@@ -288,7 +288,13 @@ spec.md SC v0.2 Abschnitt 5; Datenbank und Edge Function `sc-send` umgesetzt (`2
 | `SC_PAYMENT_STATE` | Das geht bei diesem Stand der Zahlung nicht. Bitte lade die Seite neu. | R24 | umgesetzt |
 | `SC_TEST_MODE_ONLY` | Testzahlungen gibt es nur im Testmodus. | R21 | umgesetzt |
 | `SC_PROVIDER_ERROR` (Edge Function `sc-pay`) | Stripe hat nicht wie erwartet geantwortet. Bitte versuche es später erneut. | R24 | umgesetzt |
-| `SC_UNAUTHENTICATED`, `SC_BAD_REQUEST`, `SC_UNEXPECTED` (Edge Functions `sc-send`, `sc-pay`) | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt |
+| `SC_STORAGE_INVALID` | Bitte prüfe die Angaben: Die Account-ID hat 32 Zeichen (Ziffern und a bis f). Der Name des Buckets hat 3 bis 63 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. | R28 (nachtrag-abzuege.md) | umgesetzt |
+| `SC_STORAGE_KEY_INVALID` | Bitte prüfe die Zugangsdaten: Access Key ID und Secret Access Key bestehen nur aus Buchstaben und Ziffern, ohne Leerzeichen. | R29 | umgesetzt |
+| `SC_BACKUP_UNAVAILABLE` | Abzüge sind in dieser Umgebung nicht eingerichtet. Es fehlen die Einträge für den Aufruf der Edge Function. | R39 | umgesetzt |
+| `SC_BACKUP_NO_STORAGE` | Für den Abzug ist kein Speicher aktiv. Bitte aktiviere zuerst die Anbindung des Speichers. | R39 | umgesetzt |
+| `SC_BACKUP_RUNNING` | Es läuft schon ein Abzug. Bitte warte, bis er fertig ist. | R36 | umgesetzt |
+| `SC_BACKUP_STATE`, `SC_BACKUP_TABLE_UNKNOWN` | – (nur an die Edge Function `sc-backup`) | R30, R36 | umgesetzt |
+| `SC_UNAUTHENTICATED`, `SC_BAD_REQUEST`, `SC_UNEXPECTED` (Edge Functions `sc-send`, `sc-pay`, `sc-backup`) | Etwas ist schiefgelaufen. Bitte versuche es erneut. | – | umgesetzt |
 
 ## Materialausleihe (MA)
 

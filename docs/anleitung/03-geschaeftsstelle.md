@@ -19,7 +19,7 @@ Du darfst in allen Fachmodulen **verwalten**. Das heißt: Du siehst alle Referat
 | Dashboard | Budget aller Referate und des Vereins sehen, mit Einzelbuchungen und Prüfung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Planungen aller Referate bearbeiten, in Yolawo anlegen, abschließen, Kostenauswertung | freigeschaltet |
 | Schnittstellen | nur lesen: sehen, ob der E-Mail-Versand funktioniert | freigeschaltet |
-| Materialausleihe | Bestand pflegen und Ausleihen anlegen wie die Materialausleihe, dazu Stücke zurückholen und Material löschen | freigeschaltet |
+| Materialausleihe | Bestand pflegen und Ausleihen anlegen wie die Materialausleihe, dazu Rückzahlungen bestätigen, Stücke zurückholen und Material löschen | freigeschaltet |
 
 Vieles funktioniert genauso wie bei den Referent:innen. Dort ist es Schritt für Schritt erklärt: [Anleitung für Referent:innen](02-referentinnen.md). Hier steht, was **du zusätzlich** tust.
 
@@ -240,6 +240,8 @@ Die Planungshilfe funktioniert für dich wie für die Referent:innen: [Anleitung
 
 Über die Schnittstellen verschickt das Vereins OS E-Mails aus Abläufen. Du darfst hier **nur lesen**: Anbindungen mit Zustand, den Postausgang (ohne Betreff und Text), die Zahlungen und das Protokoll.
 
+**Wöchentlicher Abzug:** Jede Nacht auf Montag legt das Vereins OS alle Daten als CSV-Dateien im Speicher bei Cloudflare ab. Du bekommst dann die E-Mail **„Abzug liegt bereit“**. Sie enthält nur den Hinweis und einen Link, keine Daten. Die Dateien öffnest du nach der Anmeldung im Cloudflare-Konto der Sektion; die Zugangsdaten liegen in Bitwarden. Unter „Schnittstellen“ siehst du im Abschnitt **Abzüge**, ob der letzte Abzug „erfolgreich“ war. Kommt am Montag keine E-Mail, sag dem Admin Bescheid.
+
 Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, siehst du einen **roten Hinweis auf der Startseite**. Sag dann dem Admin Bescheid. Wie der Admin den Fehler behebt, steht in der [Anleitung für den Admin](04-admin.md#schnittstellen).
 
 ---
@@ -247,6 +249,18 @@ Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, 
 ## Materialausleihe
 
 Du darfst in der Materialausleihe alles, was die Ehrenamtlichen der Materialausleihe dürfen. Wie das geht, steht in der [Anleitung für die Materialausleihe](06-materialausleihe.md). Zusätzlich darfst du:
+
+### Rückzahlungen bestätigen
+
+Auf der Startseite steht, wie viele Kautionen zurückzuzahlen sind.
+
+1. Öffne in der Materialausleihe den Reiter **Rückzahlungen**.
+2. Überweise den Betrag. Die Bankverbindung steht in der eingegangenen Überweisung.
+3. Klicke auf **Zurückgezahlt …**, prüfe das Datum und klicke auf **Bestätigen**.
+
+### Einstellungen der Ausleihe ändern
+
+Klicke unter **Ausleihen** auf **Einstellungen**. Dort stehen die Überziehungsgebühr pro Teil und Tag, die Übergabezeit und die E-Mail-Adresse der Geschäftsstelle.
 
 ### Ein Stück zurückholen
 
