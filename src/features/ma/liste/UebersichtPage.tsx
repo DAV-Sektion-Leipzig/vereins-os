@@ -9,6 +9,7 @@ import { useMaAccess } from '@/features/ma/access'
 import { useSearchDraft } from '@/features/ma/shared/adresse'
 import type { MaterialRow, OverviewData } from '@/features/ma/data'
 import { MA_MESSAGES } from '@/features/ma/errors'
+import { loanFeeText } from '@/features/ma/labels'
 import { filterMaterials, overviewSearch, parseOverviewFilter, type OverviewFilter } from '@/features/ma/filter'
 import { KategorienDialog } from '@/features/ma/liste/KategorienDialog'
 import { CategoryChips, HintBadges, Photo, Toggle } from '@/features/ma/shared/ui'
@@ -62,10 +63,10 @@ export function UebersichtPage() {
     },
     {
       key: 'fees',
-      header: 'Gebühr Tag / Woche',
+      header: 'Ausleihgebühr (3 Wochen)',
       headerClassName: 'text-right',
       className: 'text-right tabular-nums',
-      cell: (m) => `${formatEuro(m.fee_day)} / ${formatEuro(m.fee_week)}`,
+      cell: (m) => loanFeeText(m.loan_fee),
     },
     {
       key: 'deposit',
@@ -152,7 +153,7 @@ export function UebersichtPage() {
                   <Availability m={m} />
                   {m.sizes.length > 0 && <Sizes m={m} />}
                   <span className="text-sm tabular-nums">
-                    {formatEuro(m.fee_day)} / Tag · {formatEuro(m.fee_week)} / Woche · Kaution {m.deposit === null ? 'keine' : formatEuro(m.deposit)}
+                    Ausleihgebühr (3 Wochen) {loanFeeText(m.loan_fee)} · Kaution {m.deposit === null ? 'keine' : formatEuro(m.deposit)}
                   </span>
                   <HintBadges overdue={m.pieces_overdue} dueSoon={m.pieces_due_soon} notInspected={m.pieces_not_inspected} />
                 </span>

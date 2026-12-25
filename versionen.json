@@ -135,8 +135,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.3.8",
+      "version": "2.4.0",
       "aenderungen": [
+        { "version": "2.4.0", "datum": "2026-12-25", "text": "Eine Ausleihgebühr für 3 Wochen ersetzt die Gebühr je Tag und je Woche. Bei vorhandenem Material steht „noch nicht eingetragen“, bis du den Betrag aus der Preisliste einträgst." },
         { "version": "2.3.8", "datum": "2026-12-24", "text": "Innen aufgeräumt: Der Programmcode ist nach Seiten in Ordner sortiert. Für dich ändert sich nichts." },
         { "version": "2.3.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "2.3.6", "datum": "2026-12-24", "text": "Zusatzfelder: Sortieren klappt auch, nachdem Felder gelöscht wurden. „Absagen“ zeigt keine alte Meldung mehr. Nach dem Speichern oder Löschen bleiben die Knöpfe bis zum Seitenwechsel gesperrt." },
