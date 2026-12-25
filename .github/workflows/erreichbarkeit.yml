@@ -7,7 +7,7 @@
 #
 # 30-Minuten-Regel: Ein einzelner Fehlschlag ist kein Alarm. Schlägt eine Prüfung fehl, bleibt der Lauf stehen,
 # prüft jede Minute erneut und meldet erst, wenn 30 Minuten lang keine Prüfung gelungen ist. Bis der nächste Lauf
-# startet, vergehen bis zu 10 Minuten (bei Verzögerung in GitHub mehr): Der Alarm kommt 30 bis etwa 45 Minuten
+# startet, vergehen bis zu 15 Minuten (bei Verzögerung in GitHub mehr): Der Alarm kommt 30 bis etwa 50 Minuten
 # nach Beginn des Ausfalls.
 #
 # Alarm: Issue mit Label „betrieb“ („Störung: Vereins OS nicht erreichbar seit …“) und, wenn eingerichtet, E-Mail
@@ -27,7 +27,7 @@ name: Erreichbarkeit
 
 on:
   schedule:
-    - cron: '7-59/10 * * * *' # alle 10 Minuten (UTC), nicht zur vollen Stunde: dann ist GitHub am stärksten belastet
+    - cron: '4,19,34,49 * * * *' # alle 15 Minuten (UTC), nicht zur vollen Stunde: dann ist GitHub am stärksten belastet
   workflow_dispatch:
     inputs:
       testalarm:
