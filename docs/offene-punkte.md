@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 25.12.2026 · Version 5.53
+Stand: 25.12.2026 · Version 5.54
+Änderungen v5.54: Schnittstellen-Connector – E8 geändert: Absender `noreply@vereins-os-leipzig.de` (Product Owner 25.12.2026).
 Änderungen v5.53: Betriebskonzept v0.9: Q-BK6 und Q-BK14 abgeschlossen; keine offenen Fragen Q-BK mehr (Product Owner 25.12.2026).
 Änderungen v5.52: Betriebskonzept v0.8: Q-BK12 entschieden (GitHub meldet, Claude-Agent unterstützt); Meldeweg bei Verdacht auf unbefugten Zugriff (Product Owner 25.12.2026).
 Änderungen v5.51: Betriebskonzept v0.7: Q-BK13 und Q-BK14 entschieden, Vorschlag zu Q-BK12 (Product Owner 25.12.2026).
@@ -296,7 +297,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 27.10.2026 (Product Owner): MVP jetzt (Finanzen und Dashboard umgesetzt); **Q-SC6** Texte der E-Mail-Vorlagen pflegt der Admin; **Q-SC8** Freigabe je Anbindung und Modul durch den Admin; **Q-SC9** Tabellen im Modul SC (`sc_`); **Q-SC10** Erinnerung 30 Tage vor Ablauf, Löschung von Protokoll und Postausgang nach 90 Tagen.
   - Entschieden 27.10.2026 (Product Owner): **E1** Geschäftsstelle liest SC (Zustand, Postausgang ohne Inhalt, Protokoll).
   - Entschieden 27.10.2026 (Product Owner): **E2** Anrede ohne Namen; **E3** Anlässe des MVP: Test-E-Mail, Ablauf eines API-Keys, Anmeldung des Notfall-Admins; **E4** Login-Adresse, sonst Kontakt-E-Mail; **E5** transaktionale E-Mails über **Brevo** statt Google-Konto; **E6** kein Abbestellen im MVP; **E7** Zahlen bestätigt.
-  - Entschieden 27.10.2026 (Product Owner): **E8** Absender `noreply@vereinsos.dav-leipzig.de`, Domain richtet Brevo ein; **E9** Brevo-Konto angelegt; **E10** kostenloser Tarif, höchstens 300 E-Mails am Tag; **E11** Login-Mails nicht im Scope (bleiben bei Supabase Auth, entfallen mit SSO).
+  - Entschieden 27.10.2026 (Product Owner): **E8** Absender `noreply@vereins-os-leipzig.de`, Domain in Brevo verifiziert (geändert 25.12.2026, vorher `noreply@vereinsos.dav-leipzig.de`); **E9** Brevo-Konto angelegt; **E10** kostenloser Tarif, höchstens 300 E-Mails am Tag; **E11** Login-Mails nicht im Scope (bleiben bei Supabase Auth, entfallen mit SSO).
   - [OFFEN] Q-SC5 Instagram (Business-Konto) und Umfrage-Dienst (AV-Vertrag, EU-Server) (Öffentlichkeitsarbeit).
   - [OFFEN] Q-SC7 Eingehende Schnittstellen (Webhooks); Vorschlag: nicht im MVP. Ausnahme (Product Owner 23.12.2026): signierte Meldungen von Stripe.
   - Entschieden 22.12.2026 (Product Owner): Bezahldienst ist **Stripe**; Entwurf in spec.md SC Abschnitt 12. **Q-MA16** (bestätigt 23.12.2026): eigenes Konto der Sektion, Karte und PayPal Pflicht, Kaution als Zahlung mit automatischer Erstattung, ab Iteration 2 der Materialausleihe (Bezahldienst Stufe 2). **Q-SC14** (23.12.2026): Annahmen zum Bezahldienst bestätigt. **Q-SC11** (23.12.2026): Bezahldienst vor DATEV; ohne DATEV Datenservice Zahlungsdienstleister, Weg in die Buchhaltung (Export oder von Hand) [OFFEN] Q-MA40.

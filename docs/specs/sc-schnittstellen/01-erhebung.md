@@ -1,7 +1,8 @@
 # Erhebung: Schnittstellen-Connector
 
-Datum: 22.12.2026 · Version 0.5 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner)
+Datum: 25.12.2026 · Version 0.6 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner)
 Grundlage: 00-steckbrief.md v0.3, tech-stack.md v0.8 (Abschnitte 1 und 4), querschnitt-administration.md (P8, P9, P10, P16), spec.md AD (Zugänge, Protokoll, Notfall-Admin), spec.md EA (Kontakt-E-Mail, Ablaufwarnung).
+Änderungen v0.6: E8 geändert: Absender `noreply@vereins-os-leipzig.de` statt `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo verifiziert (Product Owner 25.12.2026).
 Änderungen v0.5: Bezahldienst Stripe in Abschnitt E, Frage E12 (Auftrag Product Owner 22.12.2026); Regeln R19 bis R27 in spec.md Abschnitt 12.
 Änderungen v0.4: E8 bis E11 entschieden (Product Owner 27.10.2026): Absender `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo eingerichtet; Brevo-Konto angelegt; kostenloser Tarif mit **höchstens 300 E-Mails am Tag** (neue Grenze in R13); Login-Mails nicht im Scope (bleiben bei Supabase Auth, erledigt sich mit SSO).
 Änderungen v0.3: E2 bis E7 entschieden (Product Owner 27.10.2026): Anrede ohne Namen; Anlässe des MVP wie vorgeschlagen; Adresse = Login-Adresse, sonst Kontakt-E-Mail; **Brevo statt Google-Konto** für die transaktionalen E-Mails aus dem Vereins OS; kein Abbestellen im MVP; Zahlen bestätigt. Neue Fragen E8 bis E10 zu Brevo.
@@ -32,7 +33,7 @@ Begriffe nach glossar.md v1.10 (u. a. Schnittstellen-Connector, API-Key, Basismo
 
 **B1 – E-Mail-Anbindung einrichten** (Admin, einmalig je Umgebung)
 1. Seite „Schnittstellen“ → „Anbindung anlegen“ → Art „E-Mail (Brevo)“ (im MVP die einzige Art; E5, Product Owner 27.10.2026).
-2. Angaben: Name, Absenderadresse (`noreply@vereinsos.dav-leipzig.de`, in Brevo eingerichtet, E8) und Absendername („Vereins OS“ wie bei den Login-Mails [ANNAHME]), API-Key von Brevo, Ablaufdatum des Keys (optional; Brevo-Keys laufen nicht von selbst ab), freigegebene Module.
+2. Angaben: Name, Absenderadresse (`noreply@vereins-os-leipzig.de`, in Brevo verifiziert, E8) und Absendername („Vereins OS“ wie bei den Login-Mails [ANNAHME]), API-Key von Brevo, Ablaufdatum des Keys (optional; Brevo-Keys laufen nicht von selbst ab), freigegebene Module.
 3. Speichern → API-Key geht nach Vault, angezeigt werden nur die letzten 4 Zeichen; Zustand „abgeschaltet“.
 4. Testaufruf: Test-E-Mail an die Login-Adresse des Admins. Erfolg → „aktivieren“ möglich; Fehler → Meldung des Dienstes (z. B. „Anmeldung abgelehnt“), Zustand bleibt.
 5. TEST und PROD haben je eigene Anbindungen mit eigenen Keys; der Seed legt in TEST eine Anbindung ohne gültigen Key an (R14).
@@ -104,7 +105,7 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 | Art | Auswahl (MVP: E-Mail (Brevo)) | ja | E-Mail (Brevo) | Migration |
 | Name | Text | ja | „E-Mail Sektion“ | Admin |
 | Zustand | aktiv, abgeschaltet, gestört, abgelaufen | ja | aktiv | System / Admin |
-| Einstellungen der Art | je Art (E-Mail: Absenderadresse, Absendername) | ja | noreply@vereinsos.dav-leipzig.de, „Vereins OS“ | Admin |
+| Einstellungen der Art | je Art (E-Mail: Absenderadresse, Absendername) | ja | noreply@vereins-os-leipzig.de, „Vereins OS“ | Admin |
 | Verweis auf den Key | Kennung des Eintrags in Vault | ja (zum Aktivieren) | – (nie angezeigt) | System |
 | Letzte 4 Zeichen | Text | nein | „…k3x9“ | System |
 | Ablaufdatum des Keys | Datum | nein | 30.06.2027 | Admin |
@@ -188,7 +189,7 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 - Versand innerhalb von 10 Minuten nach dem Einstellen, wenn die Anbindung aktiv ist [ANNAHME].
 - Seite „Schnittstellen“ mobil nutzbar ab 375 px.
 - Grenzen: 300 E-Mails am Tag (kostenloser Brevo-Tarif, R13), Supabase Free-Plan für Edge Functions; für erwartete Mengen (einige Dutzend E-Mails im Monat) ausreichend.
-- Zustellung an DAV-Adressen (Microsoft-Tenant) vor dem Go-live in TEST prüfen (Spam-Filter); die Absenderdomain `vereinsos.dav-leipzig.de` ist in Brevo eingerichtet (E8).
+- Zustellung an DAV-Adressen (Microsoft-Tenant) vor dem Go-live in TEST prüfen (Spam-Filter); die Absenderdomain `vereins-os-leipzig.de` ist in Brevo verifiziert (E8).
 - Nie gegen PROD testen; Testaufrufe nur in TEST mit einem Testkonto.
 
 ## Offene Fragen (Frage | Wer klärt | bis wann)
@@ -202,7 +203,7 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 | E5 | **Entschieden 27.10.2026:** Kein Google-Konto; die transaktionalen E-Mails aus dem Vereins OS laufen über **Brevo**. | Product Owner | erledigt |
 | E6 | **Entschieden 27.10.2026:** Kein Abbestellen im MVP (R16). | Product Owner | erledigt |
 | E7 | **Entschieden 27.10.2026:** Zahlen bestätigt (3 Versuche: sofort, 15 Minuten, 1 Stunde; Takt 5 Minuten; „zu alt“ nach 7 Tagen; zweite Erinnerung 7 Tage vor Ablauf; höchstens 100 E-Mails je Stunde). | Product Owner | erledigt |
-| E8 | **Entschieden 27.10.2026:** Absender `noreply@vereinsos.dav-leipzig.de`; Domain richtet Brevo ein. Absendername „Vereins OS“ [ANNAHME]. | Product Owner | erledigt |
+| E8 | **Entschieden 27.10.2026, geändert 25.12.2026:** Absender `noreply@vereins-os-leipzig.de` (vorher `noreply@vereinsos.dav-leipzig.de`); Domain in Brevo verifiziert. Absendername „Vereins OS“ [ANNAHME]. | Product Owner | erledigt |
 | E9 | **Entschieden 27.10.2026:** Das Brevo-Konto ist angelegt. Je ein eigener API-Key für TEST und PROD im selben Konto [ANNAHME]. | Product Owner | erledigt |
 | E10 | **Entschieden 27.10.2026:** Kostenloser Tarif; Grenze 300 E-Mails am Tag beachten (R13). | Product Owner | erledigt |
 | E11 | **Entschieden 27.10.2026:** Login-Mails sind nicht im Scope; sie bleiben bei Supabase Auth und entfallen mit SSO. | Product Owner | erledigt |
