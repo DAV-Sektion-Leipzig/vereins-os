@@ -1,6 +1,7 @@
 # Erhebung: Gruppen
 
-Datum: 24.10.2026 · Version 0.8.1 · Beteiligte: Toni Werner (Product Owner), Claude (Requirements Engineering)
+Datum: 25.12.2026 · Version 0.9 · Beteiligte: Toni Werner (Product Owner), Claude (Requirements Engineering)
+Änderungen v0.9: Abschnitt H – Erkenntnisse aus dem Probelauf des Bestandsimports für das Erfassen neuer Teilnehmer:innen und Verträge; offene Fragen H1, H2 (Product Owner, 25.12.2026).
 Änderungen v0.8.1: Wortlaut der Ablehnung in R19 festgelegt (Product Owner, 24.10.2026).
 Änderungen v0.8: Übergabe aus der Anwesenheitserfassung (uebergabe-gruppen.md v1.0, G6–G9) eingearbeitet: höchstens eine Trainingszeit je Gruppe und Wochentag (Product Owner, 24.10.2026); Verstoß wird abgelehnt statt Hinweis (B10, R19); Import bei zwei Zeiten am selben Wochentag (B9); `gr_group_roster` mit höchstens einer Trainingszeit (B11, C).
 Änderungen v0.7: Übergabe aus der Anwesenheitserfassung (uebergabe-trainingszeiten.md v1.2) eingearbeitet: Tabelle `gr_training_times` statt Textfeld (B10, C, R18–R19); Lesefunktion `gr_group_roster` je Gruppe und Stichtag für die Anwesenheitserfassung (B11, R20); Import der Trainingszeit; Schnittstelle zur Anwesenheitserfassung.
@@ -271,6 +272,20 @@ Ablage der Personenangaben [ANNAHME]: Vorname und Nachname in `ea_persons`; Gebu
 - Kosten: 0 €.
 - Testdaten nur fiktiv (Seed), inkl. Kind in zwei Gruppen, Elternteil zugleich Trainer:in, Jugendliche:r zugleich Helfer:in, Gruppe mit zwei Trainingszeiten und einer geänderten Trainingszeit (Historie).
 
+## H. Erkenntnisse aus dem Bestandsimport für das Erfassen neuer Teilnehmer:innen und Verträge
+
+Quelle: Probelauf des Imports der Bestands-Excel gegen TEST am 25.12.2026 (Prüfbericht ohne Namen). Auftrag des Product Owners: Diese Fälle beim Erfassen neuer Teilnehmer:innen und beim Anlegen neuer Verträge mit betrachten (B, Ablauf „Vertrag zur Teilnahme anlegen“).
+
+| Nr. | Fall aus dem Bestand | Folge für das Erfassen | Stand |
+|---|---|---|---|
+| H1 | Vertrag ohne IBAN und ohne Lastschriftmandat: Teilnahme ist vereinbart, das Mandat ist noch nicht erteilt. | Heute sind Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum und Betrag Pflicht; ohne sie kann die Teilnahme nicht angelegt werden. | [OFFEN] Vertrag ohne Mandat zulassen (z. B. Kennzeichen „Mandat fehlt“, Hinweis an der Teilnahme, nicht im Buchungslauf)? |
+| H2 | Teilnehmer:in ist noch kein Mitglied: keine Mitgliedsnummer, daher keine Mandatsreferenz (Mandatsreferenz = Mitgliedsnummer, Product Owner 25.12.2026). | Die Mandatsreferenz kann erst nach dem Beitritt vergeben werden. | [OFFEN] Vertrag ohne Mandatsreferenz zulassen und nachtragen, sobald die Mitgliedsnummer vergeben ist? Oder vorläufige Referenz? |
+| H3 | Vertragsbeginn fehlt oft oder steht als Text statt Datum. | Vertragsbeginn als Pflichtfeld mit Datumsauswahl, kein Freitext. Im Import gilt ersatzweise 01.07.2026 mit Hinweis (Product Owner 25.12.2026). | in B und C schon so vorgesehen |
+| H4 | Kontoinhaber:in ist oft keine der erziehungsberechtigten Personen oder anders geschrieben. | Kontoinhaber:in bleibt eigenes Feld; Vertragsinhaber:in wird ausgewählt, nicht aus dem Namen abgeleitet. | in B und C schon so vorgesehen |
+| H5 | Erziehungsberechtigte ohne Namen; PLZ und Ort in einer Zelle ohne Leerzeichen oder nur als Zahl. | Name, Straße, PLZ und Ort als getrennte Pflichtfelder mit Prüfung (PLZ fünfstellig). | in C schon so vorgesehen |
+| H6 | Dubletten: Personen mit ähnlichem Namen gibt es schon (Kinder und Erziehungsberechtigte, auch über Gruppen hinweg). | Dublettenwarnung beim Erfassen (R3a der Administration) vor dem Anlegen zeigen. | in B schon so vorgesehen |
+| H7 | Mitgliedsnummer ohne führende 0. | Mitgliedsnummer immer sechsstellig speichern und anzeigen. | Import ergänzt die 0; für das Erfassen bei der Mitgliedsnummer der Administration prüfen |
+
 ## Offene Fragen
 
 | Frage | Wer klärt | bis wann |
@@ -282,3 +297,5 @@ Ablage der Personenangaben [ANNAHME]: Vorname und Nachname in `ea_persons`; Gebu
 | Dublettenwarnung modulübergreifend ohne Datenpreisgabe | Claude (Spec) | spec.md |
 | Ablehnung auch beim nachträglichen Verlängern von „gültig bis“ (R19)? | Product Owner | vor Umsetzung (Migration Gruppen) |
 | Import: bei zwei Zeiten am selben Wochentag nur diesen Wochentag oder die ganze Gruppe ohne Trainingszeit (B9)? | Product Owner | vor Import (US-GR-16) |
+| H1: Vertrag ohne IBAN und Lastschriftmandat zulassen? | Product Owner mit Finanzen | vor der Erfassung neuer Verträge in der Oberfläche |
+| H2: Vertrag ohne Mandatsreferenz für Nicht-Mitglieder, nachtragen nach dem Beitritt? | Product Owner mit Finanzen | vor der Erfassung neuer Verträge in der Oberfläche |
