@@ -8,7 +8,7 @@ const URL_TEST = 'https://abcdefghijklmnopqrst.supabase.co'
 const KEY = 'sb_secret_nur-im-test'
 const REPO = '/repo'
 const FILE = '/daten/bestand.xlsx'
-const parsedClean: ParseResult = { sheets: [{ sheet: 'Murmeltiere', group_name: 'Murmeltiere', rows: [] }], formatErrors: [], warnings: [] }
+const parsedClean: ParseResult = { sheets: [{ sheet: 'Gruppe 2', group_number: '2', group_name: 'Murmeltiere', rows: [] }], formatErrors: [], warnings: [] }
 const clean: ImportResult = { errors: [], warnings: [], counts: { memberships: 1 }, written: false }
 
 function fakeIo(answers: string[], hidden: string, rpc: Rpc, parsed: ParseResult = parsedClean) {

@@ -55,7 +55,7 @@ function second(name: string, last: string, address = false): Row {
   return r
 }
 
-function addSheet(wb: ExcelJS.Workbook, name: string, groupName: string, groupNumber: string, rows: Row[]) {
+function addSheet(wb: ExcelJS.Workbook, name: string, groupName: string, groupNumber: string | null, rows: Row[]) {
   const ws = wb.addWorksheet(name)
   ws.getCell('B1').value = 'Gruppenname:'
   ws.getCell('C1').value = groupName
@@ -82,7 +82,7 @@ const cancelledRow = (): Row => [null, 'gekündigt']
 export function exampleWorkbook(): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook()
   addGeneratedSheets(wb)
-  addSheet(wb, 'Gruppe 1', 'Murmeltiere', 'Gruppe 1', [
+  addSheet(wb, 'Gruppe 2', 'Murmeltiere', 'Gruppe 2', [
     child(1, 'Mia', 'Beispielkind', new Date(Date.UTC(2015, 4, 14)), 'Jana Beispielkind', 90001,
       { contact2: ['Otto Beispielkind', '0341 000002'] }),
     second('Tom Beispielkind', 'Beispielkind'),
@@ -95,9 +95,14 @@ export function exampleWorkbook(): ExcelJS.Workbook {
     cancelledRow(),
     child(4, 'Alt', 'Gekündigtkind', new Date(Date.UTC(2014, 0, 1)), 'Eva Gekündigtkind', 90004),
   ])
-  addSheet(wb, 'Gruppe 2', 'Kletterexxen', 'Gruppe 2', [
+  // Name in C1 anders geschrieben als im Vereins OS: die Gruppe kommt über die Nummer in F1
+  addSheet(wb, 'Gruppe 3', 'Kletterexen', 'Gruppe 3', [
     child(1, 'Mia', 'Beispielkind', new Date(Date.UTC(2015, 4, 14)), 'Jana Beispielkind', 90005),
     second('Tom Beispielkind', 'Beispielkind'),
+  ])
+  // ohne Gruppennummer in F1: nicht importiert (Alpingruppe, Product Owner 25.12.2026)
+  addSheet(wb, 'Alpingruppe', 'Alpingruppe', null, [
+    child(1, 'Alpi', 'Beispielperson', new Date(Date.UTC(2000, 0, 1)), 'Jana Beispielperson', 90009),
   ])
   return wb
 }
@@ -116,7 +121,9 @@ export function errorWorkbook(): ExcelJS.Workbook {
     { contact2: ['Nur Name', ''] })
   const duplicate = child(3, 'Doppelt', 'Fehlerkind', new Date(Date.UTC(2016, 0, 1)), 'Eva Fehlerkind', 90101)
   duplicate[5] = 90107
-  addSheet(wb, 'Gruppe 1', 'Murmeltiere', 'Gruppe 1', [
+  const noStart = child(8, 'Lea', 'Fehlerkind', new Date(Date.UTC(2016, 0, 1)), 'Eva Fehlerkind', 90109)
+  noStart[23] = 'ab Herbst 25'
+  addSheet(wb, 'Gruppe 2', 'Murmeltiere', 'Gruppe 2', [
     child(1, 'Ok', 'Fehlerkind', new Date(Date.UTC(2016, 0, 1)), 'Eva Fehlerkind', 90101),
     noIban,
     duplicate,
@@ -125,6 +132,7 @@ export function errorWorkbook(): ExcelJS.Workbook {
     badDate,
     badContact,
     second('Adam', 'Fehlerkind'),
+    noStart,
   ])
   addSheet(wb, 'Gruppe 99', 'Gruppe gibt es nicht', 'Gruppe 99', [
     child(1, 'Zoe', 'Fehlerkind', new Date(Date.UTC(2016, 0, 1)), 'Eva Fehlerkind', 90108),

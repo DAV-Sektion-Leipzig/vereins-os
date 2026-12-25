@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { errorWorkbook, exampleWorkbook } from './beispiel-daten.ts'
-import { cellAmount, cellDate, ibanMarkedWrong, parseWorkbook, phoneKind, photoConsent, sixDigits, splitName, splitPostalCity } from './sheet.ts'
+import {
+  cellAmount, cellDate, groupNumber, ibanMarkedWrong, parseWorkbook, phoneKind, photoConsent, shape, sixDigits, splitName, splitPostalCity,
+} from './sheet.ts'
 
 test('Name am letzten Leerzeichen teilen', () => {
   assert.deepEqual(splitName('Jana Beispiel'), { first_name: 'Jana', last_name: 'Beispiel' })
@@ -70,13 +72,30 @@ test('IBAN korrekt (Spalte AA)', () => {
   assert.equal(ibanMarkedWrong(null), false)
 })
 
-test('Beispieldatei: Blätter „generiert“ übersprungen, Gruppe aus C1, Daten ab Zeile 4, bis „gekündigt“', () => {
+test('Gruppennummer aus F1', () => {
+  assert.equal(groupNumber('Gruppe 5a'), '5a')
+  assert.equal(groupNumber('gruppe  10'), '10')
+  assert.equal(groupNumber('7'), '7')
+  assert.equal(groupNumber('Gruppe'), null)
+  assert.equal(groupNumber(null), null)
+})
+
+test('Form eines Zellwerts ohne Inhalt', () => {
+  assert.equal(shape('25.11.25'), '„99.99.99“')
+  assert.equal(shape('ab Herbst 25'), '„aa aaaaaa 99“')
+  assert.equal(shape(45901.5), 'Zahl 99999.9')
+  assert.equal(shape(null), 'leer')
+  assert.equal(shape({ formula: 'A1', result: '01.11.25' } as never), 'Formel mit Ergebnis „99.99.99“')
+  assert.equal(shape({ error: '#VALUE!' } as never), 'Excel-Fehler #VALUE!')
+})
+
+test('Beispieldatei: Blätter „generiert“ und ohne Gruppennummer übersprungen, Gruppe über F1, Daten ab Zeile 4, bis „gekündigt“', () => {
   const { sheets, formatErrors, warnings } = parseWorkbook(exampleWorkbook())
   assert.deepEqual(formatErrors, [])
-  assert.deepEqual(warnings, [])
-  assert.deepEqual(sheets.map((s) => [s.sheet, s.group_name, s.rows.map((r) => r.row)]), [
-    ['Gruppe 1', 'Murmeltiere', [4, 6, 8]],
-    ['Gruppe 2', 'Kletterexxen', [4]],
+  assert.deepEqual(warnings, [{ sheet: 'Alpingruppe', row: 0, message: 'Keine Gruppennummer in F1, Blatt nicht importiert' }])
+  assert.deepEqual(sheets.map((s) => [s.sheet, s.group_number, s.group_name, s.rows.map((r) => r.row)]), [
+    ['Gruppe 2', '2', 'Murmeltiere', [4, 6, 8]],
+    ['Gruppe 3', '3', 'Kletterexen', [4]],
   ])
   const mia = sheets[0].rows[0]
   assert.deepEqual(mia.child, { first_name: 'Mia', last_name: 'Beispielkind', birth_date: '2015-05-14', member_number: '090001' })
@@ -96,7 +115,7 @@ test('Beispieldatei: Blätter „generiert“ übersprungen, Gruppe aus C1, Date
   ])
   assert.deepEqual(mia.contract, {
     account_holder: 'Jana Beispielkind', iban: 'DE89 3704 0044 0532 0130 00', mandate_reference: '090001',
-    mandate_signed_on: '2025-08-28', purpose: 'Gruppe 1 Beitragszahlung', monthly_amount: 15, starts_on: '2025-09-01',
+    mandate_signed_on: '2025-08-28', purpose: 'Gruppe 2 Beitragszahlung', monthly_amount: 15, starts_on: '2025-09-01',
   })
   assert.equal(mia.photo_consent, true)
   const [, ben, lena] = sheets[0].rows
@@ -107,7 +126,7 @@ test('Beispieldatei: Blätter „generiert“ übersprungen, Gruppe aus C1, Date
   assert.equal(lena.guardians[1].street, 'Beispielgasse 2', 'eigene Adresse der zweiten Person bleibt')
   assert.equal(lena.contract.purpose, 'Beitrag Murmeltiere', 'ausgefüllter Verwendungszweck bleibt')
   assert.equal(lena.photo_consent, false)
-  assert.equal(sheets[1].rows[0].contract.purpose, 'Gruppe 2 Beitragszahlung')
+  assert.equal(sheets[1].rows[0].contract.purpose, 'Gruppe 3 Beitragszahlung')
 })
 
 test('Auswahl der Tabellenblätter (--blatt): unbekanntes Blatt und Blatt ohne Gruppe sind Fehler', () => {
@@ -121,25 +140,38 @@ test('Auswahl der Tabellenblätter (--blatt): unbekanntes Blatt und Blatt ohne G
 
 test('Tabellenblätter auslassen (--ohne-blatt), Tippfehler ist ein Fehler', () => {
   const { sheets, formatErrors } = parseWorkbook(exampleWorkbook(), { skip: ['gruppe 2', 'Grupe 1'] })
-  assert.deepEqual(sheets.map((s) => s.sheet), ['Gruppe 1'])
+  assert.deepEqual(sheets.map((s) => s.sheet), ['Gruppe 3'])
   assert.deepEqual(formatErrors, [{ sheet: 'grupe 1', row: 0, message: 'Tabellenblatt gibt es in der Datei nicht' }])
 })
 
 test('Fehlerdatei: Formatfehler und Warnungen ohne Namen, betroffene Kinder gehen nicht an die Datenbank', () => {
   const { sheets, formatErrors, warnings } = parseWorkbook(errorWorkbook())
   assert.deepEqual(formatErrors, [
-    { sheet: 'Gruppe 1', row: 8, message: 'Name der erziehungsberechtigten Person (Spalte G) nicht teilbar in Vor- und Nachname' },
-    { sheet: 'Gruppe 1', row: 9, message: 'Geburtsdatum (Spalte D) nicht lesbar' },
-    { sheet: 'Gruppe 1', row: 11, message: 'Name der erziehungsberechtigten Person (Spalte G) nicht teilbar in Vor- und Nachname' },
+    { sheet: 'Gruppe 2', row: 8, message: 'Name der erziehungsberechtigten Person (Spalte G) nicht teilbar in Vor- und Nachname' },
+    { sheet: 'Gruppe 2', row: 9, message: 'Geburtsdatum (Spalte D) nicht lesbar (Form „99.99.9999“)' },
+    { sheet: 'Gruppe 2', row: 11, message: 'Name der erziehungsberechtigten Person (Spalte G) nicht teilbar in Vor- und Nachname' },
   ])
   assert.deepEqual(warnings, [
-    { sheet: 'Gruppe 1', row: 5, message: 'IBAN in Spalte AA als nicht korrekt markiert' },
-    { sheet: 'Gruppe 1', row: 6, message: 'Mandatsreferenz (Spalte R) ist nicht die Mitgliedsnummer (Spalte F)' },
-    { sheet: 'Gruppe 1', row: 8, message: 'Notfallkontakt (Spalten L–M) nicht zuordenbar, wird nicht angelegt' },
-    { sheet: 'Gruppe 1', row: 10, message: 'Notfallkontakt (Spalten N–O) nicht zuordenbar, wird nicht angelegt' },
+    { sheet: 'Gruppe 2', row: 5, message: 'IBAN in Spalte AA als nicht korrekt markiert' },
+    { sheet: 'Gruppe 2', row: 6, message: 'Mandatsreferenz (Spalte R) ist nicht die Mitgliedsnummer (Spalte F)' },
+    { sheet: 'Gruppe 2', row: 7, message: 'Vertragsbeginn (Spalte X) leer, 01.07.2026 gesetzt' },
+    { sheet: 'Gruppe 2', row: 8, message: 'Notfallkontakt (Spalten L–M) nicht zuordenbar, wird nicht angelegt' },
+    { sheet: 'Gruppe 2', row: 10, message: 'Notfallkontakt (Spalten N–O) nicht zuordenbar, wird nicht angelegt' },
+    { sheet: 'Gruppe 2', row: 12, message: 'Vertragsbeginn (Spalte X) nicht lesbar (Form „aa aaaaaa 99“), 01.07.2026 gesetzt' },
   ])
   // Zeile 10 fällt mit der fehlerhaften zweiten Person in Zeile 11 weg
-  assert.deepEqual(sheets[0].rows.map((r) => r.row), [4, 5, 6, 7])
-  assert.equal(sheets[1].group_name, 'Gruppe gibt es nicht')
-  for (const f of [...formatErrors, ...warnings]) assert.doesNotMatch(f.message, /Fehlerkind|Eva|Adam|DE\d/)
+  assert.deepEqual(sheets[0].rows.map((r) => [r.row, r.contract.starts_on]), [
+    [4, '2025-09-01'], [5, '2025-09-01'], [6, '2025-09-01'], [7, '2026-07-01'], [12, '2026-07-01'],
+  ])
+  assert.equal(sheets[1].group_number, '99')
+  for (const f of [...formatErrors, ...warnings]) assert.doesNotMatch(f.message, /Fehlerkind|Eva|Adam|Herbst|DE\d/)
+})
+
+test('zweite Person mit unvollständiger Adresse übernimmt die Adresse der ersten (Warnung)', async () => {
+  const wb = exampleWorkbook()
+  const ws = wb.getWorksheet('Gruppe 2')!
+  ws.getCell('H5').value = 'Nebenweg 3'
+  const { sheets, warnings } = parseWorkbook(wb)
+  assert.equal(sheets[0].rows[0].guardians[1].street, 'Musterweg 1')
+  assert.ok(warnings.some((w) => w.row === 5 && w.message.startsWith('Adresse der zweiten erziehungsberechtigten Person unvollständig')))
 })
