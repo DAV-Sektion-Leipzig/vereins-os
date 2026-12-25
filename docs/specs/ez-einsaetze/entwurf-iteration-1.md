@@ -1,6 +1,7 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.1 · Status: **Entwurf zur Abstimmung** · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.2 · Status: **Entwurf zur Abstimmung** · Stand: 25.12.2026 · Product Owner: Toni Werner
+Änderungen v0.2: Antworten des Product Owners (25.12.2026): Gruppen und Aktive sind in PROD angelegt, Teilnehmer:innen noch nicht (Q2); alle Gruppenleitungen und Trainer:innen haben eine Adresse @dav-leipzig.de (Q1). Schwerpunkt dieses Streams ist jetzt der Import der Teilnehmer:innen (Teil B), damit es Daten für das Dashboard gibt; US-GR-16 und spec.md GR Abschnitt 7 sind dafür angepasst (02-stories.md GR v0.10, spec.md GR v0.7). B-1 entfällt, B2 übernommen.
 Auftrag: Product Owner 25.12.2026 (Stream 2). Zuerst nur die Anforderungen beschreiben, noch nichts umsetzen.
 Grundlage: spec.md EZ v0.7, 00-steckbrief.md EZ v0.9, 02-stories.md EZ v0.7, rollen.md v1.5, spec.md AD v0.12 (Abschnitt 11: Reichweite „Gruppe“ vorgemerkt), spec.md GR v0.3.1 (Abschnitt 7 Importskript), 02-stories.md GR v0.9 (US-GR-16), tasks.md GR (T046–T049), spec.md FI v0.1.2 (R17 Sperre), spec.md DS v0.2 und sichten.md v0.8 (Abschnitte 4.1, 5.5), glossar.md.
 Abgrenzung: Stream 1 (Materialausleihe MA, Schnittstellen-Connector SC) läuft parallel; dieser Entwurf ändert nichts an MA und SC.
@@ -73,7 +74,7 @@ Was die Vorlage darf (Reichweite = eigene Gruppen nach A2):
 ### A4 Anmeldung und Zugänge
 
 - Login wie bisher (Supabase Auth, Einladung per E-Mail, Passwort). Regel R1 der Administration: nur Adressen `@dav-leipzig.de` (in TEST zusätzlich die Testdomains).
-- **[OFFEN] Q1 – Haben alle Gruppenleitungen und Trainer:innen eine Adresse `@dav-leipzig.de`?** Wenn nicht:
+- **Q1 – entschieden (Product Owner 25.12.2026):** Alle Gruppenleitungen und Trainer:innen haben eine Adresse `@dav-leipzig.de`; R1 bleibt unverändert. Die folgenden Varianten sind damit erledigt:
   - (a) Die Sektion legt die fehlenden Adressen an (Kosten und Aufwand je Postfach klären).
   - (b) R1 wird für die neue Vorlage gelockert (private Adressen erlaubt). Das ist eine Änderung der Administration und der Sicherheitsregel; Vorschlag nur mit ausdrücklicher Entscheidung.
   - (c) Wer keine Adresse hat, bekommt vorerst keinen Zugang; die Gruppenleitung erfasst für die Gruppe.
@@ -104,9 +105,9 @@ Was die Vorlage darf (Reichweite = eigene Gruppen nach A2):
 
 Fachlich beschrieben in spec.md GR Abschnitt 7 und US-GR-16. Die Entscheidung O1 (Schlüssel verdeckt im Terminal eingeben, keine `.env`-Datei) ist in spec.md GR Abschnitt 7 schon eingearbeitet; T046–T049 sind in tasks.md GR aber noch als „gesperrt bis O1“ markiert. Claude Code hebt die Sperre in tasks.md (Umsetzungsdatei) mit der Umsetzung auf.
 
-**[OFFEN] B-1 (seit v0.9 offen, US-GR-16 AK8):** Zwei Zeiten am selben Wochentag – entfällt nur dieser Wochentag oder wird die ganze Gruppe ohne Trainingszeit angelegt? Vorschlag: nur dieser Wochentag.
+**B-1 – entfällt (v0.2):** Die Gruppen mit Trainingszeiten sind über die Migration `20261226000200_gr_groups_bestand.sql` schon angelegt. Der Import übernimmt nur noch die Teilnehmer:innen (US-GR-16 v0.10).
 
-### B2 Ergänzung: Import in Etappen **[VORSCHLAG]**
+### B2 Ergänzung: Import in Etappen (übernommen in US-GR-16 AK9, spec.md GR v0.7)
 
 Der Zeitplan sieht vor, erst die Pilotgruppen und danach die übrigen Gruppen zu importieren. Die Spec sieht bisher einen einmaligen Lauf vor. Ergänzung:
 - Option `--blatt "<Name>"` (mehrfach möglich): nur diese Tabellenblätter importieren.
@@ -121,7 +122,7 @@ US-GR-16 übernimmt **keine** Funktionen Gruppenleitung, Trainer:in und Helfer:i
 
 ### B4 Stand in Produktiv
 
-**[OFFEN] Q2 – Sind Gruppen und Teilnehmer:innen in Produktiv schon erfasst?** Davon hängt ab:
+**Q2 – beantwortet (Product Owner 25.12.2026):** Gruppen und Aktive sind in Produktiv angelegt, die Teilnehmer:innen noch nicht. Der Import läuft also gegen PROD, in die vorhandenen Gruppen. Ursprünglich hing davon ab:
 - ob der Import gegen PROD überhaupt laufen muss oder nur für einzelne Gruppen,
 - ob die Dublettenprüfung gegen von Hand angelegte Gruppen greifen muss (B2),
 - ob der Pilot sofort starten kann.
@@ -287,8 +288,8 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 
 | Nr | Frage | Vorschlag | Für den Pilot nötig |
 |---|---|---|---|
-| Q1 | Haben alle Gruppenleitungen und Trainer:innen eine Adresse `@dav-leipzig.de`? Wenn nicht: Adressen anlegen, R1 lockern oder ohne Zugang? | Pilotgruppen mit vorhandenen Adressen wählen; Rest nach Antwort | ja |
-| Q2 | Sind Gruppen und Teilnehmer:innen in Produktiv schon erfasst? | – | ja |
+| Q1 | ~~Adressen `@dav-leipzig.de`?~~ | **entschieden:** alle haben eine | – |
+| Q2 | ~~Teilnehmer:innen in Produktiv?~~ | **beantwortet:** Gruppen und Aktive ja, Teilnehmer:innen nein | – |
 | Q3 | Spaltenüberschriften der Forms-Excel (nur Kopfzeile) | – | nein |
 | Z1 | Wie erfassen die übrigen Gruppen ab 01.01.2027 bis zu ihrem Start? | Forms weiter, Import mit normaler Abrechnung | ja |
 | Z2 | Ab wann Hauptversion 2 für EZ? | erst, wenn Iteration 1 vollständig ist | nein |
@@ -296,8 +297,9 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | R-2 | Dürfen Helfer:innen erfassen? | nein | ja |
 | R-3 | Einsätze vor Beginn der eigenen Funktion sichtbar? | nein | ja |
 | R-4 | Wettkampfbetreuung: fremde Gruppen hinzufügen? | ja, wie bisher | nein |
-| B-1 | Gruppen-Import: zwei Zeiten am selben Wochentag | nur dieser Wochentag entfällt | ja |
-| B-2 | Funktionen Gruppenleitung/Trainer:in nach dem Import | Geschäftsstelle trägt ein | ja |
+| B-1 | ~~Gruppen-Import: zwei Zeiten am selben Wochentag~~ | **entfällt** | – |
+| B-2 | Funktionen Gruppenleitung/Trainer:in in den Gruppen | Geschäftsstelle trägt ein (oder schon erledigt?) | ja |
+| B-3 | Ist die Einwilligung zu Gesundheitsangaben im Anmeldebogen enthalten? (spec.md GR Abschnitt 11, vor dem Lauf gegen PROD) | – | für den Import |
 | C-1 | Erfassende Person aus Forms übernehmen? | nein | nein |
 | C-2 | Kinder, die es im Vereins OS nicht gibt | nur als Anzahl | nein |
 | C-3 | Trainer:innen, die es nicht gibt | Fehler, vorher nacharbeiten | nein |

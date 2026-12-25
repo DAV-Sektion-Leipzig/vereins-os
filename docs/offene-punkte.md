@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 25.12.2026 · Version 5.54
+Stand: 25.12.2026 · Version 5.55
+Änderungen v5.55: Gruppen – Import der Teilnehmer:innen in die vorhandenen Gruppen (US-GR-16 v0.10, spec.md GR v0.7); offener Punkt zu zwei Zeiten am selben Wochentag im Import entfällt (Product Owner 25.12.2026). Entwurf Anwesenheitserfassung Iteration 1 v0.2 (Q1, Q2 beantwortet).
 Änderungen v5.54: Schnittstellen-Connector – E8 geändert: Absender `noreply@vereins-os-leipzig.de` (Product Owner 25.12.2026).
 Änderungen v5.53: Betriebskonzept v0.9: Q-BK6 und Q-BK14 abgeschlossen; keine offenen Fragen Q-BK mehr (Product Owner 25.12.2026).
 Änderungen v5.52: Betriebskonzept v0.8: Q-BK12 entschieden (GitHub meldet, Claude-Agent unterstützt); Meldeweg bei Verdacht auf unbefugten Zugriff (Product Owner 25.12.2026).
@@ -153,7 +154,7 @@ Steckbrief: docs/specs/ea-ehrenamt/00-steckbrief.md (Version 0.6, 21.10.2026) ·
   - [ANNAHME] A11: Import – „gültig von“ der Trainingszeiten = Importdatum; nicht lesbare Trainingszeiten brechen den Import nicht ab.
   - [ANNAHME] A12: Auflösen einer Gruppe beendet ihre offenen Trainingszeiten zum Auflösungsdatum.
   - [ANNAHME] Fehler „Gruppe nicht gefunden.“ bei unbekannter oder am Datum aufgelöster Gruppe (US-GR-19).
-- **Übergabe aus der Anwesenheitserfassung (eingearbeitet, v1.0, 24.10.2026):** specs/ez-einsaetze/uebergabe-gruppen.md – höchstens eine Trainingszeit je Gruppe und Wochentag (Product Owner 24.10.2026); eingearbeitet in 01-erhebung.md v0.8, 02-stories.md v0.9, spec.md GR v0.3 (R19, US-GR-16, -18, -19); Umsetzung: spec.md T20. Wortlaut der Ablehnung festgelegt (spec.md GR v0.3.1). Noch [OFFEN] (spec.md GR Abschnitt 11): Ablehnung auch beim Verlängern von „gültig bis“; Import bei zwei Zeiten am selben Wochentag nur diesen Wochentag oder die ganze Gruppe ohne Trainingszeit.
+- **Übergabe aus der Anwesenheitserfassung (eingearbeitet, v1.0, 24.10.2026):** specs/ez-einsaetze/uebergabe-gruppen.md – höchstens eine Trainingszeit je Gruppe und Wochentag (Product Owner 24.10.2026); eingearbeitet in 01-erhebung.md v0.8, 02-stories.md v0.9, spec.md GR v0.3 (R19, US-GR-16, -18, -19); Umsetzung: spec.md T20. Wortlaut der Ablehnung festgelegt (spec.md GR v0.3.1). Noch [OFFEN] (spec.md GR Abschnitt 11): Ablehnung auch beim Verlängern von „gültig bis“. Erledigt 25.12.2026: Der Import legt keine Trainingszeiten mehr an (US-GR-16 v0.10), die Frage zu zwei Zeiten am selben Wochentag im Import entfällt.
 - [OFFEN] **Übergabe aus dem Dashboard (v1.0, offen):** Lesefunktionen für Gruppen-Kennzahlen und Gruppendetail (Namen und Hinweise) mit Recht auf das Dashboard, Reichweite „Referat“; Alter nur intern für den Betreuungsschlüssel (specs/ds-dashboard/uebergabe-gruppen.md).
 
 ## EZ – Anwesenheitserfassung (Priorität 2b – nach Gruppen, vor Finanzen)

@@ -1,6 +1,7 @@
 # User Stories: Gruppen (GR)
 
-Stand: 24.10.2026 · Version 0.9.1 · Status: Ready · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 0.10 · Status: Ready · Product Owner: Toni Werner
+Änderungen v0.10: US-GR-16 an den Startbestand angepasst (Product Owner, 25.12.2026: Gruppen und Aktive sind in PROD angelegt): Import der Teilnehmer:innen in die vorhandenen Gruppen, ohne Gruppen und Trainingszeiten; Import in Etappen und Schutz vor doppeltem Import (AK1–AK3, neues AK9); AK8 entfällt.
 Änderungen v0.9.1: Wortlaut der Ablehnung in US-GR-18 AK5 festgelegt (Product Owner, 24.10.2026).
 Änderungen v0.9: Übergabe aus der Anwesenheitserfassung (uebergabe-gruppen.md v1.0, G6–G9) eingearbeitet: höchstens eine Trainingszeit je Gruppe und Wochentag (Product Owner, 24.10.2026); US-GR-18 Story, AK1, AK5 (Ablehnung statt Hinweis), neues AK8; US-GR-16 AK1 und neues AK8 (zwei Zeiten am selben Wochentag im Import); US-GR-19 AK1 (höchstens eine Trainingszeit). Offene Punkte zu Wortlaut, Verlängern von „gültig bis“ und Import als [OFFEN].
 Änderungen v0.8: Abgleich mit Administration v0.7.2 und Ehrenamtsmanagement v0.2 und Entscheidungen des Product Owners vom 22.10.2026 (spec.md Gruppen v0.2): A11, A12 und „Gruppe nicht gefunden.“ bestätigt; Dublettenwarnung nach R40 (Geburtsjahr nur mit Gruppen verwalten) und Übernahme nicht sichtbarer Treffer (US-GR-06); kein Alter und Geburtsdatum bei „Gruppen lesen“ (US-GR-05); Zwischenspeichern „Aufnahme offen“ (US-GR-06); Telefon mobil und Festnetz (US-GR-07, -09, -14); Einwilligung zu Gesundheitsangaben als Feld mit Historie, Widerruf (US-GR-12); Ehrenamtsstatus „aktiv“ durch Gruppen (US-GR-13); beendete Personen nur für den Admin sichtbar (US-GR-01, -05); Seed mit Testzugang Referent:in Kinder und Jugend (US-GR-17); Regeln R21–R29 in der Spec.
@@ -33,7 +34,7 @@ Oberflächentexte in der Ansprache „du“. „Lesen“, „bearbeiten“, „v
 | US-GR-13 | Gruppenleitung, Trainer:innen und Helfer:innen festlegen | Must | US-GR-03 |
 | US-GR-14 | Notfallkontakte unterwegs finden | Must | US-GR-09 |
 | US-GR-15 | E-Mail-Adressen einer Gruppe kopieren | Should | US-GR-07 |
-| US-GR-16 | Import der Bestands-Excel | Must | US-GR-08, US-GR-09, US-GR-10, US-GR-12, US-GR-18 |
+| US-GR-16 | Import der Teilnehmer:innen aus der Bestands-Excel | Must | US-GR-08, US-GR-09, US-GR-10, US-GR-12, US-GR-18 |
 | US-GR-17 | Testdaten in TEST | Must | US-GR-01 |
 | US-GR-18 | Trainingszeiten pflegen | Must | US-GR-03 |
 | US-GR-19 | Anwesenheitsliste für die Anwesenheitserfassung | Must | US-GR-08, US-GR-13, US-GR-18; Administration v0.8 (Modul EZ, Reichweite Referat) |
@@ -244,21 +245,22 @@ Empfohlene Umsetzungsreihenfolge: 01 → 17 → 02 → 03 → 18 → 05 → 06 �
 - AK4: Gegeben ein Nutzer ohne Rechte auf Gruppen, wenn er die Funktion aufruft, dann erhält er keine Adressen (Rechte-Fall).
 **Nicht Teil dieser Story:** Versand aus dem Vereins OS; Adressen von Notfallkontakten.
 
-### US-GR-16: Import der Bestands-Excel
+### US-GR-16: Import der Teilnehmer:innen aus der Bestands-Excel
 **Als** Admin (Product Owner)
-**möchte ich** die Bestands-Excel einmalig per Skript übernehmen, mit Probelauf und Prüfbericht vorab,
+**möchte ich** die Teilnehmer:innen aus der Bestands-Excel per Skript in die vorhandenen Gruppen übernehmen, mit Probelauf und Prüfbericht vorab,
 **damit** die Excel abgelöst wird, ohne Daten von Hand abzutippen.
 **Priorität:** Must · **Regeln:** R2, R3, R5, R6, R7, R16, R18, R19 · **Abhängig von:** US-GR-08, US-GR-09, US-GR-10, US-GR-12, US-GR-18
 **Akzeptanzkriterien**
-- AK1: Gegeben eine Excel mit einem Tabellenblatt je Gruppe (Kopf: Gruppenname, Trainingszeit als Text; Spalten wie in 01-erhebung.md C), wenn ich den Probelauf starte, dann wird nichts geschrieben und ein Prüfbericht nennt je Blatt und Zeile: fehlende Pflichtfelder, Zeilen ohne Vertragsdaten (R16), ungültige IBAN, doppelte Mandatsreferenz, nicht teilbare Namen der Erziehungsberechtigten, nicht zuordenbare Notfallkontakt-Zellen (L–O), nicht eindeutig lesbare Trainingszeiten, zwei Zeiten am selben Wochentag (AK8) und Dublettenverdacht über alle Blätter.
-- AK2: Gegeben der Probelauf ist fehlerfrei, wenn ich den Lauf starte, dann entstehen je Blatt eine Gruppe (Referat aus dem Kopf zugeordnet) mit ihren Trainingszeiten, je Zeile Person, Erziehungsberechtigte:r, Notfallkontakte, Fotoerlaubnis, Gesundheitsangaben, Teilnahme (Eintrittsdatum = Vertragsbeginn) und Vertrag; ein Kind in zwei Blättern wird eine Person mit zwei Teilnahmen und zwei Verträgen; die Adresse des Kindes wird von der erziehungsberechtigten Person übernommen.
-- AK3: Gegeben die Trainingszeit im Kopf ist lesbar (z. B. „Mi 18–20 Uhr“ oder „Di + Do 16:30–18:00“), wenn der Lauf sie überführt, dann entsteht je Wochentag eine Trainingszeit mit Beginn, Ende und „gültig von“ = Importdatum [ANNAHME A11]; nicht lesbare Angaben führen nicht zum Abbruch, sondern die Gruppe wird ohne Trainingszeit angelegt und im Bericht zur Nacharbeit durch die Geschäftsstelle (US-GR-18) aufgeführt.
+- AK1: Gegeben eine Excel mit einem Tabellenblatt je Gruppe (Kopf: Gruppenname; Spalten wie in 01-erhebung.md C), wenn ich den Probelauf starte, dann wird nichts geschrieben und ein Prüfbericht nennt je Blatt und Zeile: Tabellenblätter ohne passende vorhandene Gruppe, fehlende Pflichtfelder, Zeilen ohne Vertragsdaten (R16), ungültige IBAN, doppelte Mandatsreferenz, nicht teilbare Namen der Erziehungsberechtigten, nicht zuordenbare Notfallkontakt-Zellen (L–O), übersprungene Zeilen (AK9) und Dublettenverdacht über alle Blätter und gegen vorhandene Personen.
+- AK2: Gegeben der Probelauf ist fehlerfrei, wenn ich den Lauf starte, dann entstehen in der Gruppe des Blatts je Zeile Person, Erziehungsberechtigte:r, Notfallkontakte, Fotoerlaubnis, Gesundheitsangaben, Teilnahme (Eintrittsdatum = Vertragsbeginn) und Vertrag; ein Kind in zwei Blättern wird eine Person mit zwei Teilnahmen und zwei Verträgen; die Adresse des Kindes wird von der erziehungsberechtigten Person übernommen.
+- AK3 (geändert v0.10): Gegeben die Gruppen sind schon angelegt (Startbestand), wenn der Lauf läuft, dann legt er weder Gruppen noch Trainingszeiten an und ändert sie nicht; Kopfzellen zu Referat und Trainingszeit werden nicht ausgewertet. Ein Tabellenblatt, dessen Gruppenname keiner nicht aufgelösten Gruppe entspricht, ist ein Fehler.
 - AK4: Gegeben der Lauf bricht bei einer Zeile ab, wenn das passiert, dann wird nichts aus diesem Lauf gespeichert (alles oder nichts) und der Bericht nennt die Zeile (Fehlerfall).
 - AK5: Gegeben das Skript wird gegen ein anderes Projekt als das konfigurierte Ziel gestartet oder die Datei liegt im Repository, dann bricht es ab (Fehlerfall); Entwicklung und Test nur mit fiktiver Datei in TEST.
 - AK6: Gegeben das Skript, wenn es ausgeführt wird, dann nur lokal durch den Admin mit technischem Vollzugriff; die Geschäftsstelle kann es nicht auslösen (Rechte-Fall).
 - AK7: Der Prüfbericht enthält keine Gesundheitsangaben und keine vollständigen IBANs (nur letzte 4 Stellen).
-- AK8 (neu v0.9): Gegeben der Kopf nennt für denselben Wochentag zwei Zeiten (z. B. „Mi 16–17 + Mi 18–19“), wenn der Lauf sie überführt, dann wird für diesen Wochentag keine Trainingszeit übernommen und das Tabellenblatt im Prüfbericht zur Nacharbeit durch die Geschäftsstelle (US-GR-18) aufgeführt; der Import bricht nicht ab (R19, Übergabe G8) [OFFEN: Entfällt nur dieser Wochentag (andere Wochentage desselben Kopfs werden übernommen) oder wird die ganze Gruppe ohne Trainingszeit angelegt? Vorschlag: nur dieser Wochentag].
-**Nicht Teil dieser Story:** Importfunktion in der Oberfläche; Spalten „Bedarf“ und „IBAN Korrekt“; Zuordnung von Gruppenleitung, Trainer:innen und Helfer:innen (Nacharbeit über US-GR-13); frühere Trainingszeiten vor dem Import.
+- ~~AK8~~ (entfällt v0.10): Der Import legt keine Trainingszeiten an.
+- AK9 (neu v0.10): Gegeben ein Kind ist am Vertragsbeginn schon Teilnehmer:in der Gruppe (gleicher Name und gleiches Geburtsdatum), wenn ich den Lauf starte, dann wird die Zeile übersprungen und im Bericht genannt; so kann ich erst einzelne Gruppen (Auswahl der Tabellenblätter) und später die übrigen importieren oder einen Lauf wiederholen, ohne dass etwas doppelt entsteht.
+**Nicht Teil dieser Story:** Anlegen von Gruppen und Trainingszeiten (Startbestand, spec.md 2.1); Importfunktion in der Oberfläche; Spalten „Bedarf“ und „IBAN Korrekt“; Zuordnung von Gruppenleitung, Trainer:innen und Helfer:innen (Nacharbeit über US-GR-13); frühere Trainingszeiten vor dem Import.
 
 ### US-GR-17: Testdaten in TEST
 **Als** Admin
