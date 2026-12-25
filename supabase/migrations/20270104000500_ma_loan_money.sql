@@ -111,7 +111,7 @@ as $$
          case when r.status = 'issued' and r.ends_on < public.ma_today()
               then (public.ma_today() - r.ends_on) * r.pieces * (select s.late_fee_rate from public.ma_settings s) else 0 end,
          case when r.status = 'returned' and r.released_at is null
-              then greatest(0, r.paid - r.d_fee - r.late) else 0 end,
+              then greatest(0, least(r.deposit_paid, r.paid - r.d_fee - r.late)) else 0 end,
          r.r_refund,
          r.refunded_on is null and r.r_refund > 0,
          case when r.refunded_on is not null then 'refunded'
