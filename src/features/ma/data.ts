@@ -137,10 +137,3 @@ export async function loadEditMaterial({ params }: LoaderFunctionArgs): Promise<
   if (sizes.error) throw new Response('Fehler', { status: 500 })
   return { categories, detail: { ...detail, sizes: (sizes.data ?? []) as Size[] } }
 }
-
-/** Startseite (A13, P13): Zahl der Stücke mit überfälliger Prüfung. */
-export async function loadOverdueCount(): Promise<number> {
-  const { data, error } = await supabase.from('ma_materials_v').select('pieces_overdue')
-  if (error || !data) return 0
-  return (data as { pieces_overdue: number }[]).reduce((sum, r) => sum + Number(r.pieces_overdue), 0)
-}
