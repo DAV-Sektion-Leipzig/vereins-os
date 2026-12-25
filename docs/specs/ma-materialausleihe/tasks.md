@@ -289,11 +289,11 @@ Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenf
 
 ## Pull Request 1: Datenbank
 
-- [x] T150 Migration `20270104000300_ma_issue_types.sql`: Zustände „ausgegeben“ und „zurückgegeben“, Art „Familie“ (C-T1)
-- [x] T151 Migration `20270104000400_ma_issue_tables.sql`: Beträge und Zeitpunkte, `ma_loan_charges`, `ma_loan_mails`, `ma_settings`, Umstellung der Ausleihen aus 1a (C-T2)
-- [x] T152 Migration `20270104000500_ma_loan_money.sql`: Beträge berechnen und ändern, Eingänge, Einstellungen (C-T3)
-- [x] T153 Migration `20270104000600_ma_issue_functions.sql`: Ausgeben, Verlängern, Verschieben, Zurücknehmen, Kaution, Rückzahlung, Zurücksetzen (C-T4)
-- [x] T154 Migration `20270104000700_ma_issue_views.sql`: Belegung, Hinweise, Aufgaben, Auswertung, Löschung (C-T5)
+- [x] T150 Migration `20270104000400_ma_issue_types.sql`: Zustände „ausgegeben“ und „zurückgegeben“, Art „Familie“ (C-T1)
+- [x] T151 Migration `20270104000500_ma_issue_tables.sql`: Beträge und Zeitpunkte, `ma_loan_charges`, `ma_loan_mails`, `ma_settings`, Umstellung der Ausleihen aus 1a (C-T2)
+- [x] T152 Migration `20270104000600_ma_loan_money.sql`: Beträge berechnen und ändern, Eingänge, Einstellungen (C-T3)
+- [x] T153 Migration `20270104000700_ma_issue_functions.sql`: Ausgeben, Verlängern, Verschieben, Zurücknehmen, Kaution, Rückzahlung, Zurücksetzen (C-T4)
+- [x] T154 Migration `20270104000800_ma_issue_views.sql`: Belegung, Hinweise, Aufgaben, Auswertung, Löschung (C-T5)
 - [x] T155 pgTAP `950` ff. aus spec.md C9, `940` angepasst, Seed L9 bis L14 (C-T6)
 
 ## Pull Request 2: Oberfläche
