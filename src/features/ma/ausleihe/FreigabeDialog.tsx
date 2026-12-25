@@ -15,6 +15,8 @@ import { useAction } from '@/lib/useAction'
 // US-MA-30 AK1 bis AK4 (spec.md MA C5.2, R40, R49): Kaution ganz oder mit Einbehalt freigeben; Offenes wird verrechnet.
 export function FreigabeDialog({ loan, onClose, onDone }: { loan: Loan; onClose: () => void; onDone: () => void }) {
   const { retain_max: max, open_amount: openAmount } = loan.finance
+  // Rückzahlung = Eingänge − Gebühr − Überziehungsgebühr − Einbehalt (C5.2)
+  const refund = Math.max(0, minus(loan.fee_paid + loan.deposit_paid, (loan.finance.fee_due ?? 0) + (loan.late_fee ?? 0)))
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
   const { pending, error, setError, run } = useAction()
@@ -50,7 +52,7 @@ export function FreigabeDialog({ loan, onClose, onDone }: { loan: Loan; onClose:
       )}
       {retained !== null && retained <= max && (
         <p role="status" className="text-sm font-medium">
-          Zurückzuzahlen: {formatEuro(minus(max, retained))}
+          Zurückzuzahlen: {formatEuro(minus(refund, retained))}
         </p>
       )}
     </FormDialog>

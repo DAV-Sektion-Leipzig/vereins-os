@@ -45,6 +45,7 @@ export const MA_MESSAGES = {
   loanExpired: 'Der Zeitraum ist vorbei. Bitte wähle einen neuen.',
   loanOverdue: 'Diese Ausleihe ist überfällig und lässt sich nicht mehr verlängern.',
   nothingToRefund: 'Hier ist nichts zurückzuzahlen.',
+  handoverRequired: 'Bitte gib die Übergabezeit an.',
   resetLocked: 'Das lässt sich nicht mehr zurücksetzen.',
   // Nummer eines Stücks (Product Owner 23.12.2026)
   numberRequired: 'Bitte gib jedem neuen Stück eine Nummer.',

@@ -20,9 +20,10 @@ Umsetzungsdatei zu [plan.md](../plan.md). Screens nach [spec.md](../spec.md) Abs
 | Route | Seite | Mindeststufe | Loader lädt |
 |---|---|---|---|
 | `/materialausleihe/belegung` | Belegungsplan (`?ansicht=woche\|4-wochen\|8-wochen&datum=…&kategorie=…&material=…&ausgesondert=1&von=…&bis=…`), Zeitraum prüfen | lesen | `ma_pieces_v`, `ma_materials_v`, `ma_occupancy` |
-| `/materialausleihe/ausleihen` | Liste (`?zeit=vergangen&abgesagt=1&ausfall=1&q=…`) | bearbeiten | `ma_loans`, `ma_loan_pieces`, `ma_loan_labels`, `ma_failed_loans` |
+| `/materialausleihe/ausleihen` | Liste (`?zeit=vergangen&abgesagt=1&ausfall=1&offen=1&rueckzahlung=1&q=…`) | bearbeiten | `ma_loans`, `ma_loan_pieces`, `ma_loan_labels`, `ma_failed_loans`, `ma_loan_finance`, `ma_settings` |
 | `/materialausleihe/ausleihen/neu` | Ausleihe anlegen (`?von=…&bis=…&stueck=…`) | bearbeiten | Bestand, `ma_occupancy` |
 | `/materialausleihe/ausleihen/:loanId` | Ausleihe ansehen, ändern (`?bearbeiten=1`), absagen | bearbeiten | wie Liste, eine Ausleihe |
+| `/materialausleihe/rueckzahlungen` | Kaution zurückzuzahlen; bestätigen nur verwalten | bearbeiten | `ma_loans`, `ma_loan_labels`, `ma_loan_finance`, `ma_confirm_refund` |
 | `/materialausleihe/auswertung` | Auswertung (`?von=…&bis=…`) | lesen | `ma_piece_stats`, `ma_pieces_v`, `ma_materials_v` |
 
 Diese festen Pfade stehen in `src/App.tsx` vor `/:id`. Reiter „Ausleihen“ nur mit bearbeiten; Namen stehen nie in der Adresszeile außer als eigene Sucheingabe.
