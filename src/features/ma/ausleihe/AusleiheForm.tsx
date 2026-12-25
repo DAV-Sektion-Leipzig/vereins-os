@@ -9,10 +9,13 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { AbsagenDialog } from '@/features/ma/ausleihe/AbsagenDialog'
 import { AktiveSuche, type ChosenPerson } from '@/features/ma/ausleihe/AktiveSuche'
+import { KostenVorschau } from '@/features/ma/ausleihe/KostenVorschau'
+import { useQuote } from '@/features/ma/ausleihe/useQuote'
 import { loadOccupancy, type LoanData, type StockPiece } from '@/features/ma/ausleihen'
+import { movedPeriod } from '@/features/ma/betraege'
 import { MA_MESSAGES, takenMessage } from '@/features/ma/errors'
 import { FormField, Section } from '@/features/ma/shared/formular'
-import { BORROWER_LABELS, pieceLabel, type BorrowerKind } from '@/features/ma/labels'
+import { BORROWER_LABELS, formatPeriod, pieceLabel, type BorrowerKind } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
 import { StueckDialog } from '@/features/ma/ausleihe/StueckDialog'
 import { ConditionBadge, FailsBadge } from '@/features/ma/shared/ui'
@@ -29,21 +32,27 @@ const FIELD_OF_CODE: Record<string, keyof Errors> = {
   MA_PIECES_REQUIRED: 'pieces',
   MA_DATE_ORDER: 'to',
   MA_DATE_PAST: 'from',
+  MA_LOAN_EXPIRED: 'to',
 }
 
-// US-MA-16, -17 (spec.md MA B6.3): Ausleihe anlegen oder ändern: Für wen, Wann, Was, Bemerkung. Belegung wird beim
+// US-MA-16, -17, -24, -25 (spec.md MA B6.3, C6.2): Ausleihe anlegen oder ändern: Für wen, Wann, Was, Kosten, Bemerkung. Belegung wird beim
 // Ändern des Zeitraums neu geladen; verbindlich prüft die Datenbank beim Speichern (R21).
 export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: string) => void }) {
   const { stock, loan, initial } = data
   const today = todayIso()
   const suggested = nextWednesday(today)
+  // Rückgabedatum vorbei: nur noch mit neuem Zeitraum änderbar (C4)
+  const expired = loan !== null && loan.ends_on < today
+  const saved = loan && (expired ? movedPeriod(today, { from: loan.starts_on, to: loan.ends_on }) : { from: loan.starts_on, to: loan.ends_on })
+  /** Ein vergangenes Ausgabedatum bleibt erlaubt, solange es unverändert ist. */
+  const minFrom = loan && !expired && loan.starts_on < today ? loan.starts_on : today
 
   const [kind, setKind] = useState<BorrowerKind>(loan?.borrower_kind ?? 'member')
   const [person, setPerson] = useState<ChosenPerson | null>(loan?.person_id ? { id: loan.person_id, name: loan.label, functions: null } : null)
   const [name, setName] = useState(loan?.borrower_name ?? '')
   const [email, setEmail] = useState(loan?.borrower_email ?? '')
-  const [from, setFrom] = useState(loan?.starts_on ?? initial.period?.from ?? suggested)
-  const [to, setTo] = useState(loan?.ends_on ?? initial.period?.to ?? addDays(suggested, 7))
+  const [from, setFrom] = useState(initial.period?.from ?? saved?.from ?? suggested)
+  const [to, setTo] = useState(initial.period?.to ?? saved?.to ?? addDays(suggested, 7))
   const [pieceIds, setPieceIds] = useState<string[]>(
     loan ? loan.pieces.map((p) => p.id) : initial.pieces.filter((id) => stock.some((p) => p.id === id && isUsable(p.condition))),
   )
@@ -72,6 +81,7 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
   const loading = checkable && occupancy?.key !== key
   const taken = useMemo(() => (known ? takenBy(known, { from, to }, loan?.id) : new Map<string, Occupancy>()), [known, from, to, loan?.id])
 
+  const quote = useQuote(kind, period, pieceIds)
   const byId = useMemo(() => new Map(stock.map((p) => [p.id, p])), [stock])
   const cart = pieceIds.flatMap((id) => byId.get(id) ?? [])
   const togglePiece = (id: string) => setPieceIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
@@ -79,14 +89,15 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
   function validate(): Errors {
     const e: Errors = {}
     if (kind === 'active' && !person) e.person = MA_MESSAGES.borrowerRequired
-    if (kind === 'member') {
+    if (kind !== 'active') {
       if (!name.trim()) e.name = MA_MESSAGES.borrowerRequired
       if (!EMAIL.test(email.trim())) e.email = MA_MESSAGES.emailInvalid
     }
     if (!from) e.from = MA_MESSAGES.invalidDate
-    else if (from < today && from !== loan?.starts_on) e.from = MA_MESSAGES.datePast
+    else if (from < today && (expired || from !== loan?.starts_on)) e.from = MA_MESSAGES.datePast
     if (!to) e.to = MA_MESSAGES.invalidDate
     else if (from && to < from) e.to = MA_MESSAGES.dateOrder
+    else if (to < today) e.to = MA_MESSAGES.loanExpired
     if (cart.length === 0) e.pieces = MA_MESSAGES.piecesRequired
     return e
   }
@@ -100,8 +111,8 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
       p_id: loan?.id ?? null,
       p_kind: kind,
       p_person: kind === 'active' ? person!.id : null,
-      p_name: kind === 'member' ? name : null,
-      p_email: kind === 'member' ? email : null,
+      p_name: kind === 'active' ? null : name,
+      p_email: kind === 'active' ? null : email,
       p_starts: from,
       p_ends: to,
       p_pieces: pieceIds,
@@ -138,15 +149,15 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
       </div>
 
       <Section title="Für wen?">
-        <div role="group" aria-label="Ausleihende:r" className="flex self-start rounded-lg border p-0.5">
-          {(['active', 'member'] as const).map((k) => (
+        <div role="group" aria-label="Ausleihende:r" className="flex flex-wrap self-start rounded-lg border p-0.5">
+          {(['member', 'active', 'family'] as const).map((k) => (
             <button
               key={k}
               type="button"
               aria-pressed={kind === k}
               onClick={() => setKind(k)}
               className={cn(
-                'h-10 rounded-md px-4 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-7',
+                'h-11 rounded-md px-4 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-7',
                 kind === k ? 'bg-accent font-medium text-accent-foreground' : 'hover:bg-muted',
               )}
             >
@@ -155,7 +166,10 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
           ))}
         </div>
         {kind === 'active' ? (
-          <AktiveSuche person={person} onChange={setPerson} error={errors.person} />
+          <>
+            <p className="text-sm text-muted-foreground">Nur für die Person selbst. Für andere Aktive lege eine eigene Ausleihe an.</p>
+            <AktiveSuche person={person} onChange={setPerson} error={errors.person} />
+          </>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="ma-borrower-name" label="Name" error={errors.name}>
@@ -168,13 +182,22 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
         )}
       </Section>
 
-      <Section title="Wann?" description={loan ? undefined : 'Vorgeschlagen ist der nächste Mittwoch. Du kannst jedes andere Datum wählen.'}>
+      <Section
+        title="Wann?"
+        description={
+          expired
+            ? `Der bisherige Zeitraum (${formatPeriod(loan.starts_on, loan.ends_on)}) ist vorbei. Vorgeschlagen ist der nächste Mittwoch mit gleicher Dauer.`
+            : loan
+              ? undefined
+              : 'Vorgeschlagen ist der nächste Mittwoch. Du kannst jedes andere Datum wählen.'
+        }
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField id="ma-from" label="Ausgabe" error={errors.from}>
-            <Input id="ma-from" type="date" min={loan && loan.starts_on < today ? loan.starts_on : today} className="h-11 sm:h-8 sm:w-44" value={from} onChange={(e) => setFrom(e.target.value)} aria-invalid={Boolean(errors.from)} />
+            <Input id="ma-from" type="date" min={minFrom} className="h-11 sm:h-8 sm:w-44" value={from} onChange={(e) => setFrom(e.target.value)} aria-invalid={Boolean(errors.from)} />
           </FormField>
           <FormField id="ma-to" label="Rückgabe" error={errors.to ?? (from && to && to < from ? MA_MESSAGES.dateOrder : undefined)}>
-            <Input id="ma-to" type="date" min={from || today} className="h-11 sm:h-8 sm:w-44" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={Boolean(errors.to)} />
+            <Input id="ma-to" type="date" min={from > today ? from : today} className="h-11 sm:h-8 sm:w-44" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={Boolean(errors.to)} />
           </FormField>
         </div>
       </Section>
@@ -197,6 +220,10 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
           <p className="text-sm text-muted-foreground">Die Belegung konnte nicht geladen werden. Geprüft wird beim Speichern.</p>
         )}
         <FormError text={errors.pieces} />
+      </Section>
+
+      <Section title="Kosten">
+        <KostenVorschau pieces={cart} quote={quote} finance={loan?.finance} />
       </Section>
 
       <Section title="Bemerkung">

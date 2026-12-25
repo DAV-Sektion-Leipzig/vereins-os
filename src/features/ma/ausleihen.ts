@@ -5,7 +5,7 @@ import { redirect } from 'react-router-dom'
 import { requireMaEdit } from '@/features/ma/access'
 import type { PieceStat, StatPiece } from '@/features/ma/auswertung'
 import { MA_MESSAGES } from '@/features/ma/errors'
-import { loadFinance, type Finance } from '@/features/ma/kosten'
+import { loadFinance, loadSettings, type Finance, type Settings } from '@/features/ma/kosten'
 import type { BorrowerKind, Condition, LoanStatus } from '@/features/ma/labels'
 import { compareNumbers } from '@/features/ma/nummern'
 import { maRpc } from '@/features/ma/rpc'
@@ -215,19 +215,25 @@ export function listShouldRevalidate({ currentUrl, nextUrl, defaultShouldRevalid
   return currentUrl.searchParams.get('zeit') !== nextUrl.searchParams.get('zeit')
 }
 
+export type ExistingLoanData = LoanData & { loan: Loan }
 export type LoanData = { stock: StockPiece[]; loan: Loan | null; initial: { period: Period | null; pieces: string[] } }
+
+/** Zeitraum aus der Adresse, z. B. vom Belegungsplan oder nach einem belegten Stück beim Verschieben. */
+function periodParam(params: URLSearchParams): Period | null {
+  const from = parseIso(params.get('von'))
+  const to = parseIso(params.get('bis'))
+  return from && to ? { from, to } : null
+}
 
 export async function loadNewLoan({ request }: LoaderFunctionArgs): Promise<LoanData> {
   await requireMaEdit()
   const stock = await loadStock()
   if (!stock) throw new Response('Fehler', { status: 500 })
   const params = new URL(request.url).searchParams
-  const from = parseIso(params.get('von'))
-  const to = parseIso(params.get('bis'))
-  return { stock, loan: null, initial: { period: from && to ? { from, to } : null, pieces: (params.get('stueck') ?? '').split(',').filter(Boolean) } }
+  return { stock, loan: null, initial: { period: periodParam(params), pieces: (params.get('stueck') ?? '').split(',').filter(Boolean) } }
 }
 
-export async function loadLoan({ params }: LoaderFunctionArgs): Promise<LoanData> {
+export async function loadLoan({ params, request }: LoaderFunctionArgs): Promise<ExistingLoanData> {
   await requireMaEdit()
   if (!/^[0-9a-f-]{36}$/i.test(params.loanId ?? '')) throw redirect('/materialausleihe/ausleihen')
   const [stock, raw] = await Promise.all([loadStock(), supabase.from('ma_loans').select(LOAN_COLUMNS).eq('id', params.loanId!).maybeSingle()])
@@ -235,7 +241,41 @@ export async function loadLoan({ params }: LoaderFunctionArgs): Promise<LoanData
   if (!raw.data) throw redirect('/materialausleihe/ausleihen')
   const loans = await complete([raw.data as unknown as RawLoan], stock)
   if (!loans) throw new Response('Fehler', { status: 500 })
-  return { stock, loan: loans[0], initial: { period: null, pieces: [] } }
+  return { stock, loan: loans[0], initial: { period: periodParam(new URL(request.url).searchParams), pieces: [] } }
+}
+
+export const loanHref = (id: string): string => `/materialausleihe/ausleihen/${id}`
+
+/** Seite „Ausgeben“: nur für reservierte Ausleihen, sonst zur Ausleihe. */
+export async function loadIssue(args: LoaderFunctionArgs): Promise<ExistingLoanData> {
+  const data = await loadLoan(args)
+  if (data.loan.status !== 'reserved') throw redirect(loanHref(data.loan.id))
+  return data
+}
+
+export type ReturnData = { loan: Loan; settings: Settings }
+
+/** Seite „Zurücknehmen“: nur für ausgegebene Ausleihen, sonst zur Ausleihe. */
+export async function loadReturn(args: LoaderFunctionArgs): Promise<ReturnData> {
+  const [{ loan }, settings] = await Promise.all([loadLoan(args), loadSettings()])
+  if (loan.status !== 'issued') throw redirect(loanHref(loan.id))
+  if (!settings) throw new Response('Fehler', { status: 500 })
+  return { loan, settings }
+}
+
+/** Reservierte Ausleihe mit neuem Zeitraum oder anderen Stücken speichern (Verschieben, Tauschen); alles andere bleibt. */
+export function changeLoan(loan: Loan, change: { period?: Period; pieces?: string[] }) {
+  return maRpc<string>('ma_save_loan', {
+    p_id: loan.id,
+    p_kind: loan.borrower_kind,
+    p_person: loan.person_id,
+    p_name: loan.borrower_name,
+    p_email: loan.borrower_email,
+    p_starts: change.period?.from ?? loan.starts_on,
+    p_ends: change.period?.to ?? loan.ends_on,
+    p_pieces: change.pieces ?? loan.pieces.map((p) => p.id),
+    p_note: loan.note,
+  })
 }
 
 export type ActivePerson = { person_id: string; display_name: string; functions: string | null }

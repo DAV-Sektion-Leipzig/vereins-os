@@ -201,6 +201,8 @@ export const router = createBrowserRouter(withErrorPage([
           { path: 'ausleihen', lazy: ma('ausleihen') },
           { path: 'ausleihen/neu', lazy: ma('ausleiheNeu') },
           { path: 'ausleihen/:loanId', lazy: ma('ausleihe') },
+          { path: 'ausleihen/:loanId/ausgeben', lazy: ma('ausgeben') },
+          { path: 'ausleihen/:loanId/zuruecknehmen', lazy: ma('zuruecknehmen') },
           { path: 'auswertung', lazy: ma('auswertung') },
           { path: ':id', lazy: ma('material') },
           { path: ':id/bearbeiten', lazy: ma('materialBearbeiten') },
