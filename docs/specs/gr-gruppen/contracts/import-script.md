@@ -24,7 +24,7 @@ npm run gr:import:test       # Unit-Tests des Skripts
 
 ## Ablauf
 
-1. Excel mit `exceljs` lesen (`sheet.ts`). Gruppenblatt = B1 beginnt mit „Gruppenname“; andere Blätter („SEPA-Monat generiert“, „Mitgliederverwaltung generiert“, „No-Limit generiert“) werden still übersprungen (mit `--blatt` verlangt: Fehler). Gruppe = vorhandene Gruppe mit dem Namen aus **C1**; F1 enthält die Gruppennummer („Gruppe 5a“), G1–K1 (Trainingszeit, Bedarf) werden nicht ausgewertet.
+1. Excel mit `exceljs` lesen (`sheet.ts`). Gruppenblatt = B1 beginnt mit „Gruppenname“; andere Blätter („SEPA-Monat generiert“, „Mitgliederverwaltung generiert“, „No-Limit generiert“) werden still übersprungen (mit `--blatt` verlangt: Fehler). Gruppe = nicht aufgelöste Gruppe mit der **Gruppennummer aus F1** („Gruppe 5a“ → `5a`, Product Owner 25.12.2026); der Name in C1 wird nur angezeigt, weil er in der Datei anders geschrieben sein kann. Blätter ohne Gruppennummer in F1 (Alpingruppe) werden nicht importiert (Warnung). G1–K1 (Trainingszeit, Bedarf) werden nicht ausgewertet.
 2. Zeilen ab der ersten Datenzeile bis zur Zeile „gekündigt“ (in A, B oder C); darunter stehen ehemalige Teilnehmer:innen, die nicht übernommen werden.
    - Zeile eines Kindes: B oder C gefüllt (A = laufende Nummer).
    - Zeile darunter mit leerem B und C und gefülltem G: zweite erziehungsberechtigte Person (nur G–K). Ohne eigene Adresse übernimmt sie die Adresse der ersten. Fehler in dieser Zeile → das Kind wird nicht übernommen.
@@ -42,7 +42,7 @@ npm run gr:import:test       # Unit-Tests des Skripts
    | L, M / N, O | Notfallkontakt 1 / 2: Name, Telefon oder E-Mail | nicht immer gepflegt; „@“ → E-Mail; unvollständig = Warnung, nicht angelegt |
    | P–U | Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum, Verwendungszweck, Betrag | Mandatsreferenz = Mitgliedsnummer (6-stellig ergänzt; weicht sie ab: Warnung); leerer Verwendungszweck → „<F1> Beitragszahlung“ (Monat und Jahr setzt erst der Einzug); Betrag als Zahl oder „15,50 €“ |
    | V, W | leer | – |
-   | X | Vertragsbeginn | – |
+   | X | Vertragsbeginn | leer oder nicht lesbar → 01.07.2026 mit Warnung (Product Owner 25.12.2026) |
    | Y | gesundheitliche Einschränkungen | Text → Einwilligung „ja“ und Gesundheitsangabe |
    | Z | Fotoerlaubnis | ja/x/1 → ja; nein/leer → nein; sonst Warnung, gilt als nein |
    | AA | IBAN korrekt | FALSCH/nein → Warnung (die Datenbank prüft die IBAN selbst) |
@@ -56,6 +56,7 @@ npm run gr:import:test       # Unit-Tests des Skripts
 ```json
 [{
   "sheet": "Murmeltiere",
+  "group_number": "2",
   "group_name": "Murmeltiere",
   "rows": [{
     "row": 3,
@@ -71,7 +72,7 @@ npm run gr:import:test       # Unit-Tests des Skripts
 
 ## Regeln in der Datenbank
 
-- Gruppe: nicht aufgelöst, gleicher Name ohne Groß-/Kleinschreibung; sonst Fehler `GR_IMPORT_GROUP_UNKNOWN` beim Blatt. Hat die Gruppe schon Teilnehmer:innen: Warnung beim Blatt.
+- Gruppe: nicht aufgelöst, gleiche Gruppennummer (`group_number`, ohne Groß-/Kleinschreibung); ohne `group_number` gleicher Name; sonst Fehler `GR_IMPORT_GROUP_UNKNOWN` beim Blatt. Hat die Gruppe schon Teilnehmer:innen: Warnung beim Blatt.
 - Kind: vorhandene Person mit gleichem Nachnamen, passendem Vor- oder Rufnamen (R3a) und gleichem Geburtsdatum wird übernommen; ist sie am Vertragsbeginn schon Teilnehmer:in der Gruppe, wird die Zeile übersprungen (Warnung, AK9). Ähnlicher Name mit anderem oder ohne Geburtsdatum: neue Person, Warnung „Dublettenverdacht“.
 - Erziehungsberechtigte (`guardians`, eine oder zwei Personen; `guardian` mit einer Person wird weiter gelesen), je Person: aus diesem Lauf bei gleichem Namen und gleicher E-Mail (ohne E-Mail: gleiche Straße und PLZ); vorhandene Person bei gleichem Namen und gleicher E-Mail (Angaben bleiben unverändert); sonst neu, bei gleichem Namen mit Warnung.
 - Notfallkontakt: gleicher Name wie eine erziehungsberechtigte Person → diese Person; schon Notfallkontakt des Kindes → nichts; gleicher Name und gleiche Erreichbarkeit wie ein Kontakt aus diesem Lauf → dieselbe Person; sonst neu.
@@ -85,7 +86,7 @@ Rückgabe: `{"errors": [{"sheet", "row", "code", "message"}], "warnings": [{"she
 ## Bericht
 
 - Fehler und Warnungen je Blatt und Zeile mit Spalte und Grund; Zähler.
-- Keine Namen, keine IBAN, keine Gesundheitsangaben (AK7 strenger umgesetzt: Meldungen nennen nur Blatt, Zeile und Spalte).
+- Keine Namen, keine IBAN, keine Gesundheitsangaben (AK7 strenger umgesetzt: Meldungen nennen nur Blatt, Zeile und Spalte). Bei nicht lesbaren Zellen steht die Form ohne Inhalt dabei: Ziffer → 9, Buchstabe → a (z. B. „99.99.99“).
 
 ## Repository
 

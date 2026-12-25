@@ -243,5 +243,18 @@ select ok('Gruppe 5:8 Pflichtfeld fehlt: Erziehungsberechtigte:r 2 street, Erzie
             = any(pg_temp.messages((select value from result where kind = 'second_missing'), 'errors')),
   'fehlende Adresse der zweiten Person ist ein Fehler');
 
+-- v0.12: Gruppe über die Gruppennummer (Name in der Datei anders geschrieben)
+select pg_temp.as_service();
+insert into result values ('by_number', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Gruppe 3', 'group_number', '3', 'group_name', 'Kletterexen', 'rows', jsonb_build_array(
+    pg_temp.child_row(4, 'Nummer', 'Gruppentest', '2016-06-06', 'IMP-TEST-0020'))),
+  jsonb_build_object('sheet', 'Gruppe 77', 'group_number', '77', 'group_name', 'Kletterexxen', 'rows', '[]'::jsonb)), null, true));
+select pg_temp.as_owner();
+select is((select value -> 'counts' ->> 'memberships' from result where kind = 'by_number'), '1',
+  'Gruppe über die Nummer gefunden, obwohl der Name abweicht');
+select ok('Gruppe 77:0 Gruppe Nr. 77 gibt es nicht (oder sie ist aufgelöst).'
+            = any(pg_temp.messages((select value from result where kind = 'by_number'), 'errors')),
+  'unbekannte Gruppennummer ist ein Fehler, auch wenn der Name passt');
+
 select * from finish();
 rollback;

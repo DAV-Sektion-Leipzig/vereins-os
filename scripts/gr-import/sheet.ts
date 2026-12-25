@@ -46,7 +46,8 @@ export type ImportRow = {
   photo_consent: boolean
 }
 
-export type ImportSheet = { sheet: string; group_name: string; rows: ImportRow[] }
+/** Gruppe über die Gruppennummer aus F1 („Gruppe 5a“ → „5a“); der Name aus C1 nur zur Anzeige */
+export type ImportSheet = { sheet: string; group_number: string; group_name: string | null; rows: ImportRow[] }
 
 export type ParseResult = { sheets: ImportSheet[]; formatErrors: Finding[]; warnings: Finding[] }
 
@@ -92,6 +93,33 @@ export function cellDate(value: Cell['value']): string | null | undefined {
   const year = m[3].length === 2 ? twoDigitYear(Number(m[3])) : m[3]
   const iso = `${year}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
   return validIso(iso) ? iso : undefined
+}
+
+/** Vertragsbeginn, wenn er in der Datei fehlt oder nicht lesbar ist (Product Owner 25.12.2026; Warnung im Bericht) */
+export const DEFAULT_STARTS_ON = '2026-07-01'
+
+/** Form eines Zellwerts ohne Inhalt, für Meldungen: Ziffer → 9, Buchstabe → a („25.11.25“ → „99.99.99“) */
+export function shape(value: Cell['value']): string {
+  if (value === null || value === undefined) return 'leer'
+  if (typeof value === 'object' && !(value instanceof Date)) {
+    if ('error' in value) return `Excel-Fehler ${String(value.error)}`
+    if ('formula' in value || 'sharedFormula' in value) {
+      const result = (value as { result?: Cell['value'] }).result
+      return result === undefined || result === null ? 'Formel ohne Ergebnis' : `Formel mit Ergebnis ${shape(result)}`
+    }
+  }
+  if (typeof value === 'number') return `Zahl ${String(value).replace(/\d/g, '9')}`
+  if (typeof value === 'boolean') return 'Wahrheitswert'
+  const text = cellText(value) ?? ''
+  const masked = text.replace(/\p{L}/gu, 'a').replace(/\d/g, '9')
+  return `„${masked.length > 20 ? `${masked.slice(0, 20)}…` : masked}“`
+}
+
+/** Gruppennummer aus F1: „Gruppe 5a“ → „5a“, „5“ → „5“ */
+export function groupNumber(value: string | null): string | null {
+  if (!value) return null
+  const text = value.replace(/^gruppe\s*/i, '').trim()
+  return text === '' ? null : text
 }
 
 /** zweistelliges Jahr: bis zum laufenden Jahr 20JJ, sonst 19JJ („16“ → 2016, „98“ → 1998) */
@@ -188,7 +216,9 @@ function parseGuardian(ws: Worksheet, n: number, ctx: Ctx): GuardianIn {
   if (guardianName && !guardian) err(`Name der erziehungsberechtigten Person (Spalte ${COLUMN.guardian}) nicht teilbar in Vor- und Nachname`)
   const postalCityText = text(COLUMN.postalCity)
   const postalCity = splitPostalCity(postalCityText)
-  if (postalCityText && !postalCity) err(`PLZ und Ort (Spalte ${COLUMN.postalCity}) nicht lesbar (erwartet z. B. „04109 Leipzig“)`)
+  if (postalCityText && !postalCity) {
+    err(`PLZ und Ort (Spalte ${COLUMN.postalCity}) nicht lesbar (erwartet z. B. „04109 Leipzig“, Form ${shape(row.getCell(COLUMN.postalCity).value)})`)
+  }
   const phone = text(COLUMN.phone)
   return {
     first_name: guardian?.first_name ?? null,
@@ -212,10 +242,20 @@ function parseRow(ws: Worksheet, n: number, ctx: Ctx): ImportRow {
   const date = (col: string, label: string) => {
     const d = cellDate(get(col))
     if (d === undefined) {
-      err(`${label} (Spalte ${col}) nicht lesbar`)
+      err(`${label} (Spalte ${col}) nicht lesbar (Form ${shape(get(col))})`)
       return null
     }
     return d
+  }
+
+  // Vertragsbeginn leer oder nicht lesbar: 01.07.2026 mit Warnung, damit die Stelle nachgesehen werden kann
+  const startsRaw = get(COLUMN.starts)
+  let startsOn = cellDate(startsRaw)
+  if (!startsOn) {
+    warn(startsOn === null
+      ? `Vertragsbeginn (Spalte ${COLUMN.starts}) leer, 01.07.2026 gesetzt`
+      : `Vertragsbeginn (Spalte ${COLUMN.starts}) nicht lesbar (Form ${shape(startsRaw)}), 01.07.2026 gesetzt`)
+    startsOn = DEFAULT_STARTS_ON
   }
 
   const guardian = parseGuardian(ws, n, ctx)
@@ -268,7 +308,7 @@ function parseRow(ws: Worksheet, n: number, ctx: Ctx): ImportRow {
       mandate_signed_on: date(COLUMN.signed, 'Unterschriftsdatum'),
       purpose,
       monthly_amount: amount ?? null,
-      starts_on: date(COLUMN.starts, 'Vertragsbeginn'),
+      starts_on: startsOn,
     },
     health_note: text(COLUMN.health),
     photo_consent: photo ?? false,
@@ -316,13 +356,15 @@ export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseRe
       if (requested) formatErrors.push({ sheet: ws.name, row: 0, message: 'Kein Gruppenblatt (B1 „Gruppenname:“ fehlt)' })
       continue
     }
-    const groupName = cellText(ws.getCell(HEAD.group).value)
-    if (!groupName) {
-      formatErrors.push({ sheet: ws.name, row: 0, message: 'Gruppenname in C1 fehlt' })
+    // Gruppe über die Gruppennummer in F1; ohne Nummer gehört das Blatt nicht zum Import (Alpingruppe, Product Owner 25.12.2026)
+    const numberText = cellText(ws.getCell(HEAD.number).value)
+    const number = groupNumber(numberText)
+    if (!number) {
+      if (requested) formatErrors.push({ sheet: ws.name, row: 0, message: 'Gruppennummer in F1 fehlt' })
+      else warnings.push({ sheet: ws.name, row: 0, message: 'Keine Gruppennummer in F1, Blatt nicht importiert' })
       continue
     }
-    const ctx: Ctx = { sheet: ws.name, groupNumber: cellText(ws.getCell(HEAD.number).value), errors: formatErrors, warnings }
-    if (!ctx.groupNumber) warnings.push({ sheet: ws.name, row: 0, message: 'Gruppennummer in F1 fehlt; leerer Verwendungszweck bleibt leer' })
+    const ctx: Ctx = { sheet: ws.name, groupNumber: numberText, errors: formatErrors, warnings }
 
     const rows: ImportRow[] = []
     // letzte Zeile eines Kindes: die Zeile darunter kann die zweite erziehungsberechtigte Person enthalten
@@ -353,8 +395,11 @@ export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseRe
       }
       if (last.row) {
         const first = last.row.guardians[0]
-        // ohne eigene Adresse: Adresse der ersten Person
-        if (!second.street && !second.postal_code && !second.city) {
+        // ohne (vollständige) eigene Adresse: Adresse der ersten Person
+        if (!second.street || !second.postal_code || !second.city) {
+          if (second.street || second.postal_code || second.city) {
+            warnings.push({ sheet: ws.name, row: n, message: 'Adresse der zweiten erziehungsberechtigten Person unvollständig, Adresse der ersten übernommen' })
+          }
           second.street = first.street
           second.postal_code = first.postal_code
           second.city = first.city
@@ -363,7 +408,7 @@ export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseRe
       }
       last = null
     }
-    sheets.push({ sheet: ws.name, group_name: groupName, rows })
+    sheets.push({ sheet: ws.name, group_number: number, group_name: cellText(ws.getCell(HEAD.group).value), rows })
   }
   return { sheets, formatErrors, warnings }
 }
