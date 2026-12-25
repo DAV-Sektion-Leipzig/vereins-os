@@ -1,6 +1,7 @@
 # Nachtrag zur Spec: Schnittstellen-Connector (SC) – Wöchentliche Abzüge, Teil 1
 
-Version: 0.1 · Status: Entwurf, Umsetzung auf Auftrag des Product Owners 25.12.2026 · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.2 · Status: Ready (Annahmen bestätigt, Product Owner 25.12.2026) · Stand: 25.12.2026 · Product Owner: Toni Werner
+Änderungen v0.2: Annahmen A20 bis A33 bestätigt; Testsystem mit eigenem Bucket; Begriffe Abzug und Speicher im Glossar v1.19 (Product Owner 25.12.2026).
 Änderungen v0.1: Erster Entwurf mit der Umsetzung von Teil 1 (Tabellen als CSV nach Cloudflare R2, E-Mail mit Link).
 
 Grundlage: Betriebskonzept v0.9 (`docs/betriebskonzept.md`, Pull Request https://github.com/DAV-Sektion-Leipzig/vereins-os/pull/176), Abschnitte 3, 5.2 bis 5.4 (BK-R1 bis BK-R8), 12 (Auftrag B3) und 13 (Q-BK1, Q-BK5, Q-BK10, Q-BK11); spec.md Schnittstellen-Connector (SC) v0.3 (Regeln R1 bis R27, Annahmen A1 bis A19); rollen.md; glossar.md; tech-stack.md.
@@ -13,7 +14,7 @@ Entscheidungen des Product Owners (24./25.12.2026), nicht mehr offen: Abzüge au
 
 **Ziel:** Einmal in der Woche liegt ein vollständiger Abzug aller Fachtabellen außerhalb von Supabase. Zweck zuerst die Wiederherstellung ins Vereins OS, notfalls die Weiterarbeit mit den Daten als Tabelle. Product Owner und Geschäftsstelle erfahren per E-Mail, dass der Abzug bereitliegt oder fehlgeschlagen ist.
 
-**Zuordnung zum Schnittstellen-Connector (SC):** Der Speicher ist ein externer Dienst mit Zugangsdaten. Anbindung, Schlüssel im Vault, Test, Aktivieren, Zustand und Protokoll gibt es im Schnittstellen-Connector schon (spec.md R1, R3, R4, R11, R15). Deshalb neue Art der Anbindung „Speicher (Cloudflare R2)“ statt eines eigenen Moduls. Dagegen spricht nichts in spec.md und `docs/architektur.md`; der Abzug liest Tabellen aller Module, aber nur in der Datenbank und nur über eine Funktion des Schnittstellen-Connectors. [ANNAHME A20]
+**Zuordnung zum Schnittstellen-Connector (SC):** Der Speicher ist ein externer Dienst mit Zugangsdaten. Anbindung, Schlüssel im Vault, Test, Aktivieren, Zustand und Protokoll gibt es im Schnittstellen-Connector schon (spec.md R1, R3, R4, R11, R15). Deshalb neue Art der Anbindung „Speicher (Cloudflare R2)“ statt eines eigenen Moduls. Dagegen spricht nichts in spec.md und `docs/architektur.md`; der Abzug liest Tabellen aller Module, aber nur in der Datenbank und nur über eine Funktion des Schnittstellen-Connectors. (A20)
 
 **Im Scope (Teil 1):**
 - Anbindung der Art „Speicher (Cloudflare R2)“ einrichten, testen, aktivieren (US-SC-21).
@@ -162,7 +163,7 @@ Indizes: höchstens ein Lauf mit `state = 'running'` (partieller Unique-Index, R
 
 ## 5. Zustände und Übergänge
 
-**Anbindung der Art Speicher:** wie spec.md Abschnitt 4 (abgeschaltet, aktiv, gestört, abgelaufen). Ein fehlgeschlagener Abzug setzt „letzter Fehler“, aber nicht „gestört“. [ANNAHME A26]
+**Anbindung der Art Speicher:** wie spec.md Abschnitt 4 (abgeschaltet, aktiv, gestört, abgelaufen). Ein fehlgeschlagener Abzug setzt „letzter Fehler“, aber nicht „gestört“. (A26)
 
 **Lauf**
 
@@ -200,7 +201,7 @@ Indizes: höchstens ein Lauf mit `state = 'running'` (partieller Unique-Index, R
 | `sc_log` | Protokoll des Schnittstellen-Connectors: nach 90 Tagen gelöscht; für eine Wiederherstellung ohne Wert (BK-R2) |
 | `sc_backup_runs` | Protokoll der Abzüge selbst: gehört zum Protokoll des Schnittstellen-Connectors |
 
-Geprüft und **nicht** ausgeschlossen [ANNAHME A24]: `ad_audit_log`, `fi_settlement_log`, `fi_budget_log`, `ea_property_history`, `gr_health_note_history`, `tk_plan_history` (fachliche Protokolle und Historien, Betriebskonzept 3.1); Zähler (`fi_run_counters`, `fi_collection_counters`), sonst vergibt eine wiederhergestellte Datenbank Nummern doppelt; `sc_connections`, `sc_connection_modules`, `sc_mail_occasions`, `sc_payments` (Einrichtung, Texte des Admins, Stand der Zahlungen; ohne Schlüssel); `ad_test_login_domains` (in Produktiv leer).
+Geprüft und **nicht** ausgeschlossen (A24): `ad_audit_log`, `fi_settlement_log`, `fi_budget_log`, `ea_property_history`, `gr_health_note_history`, `tk_plan_history` (fachliche Protokolle und Historien, Betriebskonzept 3.1); Zähler (`fi_run_counters`, `fi_collection_counters`), sonst vergibt eine wiederhergestellte Datenbank Nummern doppelt; `sc_connections`, `sc_connection_modules`, `sc_mail_occasions`, `sc_payments` (Einrichtung, Texte des Admins, Stand der Zahlungen; ohne Schlüssel); `ad_test_login_domains` (in Produktiv leer).
 
 ## 7. Schnittstellen
 
@@ -230,8 +231,8 @@ verbindungstest.txt
 ## 8. Nicht-funktionale Anforderungen
 
 - **Laufzeit:** je Tabelle ein Aufruf der Datenbank und ein Hochladen, nacheinander. Zeitbudget der Edge Function 120 Sekunden (unter dem Zeitlimit von 150 s im kostenfreien und 400 s im Pro-Plan); danach endet der Lauf als fehlgeschlagen mit „Zeitlimit erreicht nach n von m Tabellen“.
-- **Größe:** Eine Tabelle wird als Ganzes gelesen und hochgeladen. Über 50 Millionen Zeichen je Tabelle bricht der Lauf mit „Tabelle … ist zu groß“ ab; dann braucht es einen Weg in Teilen. Heute liegen alle Tabellen weit darunter. [ANNAHME A28]
-- **Gleicher Stand:** Jede Tabelle wird für sich gelesen. Ändert jemand während des Laufs Daten, können zwei Tabellen wenige Sekunden auseinanderliegen. Der Lauf liegt deshalb in der Nacht. [ANNAHME A27]
+- **Größe:** Eine Tabelle wird als Ganzes gelesen und hochgeladen. Über 50 Millionen Zeichen je Tabelle bricht der Lauf mit „Tabelle … ist zu groß“ ab; dann braucht es einen Weg in Teilen. Heute liegen alle Tabellen weit darunter. (A28)
+- **Gleicher Stand:** Jede Tabelle wird für sich gelesen. Ändert jemand während des Laufs Daten, können zwei Tabellen wenige Sekunden auseinanderliegen. Der Lauf liegt deshalb in der Nacht. (A27)
 - **Sicherheit:** R41. Kein offener Endpunkt; das Gateway prüft kein JWT (`verify_jwt = false`), weil der Job keines hat, die Funktion prüft selbst. Schlüssel nur im Vault und während eines Aufrufs im Speicher der Edge Function.
 - **Datenschutz:** Die Abzüge enthalten Echtdaten einschließlich Gesundheitsdaten (Art. 9 DSGVO) und Bankverbindungen. Cloudflare R2 kommt ins Verarbeitungsverzeichnis (Q-BK6). Die Löschregel am Bucket (R40) verhindert, dass Abzüge die Löschfristen im Vereins OS dauerhaft unterlaufen. Die E-Mail enthält keine Personendaten (R8).
 - **Umgebungen:** Der Lauf arbeitet nur, wenn die Vault-Einträge gesetzt sind und es eine Anbindung der Art Speicher gibt. Im lokalen Stack und in CI passiert nichts. Echtdaten nie nach TEST.
@@ -269,26 +270,26 @@ Testzugänge: Admin (SC verwalten), Geschäftsstelle (SC lesen), Referent:in (ke
 
 ## 11. Annahmen und offene Punkte
 
-**Annahmen (vom Product Owner zu bestätigen)**
+**Annahmen (bestätigt, Product Owner 25.12.2026)**
 
-- A20 [ANNAHME] Die Abzüge gehören zum Schnittstellen-Connector (neue Art der Anbindung), nicht in ein eigenes Modul.
-- A21 [ANNAHME] Der Endpunkt ist fest der Rechtsraum EU (`<Account-ID>.eu.r2.cloudflarestorage.com`). Ein Bucket ohne „Specify jurisdiction: EU“ wird nicht gefunden; der Test schlägt dann fehl. Nur ein Ortshinweis („location hint“) genügt nicht.
-- A22 [ANNAHME] Zeitpunkt: Montag 01:30 UTC (02:30 Uhr, im Sommer 03:30 Uhr), vor den nächtlichen Löschläufen (BK-R1 nennt nur „Nacht auf Montag“).
-- A23 [ANNAHME] CSV nach R32: NULL als leeres Feld ohne Anführungszeichen, leerer Text als `""`, Zeilenende LF, Zeitpunkte in UTC, Kopfzeile mit den Spaltennamen der Datenbank. Excel öffnet die Datei direkt, zeigt aber NULL und leeren Text gleich und lange Zahlen (IBAN ohne Buchstaben gibt es nicht, aber z. B. Telefonnummern) als Zahl. Für die Weiterarbeit als Tabelle sind die Listen aus Teil 2 gedacht.
-- A24 [ANNAHME] Ausschlussliste nach Abschnitt 6a; alle übrigen Tabellen bleiben im Abzug.
-- A25 [ANNAHME] „Geschäftsstelle und Product Owner“ = alle Personen mit aktivem Zugang und „Schnittstellen lesen“ (Startwerte: Rechtevorlagen Admin und Geschäftsstelle), ohne den Notfall-Admin. „Abzug fehlgeschlagen“ geht nur an „Schnittstellen verwalten“ (BK-R5: der Product Owner). Wer die E-Mail bekommen soll, steuert der Admin über die Rechtevorlagen.
-- A26 [ANNAHME] Ein fehlgeschlagener Abzug macht die Anbindung nicht „gestört“; der nächste Lauf versucht es wieder. Es gibt keinen automatischen zweiten Versuch in derselben Woche; der Admin löst von Hand aus.
-- A27 [ANNAHME] Die Tabellen werden nacheinander gelesen, nicht in einem gemeinsamen Stand (Abschnitt 8). Für die Wiederherstellung kann das Skript aus Teil 2 Verweise prüfen.
-- A28 [ANNAHME] Eine Tabelle je Aufruf und je Datei, Grenzen nach Abschnitt 8. Die Datenbankfunktion läuft mit dem Zeitlimit für Abfragen der Schnittstelle von Supabase (Standard 8 Sekunden je Aufruf [ANNAHME, in der Abnahme prüfen]); das reicht für die heutigen Tabellen.
-- A29 [ANNAHME] Der Link in der E-Mail führt zur Übersicht von R2 im Cloudflare-Dashboard (`https://dash.cloudflare.com/?to=/:account/r2/overview`), nicht direkt zum Bucket; Bucket und Ordner stehen im Text. So steht die Account-ID nicht in der E-Mail.
-- A30 [ANNAHME] `inhalt.csv` nennt den Stand der Migrationen statt der Gesamtversion (BK-R8): Die Gesamtversion kennt nur das Frontend, nicht die Datenbank. Über das Release `vereins-os-<Gesamtversion>` lässt sich der Stand zuordnen.
-- A31 [ANNAHME] Die Läufe werden nach 90 Tagen gelöscht (wie Protokoll und Postausgang, R12).
-- A32 [ANNAHME] Die Datei `verbindungstest.txt` bleibt im Bucket, bis die Löschregel sie entfernt; sie enthält keine Daten.
-- A33 [ANNAHME] Die Zugangsdaten des Speichers brauchen nur Schreiben. Cloudflare bietet für einzelne Buckets „Object Read & Write“ an; ein Recht nur zum Schreiben gibt es dort nicht.
+- A20 Die Abzüge gehören zum Schnittstellen-Connector (neue Art der Anbindung), nicht in ein eigenes Modul.
+- A21 Der Endpunkt ist fest der Rechtsraum EU (`<Account-ID>.eu.r2.cloudflarestorage.com`). Ein Bucket ohne „Specify jurisdiction: EU“ wird nicht gefunden; der Test schlägt dann fehl. Nur ein Ortshinweis („location hint“) genügt nicht.
+- A22 Zeitpunkt: Montag 01:30 UTC (02:30 Uhr, im Sommer 03:30 Uhr), vor den nächtlichen Löschläufen (BK-R1 nennt nur „Nacht auf Montag“).
+- A23 CSV nach R32: NULL als leeres Feld ohne Anführungszeichen, leerer Text als `""`, Zeilenende LF, Zeitpunkte in UTC, Kopfzeile mit den Spaltennamen der Datenbank. Excel öffnet die Datei direkt, zeigt aber NULL und leeren Text gleich und lange Zahlen (IBAN ohne Buchstaben gibt es nicht, aber z. B. Telefonnummern) als Zahl. Für die Weiterarbeit als Tabelle sind die Listen aus Teil 2 gedacht.
+- A24 Ausschlussliste nach Abschnitt 6a; alle übrigen Tabellen bleiben im Abzug.
+- A25 „Geschäftsstelle und Product Owner“ = alle Personen mit aktivem Zugang und „Schnittstellen lesen“ (Startwerte: Rechtevorlagen Admin und Geschäftsstelle), ohne den Notfall-Admin. „Abzug fehlgeschlagen“ geht nur an „Schnittstellen verwalten“ (BK-R5: der Product Owner). Wer die E-Mail bekommen soll, steuert der Admin über die Rechtevorlagen.
+- A26 Ein fehlgeschlagener Abzug macht die Anbindung nicht „gestört“; der nächste Lauf versucht es wieder. Es gibt keinen automatischen zweiten Versuch in derselben Woche; der Admin löst von Hand aus.
+- A27 Die Tabellen werden nacheinander gelesen, nicht in einem gemeinsamen Stand (Abschnitt 8). Für die Wiederherstellung kann das Skript aus Teil 2 Verweise prüfen.
+- A28 Eine Tabelle je Aufruf und je Datei, Grenzen nach Abschnitt 8. Die Datenbankfunktion läuft mit dem Zeitlimit für Abfragen der Schnittstelle von Supabase (Standard 8 Sekunden je Aufruf [ANNAHME, in der Abnahme prüfen]); das reicht für die heutigen Tabellen.
+- A29 Der Link in der E-Mail führt zur Übersicht von R2 im Cloudflare-Dashboard (`https://dash.cloudflare.com/?to=/:account/r2/overview`), nicht direkt zum Bucket; Bucket und Ordner stehen im Text. So steht die Account-ID nicht in der E-Mail.
+- A30 `inhalt.csv` nennt den Stand der Migrationen statt der Gesamtversion (BK-R8): Die Gesamtversion kennt nur das Frontend, nicht die Datenbank. Über das Release `vereins-os-<Gesamtversion>` lässt sich der Stand zuordnen.
+- A31 Die Läufe werden nach 90 Tagen gelöscht (wie Protokoll und Postausgang, R12).
+- A32 Die Datei `verbindungstest.txt` bleibt im Bucket, bis die Löschregel sie entfernt; sie enthält keine Daten.
+- A33 Die Zugangsdaten des Speichers brauchen nur Schreiben. Cloudflare bietet für einzelne Buckets „Object Read & Write“ an; ein Recht nur zum Schreiben gibt es dort nicht.
 
 **Offene Punkte**
 
-- [OFFEN] Begriffe **Abzug** und **Speicher** stehen nicht in `docs/glossar.md` (Definition of Ready). Vorschlag: „Abzug: wöchentliche Kopie aller Fachtabellen als CSV außerhalb von Supabase; Abgrenzung: Sicherung (tägliche Sicherung durch Supabase)“. Klärt: Product Owner, mit der Freigabe des Betriebskonzepts.
+- Entschieden (Product Owner 25.12.2026): Die Begriffe **Abzug** und **Speicher** stehen in `docs/glossar.md` v1.19.
 - [OFFEN] `docs/tech-stack.md` Abschnitt 3 („Cloudflare liefert nur das Frontend aus“) und `docs/specs/sc-schnittstellen/spec.md` (Scope, Arten der Anbindung) nennen den Speicher noch nicht. Klärt: Product Owner; Einarbeitung nach Freigabe dieses Nachtrags.
-- [OFFEN] TEST: Soll der Weg in TEST mit eigenem Bucket laufen (nur erfundene Daten) oder nur in Produktiv? Ohne Anbindung passiert in TEST nichts. Klärt: Product Owner.
+- Entschieden (Product Owner 25.12.2026): Das Testsystem bekommt einen eigenen Bucket mit eigenem Token (nur erfundene Daten). Der Weg wird dort geprobt, bevor er in Produktiv eingerichtet wird. Nie derselbe Bucket für beide: Die Ordner heißen nur nach dem Tag, die Abzüge würden sich überschreiben.
 - [OFFEN] Braucht das Cloudflare-Konto für R2 ein Zahlungsmittel (Betriebskonzept 5.3)? Klärt: Product Owner beim Einrichten.

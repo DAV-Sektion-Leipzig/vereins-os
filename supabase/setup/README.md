@@ -78,8 +78,9 @@ Nach den Migrationen `20261224000100`–`…0300`. TEST nur mit dem Testmodus vo
 
 ## 2c. Schnittstellen: Speicher für die wöchentlichen Abzüge (Cloudflare R2; nachtrag-abzuege.md, Betriebskonzept 5.3)
 
-Einmal für PROD, nachdem die Migrationen `20270104000100` und `…0200` und die Edge Function `sc-backup` angekommen sind.
-In TEST nur, wenn der Weg dort geprobt werden soll: dann mit eigenem Bucket und eigenem Token; TEST enthält nur erfundene Daten.
+Einmal je Umgebung, nachdem die Migrationen `20270104000100` und `…0200` und die Edge Function `sc-backup` angekommen sind.
+Zuerst in TEST proben, mit eigenem Bucket und eigenem Token (Product Owner 25.12.2026); TEST enthält nur erfundene Daten. Nie
+derselbe Bucket für TEST und PROD: Die Ordner heißen nur nach dem Tag, die Abzüge würden sich überschreiben.
 Werte nie ins Repository.
 
 1. **Voraussetzung:** Abschnitt 2a ist erledigt (Vault-Einträge `sc_dispatch_url`, `sc_dispatch_secret`, `sc_app_url`; aktive
