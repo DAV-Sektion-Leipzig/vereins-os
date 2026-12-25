@@ -290,6 +290,6 @@ Testzugänge: Admin (SC verwalten), Geschäftsstelle (SC lesen), Referent:in (ke
 **Offene Punkte**
 
 - Entschieden (Product Owner 25.12.2026): Die Begriffe **Abzug** und **Speicher** stehen in `docs/glossar.md` v1.19.
-- [OFFEN] `docs/tech-stack.md` Abschnitt 3 („Cloudflare liefert nur das Frontend aus“) und `docs/specs/sc-schnittstellen/spec.md` (Scope, Arten der Anbindung) nennen den Speicher noch nicht. Klärt: Product Owner; Einarbeitung nach Freigabe dieses Nachtrags.
+- Erledigt (25.12.2026): `docs/tech-stack.md` v0.18 und `spec.md` v0.5 (Abschnitt 13) nennen den Speicher.
 - Entschieden (Product Owner 25.12.2026): Das Testsystem bekommt einen eigenen Bucket mit eigenem Token (nur erfundene Daten). Der Weg wird dort geprobt, bevor er in Produktiv eingerichtet wird. Nie derselbe Bucket für beide: Die Ordner heißen nur nach dem Tag, die Abzüge würden sich überschreiben.
 - [OFFEN] Braucht das Cloudflare-Konto für R2 ein Zahlungsmittel (Betriebskonzept 5.3)? Klärt: Product Owner beim Einrichten.
