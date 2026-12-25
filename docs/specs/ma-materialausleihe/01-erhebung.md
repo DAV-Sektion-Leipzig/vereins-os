@@ -1,7 +1,12 @@
 # Erhebung: Materialausleihe
 
-Datum: 23.12.2026 · Version 0.9 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.4.
+Datum: 25.12.2026 · Version 0.14 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.9; Ausleihordnung (Vorstandsbeschluss 11.03.2025) und Preisliste Materialausleihe (Stand 01.01.2026), beide vom Product Owner am 25.12.2026 geliefert.
+Änderungen v0.14: Gruppen (R45, Q-MA53) nicht im Scope von 1b; nicht abgeholte Ausleihen nachfragen und verschieben (Product Owner 25.12.2026).
+Änderungen v0.13: Q-MA51 bis Q-MA53 entschieden; Umstellung auf die Ausleihgebühr vor Iteration 1b vorgezogen (Product Owner 25.12.2026).
+Änderungen v0.12: Ausleihordnung und Preisliste übernommen (Product Owner 25.12.2026): Ausleihgebühr für 3 Wochen statt je Tag und Woche (R5, R34), Überziehungsgebühr 5 € pro Teil und Tag (R38), Familienangehörige und Gruppen (R44, R45), Kaution reduzierbar (R39), Preisliste in H7. Q-MA20, Q-MA43, Q-MA44, Q-MA46, Q-MA48 bis Q-MA50 erledigt. Homepage zuerst ohne Zahlung (Iteration 2), Online-Zahlung über Stripe später (Iteration 3). Neue Fragen Q-MA51 bis Q-MA53.
+Änderungen v0.11: Antworten des Product Owners vom 25.12.2026 zu Iteration 1b und zur Homepage: Q-MA38, Q-MA39, Q-MA42, Q-MA45, Q-MA47 entschieden, Q-MA15 und Q-MA43 teilweise; Q-MA20 und Q-MA44 bleiben offen, weil das Gebührenmodell nicht zur Ausleihordnung zu passen scheint (neue Frage Q-MA48); neue Fragen Q-MA49, Q-MA50; Vorschläge zu Erinnerungen (H5) und Homepage (Abschnitt I).
+Änderungen v0.10: Iteration 1b aufgenommen (Auftrag Product Owner 23.12.2026): Abschnitt H mit Abläufen, Daten und Regeln R33 bis R42 als Entwurf; neue Fragen Q-MA42 bis Q-MA47.
 Änderungen v0.9: Pakete (Q-MA34, Q-MA36, Q-MA37, Product Owner 22.12.2026), Iteration 1c [ANNAHME].
 Änderungen v0.8: Q-MA31 bis Q-MA33 entschieden, Annahmen zur Ausleihe bestätigt (Product Owner 22.12.2026); Anschaffungspreis je Stück; Sets mit Fragen Q-MA34 bis Q-MA37.
 Änderungen v0.7: Iteration 1 (Anforderungsaufnahme Product Owner 22.12.2026, Q-MA24 bis Q-MA30): Rechte, Abläufe und Zustände der Ausleihe, Daten (Ausleihe, Ausleihende:r), Regeln R19 bis R25, Datenschutz; neue Fragen Q-MA31 bis Q-MA33.
@@ -67,8 +72,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 | Kategorie | Auswahl (pflegbar) | ja | Klettergurt | Product Owner |
 | Anzahl (je Größe) | Zahl | ja | Größe S: 3, Größe L: 5 | Product Owner 22.12.2026 |
 | Foto | Bild | nein | – | Product Owner |
-| Gebühr je Tag | Betrag | ja [ANNAHME] | 3,00 € | Product Owner 22.12.2026 |
-| Gebühr je Woche | Betrag | ja [ANNAHME] | 12,00 € | Product Owner 22.12.2026 |
+| Ausleihgebühr | Betrag, gilt für 3 Wochen | ja | 10,00 € | Preisliste 01.01.2026 (Product Owner 25.12.2026); ersetzt, vorgezogen vor Iteration 1b, „Gebühr je Tag“ und „Gebühr je Woche“ (so im MVP umgesetzt) |
 | Kaution | Betrag | nein | 100 € | Product Owner |
 | Beschreibung / Größe | Text | nein | „Größe M“ | [ANNAHME] |
 | Zusatzfeld (Definition) | Name + Art (Text, Datum, Zahl) | nein | „Seriennummer“, Text | Product Owner 22.12.2026; [ANNAHME] beim Material angelegt |
@@ -107,7 +111,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 
 **Ausleihende:r (Iteration 1):** Aktive:r = Verweis auf eine Person im Vereins OS mit Ehrenamtsstatus „aktiv“ (R1); Mitglied = Name und E-Mail-Adresse, ohne Anlage als Person (Q-MA28, Product Owner 22.12.2026).
 
-**Paket (Iteration 1c [ANNAHME], Product Owner 22.12.2026):** übliche Zusammenstellung, die gemeinsam ausgeliehen wird, z. B. Paket „Lawine“ (LVS-Gerät, Schaufel, Sonde), Paket „Klettersteig“ (Klettergurt, Klettersteigset, Helm) (Q-MA34). Eigene Gebühr je Tag und je Woche und eigene Kaution (Q-MA36); nur vollständig ausleihbar (Q-MA37). Aufbau [OFFEN] Q-MA35.
+**Paket (Iteration 1c [ANNAHME], Product Owner 22.12.2026):** übliche Zusammenstellung, die gemeinsam ausgeliehen wird, z. B. Paket „Lawine“ (LVS-Gerät, Schaufel, Sonde), Paket „Klettersteig“ (Klettergurt, Klettersteigset, Helm) (Q-MA34). Eigene Ausleihgebühr und eigene Kaution (Q-MA36; Preisliste: Klettersteig Komplettset 25 € statt 35 € einzeln, Kaution 200 €); nur vollständig ausleihbar (Q-MA37). Aufbau [OFFEN] Q-MA35.
 
 **Auswertung (Iteration 1, Q-MA29):** je Stück Anzahl der Ausleihen und ausgeliehene Tage; je Material und Kategorie summiert. Für die Wirtschaftlichkeit je Stück Anschaffungspreis gegen Summe der Gebühren (ab 1b); Beispiel Helm 40 €, 10 × 5 € = 10 € Überschuss (Q-MA32).
 
@@ -121,7 +125,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 - R4: [ANNAHME] Stücke mit Zustand defekt oder ausgesondert zählen nicht als verfügbar.
 - R6: Nächste Prüfung = letzte Prüfung + Prüfabstand in Monaten (Product Owner 22.12.2026). [ANNAHME] Ohne Prüfabstand keine nächste Prüfung; überfällig ab dem Tag nach der nächsten Prüfung; Hinweis 30 Tage vorher.
 - R7: Zusatzfelder werden immer am einzelnen Stück gepflegt; der Wert passt zur Art des Felds (Text, Datum, Zahl), sonst Fehlermeldung (Product Owner 22.12.2026).
-- R5: Gebühr je Tag und je Woche, für alle Mitglieder gleich (Product Owner 22.12.2026); Berechnung gemischter Zeiträume [OFFEN] (Q-MA20).
+- R5: Eine Ausleihgebühr je Material, gültig für 3 Wochen, für alle Mitglieder gleich (Preisliste 01.01.2026, Product Owner 25.12.2026). Ersetzt „je Tag und je Woche“ (Q-MA18); Berechnung in R34.
 - R19 – Zeitraum: Ausgabedatum und Rückgabedatum sind Pflicht, Rückgabe nicht vor Ausgabe; nicht an den Mittwoch gebunden (Q-MA24). [ANNAHME] Ausgabe nicht in der Vergangenheit beim Anlegen.
 - R20 – Stücke: Eine Ausleihe umfasst ein oder mehrere bestimmte Stücke (Q-MA25); ausgesonderte und defekte Stücke lassen sich nicht wählen.
 - R21 – Keine Überbuchung: Ein Stück kann nicht in zwei Ausleihen mit überschneidendem Zeitraum stecken (abgesagte zählen nicht); die Datenbank lehnt ab (Q-MA30). Nach der Kontrolle kann ein Stück am Rückgabetag wieder ausgegeben werden: Rückgabetag der einen = Ausgabetag der nächsten Ausleihe ist erlaubt, jede weitere Überschneidung nicht (Q-MA31).
@@ -137,8 +141,8 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 - AD: Rechte, Rechtevorlage, Personen.
 - EA: Ehrenamtsstatus (R1); Schlüssel Materiallager (Q-MA8).
 - TK: Reservierung aus einer Planung (Q-MA7).
-- SC: E-Mail-Erinnerung (Iteration 1) [ANNAHME]; Zahlungsdienstleister Stripe mit eigenem Konto (Iteration 2, Q-MA16 entschieden 22.12.2026; uebergabe-zahlungsdienstleister.md).
-- Homepage: Verfügbarkeit und Buchung (Iteration 2, Q-MA15); ohne Rechte für `anon`, nur serverseitig [ANNAHME].
+- SC: E-Mail-Erinnerung (Iteration 1b, H5); Zahlungsdienstleister Stripe mit eigenem Konto (Q-MA16; ab Iteration 3, uebergabe-zahlungsdienstleister.md).
+- Homepage: Verfügbarkeit und Reservierung ohne Zahlung (Iteration 2, Abschnitt I); ohne Rechte für `anon`, nur serverseitig [ANNAHME].
 - FI / DS: Gesamtbudget „Ausleihe/Bibliothek“ (Q-MA9).
 
 ## F. Datenschutz
@@ -152,10 +156,147 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 - Fotos in Supabase Storage, [ANNAHME] verkleinert auf höchstens 1 MB je Bild.
 - [OFFEN] Mengengerüst (Anzahl Materialien, Ausleihen im Jahr).
 
+## H. Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (Entwurf)
+
+Auftrag Product Owner 23.12.2026. Alles in diesem Abschnitt ist [ANNAHME], wenn keine Quelle genannt ist. In 1b wird wie bisher auf das Konto der Sektion überwiesen, außerhalb des Vereins OS; das Vereins OS berechnet die Beträge, und die Bearbeitenden bestätigen den Eingang [ANNAHME]. Die Online-Zahlung über Stripe folgt erst nach der Homepage, in Iteration 3 (Product Owner 25.12.2026, Q-MA50).
+
+### H1. Abläufe
+
+**Ausgabe** (MA bearbeiten, meist mittwochs, am Handy):
+1. Reservierte Ausleihe öffnen; „heute auszugeben“ steht oben in der Liste.
+2. Stücke abhaken; ein Stück lässt sich gegen ein freies tauschen.
+3. Das Modul zeigt Gebühr und Kaution. Eingang bestätigen, „Ausgeben“. Beides wird vorzugsweise vorab überwiesen, die Kaution spätestens am Tag der Ausgabe (Ausleihordnung).
+
+**Nicht abgeholt** (Product Owner 25.12.2026): Das Vereins OS fragt per E-Mail nach. Die Bearbeitenden verschieben die Ausleihe; bezahlte Beträge gelten weiter.
+
+**Verlängerung** (MA bearbeiten) [ANNAHME]: Rückgabedatum einer ausgegebenen Ausleihe nach hinten legen, solange es nicht vorbei ist und alle Stücke frei sind (R21). Das Modul zeigt die zusätzliche Gebühr (R34).
+
+**Rücknahme** (MA bearbeiten):
+1. Ausgegebene Ausleihe öffnen; „heute zurück“ und „überfällig“ stehen oben.
+2. Je Stück den Zustand bestätigen oder ändern (Verlauf wie im MVP, R12).
+3. Ist die Rückgabe verspätet, zeigt das Modul die Überziehungsgebühr (R38).
+4. Kaution freigeben, ganz oder mit Einbehalt und Grund.
+
+**Rücküberweisung** (Geschäftsstelle, MA verwalten): Liste „Kaution zurückzuzahlen“; nach der Überweisung als erledigt markieren.
+
+### H2. Zustände
+
+| Von | Nach | Wer | Bedingung |
+|---|---|---|---|
+| reserviert | ausgegeben | MA bearbeiten | kein Stück defekt oder ausgesondert; Gebühr und Kaution bestätigt (Aktive: entfällt) |
+| ausgegeben | zurückgegeben | MA bearbeiten | alle Stücke zurück, Zustand je Stück bestätigt |
+
+Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution keinen Sonderweg brauchen: keine → erhalten → freigegeben → zurückgezahlt. „Überfällig“ ist kein Zustand, sondern ein Hinweis: ausgegeben und Rückgabedatum vorbei.
+
+### H3. Daten (Ergänzung der Ausleihe)
+
+| Feld | Typ | Pflicht | Beispiel |
+|---|---|---|---|
+| ausgegeben am / von, zurückgegeben am / von | Zeitstempel, Person | bei Ausgabe bzw. Rücknahme | Mi 13.01.2027 |
+| Ausleihgebühr | Betrag, berechnet und festgehalten | ja | 25,00 € |
+| Überziehungsgebühr | Betrag, bei der Rücknahme berechnet | nein | 30,00 € |
+| Art der Ausleihe | Aktive:r für sich selbst, Mitglied, Familienangehörige:r einer/eines Aktiven, Gruppe der Sektion (R35, R44, R45) | ja | Mitglied |
+| Kaution | Betrag, berechnet und festgehalten | nein | 100,00 € |
+| Zahlweg | Überweisung, einziger Weg (Product Owner 25.12.2026, Q-MA49); kein eigenes Feld nötig [ANNAHME] | – | – |
+| Einbehalt und Grund | Betrag ≤ Kaution, Text | nein | 20,00 €, „Schnalle fehlt“ |
+| Kaution zurückgezahlt am / von | Datum, Person | nein | 22.01.2027 |
+
+### H4. Regeln
+
+- R33 – Tage einer Ausleihe: Rückgabedatum minus Ausgabedatum; Mittwoch bis Mittwoch = 7 Tage (Product Owner 25.12.2026, Q-MA42). Drei Wochen von Mittwoch bis Mittwoch sind damit 21 Tage. Die Auswertung zählt weiter beide Tage mit (R31: 8 Tage).
+- R34 – Ausleihgebühr je Stück (Product Owner 25.12.2026, Quelle Preisliste 01.01.2026): Die Gebühr gilt für 3 Wochen, auch bei kürzerer Ausleihe. Bei Verlängerung fällt sie ab der 4. Woche noch einmal an. Eine Gebühr je angefangene 3 Wochen (Product Owner 25.12.2026, Q-MA51; die Preisliste nennt für die dritte Gebühr „ab 6. Wo.“, es gilt die 7. Woche). Beispiel Kletterhelm 10 €: bis 21 Tage 10 €, 22 bis 42 Tage 20 €, ab 43 Tagen 30 €.
+- R35 – Aktive zahlen für sich selbst weder Gebühr noch Kaution (R1, Ausleihordnung Punkt 1). Das gilt nicht stellvertretend für andere; Mitnahme für andere Aktive nur mit deren schriftlicher Bestellung (Punkt 2). [ANNAHME] Dafür wird eine eigene Ausleihe auf die andere Person angelegt; die Bestellung prüfen die Bearbeitenden, sie wird nicht im Vereins OS abgelegt.
+- R44 – Familienangehörige von Aktiven zahlen die Gebühr, aber keine Kaution (Ausleihordnung Punkt 4). [ANNAHME] Erfasst wie ein Mitglied (Name, E-Mail) mit der Angabe „Familie einer/eines Aktiven“, ohne deren Namen.
+- R45 – **Nicht im Scope von 1b** (Product Owner 25.12.2026, seltener Fall); bis dahin leiht eine aktive Person für sich [ANNAHME]. Für später festgehalten: Gruppen der Sektion leihen ohne Gebühr und Kaution, wenn das zuständige Referat zustimmt (Ausleihordnung Punkt 5). Die Bearbeitenden haken bei der Ausleihe „vom Referat bestätigt“ an (Product Owner 25.12.2026, Q-MA53). [ANNAHME] Sie wählen dazu die Gruppe; eine Person ist als Ausleihende:r eingetragen.
+- R36 – Gebühr und Kaution werden bei der Ausgabe festgehalten; spätere Preisänderungen am Material wirken nicht auf ausgegebene Ausleihen.
+- R37 – Abweichung: Gebühr und Überziehungsgebühr lassen sich mit Grund von Hand ändern (z. B. Erlass; bis zu den Paketen in 1c auch der Preis des Klettersteig Komplettsets) [ANNAHME].
+- R38 – Verspätete Rückgabe (Product Owner 25.12.2026, Quelle Ausleihordnung; Q-MA44): Überziehungsgebühr 5 € pro Teil und Tag ab dem Tag nach dem Rückgabedatum, ohne Höchstbetrag. Beispiel: 2 Stücke, 3 Tage zu spät = 30 €. Abgrenzung [ANNAHME]: Wer vor dem Rückgabedatum verlängert, zahlt die Gebühr nach R34; wer ohne Verlängerung zu spät zurückgibt, zahlt die Überziehungsgebühr, nicht beides. [ANNAHME] Der Satz von 5 € ist in den Einstellungen änderbar (MA verwalten). Auch Aktive und Gruppen zahlen die Überziehungsgebühr; sie lässt sich mit Grund erlassen (R37) (Product Owner 25.12.2026, Q-MA52). Frühere Rückgabe: keine Erstattung, die Gebühr ist eine Pauschale [ANNAHME].
+- R39 – Kaution: Summe der Kautionen aller Stücke (Product Owner 25.12.2026, Q-MA45). In Absprache lässt sie sich beschränken (Ausleihordnung): MA bearbeiten kann den Betrag mit Grund verringern [ANNAHME]. Eine feste Obergrenze wird später geprüft.
+- R43 – Rückgabe nur vollständig: Alle Stücke einer Ausleihe kommen gemeinsam zurück; einzelne Rückgabe ist nicht im Scope (Product Owner 25.12.2026, Q-MA47).
+- R40 – Schaden und Verlust: Zu ersetzen ist der Schaden, der Wiederbeschaffungswert oder der Zeitwert; die Kaution wird verrechnet, die Pflicht gilt auch ohne Kaution (Ausleihordnung). Einbehalt höchstens in Höhe der Kaution, mit Grund; weitergehender Ersatz läuft außerhalb des Vereins OS [ANNAHME]. [ANNAHME] Auch eine offene Überziehungsgebühr kann mit der Kaution verrechnet werden.
+- R41 – Überfällig: Ein nicht zurückgegebenes Stück bleibt belegt, auch über das Rückgabedatum hinaus. Folgt eine andere Ausleihe, erscheint dort ein Hinweis wie bei „Stück fällt aus“ (R22).
+- R42 – Löschung: Die Frist von 6 Monaten (R24) beginnt mit der tatsächlichen Rückgabe und erst, wenn die Kaution erledigt ist. Heute zählt nur das geplante Rückgabedatum; ohne Änderung verlöre eine überfällige Ausleihe den Namen, obwohl das Material fehlt.
+- R31 ab 1b: Gezählt wird, sobald ausgegeben ist (bestätigt mit A21). Die Auswertung zeigt zusätzlich Einnahmen und Überschuss je Stück (Q-MA32).
+
+### H5. Schnittstellen und Datenschutz
+
+- **SC, E-Mail-Erinnerung** (Product Owner 25.12.2026, Q-MA46): Der Versand kennt bisher nur Personen aus dem Vereins OS. Für Mitglieder (Name und E-Mail an der Ausleihe) muss der Schnittstellen-Connector freie Empfängeradressen annehmen; das ändert R5 der Erhebung SC. Der Link ins Vereins OS entfällt in diesen E-Mails. Termine:
+
+  | Wann | An wen | Inhalt |
+  |---|---|---|
+  | 1 Tag nach dem Ausgabedatum, nicht abgeholt (Product Owner 25.12.2026) | ausleihende Person | Nachfrage, ob das Material noch gebraucht wird; die Ausleihe wird dann verschoben |
+  | 2 Tage vor Rückgabe | ausleihende Person | Termin, Stücke, Übergabezeit |
+  | 1 Tag überfällig | ausleihende Person | Bitte um Rückgabe, Hinweis auf 5 € pro Teil und Tag |
+  | danach wöchentlich, höchstens 3-mal | ausleihende Person | erneute Erinnerung |
+  | 7 Tage überfällig | Geschäftsstelle | bitte persönlich nachfassen |
+
+- **Zahlweg und Kontodaten:** nur Überweisung (Product Owner 25.12.2026, Q-MA49), in 1b auf das Konto der Sektion wie heute. Das Vereins OS speichert keine IBAN; die Kaution überweist die Geschäftsstelle zurück (Product Owner 25.12.2026, Q-MA43).
+- **FI:** Gebühren und Kautionen bucht weiterhin die Buchhaltung; das Vereins OS zeigt nur Beträge (Q-MA40).
+
+### H6. Nicht in 1b
+
+Gruppen der Sektion (R45), Homepage (Iteration 2), Online-Zahlung (Iteration 3), einzelne Rückgabe von Stücken (Q-MA47), Pakete (1c), Verlust über die Kaution hinaus, Mahnverfahren, Quittung als PDF.
+
+### H7. Preisliste (Stand 01.01.2026)
+
+Quelle: Preisliste Materialausleihe, vom Product Owner am 25.12.2026 geliefert. Die Ausleihgebühr gilt für 3 Wochen. Die Beträge sind Daten am Material und werden dort gepflegt, nicht im Code. [ANNAHME] Beim Umstieg auf die eine Ausleihgebühr tragen die Ehrenamtlichen bzw. die Geschäftsstelle die Beträge nach dieser Liste ein; aus den alten Tages- und Wochenpreisen wird nichts umgerechnet.
+
+| Kennung | Ausrüstung | Kaution | Ausleihgebühr |
+|---|---|---|---|
+| KH | Kletterhelm | 50,00 € | 10,00 € |
+| KG | Klettergurt | 50,00 € | 10,00 € |
+| KS | Klettersteigset (einzeln) | 100,00 € | 15,00 € |
+| KS+KG+KH | Klettersteig Komplettset: Helm, Gurt, Set | 200,00 € | 25,00 € |
+| SC | Schneeschuh | 200,00 € | 20,00 € |
+| SE Alt | Steigeisen alt, Körbchenbindung ohne Antistollplatten | 50,00 € | 10,00 € |
+| SE | Steigeisen, Körbchenbindung mit Antistollplatten | 100,00 € | 15,00 € |
+| SE | Steigeisen, Kipphebel mit Antistollplatten | 170,00 € | 20,00 € |
+| GR | Grödel | 50,00 € | 5,00 € |
+| EP | Eispickel | 90,00 € | 15,00 € |
+| EG | Eisgerät | 220,00 € | 20,00 € |
+| SF | Schneeschaufel | 60,00 € | 10,00 € |
+| LS | Lawinensonde | 60,00 € | 10,00 € |
+| LV | LVS-Gerät | 240,00 € | 25,00 € |
+| KK | Klemmkeile Set mit Klemmkeilentferner | 120,00 € | 20,00 € |
+| KA HMS | HMS-Karabiner | 15,00 € | 3,00 € |
+| KA Schraub | Schraubkarabiner | 15,00 € | 3,00 € |
+| KA Schnapp | Schnappkarabiner | 15,00 € | 3,00 € |
+| ES | Eisschrauben | 60,00 € | 15,00 € |
+| FR | Friends Set | 300,00 € | 30,00 € |
+| SK | Steigklemme | 50,00 € | 10,00 € |
+| TB | Tibloc | 20,00 € | 5,00 € |
+| WR | Winterraumschlüssel | 50,00 € | 2,50 € |
+
+Das Komplettset ist günstiger als die Einzelteile (25 € statt 35 €) und braucht dafür die Pakete aus Iteration 1c; bis dahin wird der Betrag von Hand angepasst (R37).
+
+## I. Iteration 2 – Homepage (Vorüberlegung)
+
+- Schnitt (Product Owner 25.12.2026): Zuerst zeigt die Homepage, was verfügbar ist, und Mitglieder können reservieren. Die Zahlung kommt deutlich später (Iteration 3, Abschnitt J); bis dahin wird überwiesen wie in 1b.
+- Die Homepage läuft mit **Pimcore** (Product Owner 25.12.2026, Q-MA15).
+- [ANNAHME] Gemeinsame Plattform des Bundesverbands (Hinweis: Adressen unter `318.alpenverein.de`); eigener Code ist dort vermutlich nicht möglich. Mit dem Bundesverband bzw. im Redaktionssystem prüfen.
+- [OFFEN] Weg der Einbindung, Vorschlag:
+
+| Weg | Bewertung |
+|---|---|
+| Eigene öffentliche Seite, von der Homepage verlinkt | Empfehlung: unabhängig von Pimcore, Bestand immer aktuell |
+| Dieselbe Seite eingebettet (iframe) | später möglich, falls das Redaktionssystem es erlaubt |
+| Datenobjekt in Pimcore | braucht Entwicklung in Pimcore und einen zweiten Datenbestand |
+
+- [OFFEN] Anfrage ohne Login, Vorschlag: Die Seite zeigt Material, freie Zeiträume und Preise, keine Namen. Mitglieder fragen mit Name, E-Mail und Mitgliedsnummer an und bestätigen ihre E-Mail; die Geschäftsstelle oder die Ehrenamtlichen geben frei (Zustand „angefragt“). Zugriff nur serverseitig, keine Rechte für `anon`.
+
+## J. Iteration 3 – Online-Zahlung über Stripe (Vorüberlegung)
+
+- Überweisung über Stripe; Stripe meldet den Zahlungseingang (Product Owner 25.12.2026, Q-MA43, Q-MA49). Keine SEPA-Lastschrift, weil das Mitglied sie zurückfordern kann (Q-MA39). Karte und PayPal sind zum Start nicht dabei; das ersetzt „PayPal ist Pflicht“ aus Q-MA16.
+- Gebühren von Stripe trägt vorerst die Sektion, wegen des geringeren Personalaufwands (Product Owner 25.12.2026, Q-MA38).
+- Zu beachten (Dokumentation von Stripe, Websuche 25.12.2026, vor der Umsetzung prüfen):
+  - Erstattung der Kaution: Fehlen Stripe die Bankdaten, fragt Stripe sie per E-Mail beim Mitglied ab; ohne Antwort scheitert die Erstattung nach 45 Tagen (https://docs.stripe.com/payments/customer-balance/refunding). Die Geschäftsstelle muss das sehen [ANNAHME].
+  - Zu wenig überwiesen: Die Zahlung bleibt offen; die Ausleihe zeigt das an [ANNAHME].
+  - Stripe verlangt in Deutschland zusätzliche Angaben zur Freischaltung (https://support.stripe.com/questions/bank-transfers-onboarding-requirements-in-germany). [OFFEN] Gebühr je Überweisung im Stripe-Konto prüfen.
+
 ## Offene Fragen (Frage | Wer klärt | bis wann)
 
 | Frage | Wer klärt | bis wann |
 |---|---|---|
 | Q-MA35 Aufbau eines Pakets | Product Owner | vor Iteration 1c |
-| Q-MA20 Gebühr gemischter Zeiträume (zurückgestellt) | Product Owner | vor Iteration 1b |
-| Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später) | Product Owner | – |
+| Q-MA15 Homepage (Pimcore): Weg der Einbindung, Anfrage ohne Login (Abschnitt I) | Product Owner | vor Iteration 2 |
+| Q-MA6 bis Q-MA9 (später) | Product Owner | – |
