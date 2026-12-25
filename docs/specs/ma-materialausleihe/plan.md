@@ -187,3 +187,18 @@ Auftrag im Chat: Nummern der Stücke beim Anlegen selbst bestimmen (Kürzel wie 
 | P30 | Schnittstelle | `ma_add_pieces(p_material, p_size, p_numbers text[], p_purchase_price)`, `p_sizes[].numbers` statt `add_count`, neue Funktion `ma_set_piece_number`; Fehler `MA_NUMBER_TAKEN` mit `detail` | Meldung nennt Nummer und Material |
 | P31 | Sortierung | im Browser natürlich (`compareNumbers`, KG-2 vor KG-10) | Datenbank sortiert Text nur alphabetisch |
 | P32 | Oberfläche | Formular: je Größe bzw. ohne Größen eine Liste von Feldern (`NummernEingabe`, Enter = nächstes Feld, eingefügte Liste wird aufgeteilt); Detailseite: Stift je Stück öffnet „Nummer ändern“ | Vorgabe „jede Nummer frei eintippen“ |
+
+# Teil C: Iteration 1b – Ausgabe, Rücknahme und Bezahlung
+
+**Quelle**: spec.md MA Teil C | **Schnittstellen**: [contracts/database-api.md](contracts/database-api.md) Teil C
+
+## Entscheidungen
+
+| Nr. | Entscheidung | Grund |
+|---|---|---|
+| P33 | Eine einzige Rechenstelle `ma_loan_money(uuid[])`; Oberfläche, Ausgabe, Rückzahlung und Löschung lesen von dort | Beträge dürfen sich nicht widersprechen |
+| P34 | Bis zur Ausgabe wird gerechnet, ab der Ausgabe gelten die festgehaltenen Beträge (`fee`, `deposit`, `ma_loan_charges`) | R36: spätere Preisänderungen ändern nichts |
+| P35 | Ein Betrag von Hand merkt sich, wogegen er gesetzt wurde (`…_manual_base`), und verfällt, wenn sich der berechnete Betrag ändert | A38, A51 |
+| P36 | `ma_loan_pieces.ends_on` wird bei früherer Rückgabe gekürzt, bei späterer nicht verlängert; „überfällig“ rechnet `ma_taken_detail` bis heute dazu | Folgereservierungen bleiben bestehen (R41), die Ausschlussbedingung greift nicht rückwirkend |
+| P37 | Einnahmen je Stück auf den Cent genau über laufende Summen verteilt | Summe je Ausleihe stimmt immer |
+| P38 | Migrationsnummern `202701030009…` | nach `main` und vor den offenen Pull Requests anderer Module |

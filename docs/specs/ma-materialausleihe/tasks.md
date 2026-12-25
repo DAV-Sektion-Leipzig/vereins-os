@@ -282,3 +282,28 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - [x] T142 Oberfläche: Formular, Übersicht und Detailseite mit einer Ausleihgebühr, „noch nicht eingetragen“ bei fehlendem Betrag
 - [x] T143 Anleitung Materialausleihe (v6.3) mit neuen Bildern
 - [ ] T144 `fee_day` und `fee_week` entfernen, wenn alle Beträge in PROD eingetragen sind (eigene Migration, frühestens mit Iteration 1b)
+
+# Teil C: Iteration 1b – Ausgabe, Rücknahme und Bezahlung
+
+Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenfolge, jeder baut auf dem vorigen auf.
+
+## Pull Request 1: Datenbank
+
+- [x] T150 Migration `20270103000900_ma_issue_types.sql`: Zustände „ausgegeben“ und „zurückgegeben“, Art „Familie“ (C-T1)
+- [x] T151 Migration `20270103001000_ma_issue_tables.sql`: Beträge und Zeitpunkte, `ma_loan_charges`, `ma_loan_mails`, `ma_settings`, Umstellung der Ausleihen aus 1a (C-T2)
+- [x] T152 Migration `20270103001100_ma_loan_money.sql`: Beträge berechnen und ändern, Eingänge, Einstellungen (C-T3)
+- [x] T153 Migration `20270103001200_ma_issue_functions.sql`: Ausgeben, Verlängern, Verschieben, Zurücknehmen, Kaution, Rückzahlung, Zurücksetzen (C-T4)
+- [x] T154 Migration `20270103001300_ma_issue_views.sql`: Belegung, Hinweise, Aufgaben, Auswertung, Löschung (C-T5)
+- [x] T155 pgTAP `950` ff. aus spec.md C9, `940` angepasst, Seed L9 bis L14 (C-T6)
+
+## Pull Request 2: Oberfläche
+
+- [ ] T160 Formular mit Kosten, Abschnitt „Kosten“, Eingänge (C-T7)
+- [ ] T161 Ausgeben, Zurücknehmen, Verlängern, Verschieben, Zurücksetzen (C-T8)
+- [ ] T162 Liste, Rückzahlungen, Belegungsplan, Startseite, Einstellungen, Auswertung (C-T9)
+- [ ] T163 Anleitung mit Bildern und Ablaufbild, `abnahme-test.md` (C-T10)
+
+## Pull Request 3: E-Mails
+
+- [ ] T170 Schnittstellen-Connector: E-Mail an eine Adresse ohne Person (C-T11)
+- [ ] T171 Nachfrage und Erinnerungen, Hinweise an der Ausleihe, Anleitung (C-T12)
