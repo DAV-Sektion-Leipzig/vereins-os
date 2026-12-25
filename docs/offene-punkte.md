@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 25.12.2026 · Version 5.59
+Stand: 25.12.2026 · Version 5.60
+Änderungen v5.60: Materialausleihe – Spec Teil C (Iteration 1b) freigegeben, Annahmen A48 bis A57 bestätigt (Product Owner 25.12.2026).
 Änderungen v5.59: Materialausleihe – Annahmen A34 bis A47 bestätigt, Gruppen nicht im Scope von 1b, nicht abgeholte Ausleihen verschieben; Spec Teil C (Iteration 1b) als Entwurf mit Annahmen A48 bis A57 (Product Owner 25.12.2026).
 Änderungen v5.58: Materialausleihe – Stories Iteration 1b als Entwurf (US-MA-24 bis US-MA-35), Annahmen A34 bis A47 zu bestätigen (Auftrag Product Owner 25.12.2026).
 Änderungen v5.57: Materialausleihe – Q-MA51 bis Q-MA53 entschieden; Umstellung auf die Ausleihgebühr vorgezogen (Product Owner 25.12.2026).
@@ -284,7 +285,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 25.12.2026 (Product Owner, mit Ausleihordnung und Preisliste): **Q-MA48** Ausleihgebühr gilt für 3 Wochen (ersetzt Q-MA18, **Q-MA20** entfällt); **Q-MA44** Überziehungsgebühr 5 € pro Teil und Tag; **Q-MA46** Erinnerungen wie vorgeschlagen; **Q-MA49** zum Start nur Überweisung (ersetzt „PayPal Pflicht“ aus Q-MA16); **Q-MA50** Homepage zuerst ohne Zahlung (Iteration 2), Stripe später (Iteration 3).
   - Entschieden 25.12.2026 (Product Owner): **Q-MA51** eine Ausleihgebühr je angefangene 3 Wochen; **Q-MA52** Überziehungsgebühr auch für Aktive und Gruppen, Erlass mit Grund; **Q-MA53** Häkchen „vom Referat bestätigt“. Stories der Iteration 1b in 02-stories.md v0.9.
   - Entschieden 25.12.2026 (Product Owner): Annahmen A34 bis A47 bestätigt; Gruppen (**Q-MA53**) nicht im Scope von 1b; bei nicht abgeholtem Material nachfragen und verschieben, ohne neue Zahlung; Zurücksetzen auch durch die Rechtevorlage Materialausleihe; Erweiterung des Schnittstellen-Connectors für freie Empfängeradressen (spec.md SC Abschnitt 13).
-  - [OFFEN] Annahmen A48 bis A57 der Spec Iteration 1b bestätigen und Teil C freigeben (spec.md MA C12).
+  - Entschieden 25.12.2026 (Product Owner): Annahmen A48 bis A57 bestätigt, Spec Teil C freigegeben (spec.md MA C12); Umsetzung in drei Pull Requests.
   - [OFFEN] **Q-MA35** Aufbau eines Pakets (vor Iteration 1c). Stories Iteration 1a abgestimmt (A15 bis A24 bestätigt 22.12.2026); Spec Teil B Ready (A25 bis A32 bestätigt 22.12.2026).
   - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Einbindung in die Homepage und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS; Vorschlag in 01-erhebung.md Abschnitt I); Q-MA40 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA41 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
   - Entschieden 22.12.2026 (Product Owner): **Q-MA16** Zahlungsdienstleister **Stripe** mit eigenem Konto der Sektion (das Subkonto bei Yolawo ist nicht nutzbar), Iteration 2 (geändert 25.12.2026: Iteration 3); Kaution als Zahlung mit automatischer Erstattung statt Kartenreservierung; PayPal Pflicht (geändert 25.12.2026: nur Überweisung); mehr als 200 Ausleihen im Jahr. Begründung: specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md v1.1.

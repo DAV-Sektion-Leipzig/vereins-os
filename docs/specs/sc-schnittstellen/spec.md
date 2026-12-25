@@ -1,6 +1,6 @@
 # Spec: Schnittstellen-Connector (SC) – MVP E-Mail über Brevo
 
-Version: 0.6 · Status: Ready (freigegeben 27.10.2026), Abschnitte 12 und 13 Entwurf · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.6 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf, Abschnitt 13 Ready (freigegeben 25.12.2026) · Stand: 25.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/sc-schnittstellen/02-stories.md (US-SC-01 bis US-SC-16, v0.2)
 Grundlage: 00-steckbrief.md v0.6, 01-erhebung.md v0.4 (Regeln R1–R16), 02-stories.md v0.2 (R17, R18), rollen.md v1.4, glossar.md v1.11, tech-stack.md v0.10, spec.md AD (Zugänge, `ad_audit_log`, Notfall-Admin, Muster der Edge Functions `ad-invite`), querschnitt-administration.md (P9, P10, P16).
 Änderungen v0.6: Abschnitt 13: E-Mails an Adressen ohne Person für die Materialausleihe (Abhängigkeit bestätigt, Product Owner 25.12.2026).

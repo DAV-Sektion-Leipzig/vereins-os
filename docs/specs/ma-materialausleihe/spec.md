@@ -2,10 +2,10 @@
 
 Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen (umgesetzt) · Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution
 
-Version: 0.8 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Entwurf · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.8 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Ready (freigegeben 25.12.2026) · Stand: 25.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
-Änderungen v0.8: Teil C – Iteration 1b (US-MA-24 bis US-MA-36) mit Annahmen A48 bis A57 zur Bestätigung; Teil A: eine Ausleihgebühr für 3 Wochen (`loan_fee`) statt `fee_day` und `fee_week` (Auftrag Product Owner 25.12.2026; umgesetzt mit Migration `20270103000800`).
+Änderungen v0.8: Teil C – Iteration 1b (US-MA-24 bis US-MA-36) mit Annahmen A48 bis A57, bestätigt vom Product Owner 25.12.2026; Teil A: eine Ausleihgebühr für 3 Wochen (`loan_fee`) statt `fee_day` und `fee_week` (Auftrag Product Owner 25.12.2026; umgesetzt mit Migration `20270103000800`).
 Änderungen v0.7: Belegungsplan (B6, B6.1, US-MA-14 AK2/AK8): fortlaufender Zeitraum „1 Woche“, „4 Wochen“ (Standard) oder „8 Wochen“, Beginn 3 Tage vor heute bzw. dem gewählten Tag, „‹“/„›“ je eine Woche; Monatsband über den Tagen, Strich am Monatswechsel, vergangene Tage schraffiert; angeschnittene Balken mit Pfeil und „seit …“/„bis …“; breite Ansicht mit „Breiter anzeigen“ und Zeilen im Wechsel wie die Tabellen. Ersetzt Woche ab Montag und Kalendermonat (Product Owner 23.12.2026). Nur Oberfläche, `ma_occupancy` (höchstens 93 Tage) bleibt.
 Änderungen v0.6: Nummer eines Stücks frei wählbar statt fortlaufend (R10 neu gefasst): Text mit 1–20 Zeichen, z. B. „KG-01“, beim Anlegen und Ergänzen je Stück eingegeben, im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung, nachträglich änderbar (`ma_set_piece_number`, `MA_NUMBER_TAKEN`); `next_piece_number` entfällt; Testdaten mit Kürzeln (Product Owner 23.12.2026, umgesetzt mit Migration `20261229000100`).
 Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt. Testdaten L2 berichtigt: Kindergurt Nr. 3 hat Größe S (B9).
@@ -535,7 +535,7 @@ Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA6 bis Q-MA9, Q-MA15, Q
 
 # Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution
 
-Version: 0.8 · Status: Entwurf, zur Freigabe durch den Product Owner (Annahmen A48–A57 zu bestätigen) · Stand: 25.12.2026
+Version: 0.8 · Status: Ready (freigegeben 25.12.2026, Annahmen A48–A57 bestätigt) · Stand: 25.12.2026
 Stories: 02-stories.md v0.9 (US-MA-24 bis US-MA-36, Regeln R46–R51)
 Grundlage: 01-erhebung.md v0.14 Abschnitt H (R33–R44), Ausleihordnung (Vorstandsbeschluss 11.03.2025), Preisliste (Stand 01.01.2026), glossar.md v1.19, Teil A und B dieser Spec (umgesetzt), spec.md SC v0.6 (Abschnitt 13).
 
@@ -832,7 +832,7 @@ Drei Pull Requests, in dieser Reihenfolge (A57):
 
 Bestätigt vom Product Owner (25.12.2026): A34 bis A47 in der Fassung von 02-stories.md v0.9.
 
-Zu bestätigen:
+Annahmen dieser Spec (bestätigt 25.12.2026):
 
 | Nr. | Annahme | Abschnitt |
 |---|---|---|
