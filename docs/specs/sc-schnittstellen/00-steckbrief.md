@@ -1,7 +1,8 @@
 # Steckbrief: Schnittstellen-Connector
 
-Stand: 23.12.2026 · Version 0.8 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 0.9 · Kürzel: SC · Priorität: MVP jetzt, Finanzen und Dashboard sind umgesetzt (Product Owner 27.10.2026) · Ablage: docs/specs/sc-schnittstellen/ · Status: Entwurf · Product Owner: Toni Werner
 Grundlage: vision.md (Basis: Administration und Schnittstellen-Connector), modul-landkarte.md v2.18, tech-stack.md (Abschnitte 1 und 4), rollen.md (Rechte-Matrix), glossar.md v1.8 („Basismodul“, „API-Key“), offene-punkte.md v5.19 (Abschnitt SC), querschnitt-administration.md (P8, P9, P10, P16), Anforderungen aus den Steckbriefen und Specs von AD, EA, FI, DS, TK, AM (siehe „Abhängigkeiten“).
+Änderungen v0.9: Absender (E8) geändert auf `noreply@vereins-os-leipzig.de`, Domain in Brevo verifiziert (Product Owner 25.12.2026).
 Änderungen v0.8: Q-SC12 teilweise entschieden: Gebühren von Stripe sind zulässig (Product Owner 23.12.2026).
 Änderungen v0.7: Bezahldienst **Stripe** aufgenommen (Auftrag Product Owner 22.12.2026); Q-SC3 dafür geändert, Q-SC7 teilweise entschieden, neue Fragen Q-SC11 bis Q-SC14; Kaution, automatische Erstattung und PayPal nach Q-MA16 (bestätigt 23.12.2026).
 Änderungen v0.6.2: Spec v0.2 Ready (Product Owner 27.10.2026).
@@ -99,7 +100,7 @@ Das Vereins OS spricht heute mit keinem externen Dienst außer Supabase Auth (Lo
 - **Datenschutz E-Mail:** Brevo ist Auftragsverarbeiter; das Konto der Sektion ist angelegt, Auftragsverarbeitungsvertrag prüft der Product Owner (Erhebung E9). Mails bleiben trotzdem ohne Personendaten außer Empfänger und Link, Anrede ohne Namen (Erhebung E2). Empfängeradressen von Aktiven außerhalb von @dav-leipzig.de (Kontakt-E-Mail) sind Personendaten im Postausgang und im Protokoll; Löschfrist 90 Tage (Q-SC10).
 - **Datenschutz DATEV:** Buchungstexte enthalten Namen von Personen; gleiche Regeln wie beim CSV-Import des Bereichs Budget (ds-dashboard/00-steckbrief.md, Risiken). Auftragsverarbeitung mit DATEV klären.
 - **Grenzen der Dienste:** kostenloser Brevo-Tarif mit höchstens **300 E-Mails am Tag** (Erhebung E10, R13), TEST und PROD im selben Konto; Supabase Free-Plan begrenzt Aufrufe von Edge Functions. Für ca. 4 bis 30 Nutzer und einige Dutzend Erinnerungen im Monat ausreichend [ANNAHME].
-- **Zustellung:** Absender `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo eingerichtet (Erhebung E8); Zustellung an DAV-Adressen (Microsoft-Tenant) vor Go-live in TEST prüfen.
+- **Zustellung:** Absender `noreply@vereins-os-leipzig.de`, Domain in Brevo verifiziert (Erhebung E8); Zustellung an DAV-Adressen (Microsoft-Tenant) vor Go-live in TEST prüfen.
 - **Kosten Stripe:** Gebühr je Zahlung, sonst keine Grundgebühr [ANNAHME, im Vertrag prüfen]. Zulässig nach Constitution VII (Product Owner 23.12.2026); wer die Gebühren trägt: [OFFEN] (Q-SC12).
 - **Datenschutz Stripe:** Das Vereins OS übergibt nur Modul, Referenz, Zweck und Betrag, keine Namen. Name, E-Mail und Zahlungsdaten gibt die zahlende Person direkt bei Stripe ein; Vertrag zur Auftragsverarbeitung und Datenschutzhinweis klärt der Product Owner (Q-SC13).
 - **Kosten:** Brevo im kostenlosen Tarif (Erhebung E10); DATEV-Schnittstelle, Instagram-Freigabe und Umfrage-Dienst ggf. kostenpflichtig [OFFEN].
