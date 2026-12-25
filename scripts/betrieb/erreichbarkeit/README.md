@@ -1,6 +1,6 @@
 # Erreichbarkeitsprüfung (Betriebskonzept Abschnitt 8.1, Auftrag B7)
 
-Der Workflow „Erreichbarkeit“ (`.github/workflows/erreichbarkeit.yml`) prüft alle 10 Minuten von außen, ob das Vereins OS in
+Der Workflow „Erreichbarkeit“ (`.github/workflows/erreichbarkeit.yml`) prüft alle 15 Minuten von außen, ob das Vereins OS in
 Produktiv erreichbar ist. Ist es länger als 30 Minuten nicht erreichbar, legt er ein Issue mit dem Label `betrieb` an und
 sendet, wenn eingerichtet, eine E-Mail an Product Owner und Geschäftsstelle. GitHub ist nur der Melder; beim Einordnen
 hilft der Claude-Agent (Betriebskonzept Abschnitt 8.2a).
@@ -25,7 +25,7 @@ GitHub-Umgebung „produktiv“.
    E-Mail. Ändert sich, was betroffen ist (Oberfläche, Supabase), kommt ein Kommentar.
 5. Gelingen zwei Prüfungen im Abstand von 30 Sekunden: **Entwarnung.** Kommentar mit Dauer, Issue zu, E-Mail.
 
-Der Alarm kommt 30 bis etwa 45 Minuten nach Beginn des Ausfalls: bis zu 10 Minuten bis zum nächsten Lauf (GitHub startet
+Der Alarm kommt 30 bis etwa 50 Minuten nach Beginn des Ausfalls: bis zu 15 Minuten bis zum nächsten Lauf (GitHub startet
 zeitgesteuerte Läufe ungenau), dann 30 Minuten Beobachtung. Der Zustand (Beginn, Betroffene, Stand der E-Mail) steht in
 einer unsichtbaren Zeile im Text des Issues. Das Issue deshalb nicht von Hand schließen, solange die Störung anhält: Sonst
 meldet der Workflow sie nach 30 Minuten neu.
