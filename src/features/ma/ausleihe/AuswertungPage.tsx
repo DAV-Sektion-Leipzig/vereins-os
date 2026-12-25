@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { WideTableBar } from '@/components/WideTableBar'
 import { yearPeriod, type ReportData } from '@/features/ma/ausleihen'
 import { buildReport, sortRows, type ReportRow, type SortKey } from '@/features/ma/auswertung'
 import { MA_MESSAGES } from '@/features/ma/errors'
@@ -19,15 +20,24 @@ import { cn } from '@/lib/utils'
 const FIRST_YEAR = 2026
 const decimal = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-const COLUMNS: { key: SortKey; label: string; cell: (r: ReportRow) => string }[] = [
+const pieces = (n: number) => `${n} ${n === 1 ? 'Stück' : 'Stücken'}`
+
+const COLUMNS: { key: SortKey; label: string; cell: (r: ReportRow) => string; note?: (r: ReportRow) => string | false }[] = [
   { key: 'stock', label: 'Stücke im Bestand', cell: (r) => String(r.stock) },
   { key: 'loans', label: 'Ausleihen', cell: (r) => String(r.loans) },
   { key: 'days', label: 'Ausgeliehene Tage', cell: (r) => String(r.days) },
   { key: 'perPiece', label: 'Ausleihen je Stück', cell: (r) => (r.perPiece === null ? '–' : decimal.format(r.perPiece)) },
-  { key: 'price', label: 'Anschaffungspreise', cell: (r) => formatEuro(r.price) },
+  { key: 'price', label: 'Anschaffungspreise', cell: (r) => formatEuro(r.price), note: (r) => r.priceMissing > 0 && `Preis fehlt bei ${pieces(r.priceMissing)}` },
+  { key: 'income', label: 'Einnahmen', cell: (r) => formatEuro(r.income) },
+  {
+    key: 'surplus',
+    label: 'Überschuss',
+    cell: (r) => (r.surplus === null ? 'Preis fehlt' : formatEuro(r.surplus)),
+    note: (r) => r.surplus !== null && r.surplusMissing > 0 && `ohne ${pieces(r.surplusMissing)} ohne Preis`,
+  },
 ]
 
-// US-MA-21 (spec.md MA B6.6, A22): Häufigkeit und Anschaffungspreise je Kategorie und Material, ohne Namen.
+// US-MA-21, -32 (spec.md MA B6.6, C6.9, A22): Häufigkeit, Einnahmen und Überschuss je Kategorie, Material und Stück, ohne Namen.
 export function AuswertungPage() {
   const { stock, stats, period, failed } = useLoaderData() as ReportData
   const navigate = useNavigate()
@@ -52,7 +62,7 @@ export function AuswertungPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Auswertung</h1>
-        <p className="text-sm text-muted-foreground">Wie oft und wie lange Material ausgeliehen war: {formatPeriod(period.from, period.to)}.</p>
+        <p className="text-sm text-muted-foreground">Wie oft und wie lange Material ausgeliehen war und was es eingebracht hat: {formatPeriod(period.from, period.to)}.</p>
       </div>
       <PeriodForm key={`${period.from}-${period.to}`} period={period} onChange={(p) => navigate(`/materialausleihe/auswertung?von=${p.from}&bis=${p.to}`)} />
 
@@ -62,52 +72,76 @@ export function AuswertungPage() {
         <p className="rounded-xl border border-dashed p-6">{MA_MESSAGES.empty}</p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border">
-            <Table>
-              <caption className="sr-only">Auswertung je Kategorie und Material</caption>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <SortHead label="Kategorie / Material" active={sort.key === 'name'} descending={sort.descending} onSort={() => sortBy('name')} />
-                  {COLUMNS.map((c) => (
-                    <SortHead key={c.key} label={c.label} right active={sort.key === c.key} descending={sort.descending} onSort={() => sortBy(c.key)} />
+          <div className="flex flex-col gap-3">
+            <WideTableBar />
+            <div className="overflow-x-auto rounded-xl border">
+              <Table>
+                <caption className="sr-only">Auswertung je Kategorie, Material und Stück</caption>
+                <TableHeader>
+                  <TableRow className="bg-muted hover:bg-muted">
+                    <SortHead label="Kategorie / Material / Stück" active={sort.key === 'name'} descending={sort.descending} onSort={() => sortBy('name')} />
+                    {COLUMNS.map((c) => (
+                      <SortHead key={c.key} label={c.label} right active={sort.key === c.key} descending={sort.descending} onSort={() => sortBy(c.key)} />
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((r) => (
+                    <Fragment key={r.id}>
+                      <TableRow className="font-medium">
+                        <TableCell>
+                          <Expand name={r.name} open={open.has(r.id)} onToggle={() => toggle(r.id)} />
+                        </TableCell>
+                        <Values r={r} />
+                      </TableRow>
+                      {open.has(r.id) &&
+                        sortRows(r.materials, sort.key, sort.descending).map((m) => (
+                          <Fragment key={m.id}>
+                            <TableRow>
+                              <TableCell className="pl-8">
+                                <Expand name={m.name} open={open.has(m.id)} onToggle={() => toggle(m.id)} />
+                              </TableCell>
+                              <Values r={m} />
+                            </TableRow>
+                            {open.has(m.id) &&
+                              sortRows(m.pieces, sort.key, sort.descending).map((p) => (
+                                <TableRow key={p.id} className="text-muted-foreground">
+                                  <TableCell className="pl-14">{p.name}</TableCell>
+                                  <Values r={p} />
+                                </TableRow>
+                              ))}
+                          </Fragment>
+                        ))}
+                    </Fragment>
                   ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <Fragment key={r.id}>
-                    <TableRow className="font-medium">
-                      <TableCell>
-                        <button
-                          type="button"
-                          aria-expanded={open.has(r.id)}
-                          onClick={() => toggle(r.id)}
-                          className="flex min-h-11 items-center gap-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-0"
-                        >
-                          <ChevronRightIcon aria-hidden="true" className={cn('size-4 shrink-0 transition-transform', open.has(r.id) && 'rotate-90')} />
-                          {r.name}
-                        </button>
-                      </TableCell>
-                      <Values r={r} />
-                    </TableRow>
-                    {open.has(r.id) &&
-                      sortRows(r.materials, sort.key, sort.descending).map((m) => (
-                        <TableRow key={m.id}>
-                          <TableCell className="pl-8">{m.name}</TableCell>
-                          <Values r={m} />
-                        </TableRow>
-                      ))}
-                  </Fragment>
-                ))}
-              </TableBody>
-            </Table>
+                </TableBody>
+              </Table>
+            </div>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Gezählt wird je Stück: Eine Ausleihe mit drei Helmen zählt bei Helm dreimal. Sie zählt ab dem Tag der Ausgabe; abgesagte zählen nicht.
-          </p>
+          <div className="flex max-w-3xl flex-col gap-2 text-sm text-muted-foreground">
+            <p>Gezählt wird je Stück: Eine Ausleihe mit drei Helmen zählt bei Helm dreimal. Sie zählt ab dem Tag der Ausgabe; reservierte und abgesagte zählen nicht.</p>
+            <p>
+              Einnahmen sind die Ausleihgebühren im Zeitraum, ohne Überziehungsgebühren und einbehaltene Kautionen. Der Überschuss zählt alle Einnahmen seit der
+              Anschaffung minus Anschaffungspreis, auch für ausgesonderte Stücke. Stücke ohne Preis zählen im Überschuss nicht mit.
+            </p>
+          </div>
         </>
       )}
     </div>
+  )
+}
+
+function Expand({ name, open, onToggle }: { name: string; open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      className="flex min-h-11 items-center gap-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-0"
+    >
+      <ChevronRightIcon aria-hidden="true" className={cn('size-4 shrink-0 transition-transform', open && 'rotate-90')} />
+      {name}
+    </button>
   )
 }
 
@@ -115,11 +149,7 @@ function Values({ r }: { r: ReportRow }) {
   return COLUMNS.map((c) => (
     <TableCell key={c.key} className="text-right tabular-nums">
       {c.cell(r)}
-      {c.key === 'price' && r.priceMissing > 0 && (
-        <span className="block text-xs font-normal text-muted-foreground">
-          Preis fehlt bei {r.priceMissing} {r.priceMissing === 1 ? 'Stück' : 'Stücken'}
-        </span>
-      )}
+      {c.note?.(r) && <span className="block text-xs font-normal text-muted-foreground">{c.note(r)}</span>}
     </TableCell>
   ))
 }

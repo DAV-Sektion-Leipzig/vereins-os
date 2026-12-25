@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, PackageOpenIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import { Link, useLoaderData, useLocation } from 'react-router-dom'
 import { FormError, LoadFailed } from '@/components/Meldungen'
 import { WideTableBar } from '@/components/WideTableBar'
@@ -79,7 +79,8 @@ export function BelegungsplanPage() {
   )
   const byPiece = useMemo(() => {
     const map = new Map<string, Occupancy[]>()
-    for (const o of occupancy) map.set(o.piece_id, [...(map.get(o.piece_id) ?? []), o])
+    // Nach Beginn sortiert: eine überfällige Ausleihe liegt unter der Reservierung, die ihr folgt
+    for (const o of [...occupancy].sort((a, b) => a.starts_on.localeCompare(b.starts_on))) map.set(o.piece_id, [...(map.get(o.piece_id) ?? []), o])
     return map
   }, [occupancy])
   const taken = useMemo(() => (query.check && checked ? takenBy(checked, query.check) : null), [checked, query.check?.from, query.check?.to]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -538,12 +539,12 @@ function Plan({ rows, visible, today, byPiece, canEdit, mark, onDay, checkbox }:
           ))}
         </div>
       </div>
-      <Legend />
+      <Legend canEdit={canEdit} />
     </div>
   )
 }
 
-function Legend() {
+function Legend({ canEdit }: { canEdit: boolean }) {
   const swatch = 'inline-block h-2.5 w-3.5 rounded-sm align-middle'
   return (
     <p aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -563,6 +564,19 @@ function Legend() {
         <i className="mr-1 inline-block h-3 w-0.5 bg-foreground align-middle" />
         Monatswechsel
       </span>
+      {canEdit && (
+        <>
+          <span>
+            <i className={cn(swatch, 'bg-primary')} /> reserviert
+          </span>
+          <span>
+            <PackageOpenIcon className="inline size-3.5 align-middle" /> <i className={cn(swatch, 'bg-foreground')} /> ausgegeben
+          </span>
+          <span>
+            <CircleAlertIcon className="inline size-3.5 align-middle" /> <i className={cn(swatch, 'bg-destructive')} /> überfällig
+          </span>
+        </>
+      )}
     </p>
   )
 }
@@ -627,19 +641,31 @@ function Timeline({ piece, days, visible, today, own, background, minWidth, comp
 
 /** Datum im Balken: „von–bis“; angeschnitten „seit …“ bzw. „bis …“, damit die Dauer ohne Blättern zu sehen ist. */
 function barDates(o: Occupancy, cutStart: boolean, cutEnd: boolean): string {
+  if (o.is_overdue) return `seit ${formatDayMonth(o.starts_on)}`
   if (cutStart && !cutEnd) return `seit ${formatDayMonth(o.starts_on)}`
   if (cutEnd && !cutStart) return `bis ${formatDayMonth(o.ends_on)}`
   return o.starts_on === o.ends_on ? formatDayMonth(o.starts_on) : `${formatDayMonth(o.starts_on)}–${formatDayMonth(o.ends_on)}`
 }
 
+/** Aussehen und Text nach Zustand (C6.8); ohne MA bearbeiten sind is_issued und is_overdue leer. */
+function barState(o: Occupancy) {
+  if (o.is_overdue) return { text: 'überfällig', Icon: CircleAlertIcon, className: 'bg-destructive text-white' }
+  if (o.piece_fails) return { text: PIECE_FAILS, Icon: TriangleAlertIcon, className: 'border border-destructive bg-background text-destructive' }
+  if (o.is_issued) return { text: null, Icon: PackageOpenIcon, className: 'bg-foreground text-background' }
+  return { text: null, Icon: null, className: 'bg-primary text-primary-foreground' }
+}
+
 function OccupancyBar({ o, own, visible, compact, canEdit }: { o: Occupancy; own: Occupancy[]; visible: Period; compact: boolean; canEdit: boolean }) {
   const bar = barOf(o, own, visible)
   const who = o.borrower_label ?? 'belegt'
-  const text = o.piece_fails ? `${PIECE_FAILS} · ${who}` : who
-  const label = `${who}, ${formatPeriod(o.starts_on, o.ends_on)}${o.piece_fails ? `, ${PIECE_FAILS}` : ''}`
+  const { text: hint, Icon, className: stateClassName } = barState(o)
+  const text = hint ? `${hint} · ${who}` : who
+  const label = [who, o.is_overdue ? `ausgegeben seit ${formatDate(o.starts_on)}` : formatPeriod(o.starts_on, o.ends_on), hint ?? (o.is_issued && 'ausgegeben')]
+    .filter(Boolean)
+    .join(', ')
   const className = cn(
     'absolute inset-y-1 flex items-center gap-1 overflow-hidden px-1.5 text-xs font-medium whitespace-nowrap outline-none',
-    o.piece_fails ? 'border border-destructive bg-background text-destructive' : 'bg-primary text-primary-foreground',
+    stateClassName,
     !bar.cutStart && 'rounded-l-md',
     !bar.cutEnd && 'rounded-r-md',
   )
@@ -647,7 +673,7 @@ function OccupancyBar({ o, own, visible, compact, canEdit }: { o: Occupancy; own
   const content = (
     <>
       {bar.cutStart && <ChevronLeftIcon aria-hidden="true" className="-ml-1 size-3.5 shrink-0" />}
-      {o.piece_fails && <TriangleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />}
+      {Icon && <Icon aria-hidden="true" className="size-3.5 shrink-0" />}
       <span className="min-w-0 truncate">{text}</span>
       {/* Datum wird zuerst gekürzt, der Name bleibt */}
       {!compact && <span className="min-w-0 shrink-[100] truncate font-normal opacity-85 tabular-nums">{barDates(o, bar.cutStart, bar.cutEnd)}</span>}

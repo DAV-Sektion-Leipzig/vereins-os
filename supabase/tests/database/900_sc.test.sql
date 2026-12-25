@@ -52,7 +52,8 @@ select results_eq(
 select is((select name from public.ad_modules where code = 'SC'), 'Schnittstellen', 'Name in der Oberfläche (Q-SC1)');
 select results_eq($$ select code from public.sc_mail_occasions order by code $$,
   $$ values ('ad_emergency_login'::text), ('ma_loan_before_return'), ('ma_loan_not_collected'), ('ma_loan_overdue'),
-            ('ma_loan_overdue_office'), ('sc_key_expiry'), ('sc_test') $$, 'Anlässe des MVP (E3) und der Materialausleihe');
+            ('ma_loan_overdue_office'), ('sc_backup_failed'), ('sc_backup_ready'), ('sc_key_expiry'), ('sc_test') $$,
+  'Anlässe des MVP (E3), der Abzüge (nachtrag-abzuege.md) und der Materialausleihe');
 
 -- Rechte: Referent:in und Geschäftsstelle (R17)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
@@ -66,7 +67,7 @@ select throws_ok($$ select public.sc_save_connection(null, 'email_brevo', 'X', '
   'P0001', 'SC_FORBIDDEN', 'Geschäftsstelle legt keine Anbindung an');
 select throws_ok($$ select * from public.sc_occasion_texts() $$, 'P0001', 'SC_FORBIDDEN',
   'Geschäftsstelle liest keine Vorlagentexte');
-select is((select count(*)::int from public.sc_mail_occasions), 7, 'Geschäftsstelle sieht die Anlässe');
+select is((select count(*)::int from public.sc_mail_occasions), 9, 'Geschäftsstelle sieht die Anlässe');
 
 -- Anbindung anlegen (US-SC-02)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');

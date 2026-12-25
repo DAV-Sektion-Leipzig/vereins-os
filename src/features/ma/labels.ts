@@ -1,4 +1,5 @@
 import type { Field, FieldValue } from '@/features/ma/data'
+import type { DepositState } from '@/features/ma/kosten'
 import { formatDate, formatEuro } from '@/lib/format'
 
 // Begriffe der Materialausleihe nach glossar.md v1.13 (Abschnitt „Materialausleihe“).
@@ -29,11 +30,13 @@ export const HINT_LABELS: Record<Exclude<InspectionHint, 'none'>, string> = {
   not_inspected: 'nicht geprüft',
 }
 
-export type BorrowerKind = 'active' | 'member'
-export type LoanStatus = 'reserved' | 'cancelled'
+export type BorrowerKind = 'active' | 'member' | 'family'
+export type LoanStatus = 'reserved' | 'cancelled' | 'issued' | 'returned'
 
-export const BORROWER_LABELS: Record<BorrowerKind, string> = { active: 'Aktive:r', member: 'Mitglied' }
-export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = { reserved: 'reserviert', cancelled: 'abgesagt' }
+export const BORROWER_LABELS: Record<BorrowerKind, string> = { member: 'Mitglied', active: 'Aktive:r', family: 'Familie einer/eines Aktiven' }
+export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = { reserved: 'reserviert', issued: 'ausgegeben', returned: 'zurückgegeben', cancelled: 'abgesagt' }
+export const DEPOSIT_STATE_LABELS: Record<DepositState, string> = { none: 'keine', open: 'offen', received: 'erhalten', released: 'freigegeben', refunded: 'zurückgezahlt' }
+export const FEE_MISSING = 'Ausleihgebühr fehlt'
 /** Hinweis bei Ausleihen mit defektem oder ausgesondertem Stück (R22). */
 export const PIECE_FAILS = 'Stück fällt aus'
 

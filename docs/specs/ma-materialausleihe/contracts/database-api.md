@@ -62,7 +62,7 @@ Funktionen und Fehlercodes nach [spec.md](../spec.md) B2.3. Abweichend bzw. erg√
 
 ## Teil C: Iteration 1b (spec.md Teil C)
 
-Lesen mit MA bearbeiten: `ma_loans` (neue Spalten siehe Migration `20270103001000_ma_issue_tables.sql`), `ma_loan_charges`, `ma_loan_mails`, `ma_settings` (eine Zeile). PostgREST liefert `numeric` als Zahl, Datumswerte als ISO-Text.
+Lesen mit MA bearbeiten: `ma_loans` (neue Spalten siehe Migration `20270104000400_ma_issue_tables.sql`), `ma_loan_charges`, `ma_loan_mails`, `ma_settings` (eine Zeile). PostgREST liefert `numeric` als Zahl, Datumswerte als ISO-Text.
 
 ### Lesende Funktionen
 

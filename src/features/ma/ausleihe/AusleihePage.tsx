@@ -4,21 +4,28 @@ import { Link, useLoaderData, useNavigate, useRevalidator, useSearchParams } fro
 import { BackLink } from '@/components/BackLink'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { useMaAccess } from '@/features/ma/access'
 import { AbsagenDialog } from '@/features/ma/ausleihe/AbsagenDialog'
 import { AusleiheForm } from '@/features/ma/ausleihe/AusleiheForm'
+import { FreigabeDialog } from '@/features/ma/ausleihe/FreigabeDialog'
+import { KostenAbschnitt } from '@/features/ma/ausleihe/KostenAbschnitt'
 import { MailHinweise } from '@/features/ma/ausleihe/MailHinweise'
-import { isOpen, pieceFails, type Loan, type LoanData } from '@/features/ma/ausleihen'
+import { RueckzahlungDialog } from '@/features/ma/ausleihe/RueckzahlungDialog'
+import { VerlaengernDialog } from '@/features/ma/ausleihe/VerlaengernDialog'
+import { VerschiebenDialog } from '@/features/ma/ausleihe/VerschiebenDialog'
+import { ZuruecksetzenDialog } from '@/features/ma/ausleihe/ZuruecksetzenDialog'
+import { isNotCollected, isOpen, isOverdue, loanHref, pieceFails, type Loan, type LoanData } from '@/features/ma/ausleihen'
 import { BORROWER_LABELS, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
 import { ConditionBadge, FailsBadge } from '@/features/ma/shared/ui'
-import { formatDate, formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
-// US-MA-16 bis -19 (spec.md MA B6.3, B6.4): anlegen, ansehen und mit ?bearbeiten=1 ändern; abgesagte und vergangene
-// Ausleihen nur lesend (R28).
+// US-MA-16 bis -19, -25 bis -30, -34, -36 (spec.md MA B6.3, B6.4, C6.3): anlegen, ansehen und mit ?bearbeiten=1 ändern,
+// solange reserviert; danach Ausgabe, Rücknahme, Kaution und Rückzahlung.
 export function AusleihePage() {
   const data = useLoaderData() as LoanData
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const revalidator = useRevalidator()
   const { loan } = data
 
   if (!loan) return <AusleiheForm key="neu" data={data} onDone={(id) => navigate(`/materialausleihe/ausleihen/${id}`, { replace: true })} />
@@ -26,36 +33,48 @@ export function AusleihePage() {
     const view = `/materialausleihe/ausleihen/${loan.id}`
     return <AusleiheForm key={loan.id} data={data} onDone={() => navigate(view, { replace: true })} />
   }
-  return <Ansicht loan={loan} onChanged={() => void revalidator.revalidate()} />
+  return <Ansicht loan={loan} />
 }
 
-function Ansicht({ loan, onChanged }: { loan: Loan; onChanged: () => void }) {
-  const [cancelOpen, setCancelOpen] = useState(false)
-  const open = isOpen(loan)
+type DialogName = 'cancel' | 'move' | 'extend' | 'release' | 'refund' | 'reset'
+
+function Ansicht({ loan }: { loan: Loan }) {
+  const { canManage } = useMaAccess()
+  const [params, setParams] = useSearchParams()
+  const revalidator = useRevalidator()
+  const busy = revalidator.state !== 'idle'
+  const canRelease = loan.status === 'returned' && loan.finance.deposit_state === 'received'
+  // Nach der Rücknahme öffnet ?kaution=1 gleich die Freigabe (C6.5)
+  const [dialog, setDialog] = useState<DialogName | null>(params.has('kaution') && canRelease ? 'release' : null)
+
+  function close() {
+    setDialog(null)
+    if (params.has('kaution')) setParams({}, { replace: true })
+  }
+  const reload = () => void revalidator.revalidate()
+  const dialogProps = {
+    loan,
+    onClose: close,
+    onDone: () => {
+      close()
+      reload()
+    },
+  }
+
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <BackLink to="/materialausleihe/ausleihen">Zurück zu den Ausleihen</BackLink>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">Ausleihe: {loan.label}</h1>
-            <p className="flex flex-wrap items-center gap-2 text-sm">
-              {formatPeriod(loan.starts_on, loan.ends_on)}
-              <Badge variant={loan.status === 'cancelled' ? 'secondary' : 'outline'}>{LOAN_STATUS_LABELS[loan.status]}</Badge>
-            </p>
-          </div>
-          {open && (
-            <div className="flex flex-wrap gap-2">
-              <Link to="?bearbeiten=1" className={buttonVariants({ variant: 'outline' })}>
-                <PencilIcon data-icon="inline-start" aria-hidden="true" />
-                Ändern
-              </Link>
-              <Button variant="ghost" onClick={() => setCancelOpen(true)}>
-                Absagen
-              </Button>
-            </div>
-          )}
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Ausleihe: {loan.label}</h1>
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            {formatPeriod(loan.starts_on, loan.ends_on)}
+            <Badge variant={loan.status === 'cancelled' ? 'secondary' : 'outline'}>{LOAN_STATUS_LABELS[loan.status]}</Badge>
+            {isNotCollected(loan) && <Badge className="border-transparent bg-status-locked-bg text-status-locked">nicht abgeholt</Badge>}
+            {isOverdue(loan) && <Badge className="border-transparent bg-destructive/10 text-destructive">überfällig</Badge>}
+          </p>
         </div>
+        <Aktionen loan={loan} canRelease={canRelease} canManage={canManage} busy={busy} onOpen={setDialog} />
       </div>
 
       <section className="flex flex-col gap-3" aria-labelledby="ma-loan-pieces">
@@ -85,6 +104,8 @@ function Ansicht({ loan, onChanged }: { loan: Loan; onChanged: () => void }) {
         </ul>
       </section>
 
+      <KostenAbschnitt loan={loan} busy={busy} onChanged={reload} />
+
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-muted-foreground">Ausleihende:r</dt>
         <dd>
@@ -106,6 +127,10 @@ function Ansicht({ loan, onChanged }: { loan: Loan; onChanged: () => void }) {
             <dd className="whitespace-pre-line">{loan.note}</dd>
           </>
         )}
+        <Wann label="Ausgegeben" on={loan.issued_on} by={loan.issued_by_name} />
+        <Wann label="Zurückgenommen" on={loan.returned_on} by={loan.returned_by_name} />
+        <Wann label="Kaution freigegeben" on={loan.released_at} by={loan.released_by_name} />
+        <Wann label="Zurückgezahlt" on={loan.refunded_on} by={loan.refunded_by_name} />
         {loan.cancelled_at && (
           <>
             <dt className="text-muted-foreground">Abgesagt</dt>
@@ -131,15 +156,81 @@ function Ansicht({ loan, onChanged }: { loan: Loan; onChanged: () => void }) {
 
       <MailHinweise loanId={loan.id} />
 
-      <AbsagenDialog
-        loanId={loan.id}
-        open={cancelOpen}
-        onClose={() => setCancelOpen(false)}
-        onDone={() => {
-          setCancelOpen(false)
-          onChanged()
-        }}
-      />
+      <AbsagenDialog loanId={loan.id} open={dialog === 'cancel'} onClose={close} onDone={dialogProps.onDone} />
+      <RueckzahlungDialog loanId={loan.id} amount={loan.finance.refund_amount} open={dialog === 'refund'} onClose={close} onDone={dialogProps.onDone} />
+      {dialog === 'move' && <VerschiebenDialog {...dialogProps} />}
+      {dialog === 'extend' && <VerlaengernDialog {...dialogProps} />}
+      {dialog === 'release' && <FreigabeDialog {...dialogProps} />}
+      {dialog === 'reset' && <ZuruecksetzenDialog {...dialogProps} />}
     </div>
+  )
+}
+
+type AktionenProps = { loan: Loan; canRelease: boolean; canManage: boolean; busy: boolean; onOpen: (dialog: DialogName) => void }
+
+/** Hauptaktion und weitere Aktionen je nach Zustand (spec.md MA C4, C6.3). */
+function Aktionen({ loan, canRelease, canManage, busy, onOpen }: AktionenProps) {
+  const size = 'h-11 sm:h-8'
+  const action = (name: DialogName, label: string, variant: 'default' | 'outline' | 'ghost') => (
+    <Button variant={variant} className={size} disabled={busy} onClick={() => onOpen(name)}>
+      {label}
+    </Button>
+  )
+  const { refund_ready: refundReady, refund_amount: refund } = loan.finance
+
+  if (loan.status === 'reserved') {
+    const expired = loan.ends_on < todayIso()
+    const issue = (
+      <Link to={`${loanHref(loan.id)}/ausgeben`} className={cn(buttonVariants({ variant: expired ? 'outline' : 'default' }), size)}>
+        Ausgeben
+      </Link>
+    )
+    return (
+      <div className="flex flex-wrap gap-2">
+        {!expired && issue}
+        {isNotCollected(loan) && action('move', 'Verschieben', expired ? 'default' : 'outline')}
+        {expired && issue}
+        <Link to="?bearbeiten=1" className={cn(buttonVariants({ variant: 'outline' }), size)}>
+          <PencilIcon data-icon="inline-start" aria-hidden="true" />
+          Ändern
+        </Link>
+        {action('cancel', 'Absagen', 'ghost')}
+      </div>
+    )
+  }
+  if (loan.status === 'issued') {
+    return (
+      <div className="flex flex-wrap gap-2">
+        <Link to={`${loanHref(loan.id)}/zuruecknehmen`} className={cn(buttonVariants(), size)}>
+          Zurücknehmen
+        </Link>
+        {!isOverdue(loan) && action('extend', 'Verlängern', 'outline')}
+        {action('reset', 'Ausgabe zurücksetzen', 'ghost')}
+      </div>
+    )
+  }
+  return (
+    <>
+      {refundReady && !canManage && <p className="text-sm">{formatEuro(refund)} sind zurückzuzahlen. Die Rückzahlung bestätigt die Geschäftsstelle.</p>}
+      <div className="flex flex-wrap gap-2 empty:hidden">
+        {canRelease && action('release', 'Kaution freigeben', 'default')}
+        {refundReady && canManage && action('refund', 'Rückzahlung bestätigen', 'default')}
+        {loan.status === 'returned' && !loan.refunded_on && action('reset', 'Rücknahme zurücksetzen', 'ghost')}
+      </div>
+    </>
+  )
+}
+
+/** Wann und durch wen ein Schritt geschah; ohne Datum nichts. */
+function Wann({ label, on, by }: { label: string; on: string | null; by: string | null }) {
+  if (!on) return null
+  return (
+    <>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd>
+        am {formatDate(on)}
+        {by && ` von ${by}`}
+      </dd>
+    </>
   )
 }

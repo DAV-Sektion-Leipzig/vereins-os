@@ -21,6 +21,8 @@ type Props = {
   destructive?: boolean
   size?: keyof typeof SIZES
   submitDisabled?: boolean
+  /** Schaltflächen am Handy 44 px hoch, z. B. bei der Übergabe von Material. */
+  touch?: boolean
   /** Weitere Schaltfläche links neben „Abbrechen“, z. B. „Korrektur entfernen“. */
   extra?: ReactNode
   onSubmit: () => void
@@ -41,6 +43,7 @@ export function FormDialog({
   destructive,
   size = 'md',
   submitDisabled = false,
+  touch = false,
   extra,
   onSubmit,
   onClose,
@@ -51,6 +54,7 @@ export function FormDialog({
     e.stopPropagation()
     if (!pending && !submitDisabled) onSubmit()
   }
+  const buttonSize = touch ? 'h-11 sm:h-8' : undefined
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
       <DialogContent className={cn('max-h-[90dvh] overflow-y-auto', SIZES[size])}>
@@ -63,10 +67,10 @@ export function FormDialog({
           <FormError text={error} />
           <DialogFooter className="flex-wrap">
             {extra}
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+            <Button type="button" variant="outline" className={buttonSize} onClick={onClose} disabled={pending}>
               {cancelLabel}
             </Button>
-            <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={pending || submitDisabled}>
+            <Button type="submit" variant={destructive ? 'destructive' : 'default'} className={buttonSize} disabled={pending || submitDisabled}>
               {pending ? pendingLabel : submitLabel}
             </Button>
           </DialogFooter>

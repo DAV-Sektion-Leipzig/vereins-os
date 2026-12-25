@@ -129,7 +129,7 @@ exception when others then
 end;
 $$;
 
--- Beispielwerte für die Vorschau: Platzhalter der Materialausleihe und Platzhalter im Pfad ergänzt
+-- Beispielwerte für die Vorschau: Fassung aus 20270104000200, Platzhalter der Materialausleihe und Platzhalter im Pfad ergänzt
 create or replace function public.sc_sample_values(p_placeholders text[], p_link_path text)
 returns jsonb
 language sql
@@ -143,6 +143,13 @@ as $$
            when 'ablaufdatum' then '30.06.2027'
            when 'tage' then '30'
            when 'anbindung' then 'E-Mail Sektion'
+           when 'datum' then '04.01.2027'
+           when 'dateien' then '94'
+           when 'zeilen' then '18.250'
+           when 'bucket' then 'vereins-os-abzuege'
+           when 'ordner' then '2027-01-04'
+           when 'speicher_link' then 'https://dash.cloudflare.com/?to=/:account/r2/overview'
+           when 'grund' then 'Hochladen fehlgeschlagen: tabellen/ea_persons.csv (HTTP 403)'
            when 'ausgabe' then '13.01.2027'
            when 'rueckgabe' then '20.01.2027'
            when 'stuecke' then e'- LVS-Gerät Nr. LVS-01\n- Klettergurt Nr. KG-03 (M)'

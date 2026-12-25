@@ -20,9 +20,10 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "aenderungen": [
-        { "version": "1.2.0", "datum": "2026-12-25", "text": "E-Mails gehen jetzt auch an Menschen, die nicht als Person im Vereins OS stehen, zum Beispiel an Mitglieder, die Material ausleihen. Im Postausgang siehst du dann nur die Adresse. Neue Vorlagen: vier Erinnerungen der Materialausleihe. Damit sie verschickt werden, muss die Materialausleihe bei der E-Mail-Anbindung freigegeben sein." },
+        { "version": "1.3.0", "datum": "2026-12-25", "text": "E-Mails gehen jetzt auch an Menschen, die nicht als Person im Vereins OS stehen, zum Beispiel an Mitglieder, die Material ausleihen. Im Postausgang siehst du dann nur die Adresse. Neue Vorlagen: vier Erinnerungen der Materialausleihe. Damit sie verschickt werden, muss die Materialausleihe bei der E-Mail-Anbindung freigegeben sein." },
+        { "version": "1.2.0", "datum": "2026-12-25", "text": "Wöchentliche Abzüge: Jede Nacht auf Montag legt Vereins OS alle Tabellen als CSV im Speicher bei Cloudflare ab. Neu: Anbindung „Speicher (Cloudflare R2)“, „Abzug jetzt erstellen“, Abschnitt „Abzüge“ mit Ergebnis, E-Mails „Abzug liegt bereit“ und „Abzug fehlgeschlagen“." },
         { "version": "1.1.8", "datum": "2026-12-25", "text": "Neue E-Mail-Anbindung: Vorbelegt ist jetzt der Absender noreply@vereins-os-leipzig.de. Bestehende Anbindungen ändern sich nicht von selbst." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Innen vereinfacht: E-Mail-Versand und Zahlungen nutzen denselben Programmcode für Anmeldung und Fehlermeldungen. Für dich ändert sich nichts." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Empfänger automatischer Mails." },
@@ -136,8 +137,11 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.4.0",
+      "version": "2.7.0",
       "aenderungen": [
+        { "version": "2.7.0", "datum": "2026-12-25", "text": "Erinnerungen per E-Mail: Nachfrage, wenn Material nicht abgeholt wurde, Erinnerung vor der Rückgabe und bei Überziehung, Hinweis an die Geschäftsstelle nach 7 Tagen. An der Ausleihe siehst du, was verschickt wurde." },
+        { "version": "2.6.0", "datum": "2026-12-25", "text": "Material ausgeben, verlängern und zurücknehmen, auch auf dem Handy. Das Vereins OS berechnet Gebühr, Kaution und Überziehungsgebühr, zeigt offene Beträge und Rückzahlungen und was heute ansteht. Nicht abgeholte Ausleihen lassen sich verschieben." },
+        { "version": "2.5.0", "datum": "2026-12-25", "text": "Vorbereitung für Ausgabe, Rücknahme und Bezahlung: Die Datenbank kann jetzt Gebühren, Kaution und Rückzahlung berechnen. Die Seiten dazu folgen mit der nächsten Version." },
         { "version": "2.4.0", "datum": "2026-12-25", "text": "Eine Ausleihgebühr für 3 Wochen ersetzt die Gebühr je Tag und je Woche. Bei vorhandenem Material steht „noch nicht eingetragen“, bis du den Betrag aus der Preisliste einträgst." },
         { "version": "2.3.8", "datum": "2026-12-24", "text": "Innen aufgeräumt: Der Programmcode ist nach Seiten in Ordner sortiert. Für dich ändert sich nichts." },
         { "version": "2.3.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },

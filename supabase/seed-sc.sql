@@ -89,3 +89,27 @@ select 'f5c00000-0000-4000-8000-000000000107', o.code, o.module_code, 'paula.pro
   from public.sc_mail_occasions o
  where o.code = 'ma_loan_before_return'
 on conflict (id) do nothing;
+
+-- Speicher für die wöchentlichen Abzüge (nachtrag-abzuege.md Abschnitt 9): abgeschaltet, ohne Zugangsdaten; erfundene
+-- Account-ID. Läufe in den Zuständen erfolgreich und fehlgeschlagen; im Speicher liegt dazu nichts.
+insert into public.sc_connections (id, kind, name, state, storage_account_id, storage_bucket, created_by)
+values ('f5c00000-0000-4000-8000-000000000003', 'storage_r2', 'Abzüge Test', 'disabled',
+        '00000000000000000000000000000abc', 'vereins-os-abzuege-test', 'b0000000-0000-4000-8000-000000000001')
+on conflict (id) do nothing;
+
+insert into public.sc_backup_runs (id, connection_id, backup_date, trigger, state, started_at, started_by, finished_at,
+                                   file_count, row_count, byte_count, schema_version, error)
+select v.id, 'f5c00000-0000-4000-8000-000000000003', (v.started at time zone 'Europe/Berlin')::date, v.trigger,
+       v.state::public.sc_backup_state, v.started, v.by, v.started + interval '40 seconds',
+       v.files, v.rows, v.bytes, '20270104000200', v.error
+  from (values
+    ('f5c00000-0000-4000-8000-000000000301'::uuid, 'schedule', 'ok', now() - interval '15 days', null::uuid,
+     94, 18250::bigint, 2400000::bigint, null::text),
+    ('f5c00000-0000-4000-8000-000000000302'::uuid, 'schedule', 'failed', now() - interval '8 days', null,
+     null, null, null, 'Hochladen fehlgeschlagen: tabellen/ea_persons.csv (HTTP 403 AccessDenied)'),
+    ('f5c00000-0000-4000-8000-000000000303'::uuid, 'manual', 'ok', now() - interval '7 days',
+     'b0000000-0000-4000-8000-000000000001'::uuid, 94, 18310, 2410000, null),
+    ('f5c00000-0000-4000-8000-000000000304'::uuid, 'schedule', 'ok', now() - interval '1 day', null,
+     94, 18420, 2430000, null)
+  ) as v (id, trigger, state, started, by, files, rows, bytes, error)
+on conflict (id) do nothing;

@@ -282,3 +282,43 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - [x] T142 Oberfläche: Formular, Übersicht und Detailseite mit einer Ausleihgebühr, „noch nicht eingetragen“ bei fehlendem Betrag
 - [x] T143 Anleitung Materialausleihe (v6.3) mit neuen Bildern
 - [ ] T144 `fee_day` und `fee_week` entfernen, wenn alle Beträge in PROD eingetragen sind (eigene Migration, frühestens mit Iteration 1b)
+
+# Teil C: Iteration 1b – Ausgabe, Rücknahme und Bezahlung
+
+Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenfolge, jeder baut auf dem vorigen auf.
+
+## Pull Request 1: Datenbank
+
+- [x] T150 Migration `20270104000300_ma_issue_types.sql`: Zustände „ausgegeben“ und „zurückgegeben“, Art „Familie“ (C-T1)
+- [x] T151 Migration `20270104000400_ma_issue_tables.sql`: Beträge und Zeitpunkte, `ma_loan_charges`, `ma_loan_mails`, `ma_settings`, Umstellung der Ausleihen aus 1a (C-T2)
+- [x] T152 Migration `20270104000500_ma_loan_money.sql`: Beträge berechnen und ändern, Eingänge, Einstellungen (C-T3)
+- [x] T153 Migration `20270104000600_ma_issue_functions.sql`: Ausgeben, Verlängern, Verschieben, Zurücknehmen, Kaution, Rückzahlung, Zurücksetzen (C-T4)
+- [x] T154 Migration `20270104000700_ma_issue_views.sql`: Belegung, Hinweise, Aufgaben, Auswertung, Löschung (C-T5)
+- [x] T155 pgTAP `950` ff. aus spec.md C9, `940` angepasst, Seed L9 bis L14 (C-T6)
+
+## Pull Request 2: Oberfläche
+
+- [x] T160 Formular mit Kosten, Abschnitt „Kosten“, Eingänge (C-T7)
+- [x] T161 Ausgeben, Zurücknehmen, Verlängern, Verschieben, Zurücksetzen (C-T8)
+- [x] T162 Liste, Rückzahlungen, Belegungsplan, Startseite, Einstellungen, Auswertung (C-T9)
+- [x] T163 Anleitung mit Bildern und Ablaufbild, `abnahme-test.md` (C-T10)
+
+## Pull Request 3: E-Mails
+
+- [x] T170 Schnittstellen-Connector: E-Mail an eine Adresse ohne Person (C-T11)
+- [x] T171 Nachfrage und Erinnerungen, Hinweise an der Ausleihe, Anleitung (C-T12)
+
+## Abweichungen bei der Umsetzung (Teil C, Pull Request 2)
+
+- Belegungsplan: Reservierte Balken waren schon ausgefüllt (grün). Ausgegebene sind dunkel mit Zeichen, überfällige rot mit „überfällig“, dazu eine Legende (C6.8).
+- Verlängern bei belegtem Stück: nur die Meldung, kein Link zum Tauschen, weil Stücke nach der Ausgabe nicht mehr änderbar sind (C6.6).
+- Rücknahme: „unverändert“ steht zuerst, ist aber nicht vorgewählt; sonst könnte „Bitte prüfe alle Stücke.“ nie erscheinen (US-MA-28 AK6).
+- Auswertung: Material lässt sich bis zum einzelnen Stück aufklappen (US-MA-32 AK1, AK5).
+- `FormDialog` hat die Option `touch` für größere Schaltflächen am Handy.
+
+## Abweichungen bei der Umsetzung (Teil C, Pull Request 3)
+
+- Der Link einer E-Mail darf Platzhalter enthalten (`/materialausleihe/ausleihen/{ausleihe}`), nur im Pfad.
+- Lehnt der Schnittstellen-Connector eine E-Mail ab (z. B. Modul nicht freigegeben), versucht es der nächste Lauf erneut, solange der Schritt noch der letzte fällige ist.
+- Eine ungültige Adresse zählt wie keine Adresse.
+- Neue Leseabfrage `ma_loan_mail_state` für die Hinweise an der Ausleihe.

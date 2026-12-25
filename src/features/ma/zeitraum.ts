@@ -15,6 +15,10 @@ export type Occupancy = {
   ends_on: string
   borrower_label: string | null
   piece_fails: boolean
+  /** Nur mit MA bearbeiten, sonst null. */
+  is_issued: boolean | null
+  /** Überfällige reichen bis heute. */
+  is_overdue: boolean | null
 }
 
 /** Höchstens so viele Tage liefert ma_occupancy je Aufruf (A31). */
@@ -81,7 +85,9 @@ export function overlaps(a: Period, b: Period): boolean {
 export function takenBy(occupancy: Occupancy[], period: Period, except?: string | null): Map<string, Occupancy> {
   const map = new Map<string, Occupancy>()
   for (const o of occupancy) {
-    if (o.loan_id === except || !overlaps({ from: o.starts_on, to: o.ends_on }, period)) continue
+    // Überfällig: auch heute noch belegt, nicht wie sonst am Rückgabetag wieder frei (C2.3)
+    const to = o.is_overdue ? addDays(o.ends_on, 1) : o.ends_on
+    if (o.loan_id === except || !overlaps({ from: o.starts_on, to }, period)) continue
     const known = map.get(o.piece_id)
     if (!known || o.starts_on < known.starts_on) map.set(o.piece_id, o)
   }

@@ -1,6 +1,9 @@
 # Anleitung Vereins OS
 
-Stand: 25.12.2026 · Version 6.3
+Stand: 25.12.2026 · Version 6.6
+Änderungen v6.6: Materialausleihe: Erinnerungen per E-Mail (Nachfrage bei nicht abgeholtem Material, vor der Rückgabe, bei Überziehung), Hinweise an der Ausleihe; Modul Materialausleihe für E-Mails freigeben (Admin).
+Änderungen v6.5: Materialausleihe: Material ausgeben, verlängern und zurücknehmen, Kosten und Eingänge, Überziehungsgebühr, Kaution freigeben, neuer Reiter „Rückzahlungen“, Einstellungen der Ausleihe, Einnahmen und Überschuss in der Auswertung; Ablaufbild Ausleihe und Bilder der Materialausleihe erneuert, neue Wörter.
+Änderungen v6.4: Schnittstellen: wöchentliche Abzüge einrichten (Speicher Cloudflare R2, Zugangsdaten, Test, „Abzug jetzt erstellen“, Abschnitt „Abzüge“) für den Admin; Hinweis zur E-Mail „Abzug liegt bereit“ für die Geschäftsstelle. Bilder folgen.
 Änderungen v6.3: Materialausleihe: eine Ausleihgebühr für 3 Wochen statt Gebühr je Tag und je Woche; Bilder der Materialausleihe erneuert.
 Änderungen v6.2: Ablaufbilder neu gezeichnet (neues Zeichenprogramm), Inhalt unverändert.
 Änderungen v6.1: Schnittstellen: neue Absenderadresse `noreply@vereins-os-leipzig.de` (Admin).
@@ -64,8 +67,8 @@ Du siehst im Vereins OS nur die Module, für die du Rechte hast.
 | Anwesenheitserfassung | Trainings, Fahrten und andere Einsätze mit Anwesenheit | freigeschaltet |
 | Finanzen | Halbjahresabrechnung der Trainer:innen und Helfer:innen, Auszahlung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Touren und Kurse planen, kalkulieren, freigeben, für Yolawo vorbereiten | freigeschaltet |
-| Schnittstellen | E-Mails über Brevo und Zahlungen über Stripe: Anbindungen, Vorlagen, Postausgang, Zahlungen | freigeschaltet |
-| Materialausleihe | Bestand (Material, Stücke, Zustand, Prüfung, Gebühren), Ausleihen, Belegungsplan, Auswertung | freigeschaltet |
+| Schnittstellen | E-Mails über Brevo, Zahlungen über Stripe, wöchentliche Abzüge: Anbindungen, Vorlagen, Postausgang, Zahlungen | freigeschaltet |
+| Materialausleihe | Bestand (Material, Stücke, Zustand, Prüfung, Gebühren), Ausleihen, Ausgabe und Rücknahme, Kaution und Rückzahlung, Belegungsplan, Auswertung | freigeschaltet |
 
 ## Hilfe
 
