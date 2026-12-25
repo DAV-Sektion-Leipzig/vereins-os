@@ -55,8 +55,9 @@
     },
     "GR": {
       "name": "Gruppen",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "aenderungen": [
+        { "version": "1.3.3", "datum": "2026-12-25", "text": "Importskript: Die Spalten werden je Tabellenblatt über die Überschriften in Zeile 3 gefunden. Vertragsbeginn, Einschränkungen und Fotoerlaubnis werden dadurch richtig gelesen, auch wenn sie in einem Blatt an anderer Stelle stehen." },
         { "version": "1.3.2", "datum": "2026-12-25", "text": "Importskript: Die Gruppe kommt jetzt aus der Gruppennummer in F1, abweichende Gruppennamen in der Datei stören nicht mehr. Blätter ohne Gruppennummer (Alpingruppe) werden nicht importiert. Fehlt der Vertragsbeginn oder ist er nicht lesbar, gilt der 01.07.2026 mit Hinweis im Prüfbericht. Der Bericht zeigt bei nicht lesbaren Zellen die Form (z. B. „99.99.99“), nie den Inhalt." },
         { "version": "1.3.1", "datum": "2026-12-25", "text": "Importskript passt jetzt zur echten Bestands-Excel: Gruppenname aus C1, Daten ab Zeile 4, zweite erziehungsberechtigte Person aus der Zeile darunter, Gekündigte und die Blätter „… generiert“ werden nicht übernommen. Mitgliedsnummer und Mandatsreferenz bekommen eine fehlende führende 0 zurück; ein leerer Verwendungszweck wird „Gruppe <Nummer> Beitragszahlung“. Mit --ohne-blatt lassen sich Blätter auslassen, zum Beispiel die Alpingruppe." },
         { "version": "1.3.0", "datum": "2026-12-25", "text": "Neues Importskript für die Teilnehmer:innen aus der Bestands-Excel: Der Admin übernimmt Kinder mit Erziehungsberechtigten, Notfallkontakten, Teilnahme und Vertrag in die vorhandenen Gruppen. Erst Probelauf mit Prüfbericht, dann Lauf. Wer schon Teilnehmer:in ist, wird übersprungen." },

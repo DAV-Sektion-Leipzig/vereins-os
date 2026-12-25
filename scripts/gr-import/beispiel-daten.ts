@@ -7,12 +7,12 @@ import ExcelJS from 'exceljs'
 
 const SECTIONS: [string, string][] = [
   ['B2', 'Daten TeilnehmerIn'], ['G2', 'Daten Erziehungsberechtigte'], ['L2', 'Notfallkontakte'], ['P2', 'Beitragszahlung'],
-  ['X2', 'Sonstiges'],
+  ['V2', 'Sonstiges'],
 ]
 
 const HEADER = [
   '', 'Vorname', 'Nachname', 'Geburtsdatum', 'Alter', 'MitgliedsNR', 'Name Erziehungsb.', 'Anschrift', '', 'Telefon', 'Email',
-  '', '', '', '', 'Kontoinhaber', 'IBAN', 'Mandatsreferenz-Nr', 'Unterschriftsdatum', 'Verwendungszweck', 'Betrag', '', '',
+  '', '', '', '', 'Kontoinhaber', 'IBAN', 'Mandatsreferenz-Nr', 'Unterschriftsdatum', 'Verwendungszweck', 'Betrag',
   'Vertragsbeginn', 'ges. Einschränkungen', 'Fotoerlaubnis', 'IBAN Korrekt',
 ]
 
@@ -38,7 +38,7 @@ function child(nr: number, first: string, last: string, birth: Date | string, gu
     nr, first, last, birth, null, member, guardian, 'Musterweg 1', '04109 Leipzig', o.phone ?? '0171 0000001',
     `${guardian.split(' ')[0].toLowerCase()}.${last.toLowerCase()}@example.test`, contact1[0], contact1[1],
     o.contact2?.[0] ?? null, o.contact2?.[1] ?? null, o.holder ?? guardian, IBAN, member, new Date(Date.UTC(2025, 7, 28)),
-    o.purpose ?? null, 15, null, null, new Date(Date.UTC(2025, 8, 1)), o.health ?? null, o.photo ?? 'ja', o.ibanOk ?? true,
+    o.purpose ?? null, 15, new Date(Date.UTC(2025, 8, 1)), o.health ?? null, o.photo ?? 'ja', o.ibanOk ?? true,
   ]
 }
 
@@ -55,17 +55,22 @@ function second(name: string, last: string, address = false): Row {
   return r
 }
 
-function addSheet(wb: ExcelJS.Workbook, name: string, groupName: string, groupNumber: string | null, rows: Row[]) {
+/**
+ * Gruppenblatt. `shifted`: zwei leere Spalten vor „Sonstiges“ (Vertragsbeginn erst in X) und Kopf „Vertragsbegin“ wie in
+ * manchen Blättern der echten Datei; das Skript ordnet die Spalten über die Kopfzeile zu.
+ */
+function addSheet(wb: ExcelJS.Workbook, name: string, groupName: string, groupNumber: string | null, rows: Row[], shifted = false) {
   const ws = wb.addWorksheet(name)
   ws.getCell('B1').value = 'Gruppenname:'
   ws.getCell('C1').value = groupName
   ws.getCell('F1').value = groupNumber
   ws.getCell('G1').value = 'Trainingszeit:'
   ws.getCell('H1').value = 'Montag 17:00'
-  for (const [cell, text] of SECTIONS) ws.getCell(cell).value = text
-  ws.getRow(3).values = HEADER
+  const shift = (r: Row) => (shifted ? [...r.slice(0, 21), null, null, ...r.slice(21)] : r)
+  for (const [cell, text] of SECTIONS) ws.getCell(shifted && cell === 'V2' ? 'X2' : cell).value = text
+  ws.getRow(3).values = shift(HEADER.map((h) => (shifted && h === 'Vertragsbeginn' ? 'Vertragsbegin' : h)))
   rows.forEach((r, i) => {
-    ws.getRow(4 + i).values = r
+    ws.getRow(4 + i).values = shift(r)
   })
 }
 
@@ -95,11 +100,12 @@ export function exampleWorkbook(): ExcelJS.Workbook {
     cancelledRow(),
     child(4, 'Alt', 'Gekündigtkind', new Date(Date.UTC(2014, 0, 1)), 'Eva Gekündigtkind', 90004),
   ])
-  // Name in C1 anders geschrieben als im Vereins OS: die Gruppe kommt über die Nummer in F1
+  // Name in C1 anders geschrieben als im Vereins OS: die Gruppe kommt über die Nummer in F1;
+  // „Sonstiges“ zwei Spalten weiter rechts: die Spalten kommen aus der Kopfzeile
   addSheet(wb, 'Gruppe 3', 'Kletterexen', 'Gruppe 3', [
-    child(1, 'Mia', 'Beispielkind', new Date(Date.UTC(2015, 4, 14)), 'Jana Beispielkind', 90005),
+    child(1, 'Mia', 'Beispielkind', new Date(Date.UTC(2015, 4, 14)), 'Jana Beispielkind', 90005, { health: 'Heuschnupfen', photo: 'nein' }),
     second('Tom Beispielkind', 'Beispielkind'),
-  ])
+  ], true)
   // ohne Gruppennummer in F1: nicht importiert (Alpingruppe, Product Owner 25.12.2026)
   addSheet(wb, 'Alpingruppe', 'Alpingruppe', null, [
     child(1, 'Alpi', 'Beispielperson', new Date(Date.UTC(2000, 0, 1)), 'Jana Beispielperson', 90009),
@@ -122,7 +128,7 @@ export function errorWorkbook(): ExcelJS.Workbook {
   const duplicate = child(3, 'Doppelt', 'Fehlerkind', new Date(Date.UTC(2016, 0, 1)), 'Eva Fehlerkind', 90101)
   duplicate[5] = 90107
   const noStart = child(8, 'Lea', 'Fehlerkind', new Date(Date.UTC(2016, 0, 1)), 'Eva Fehlerkind', 90109)
-  noStart[23] = 'ab Herbst 25'
+  noStart[21] = 'ab Herbst 25'
   addSheet(wb, 'Gruppe 2', 'Murmeltiere', 'Gruppe 2', [
     child(1, 'Ok', 'Fehlerkind', new Date(Date.UTC(2016, 0, 1)), 'Eva Fehlerkind', 90101),
     noIban,

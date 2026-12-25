@@ -2,7 +2,7 @@
 
 Stand: 25.12.2026 · Normativ: [spec.md](../spec.md) v0.7 Abschnitt 7 und US-GR-16 v0.10. O1 entschieden: Schlüssel verdeckt im Terminal.
 
-Aufbau der Datei nach Angaben des Product Owners vom 25.12.2026 (weicht von spec.md 7 ab, Anpassung der Spec vorgeschlagen): Gruppenname in C1 statt F1, Daten ab Zeile 4, zwei Zeilen je Kind, Spalten X–AA, Abschnitt „gekündigt“.
+Aufbau der Datei nach Angaben des Product Owners vom 25.12.2026 (weicht von spec.md 7 ab, Anpassung der Spec vorgeschlagen): Gruppenname in C1 statt F1, Daten ab Zeile 4, zwei Zeilen je Kind, Spalten über die Kopfzeile in Zeile 3, Abschnitt „gekündigt“.
 
 ## Aufruf
 
@@ -28,24 +28,23 @@ npm run gr:import:test       # Unit-Tests des Skripts
 2. Zeilen ab der ersten Datenzeile bis zur Zeile „gekündigt“ (in A, B oder C); darunter stehen ehemalige Teilnehmer:innen, die nicht übernommen werden.
    - Zeile eines Kindes: B oder C gefüllt (A = laufende Nummer).
    - Zeile darunter mit leerem B und C und gefülltem G: zweite erziehungsberechtigte Person (nur G–K). Ohne eigene Adresse übernimmt sie die Adresse der ersten. Fehler in dieser Zeile → das Kind wird nicht übernommen.
-   - Spalten:
+   - Spalten **je Blatt über die Spaltenköpfe in Zeile 3** (Product Owner 25.12.2026: die Lage kann je Blatt abweichen). Vergleich ohne Groß-/Kleinschreibung, Leer- und Satzzeichen, nur der Anfang („Vertragsbegin“ passt); erste passende Spalte von links. PLZ und Ort = Spalte rechts neben „Anschrift“, Notfallkontakte = vier Spalten rechts neben „E-Mail“. Fehlt ein Kopf, wird das Blatt nicht importiert (Fehler „Spaltenkopf fehlt: …“; „IBAN korrekt“ darf fehlen). Weicht die Lage von der üblichen ab, nennt der Bericht das als Warnung. Übliche Lage:
 
-   | Spalte | Inhalt | Regel |
-   |---|---|---|
-   | B, C, D | Vorname, Nachname, Geburtsdatum des Kindes | Excel-Datum, Seriennummer oder TT.MM.JJ(JJ); zweistelliges Jahr bis zum laufenden Jahr 20JJ, sonst 19JJ |
-   | F | Mitgliedsnummer | 6-stellig; fehlende führende 0 wird ergänzt |
-   | G | Name der erziehungsberechtigten Person | am letzten Leerzeichen geteilt; nicht teilbar = Fehler |
-   | H | Straße und Hausnummer | – |
-   | I | PLZ und Ort | „04109 Leipzig“; nicht lesbar = Fehler |
-   | J | Telefon | 01…, +491…, 00491… → mobil, sonst Festnetz |
-   | K | E-Mail | – |
-   | L, M / N, O | Notfallkontakt 1 / 2: Name, Telefon oder E-Mail | nicht immer gepflegt; „@“ → E-Mail; unvollständig = Warnung, nicht angelegt |
-   | P–U | Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum, Verwendungszweck, Betrag | Mandatsreferenz = Mitgliedsnummer (6-stellig ergänzt; weicht sie ab: Warnung); leerer Verwendungszweck → „<F1> Beitragszahlung“ (Monat und Jahr setzt erst der Einzug); Betrag als Zahl oder „15,50 €“ |
-   | V, W | leer | – |
-   | X | Vertragsbeginn | leer oder nicht lesbar → 01.07.2026 mit Warnung (Product Owner 25.12.2026) |
-   | Y | gesundheitliche Einschränkungen | Text → Einwilligung „ja“ und Gesundheitsangabe |
-   | Z | Fotoerlaubnis | ja/x/1 → ja; nein/leer → nein; sonst Warnung, gilt als nein |
-   | AA | IBAN korrekt | FALSCH/nein → Warnung (die Datenbank prüft die IBAN selbst) |
+   | Spalte | Kopf (Anfang) | Inhalt | Regel |
+   |---|---|---|---|
+   | B, C, D | Vorname, Nachname, Geb… | Vorname, Nachname, Geburtsdatum des Kindes | Excel-Datum, Seriennummer oder TT.MM.JJ(JJ); zweistelliges Jahr bis zum laufenden Jahr 20JJ, sonst 19JJ |
+   | F | Mitglied… | Mitgliedsnummer | 6-stellig; fehlende führende 0 wird ergänzt |
+   | G | …erzieh… | Name der erziehungsberechtigten Person | am letzten Leerzeichen geteilt; nicht teilbar = Fehler |
+   | H | Anschrift / Straße | Straße und Hausnummer | – |
+   | I | – (rechts neben H) | PLZ und Ort | „04109 Leipzig“; nicht lesbar = Fehler |
+   | J | Tel… | Telefon | 01…, +491…, 00491… → mobil, sonst Festnetz |
+   | K | E-Mail | E-Mail | – |
+   | L, M / N, O | – (rechts neben K) | Notfallkontakt 1 / 2: Name, Telefon oder E-Mail | nicht immer gepflegt; „@“ → E-Mail; unvollständig = Warnung, nicht angelegt |
+   | P–U | Kontoinhaber, IBAN, Mandat…, Unterschrift…, Verwendung…, Betrag | Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum, Verwendungszweck, Betrag | Mandatsreferenz = Mitgliedsnummer (6-stellig ergänzt; weicht sie ab: Warnung); leerer Verwendungszweck → „<F1> Beitragszahlung“ (Monat und Jahr setzt erst der Einzug); Betrag als Zahl oder „15,50 €“ |
+   | V | Vertragsbeg… | Vertragsbeginn | leer oder nicht lesbar → 01.07.2026 mit Warnung (Product Owner 25.12.2026) |
+   | W | …Einschr… / …Gesundheit… | gesundheitliche Einschränkungen | Text → Einwilligung „ja“ und Gesundheitsangabe |
+   | X | Foto… | Fotoerlaubnis | ja/x/1 → ja; nein/leer → nein; sonst Warnung, gilt als nein |
+   | Y | IBAN korrekt | IBAN korrekt | FALSCH/nein → Warnung (die Datenbank prüft die IBAN selbst) |
 
    Zeilen mit Formatfehlern gehen nicht an die Datenbank (Fehler im Bericht).
 3. Strukturierte Blätter an `gr_import_participants(p_sheets, p_import_date, p_dry_run)` übergeben. Die Datenbank prüft und schreibt in einer Transaktion; der Probelauf führt dieselben Schritte aus und nimmt sie zurück.

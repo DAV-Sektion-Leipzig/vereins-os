@@ -134,7 +134,7 @@ export function sixDigits(value: string | null): string | null {
   return /^\d{1,5}$/.test(value) ? value.padStart(6, '0') : value
 }
 
-/** „IBAN korrekt“ (Spalte AA): false, FALSCH oder nein = als nicht korrekt markiert */
+/** „IBAN korrekt“ (Spalte Y): false, FALSCH oder nein = als nicht korrekt markiert */
 export function ibanMarkedWrong(value: Cell['value']): boolean {
   if (value === false) return true
   const text = cellText(value)?.toLowerCase()
@@ -190,12 +190,87 @@ export function photoConsent(value: Cell['value']): boolean | undefined {
   return undefined
 }
 
+/** übliche Lage der Spalten; tatsächlich gilt je Blatt die Kopfzeile (resolveColumns) */
 const COLUMN = {
   first: 'B', last: 'C', birth: 'D', member: 'F', guardian: 'G', street: 'H', postalCity: 'I', phone: 'J', email: 'K',
   contact1Name: 'L', contact1Reach: 'M', contact2Name: 'N', contact2Reach: 'O',
-  accountHolder: 'P', iban: 'Q', mandate: 'R', signed: 'S', purpose: 'T', amount: 'U', starts: 'X', health: 'Y', photo: 'Z',
-  ibanOk: 'AA',
+  accountHolder: 'P', iban: 'Q', mandate: 'R', signed: 'S', purpose: 'T', amount: 'U', starts: 'V', health: 'W', photo: 'X',
+  ibanOk: 'Y',
 } as const
+
+export type Columns = Record<keyof typeof COLUMN, string>
+
+/**
+ * Spaltenköpfe in Zeile 3 (Product Owner 25.12.2026: Lage kann je Blatt abweichen). Verglichen wird ohne Groß-/
+ * Kleinschreibung, Leer- und Satzzeichen, nur der Anfang („Vertragsbegin“ = „Vertragsbeginn“). Die erste passende
+ * Spalte von links gilt. PLZ und Ort steht rechts neben der Anschrift, die vier Notfallkontakt-Spalten rechts neben
+ * der E-Mail (ihre Köpfe sind leer oder mehrdeutig).
+ */
+const HEADER: { key: keyof typeof COLUMN; label: string; pattern: RegExp; optional?: boolean }[] = [
+  { key: 'first', label: 'Vorname', pattern: /^vorname/ },
+  { key: 'last', label: 'Nachname', pattern: /^nachname/ },
+  { key: 'birth', label: 'Geburtsdatum', pattern: /^geb/ },
+  { key: 'member', label: 'Mitgliedsnummer', pattern: /^mitglied/ },
+  { key: 'guardian', label: 'Name Erziehungsberechtigte', pattern: /erzieh/ },
+  { key: 'street', label: 'Anschrift', pattern: /^(anschrift|stra)/ },
+  { key: 'phone', label: 'Telefon', pattern: /^tel/ },
+  { key: 'email', label: 'E-Mail', pattern: /^e?mail/ },
+  { key: 'accountHolder', label: 'Kontoinhaber', pattern: /^kontoinh/ },
+  { key: 'iban', label: 'IBAN', pattern: /^iban$/ },
+  { key: 'mandate', label: 'Mandatsreferenz', pattern: /^mandat/ },
+  { key: 'signed', label: 'Unterschriftsdatum', pattern: /^unterschrift/ },
+  { key: 'purpose', label: 'Verwendungszweck', pattern: /^verwendung/ },
+  { key: 'amount', label: 'Betrag', pattern: /^betrag/ },
+  { key: 'starts', label: 'Vertragsbeginn', pattern: /^vertragsbeg/ },
+  { key: 'health', label: 'Einschränkungen', pattern: /(einschr|gesundheit)/ },
+  { key: 'photo', label: 'Fotoerlaubnis', pattern: /^foto/ },
+  { key: 'ibanOk', label: 'IBAN korrekt', pattern: /^iban(korrekt|ok|pr)/, optional: true },
+]
+
+/** Spaltennummer → Buchstabe (1 → A, 27 → AA) */
+export function columnLetter(n: number): string {
+  let s = ''
+  for (let x = n; x > 0; x = Math.floor((x - 1) / 26)) s = String.fromCharCode(65 + ((x - 1) % 26)) + s
+  return s
+}
+
+function columnNumber(letter: string): number {
+  return [...letter].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0)
+}
+
+const normalizeHeader = (value: string) => value.toLowerCase().replace(/[^a-zäöüß]/g, '')
+
+/** Spalten eines Blatts aus der Kopfzeile; `missing` = Pflichtköpfe ohne Treffer, `moved` = Abweichungen von COLUMN */
+export function resolveColumns(ws: Worksheet, headerRow: number): { columns: Columns; missing: string[]; moved: string[] } {
+  const row = ws.getRow(headerRow)
+  const heads: { n: number; text: string }[] = []
+  const width = Math.max(row.cellCount, 40)
+  for (let n = 1; n <= width; n++) {
+    const text = cellText(row.getCell(n).value)
+    if (text) heads.push({ n, text: normalizeHeader(text) })
+  }
+  const columns: Columns = { ...COLUMN }
+  const used = new Set<number>()
+  const missing: string[] = []
+  const moved: string[] = []
+  for (const h of HEADER) {
+    const hit = heads.find((c) => !used.has(c.n) && h.pattern.test(c.text))
+    if (!hit) {
+      if (!h.optional) missing.push(h.label)
+      continue
+    }
+    used.add(hit.n)
+    columns[h.key] = columnLetter(hit.n)
+    if (columns[h.key] !== COLUMN[h.key]) moved.push(`${h.label} in ${columns[h.key]}`)
+  }
+  const after = (key: keyof typeof COLUMN, k: number) => columnLetter(columnNumber(columns[key]) + k)
+  columns.postalCity = after('street', 1)
+  columns.contact1Name = after('email', 1)
+  columns.contact1Reach = after('email', 2)
+  columns.contact2Name = after('email', 3)
+  columns.contact2Reach = after('email', 4)
+  return { columns, missing, moved }
+}
 
 /** Zellen der Kopfzeile 1 */
 const HEAD = { label: 'B1', group: 'C1', number: 'F1' } as const
@@ -204,30 +279,30 @@ function reach(value: string): Omit<ContactIn, 'first_name' | 'last_name'> {
   return value.includes('@') ? { email: value } : { [phoneKind(value)]: value }
 }
 
-type Ctx = { sheet: string; groupNumber: string | null; errors: Finding[]; warnings: Finding[] }
+type Ctx = { sheet: string; groupNumber: string | null; col: Columns; errors: Finding[]; warnings: Finding[] }
 
 /** Erziehungsberechtigte Person aus G–K einer Zeile */
 function parseGuardian(ws: Worksheet, n: number, ctx: Ctx): GuardianIn {
   const row = ws.getRow(n)
   const text = (col: string) => cellText(row.getCell(col).value)
   const err = (message: string) => ctx.errors.push({ sheet: ctx.sheet, row: n, message })
-  const guardianName = text(COLUMN.guardian)
+  const guardianName = text(ctx.col.guardian)
   const guardian = splitName(guardianName)
-  if (guardianName && !guardian) err(`Name der erziehungsberechtigten Person (Spalte ${COLUMN.guardian}) nicht teilbar in Vor- und Nachname`)
-  const postalCityText = text(COLUMN.postalCity)
+  if (guardianName && !guardian) err(`Name der erziehungsberechtigten Person (Spalte ${ctx.col.guardian}) nicht teilbar in Vor- und Nachname`)
+  const postalCityText = text(ctx.col.postalCity)
   const postalCity = splitPostalCity(postalCityText)
   if (postalCityText && !postalCity) {
-    err(`PLZ und Ort (Spalte ${COLUMN.postalCity}) nicht lesbar (erwartet z. B. „04109 Leipzig“, Form ${shape(row.getCell(COLUMN.postalCity).value)})`)
+    err(`PLZ und Ort (Spalte ${ctx.col.postalCity}) nicht lesbar (erwartet z. B. „04109 Leipzig“, Form ${shape(row.getCell(ctx.col.postalCity).value)})`)
   }
-  const phone = text(COLUMN.phone)
+  const phone = text(ctx.col.phone)
   return {
     first_name: guardian?.first_name ?? null,
     last_name: guardian?.last_name ?? null,
-    street: text(COLUMN.street),
+    street: text(ctx.col.street),
     postal_code: postalCity?.postal_code ?? null,
     city: postalCity?.city ?? null,
     ...(phone ? { [phoneKind(phone)]: phone } : {}),
-    email: text(COLUMN.email),
+    email: text(ctx.col.email),
   }
 }
 
@@ -249,20 +324,20 @@ function parseRow(ws: Worksheet, n: number, ctx: Ctx): ImportRow {
   }
 
   // Vertragsbeginn leer oder nicht lesbar: 01.07.2026 mit Warnung, damit die Stelle nachgesehen werden kann
-  const startsRaw = get(COLUMN.starts)
+  const startsRaw = get(ctx.col.starts)
   let startsOn = cellDate(startsRaw)
   if (!startsOn) {
     warn(startsOn === null
-      ? `Vertragsbeginn (Spalte ${COLUMN.starts}) leer, 01.07.2026 gesetzt`
-      : `Vertragsbeginn (Spalte ${COLUMN.starts}) nicht lesbar (Form ${shape(startsRaw)}), 01.07.2026 gesetzt`)
+      ? `Vertragsbeginn (Spalte ${ctx.col.starts}) leer, 01.07.2026 gesetzt`
+      : `Vertragsbeginn (Spalte ${ctx.col.starts}) nicht lesbar (Form ${shape(startsRaw)}), 01.07.2026 gesetzt`)
     startsOn = DEFAULT_STARTS_ON
   }
 
   const guardian = parseGuardian(ws, n, ctx)
   const contacts: ContactIn[] = []
   for (const [nameCol, reachCol] of [
-    [COLUMN.contact1Name, COLUMN.contact1Reach],
-    [COLUMN.contact2Name, COLUMN.contact2Reach],
+    [ctx.col.contact1Name, ctx.col.contact1Reach],
+    [ctx.col.contact2Name, ctx.col.contact2Reach],
   ] as const) {
     const nameText = text(nameCol)
     const reachText = text(reachCol)
@@ -275,50 +350,50 @@ function parseRow(ws: Worksheet, n: number, ctx: Ctx): ImportRow {
     contacts.push({ ...name, ...reach(reachText) })
   }
 
-  const amount = cellAmount(get(COLUMN.amount))
-  if (amount === undefined) err(`Betrag (Spalte ${COLUMN.amount}) nicht lesbar`)
+  const amount = cellAmount(get(ctx.col.amount))
+  if (amount === undefined) err(`Betrag (Spalte ${ctx.col.amount}) nicht lesbar`)
 
-  const photo = photoConsent(get(COLUMN.photo))
-  if (photo === undefined) warn(`Fotoerlaubnis (Spalte ${COLUMN.photo}) nicht lesbar, gilt als „nein“`)
+  const photo = photoConsent(get(ctx.col.photo))
+  if (photo === undefined) warn(`Fotoerlaubnis (Spalte ${ctx.col.photo}) nicht lesbar, gilt als „nein“`)
 
-  if (ibanMarkedWrong(get(COLUMN.ibanOk))) warn(`IBAN in Spalte ${COLUMN.ibanOk} als nicht korrekt markiert`)
+  if (ibanMarkedWrong(get(ctx.col.ibanOk))) warn(`IBAN in Spalte ${ctx.col.ibanOk} als nicht korrekt markiert`)
 
-  const member = sixDigits(text(COLUMN.member))
-  const mandate = sixDigits(text(COLUMN.mandate))
-  if (member && mandate && member !== mandate) warn(`Mandatsreferenz (Spalte ${COLUMN.mandate}) ist nicht die Mitgliedsnummer (Spalte ${COLUMN.member})`)
+  const member = sixDigits(text(ctx.col.member))
+  const mandate = sixDigits(text(ctx.col.mandate))
+  if (member && mandate && member !== mandate) warn(`Mandatsreferenz (Spalte ${ctx.col.mandate}) ist nicht die Mitgliedsnummer (Spalte ${ctx.col.member})`)
 
   // leerer Verwendungszweck: „<Gruppennummer aus F1> Beitragszahlung“; Monat und Jahr setzt erst der Einzug
-  let purpose = text(COLUMN.purpose)
+  let purpose = text(ctx.col.purpose)
   if (!purpose && ctx.groupNumber) purpose = `${ctx.groupNumber} Beitragszahlung`
 
   return {
     row: n,
     child: {
-      first_name: text(COLUMN.first),
-      last_name: text(COLUMN.last),
-      birth_date: date(COLUMN.birth, 'Geburtsdatum'),
+      first_name: text(ctx.col.first),
+      last_name: text(ctx.col.last),
+      birth_date: date(ctx.col.birth, 'Geburtsdatum'),
       member_number: member,
     },
     guardians: [guardian],
     emergency_contacts: contacts,
     contract: {
-      account_holder: text(COLUMN.accountHolder),
-      iban: text(COLUMN.iban),
+      account_holder: text(ctx.col.accountHolder),
+      iban: text(ctx.col.iban),
       mandate_reference: mandate,
-      mandate_signed_on: date(COLUMN.signed, 'Unterschriftsdatum'),
+      mandate_signed_on: date(ctx.col.signed, 'Unterschriftsdatum'),
       purpose,
       monthly_amount: amount ?? null,
       starts_on: startsOn,
     },
-    health_note: text(COLUMN.health),
+    health_note: text(ctx.col.health),
     photo_consent: photo ?? false,
   }
 }
 
 /** Zeile eines Kindes: Vor- oder Nachname des Kindes gefüllt */
-function isChildRow(ws: Worksheet, n: number): boolean {
+function isChildRow(ws: Worksheet, n: number, col: Columns): boolean {
   const row = ws.getRow(n)
-  return cellText(row.getCell(COLUMN.first).value) !== null || cellText(row.getCell(COLUMN.last).value) !== null
+  return cellText(row.getCell(col.first).value) !== null || cellText(row.getCell(col.last).value) !== null
 }
 
 /** Ab der Zeile „gekündigt“ (in A bis C) stehen ehemalige Teilnehmer:innen */
@@ -364,14 +439,21 @@ export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseRe
       else warnings.push({ sheet: ws.name, row: 0, message: 'Keine Gruppennummer in F1, Blatt nicht importiert' })
       continue
     }
-    const ctx: Ctx = { sheet: ws.name, groupNumber: numberText, errors: formatErrors, warnings }
+    // Spalten nach der Kopfzeile (Zeile über den Daten), weil die Lage je Blatt abweichen kann
+    const { columns, missing, moved } = resolveColumns(ws, firstRow - 1)
+    if (missing.length > 0) {
+      formatErrors.push({ sheet: ws.name, row: firstRow - 1, message: `Spaltenkopf fehlt: ${missing.join(', ')}` })
+      continue
+    }
+    if (moved.length > 0) warnings.push({ sheet: ws.name, row: firstRow - 1, message: `Spalten anders als üblich: ${moved.join(', ')}` })
+    const ctx: Ctx = { sheet: ws.name, groupNumber: numberText, col: columns, errors: formatErrors, warnings }
 
     const rows: ImportRow[] = []
     // letzte Zeile eines Kindes: die Zeile darunter kann die zweite erziehungsberechtigte Person enthalten
     let last: { row: ImportRow | null; n: number } | null = null
     for (let n = firstRow; n <= ws.rowCount; n++) {
       if (isCancelledMarker(ws, n)) break
-      if (isChildRow(ws, n)) {
+      if (isChildRow(ws, n, columns)) {
         // Zeilen mit Formatfehlern gehen nicht an die Datenbank, damit der Bericht sie nicht doppelt nennt
         const before = formatErrors.length
         const row = parseRow(ws, n, ctx)
@@ -380,7 +462,7 @@ export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseRe
         last = { row: ok ? row : null, n }
         continue
       }
-      if (cellText(ws.getRow(n).getCell(COLUMN.guardian).value) === null) continue
+      if (cellText(ws.getRow(n).getCell(columns.guardian).value) === null) continue
       if (!last || last.n !== n - 1) {
         warnings.push({ sheet: ws.name, row: n, message: 'Erziehungsberechtigte Person ohne Kind in der Zeile darüber, wird nicht angelegt' })
         continue
