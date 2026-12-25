@@ -274,3 +274,11 @@ Story-Kürzel: [US14] = US-MA-14 … [US23] = US-MA-23. In Klammern der Spec-Tas
 - [x] T133 Oberfläche: `NummernEingabe` im Formular, `NummerDialog` auf der Detailseite, Meldung `MA_NUMBER_TAKEN`, natürliche Sortierung; Unit-Tests `scripts/ma/nummern.test.ts`
 - [x] T134 Anleitung Materialausleihe (v5.8) mit neuen Bildern
 - Außerdem: Content-Security-Policy erlaubt Bilder der eigenen Supabase-Instanz (`img-src`), sonst lädt der Browser die Fotos der Materialien über signierte URLs nicht.
+
+## Nachtrag: Ausleihgebühr für 3 Wochen (Product Owner 25.12.2026, 01-erhebung.md R5, R34)
+
+- [x] T140 Migration `20270103000800_ma_loan_fee.sql`: `loan_fee`, View `ma_materials_v` und `ma_save_material` mit einer Gebühr; vorhandenes Material bleibt ohne Betrag, nichts wird umgerechnet
+- [x] T141 pgTAP `910`, `920`, `940` und Seed `seed-ma.sql` umgestellt; neue Fälle: Material ohne Ausleihgebühr lesen, Speichern ohne Betrag abgelehnt, Betrag nachtragen
+- [x] T142 Oberfläche: Formular, Übersicht und Detailseite mit einer Ausleihgebühr, „noch nicht eingetragen“ bei fehlendem Betrag
+- [x] T143 Anleitung Materialausleihe (v6.3) mit neuen Bildern
+- [ ] T144 `fee_day` und `fee_week` entfernen, wenn alle Beträge in PROD eingetragen sind (eigene Migration, frühestens mit Iteration 1b)

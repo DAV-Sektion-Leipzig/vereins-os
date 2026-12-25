@@ -240,6 +240,8 @@ Die Planungshilfe funktioniert für dich wie für die Referent:innen: [Anleitung
 
 Über die Schnittstellen verschickt das Vereins OS E-Mails aus Abläufen. Du darfst hier **nur lesen**: Anbindungen mit Zustand, den Postausgang (ohne Betreff und Text), die Zahlungen und das Protokoll.
 
+**Wöchentlicher Abzug:** Jede Nacht auf Montag legt das Vereins OS alle Daten als CSV-Dateien im Speicher bei Cloudflare ab. Du bekommst dann die E-Mail **„Abzug liegt bereit“**. Sie enthält nur den Hinweis und einen Link, keine Daten. Die Dateien öffnest du nach der Anmeldung im Cloudflare-Konto der Sektion; die Zugangsdaten liegen in Bitwarden. Unter „Schnittstellen“ siehst du im Abschnitt **Abzüge**, ob der letzte Abzug „erfolgreich“ war. Kommt am Montag keine E-Mail, sag dem Admin Bescheid.
+
 Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, siehst du einen **roten Hinweis auf der Startseite**. Sag dann dem Admin Bescheid. Wie der Admin den Fehler behebt, steht in der [Anleitung für den Admin](04-admin.md#schnittstellen).
 
 ---

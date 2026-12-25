@@ -1,6 +1,7 @@
 # Glossar: Vereins OS
 
-Stand: 23.12.2026 · Version 1.18
+Stand: 25.12.2026 · Version 1.19
+Änderungen v1.19: Abzug und Speicher aufgenommen (wöchentliche Abzüge, Product Owner 25.12.2026).
 Änderungen v1.18: Materialausleihe: Stück trägt eine frei gewählte Nummer (z. B. KG-01), eindeutig im ganzen Bestand (Product Owner 23.12.2026).
 Änderungen v1.17: Materialausleihe: Paket aufgenommen; „Set“ für eine Zusammenstellung nicht verwenden (Product Owner 22.12.2026).
 Änderungen v1.16: Materialausleihe Iteration 1: Ausleihe präzisiert (bestimmte Stücke, Zeitraum, ausleihende Person; „Buchung“ nicht verwenden), neu Ausleihende:r und Belegungsplan, Übergabezeit als Regelfall (Product Owner 22.12.2026).
@@ -162,6 +163,8 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Anbindung | Konfigurierte Verbindung zu einem Dienst im Schnittstellen-Connector mit Art, Name, Zustand (aktiv, abgeschaltet, gestört, abgelaufen), API-Key und freigegebenen Modulen. | Dienst; API-Key | Anbindung „E-Mail Sektion“ (Brevo), aktiv, freigegeben für AD und SC |
 | Aufruf | Einzelne Anfrage über eine Anbindung mit Ergebnis (erfolgreich, fehlgeschlagen); steht im Protokoll des Schnittstellen-Connectors. | Protokoll der Administration | Versand einer E-Mail an Brevo am 27.10.2026 10:15, erfolgreich |
 | Postausgang | Warteschlange der E-Mails im Schnittstellen-Connector mit Stand wartet, versendet, fehlgeschlagen oder verworfen; Löschung nach 90 Tagen. | Postfach eines Nutzers | E-Mail „Anmeldung des Notfall-Admins“, wartet, Versuch 1 |
+| Abzug | Wöchentliche Kopie aller Fachtabellen als CSV-Dateien, abgelegt im Speicher außerhalb von Supabase; für den Notfall, wenn die tägliche Sicherung nicht reicht. Löschung nach 8 Wochen. | Sicherung (tägliche Sicherung durch Supabase) | Abzug vom 04.01.2027, erfolgreich |
+| Speicher | Dienst für die Ablage der Abzüge (Cloudflare R2), angebunden über den Schnittstellen-Connector; je Umgebung ein eigener, nicht öffentlicher Bucket im Rechtsraum EU. | Datenbank; Ablage der Fotos (Supabase Storage) | Anbindung der Art „Speicher (Cloudflare R2)“, aktiv |
 | Anlass | Grund einer E-Mail aus einem Ablauf mit eigener Vorlage (Betreff, Text, erlaubte Platzhalter); gehört genau einem Modul, Texte pflegt der Admin. | Einsatzart | „Ablauf eines API-Keys“ (SC), „Anmeldung des Notfall-Admins“ (AD) |
 | Sicht | Zusammenstellung von Kennzahlen für eine Nutzergruppe im Dashboard (Vorstand, Referat, Geschäftsstelle, später Gruppe). | Ansicht, Bericht (Synonyme, nicht verwenden); Sichtbarkeit von Personen; Reichweite | Sicht des Referats Kinder und Jugend |
 | Kennzahl | Anzahl, Summe oder Quote, die ein Fachmodul für das Dashboard liefert; keine Personenliste. | KPI (nicht verwenden); Auswertung | Anwesenheitsquote der Gruppe „Jugendgruppe Test 1“: 72 % |
