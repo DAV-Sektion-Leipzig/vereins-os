@@ -1,7 +1,8 @@
 # Tech-Stack: Vereins OS
 
-Stand: 25.12.2026 · Version 0.17 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
-Änderungen v0.17: Wöchentliche Abzüge als CSV nach Cloudflare R2 (Product Owner 25.12.2026); Abschnitte Backups und Hosting angepasst.
+Stand: 25.12.2026 · Version 0.18 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.18: Wöchentliche Abzüge als CSV nach Cloudflare R2 (Product Owner 25.12.2026); Abschnitte Backups und Hosting angepasst.
+Änderungen v0.17: Cloudflare-Konfiguration in `cloudflare.config.ts` statt `wrangler.jsonc`, Ausrollen mit `cf` statt `wrangler` (Product Owner 25.12.2026).
 Änderungen v0.16: Ausnahme für Betriebs-E-Mails: direkt aus GitHub über Brevo, nicht über den Schnittstellen-Connector (Product Owner 25.12.2026).
 Änderungen v0.15: Absender der E-Mails über Brevo jetzt `noreply@vereins-os-leipzig.de` (Product Owner 25.12.2026).
 Änderungen v0.14: Supabase im Pro-Plan mit täglicher Sicherung durch Supabase; ersetzt „kein Backup von PROD“ (Product Owner 23.12.2026).
@@ -163,7 +164,7 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 ├── .github/workflows/              GitHub Actions (Datenbanktests)
 ├── src/                            Frontend
 │   └── assets/brand/               DAV-Logos (unverändert)
-└── wrangler.jsonc                  Cloudflare-Konfiguration
+└── cloudflare.config.ts            Cloudflare-Konfiguration
 ```
 
 ## Spec Kit und Dokumentstruktur (bestätigt 19.10.2026)
