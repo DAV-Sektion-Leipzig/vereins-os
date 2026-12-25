@@ -67,6 +67,10 @@ scripts/ea-migrate/*.csv
 !scripts/ea-migrate/vorlage.csv
 !scripts/ea-migrate/beispiel.csv
 !scripts/ea-migrate/beispiel-fehler.csv
+# Import der Teilnehmer:innen (US-GR-16 AK5): echte Excel und Berichte nie im Repository
+scripts/gr-import/*.xlsx
+!scripts/gr-import/beispiel.xlsx
+!scripts/gr-import/beispiel-fehler.xlsx
 *.pruefbericht.md
 *.abschlussbericht.md
 
