@@ -1,11 +1,13 @@
 # Setup-Anleitung: Vereins OS mit Claude Code
 
-Stand: 24.10.2026 · Version 0.4 · Grundlage: tech-stack.md v0.6, rollen.md v0.6, spec.md AD v0.5.1
+Stand: 25.12.2026 · Version 0.5 · Grundlage: tech-stack.md v0.6, rollen.md v0.6, spec.md AD v0.5.1
 Ablage: `docs/setup-anleitung.md`
 
 Legende: **[DU]** = manuell im Browser/Dashboard · **[CC]** = in Claude Code ausführen lassen · [ANNAHME] / [OFFEN] wie im Projekt üblich.
 
 Reihenfolge ist verbindlich: Konten → Repo → Claude Code → Frontend → Supabase → Cloudflare → Prüfung. Erst danach mit Spec Kit an US-AD-01 beginnen.
+
+Änderungen v0.5 (25.12.2026): Cloudflare mit `cf` statt `wrangler` und `cloudflare.config.ts` statt `wrangler.jsonc` (2.3, 2.5, 4.4, 6.1).
 
 Änderungen v0.4 (24.10.2026): Umzug nach `DAV-Sektion-Leipzig/vereins-os` (öffentlich); Phase 6 auf Produktion und Vorschau-Basis von Cloudflare umgestellt (`npx wrangler preview`, `"previews": {}` in `wrangler.jsonc`, Build-Variablen je Konfiguration); offene Punkte zu Sichtbarkeit des Repositorys und Trennung PROD/TEST entschieden; Merge-Art Merge-Commit festgehalten.
 
@@ -18,7 +20,7 @@ Reihenfolge ist verbindlich: Konten → Repo → Claude Code → Frontend → Su
 | Werkzeug | Zweck | Prüfung |
 |---|---|---|
 | Git | Versionsverwaltung | `git --version` |
-| Node.js LTS + npm | Vite, shadcn, Wrangler, Supabase CLI | `node -v` |
+| Node.js LTS + npm | Vite, shadcn, Cloudflare CLI (`cf`), Supabase CLI | `node -v` |
 | uv (Python-Tool-Manager) | Installation Spec Kit | `uv --version` |
 | VS Code + Claude Code | Entwicklung | `claude --version` |
 | Docker Desktop | nicht nötig: kein Docker lokal, pgTAP läuft in der GitHub Action (Frage 2, entschieden) | – |
@@ -62,7 +64,7 @@ Aus dem Claude-Projekt nach `docs/` kopieren: vision.md, modul-landkarte.md, rol
 
 ### 2.3 .gitignore und .env [CC]
 Prompt:
-> Lege `.gitignore` an für Node/Vite, `.env*` (außer `.env.example`), `.wrangler/`, `supabase/.temp/`, `supabase/.branches/`. Lege `.env.example` an mit `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SEED_TEST_PASSWORD` – ohne Werte.
+> Lege `.gitignore` an für Node/Vite, `.env*` (außer `.env.example`), `.cloudflare/`, `.wrangler/`, `supabase/.temp/`, `supabase/.branches/`. Lege `.env.example` an mit `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SEED_TEST_PASSWORD` – ohne Werte.
 
 Danach **[DU]**: `.env.local` mit den Werten von **TEST** befüllen. Lokal wird nie gegen PROD entwickelt.
 
@@ -72,7 +74,7 @@ Prompt:
 
 ### 2.5 Berechtigungen für Claude Code [CC]
 Prompt:
-> Lege `.claude/settings.json` an: Lesen und Ändern von `.env`, `.env.local` und `.env.*.local` verbieten; Befehle `supabase db push`, `supabase link`, `supabase functions deploy`, `supabase secrets set`, `wrangler deploy` (auch mit `npx`) und `git push` nur mit Rückfrage.
+> Lege `.claude/settings.json` an: Lesen und Ändern von `.env`, `.env.local` und `.env.*.local` verbieten; Befehle `supabase db push`, `supabase link`, `supabase functions deploy`, `supabase secrets set`, `cf deploy`, `wrangler deploy` (auch mit `npx`) und `git push` nur mit Rückfrage.
 
 Grund: Ein falsches `supabase link` lenkt Migrationen auf PROD.
 
@@ -121,7 +123,7 @@ Bei der Auswahl nur **Claude Code** und den Bereich **Project** wählen. Das leg
 Impeccable legt `PRODUCT.md` und `DESIGN.md` im **Wurzelverzeichnis** an (Konvention des Skills), nicht in `docs/`. Markenvorgaben des DAV stehen in `docs/marke.md`, das Logo unter `src/assets/brand/`.
 
 ### 4.4 Cloudflare-Anbindung im Code
-> Installiere `@cloudflare/vite-plugin` und `wrangler` als devDependencies, trage das Plugin in `vite.config.ts` ein. Lege `wrangler.jsonc` an: name `vereins-os`, aktuelles `compatibility_date`, `assets.not_found_handling = "single-page-application"`, kein Worker-Code (`main` weglassen).
+> Installiere `@cloudflare/vite-plugin` und `cf` als devDependencies, trage das Plugin in `vite.config.ts` ein. Lege `cloudflare.config.ts` an: `name` `vereins-os`, aktuelles `compatibilityDate`, `assets.notFoundHandling: 'single-page-application'`, kein Worker-Code.
 
 Die SPA-Einstellung liefert für alle unbekannten Routen `index.html` aus (Routing `/ad/personen/:id` usw.).
 
@@ -176,14 +178,14 @@ Cloudflare führt die Builds in zwei Konfigurationen (Einstellungen → Builds, 
 |---|---|---|
 | Gilt für | Produktionsbranch `main` | jeden anderen Branch (eine Vorschau je Branch) |
 | Build-Befehl | `npm run build` | `npm run build` |
-| Befehl danach | Bereitstellungsbefehl `npx wrangler deploy` | Vorschau-Befehl `npx wrangler preview` |
+| Befehl danach | Bereitstellungsbefehl `npx cf deploy --prebuilt` | Vorschau-Befehl `npx cf previews deploy` |
 | Stammverzeichnis | `/` | `/` |
 | Schalter | „Builds deaktivieren“ aus | „Builds für Vorschau-Zweige“ an |
 | Adresse | `https://vereins-os.sektion-leipzig.workers.dev` | `https://<branch>-vereins-os.sektion-leipzig.workers.dev` (Schrägstriche im Branchnamen werden zu `-`, z. B. `claude/abc` → `claude-abc-vereins-os…`) |
 
-- `wrangler.jsonc` braucht dafür den Block `"previews": {}` (darf leer sein); ohne ihn bricht `npx wrangler preview` mit „missing a previews block“ ab.
-- `npx wrangler versions upload` funktioniert mit der Vorschau-Basis nicht mehr (Fehler „The name in your wrangler.json file (vereins-os) must match the name of your Worker“), weil jede Vorschau ein eigener Worker ist. Die frühere Einstellung „Builds for non-production branches“ bietet Cloudflare für diesen Worker nicht mehr an.
-- Neue Vorschauen übernehmen Befehl und Variablen aus der Vorschau-Basis. Wird ein Branch gelöscht, löscht Cloudflare seine Vorschau („Automatisches Löschen“ an).
+- Die Konfiguration steht in `cloudflare.config.ts`. `npx wrangler deploy` und `npx wrangler preview` brechen seit dem 25.12.2026 ab („project that builds for the Cloudflare CLI“).
+- Jede Vorschau ist ein eigener Worker. Die frühere Einstellung „Builds for non-production branches“ bietet Cloudflare für diesen Worker nicht mehr an.
+- Neue Vorschauen übernehmen Befehl und Variablen aus der Vorschau-Basis. Bestehende behalten ihren gespeicherten Befehl: Nach einer Änderung den Befehl dort einzeln anpassen oder auf einem neuen Branch weiterarbeiten. Wird ein Branch gelöscht, löscht Cloudflare seine Vorschau („Automatisches Löschen“ an).
 - Domänen: workers.dev an, Vorschau-URLs an.
 - Seit 22.12.2026 ist dieser Worker das **Testsystem**. Produktiv läuft als eigener Worker `vereins-os-produktiv` auf `https://vereins-os-leipzig.de` und wird nicht über Workers Builds, sondern per GitHub Action ausgerollt (`supabase/setup/README.md` Abschnitt 4).
 
@@ -245,7 +247,7 @@ Entschieden:
 - Kein Docker lokal: Die Datenbanktests (pgTAP, `supabase test db`) laufen in einer GitHub Action mit lokalem Supabase-Stack und Seed; die fachliche Abnahme läuft in TEST.
 - Seed über `supabase/seed.sh` mit Passwort aus `SEED_TEST_PASSWORD`; Abbruch mit „Seed in PROD nicht erlaubt.“ (spec.md AD Abschnitt 9).
 - Repository öffentlich unter `DAV-Sektion-Leipzig/vereins-os` (Umzug von `DAVLeipzig/vereins-os`, 24.10.2026). Im kostenlosen Plan sind Ruleset für `main` und Auto-Merge nur für öffentliche Repositories verfügbar.
-- Cloudflare-Vorschau je Branch über die Vorschau-Basis mit `npx wrangler preview`; Build-Variablen getrennt für Produktion und Vorschau-Basis (6.1, 6.2; 24.10.2026).
+- Cloudflare-Vorschau je Branch über die Vorschau-Basis mit `npx cf previews deploy` (seit 25.12.2026, vorher `npx wrangler preview`); Build-Variablen getrennt für Produktion und Vorschau-Basis (6.1, 6.2; 24.10.2026).
 - Pull Requests werden per Merge-Commit gemergt (CLAUDE.md, `gh pr merge --merge`), nicht per Squash oder Rebase; im Repository ist nur „Allow merge commits“ erlaubt, im Ruleset `main-schutz` nur die Merge-Art „Merge“ (Entscheidung Product Owner 24.10.2026). Grund: Branches bauen aufeinander auf und bekommen `main` per Merge-Commit.
 
 Offen:

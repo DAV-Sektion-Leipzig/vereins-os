@@ -537,7 +537,7 @@ Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA6 bis Q-MA9, Q-MA15, Q
 
 Version: 0.8 · Status: Ready (freigegeben 25.12.2026, Annahmen A48–A57 bestätigt) · Stand: 25.12.2026
 Stories: 02-stories.md v0.9 (US-MA-24 bis US-MA-36, Regeln R46–R51)
-Grundlage: 01-erhebung.md v0.14 Abschnitt H (R33–R44), Ausleihordnung (Vorstandsbeschluss 11.03.2025), Preisliste (Stand 01.01.2026), glossar.md v1.20, Teil A und B dieser Spec (umgesetzt), spec.md SC v0.6 (Abschnitt 13).
+Grundlage: 01-erhebung.md v0.14 Abschnitt H (R33–R44), Ausleihordnung (Vorstandsbeschluss 11.03.2025), Preisliste (Stand 01.01.2026), glossar.md v1.20, Teil A und B dieser Spec (umgesetzt), spec.md SC v0.7 (Abschnitt 14).
 
 Es gelten alle Festlegungen aus Teil A und B (Schema `public`, Präfix `ma_`, RLS, Schreiben nur über Funktionen, Fehler `MA_…`). „Heute“ ist `public.ad_today()`.
 
@@ -724,7 +724,7 @@ Stand der Kaution, aus den Feldern abgeleitet: keine → offen → erhalten → 
 
 ### C5.4 E-Mails
 
-Cron `ma_reminders` täglich um 07:00 UTC (8 bzw. 9 Uhr). Voraussetzung ist die Erweiterung im Schnittstellen-Connector (spec.md SC Abschnitt 13).
+Cron `ma_reminders` täglich um 07:00 UTC (8 bzw. 9 Uhr). Voraussetzung ist die Erweiterung im Schnittstellen-Connector (spec.md SC Abschnitt 14).
 
 | Schritt | Wann | An wen | Inhalt |
 |---|---|---|---|
@@ -777,7 +777,7 @@ Solange die Migration in TEST fehlt, zeigt die Vorschau `LoadFailed`, ohne Abstu
 
 ## C7. Schnittstellen
 
-- **SC:** neue Funktion `sc_mail_enqueue_address` (spec.md SC Abschnitt 13); das Modul MA muss im Schnittstellen-Connector für die E-Mail-Anbindung freigegeben sein. Ohne Freigabe gehen keine E-Mails raus; `result = 'rejected'` und Hinweis an der Ausleihe.
+- **SC:** neue Funktion `sc_mail_enqueue_address` (spec.md SC Abschnitt 14); das Modul MA muss im Schnittstellen-Connector für die E-Mail-Anbindung freigegeben sein. Ohne Freigabe gehen keine E-Mails raus; `result = 'rejected'` und Hinweis an der Ausleihe.
 - **EA, AD:** wie Teil B. **FI:** keine Übergabe von Buchungen (Q-MA40).
 
 ## C8. Umstellung vorhandener Ausleihen
@@ -825,7 +825,7 @@ Drei Pull Requests, in dieser Reihenfolge (A57):
 - [ ] C-T10: Anleitung mit Bildern und Ablaufbild, Modulversion, `abnahme-test.md`
 
 **PR 3 – E-Mails**
-- [ ] C-T11: SC: `sc_mail_enqueue_address`, Postausgang ohne Person (spec.md SC Abschnitt 13)
+- [ ] C-T11: SC: `sc_mail_enqueue_address`, Postausgang ohne Person (spec.md SC Abschnitt 14)
 - [ ] C-T12: MA: Anlässe, `ma_reminders`, Hinweise an der Ausleihe, pgTAP, Anleitung (US-MA-31, 36)
 
 ## C12. Annahmen und offene Punkte

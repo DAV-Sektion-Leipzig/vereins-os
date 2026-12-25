@@ -1,6 +1,8 @@
 # Tech-Stack: Vereins OS
 
-Stand: 25.12.2026 · Version 0.16 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Stand: 25.12.2026 · Version 0.18 · Vorbild: Architektur eines vergleichbaren Projekts (Development Layer, Skills & Frameworks, GitHub, statisches Frontend-Hosting, zwei Supabase-Instanzen); Hosting abweichend vom Vorbild bei Cloudflare statt GitHub Pages
+Änderungen v0.18: Wöchentliche Abzüge als CSV nach Cloudflare R2 (Product Owner 25.12.2026); Abschnitte Backups und Hosting angepasst.
+Änderungen v0.17: Cloudflare-Konfiguration in `cloudflare.config.ts` statt `wrangler.jsonc`, Ausrollen mit `cf` statt `wrangler` (Product Owner 25.12.2026).
 Änderungen v0.16: Ausnahme für Betriebs-E-Mails: direkt aus GitHub über Brevo, nicht über den Schnittstellen-Connector (Product Owner 25.12.2026).
 Änderungen v0.15: Absender der E-Mails über Brevo jetzt `noreply@vereins-os-leipzig.de` (Product Owner 25.12.2026).
 Änderungen v0.14: Supabase im Pro-Plan mit täglicher Sicherung durch Supabase; ersetzt „kein Backup von PROD“ (Product Owner 23.12.2026).
@@ -35,11 +37,12 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 | vereins-os-prod | Produktivbetrieb Geschäftsstelle | Echtdaten |
 
 - **Pausierung:** Das Pausieren nach 7 Tagen geringer Aktivität betrifft nur Free-Projekte. Ein Keep-alive-Job ist nicht nötig.
-- **Backups:** Supabase sichert die Datenbank im Pro-Plan täglich; die letzten 7 Tage sind abrufbar (Dashboard → Database → Backups). Eine eigene Sicherung gibt es nicht (Product Owner 23.12.2026, ersetzt die Entscheidung vom 19.10.2026). Wiederherstellen in PROD nur durch den Product Owner. Nicht abgedeckt:
+- **Backups:** Supabase sichert die Datenbank im Pro-Plan täglich; die letzten 7 Tage sind abrufbar (Dashboard → Database → Backups). Wiederherstellen in PROD nur durch den Product Owner (Product Owner 23.12.2026, ersetzt die Entscheidung vom 19.10.2026). Von der täglichen Sicherung nicht abgedeckt:
   - Änderungen seit der letzten Sicherung (bis zu einem Tag)
   - Dateien im Storage (Fotos der Materialausleihe); gesichert sind nur die Angaben dazu
   - Fehler, die erst nach mehr als 7 Tagen auffallen
   - Löschen des ganzen Projekts; dabei gehen auch die Sicherungen verloren
+- **Wöchentliche Abzüge** (Product Owner 25.12.2026): Jede Nacht auf Montag schreibt die Edge Function `sc-backup` alle Fachtabellen als CSV in den Speicher Cloudflare R2, außerhalb von Supabase; Löschung nach 8 Wochen. Für den Notfall, wenn die tägliche Sicherung nicht reicht (z. B. Projekt gelöscht). Fotos sind nicht enthalten; das Skript zum Wiedereinspielen folgt. Einzelheiten: `docs/specs/sc-schnittstellen/nachtrag-abzuege.md`, Betriebskonzept 5.3.
 - **Region:** EU (Frankfurt). [ANNAHME]
 - **Auth:** E-Mail und Passwort. Benutzername ist immer die DAV-E-Mail-Adresse der Person (gepflegt über das Portal „DAV 360 Mitarbeiter“). SSO später prüfen.
 - **Selbstregistrierung aus.** Nutzer legt nur der Admin an (Einladung). [ANNAHME]
@@ -72,11 +75,12 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 
 - **Anbieter:** Cloudflare, kostenfrei. Free-Plan: 500 Builds pro Monat, ein Build gleichzeitig, unbegrenzt viele Vorschau-Deployments. Für ein Projekt dieser Größe ausreichend.
 - **Pages oder Workers:** Cloudflare empfiehlt für neue Projekte Workers mit Static Assets; Pages wird weiter unterstützt, bekommt aber keine neuen Funktionen mehr. Für eine reine statische App sind beide gleichwertig. Entscheidung: Workers mit Static Assets. [ANNAHME]
-- **Keine Serverlogik bei Cloudflare.** Cloudflare liefert nur das Frontend aus; Logik, Daten und Jobs liegen ausschließlich in Supabase. So gibt es nur ein Backend.
+- **Keine Serverlogik bei Cloudflare.** Cloudflare liefert das Frontend aus und bewahrt die wöchentlichen Abzüge auf (R2, nur Ablage); Logik, Daten und Jobs liegen ausschließlich in Supabase. So gibt es nur ein Backend.
+- **Speicher für Abzüge:** Cloudflare R2 (Product Owner 25.12.2026); je Umgebung ein eigener, nicht öffentlicher Bucket im Rechtsraum EU mit Löschregel nach 56 Tagen und eigenem Token nur für diesen Bucket. Zugangsdaten im Supabase Vault. Zugriff auf die Dateien nur nach Anmeldung im Cloudflare-Konto. Kostenfrei bis 10 GB.
 - **Repository:** öffentliches Repository der Sektion auf GitHub (Organisationskonto). Unkritisch, solange keine Daten, Keys oder Passwörter im Repo liegen.
 - **Änderungen nur per Pull Request:** Arbeit auf eigenem Branch je Story bzw. Aufgabe; Claude Code legt den Pull Request an. Oberfläche, Edge Functions und fachliche Dokumente gibt der Product Owner per Merge nach Prüfung der Cloudflare-Vorschau frei. Pull Requests mit ausschließlich Migrationen, Tests, Seed oder Umsetzungsdateien werden automatisch gemergt, sobald die Pflicht-Checks (Datenbanktests, Cloudflare-Build) grün sind. `main` ist per Ruleset geschützt (Pull Request erforderlich, Pflicht-Checks, kein Force-Push, kein Löschen).
 - **Domain:** Produktiv unter `vereins-os-leipzig.de` (registriert bei INWX auf die Sektion, DNS bei Cloudflare, Product Owner 22.12.2026). Die Domain dav-leipzig.de bleibt nicht nutzbar (kein DNS-Zugriff). Testsystem und Vorschauen behalten die Adressen unter `*.workers.dev`.
-- **Datenschutz:** Cloudflare verarbeitet beim Ausliefern IP-Adressen der Nutzer. Den Auftragsverarbeitungsvertrag mit Cloudflare schließt der Product Owner ab.
+- **Datenschutz:** Cloudflare verarbeitet beim Ausliefern IP-Adressen der Nutzer. Mit den Abzügen aus PROD speichert Cloudflare auch Echtdaten, einschließlich Gesundheitsdaten und Bankverbindungen; der Auftragsverarbeitungsvertrag muss R2 abdecken, bevor die Abzüge in PROD eingeschaltet werden. Den Vertrag schließt der Product Owner ab.
 
 ## 4. E-Mail und externe Dienste
 
@@ -160,7 +164,7 @@ VS Code + Claude Code  ── push/pull ──▶ GitHub (Sektions-Repo) ──�
 ├── .github/workflows/              GitHub Actions (Datenbanktests)
 ├── src/                            Frontend
 │   └── assets/brand/               DAV-Logos (unverändert)
-└── wrangler.jsonc                  Cloudflare-Konfiguration
+└── cloudflare.config.ts            Cloudflare-Konfiguration
 ```
 
 ## Spec Kit und Dokumentstruktur (bestätigt 19.10.2026)
