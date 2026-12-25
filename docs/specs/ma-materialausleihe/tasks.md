@@ -298,12 +298,20 @@ Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenf
 
 ## Pull Request 2: Oberfläche
 
-- [ ] T160 Formular mit Kosten, Abschnitt „Kosten“, Eingänge (C-T7)
-- [ ] T161 Ausgeben, Zurücknehmen, Verlängern, Verschieben, Zurücksetzen (C-T8)
-- [ ] T162 Liste, Rückzahlungen, Belegungsplan, Startseite, Einstellungen, Auswertung (C-T9)
-- [ ] T163 Anleitung mit Bildern und Ablaufbild, `abnahme-test.md` (C-T10)
+- [x] T160 Formular mit Kosten, Abschnitt „Kosten“, Eingänge (C-T7)
+- [x] T161 Ausgeben, Zurücknehmen, Verlängern, Verschieben, Zurücksetzen (C-T8)
+- [x] T162 Liste, Rückzahlungen, Belegungsplan, Startseite, Einstellungen, Auswertung (C-T9)
+- [x] T163 Anleitung mit Bildern und Ablaufbild, `abnahme-test.md` (C-T10)
 
 ## Pull Request 3: E-Mails
 
 - [ ] T170 Schnittstellen-Connector: E-Mail an eine Adresse ohne Person (C-T11)
 - [ ] T171 Nachfrage und Erinnerungen, Hinweise an der Ausleihe, Anleitung (C-T12)
+
+## Abweichungen bei der Umsetzung (Teil C, Pull Request 2)
+
+- Belegungsplan: Reservierte Balken waren schon ausgefüllt (grün). Ausgegebene sind dunkel mit Zeichen, überfällige rot mit „überfällig“, dazu eine Legende (C6.8).
+- Verlängern bei belegtem Stück: nur die Meldung, kein Link zum Tauschen, weil Stücke nach der Ausgabe nicht mehr änderbar sind (C6.6).
+- Rücknahme: „unverändert“ steht zuerst, ist aber nicht vorgewählt; sonst könnte „Bitte prüfe alle Stücke.“ nie erscheinen (US-MA-28 AK6).
+- Auswertung: Material lässt sich bis zum einzelnen Stück aufklappen (US-MA-32 AK1, AK5).
+- `FormDialog` hat die Option `touch` für größere Schaltflächen am Handy.

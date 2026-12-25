@@ -19,7 +19,7 @@ Du darfst in allen Fachmodulen **verwalten**. Das heißt: Du siehst alle Referat
 | Dashboard | Budget aller Referate und des Vereins sehen, mit Einzelbuchungen und Prüfung | freigeschaltet |
 | Planungshilfe Touren und Kurse | Planungen aller Referate bearbeiten, in Yolawo anlegen, abschließen, Kostenauswertung | freigeschaltet |
 | Schnittstellen | nur lesen: sehen, ob der E-Mail-Versand funktioniert | freigeschaltet |
-| Materialausleihe | Bestand pflegen und Ausleihen anlegen wie die Materialausleihe, dazu Stücke zurückholen und Material löschen | freigeschaltet |
+| Materialausleihe | Bestand pflegen und Ausleihen anlegen wie die Materialausleihe, dazu Rückzahlungen bestätigen, Stücke zurückholen und Material löschen | freigeschaltet |
 
 Vieles funktioniert genauso wie bei den Referent:innen. Dort ist es Schritt für Schritt erklärt: [Anleitung für Referent:innen](02-referentinnen.md). Hier steht, was **du zusätzlich** tust.
 
@@ -249,6 +249,18 @@ Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, 
 ## Materialausleihe
 
 Du darfst in der Materialausleihe alles, was die Ehrenamtlichen der Materialausleihe dürfen. Wie das geht, steht in der [Anleitung für die Materialausleihe](06-materialausleihe.md). Zusätzlich darfst du:
+
+### Rückzahlungen bestätigen
+
+Auf der Startseite steht, wie viele Kautionen zurückzuzahlen sind.
+
+1. Öffne in der Materialausleihe den Reiter **Rückzahlungen**.
+2. Überweise den Betrag. Die Bankverbindung steht in der eingegangenen Überweisung.
+3. Klicke auf **Zurückgezahlt …**, prüfe das Datum und klicke auf **Bestätigen**.
+
+### Einstellungen der Ausleihe ändern
+
+Klicke unter **Ausleihen** auf **Einstellungen**. Dort stehen die Überziehungsgebühr pro Teil und Tag, die Übergabezeit und die E-Mail-Adresse der Geschäftsstelle.
 
 ### Ein Stück zurückholen
 
