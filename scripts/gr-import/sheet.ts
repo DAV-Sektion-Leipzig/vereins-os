@@ -1,5 +1,8 @@
 // Bestands-Excel lesen und in Zeilen für gr_import_participants zerlegen (GR spec.md v0.7 Abschnitt 7,
-// contracts/import-script.md; US-GR-16 v0.10). Ohne Datenbank, damit sich die Regeln mit Unit-Tests prüfen lassen.
+// contracts/import-script.md; US-GR-16). Aufbau der Datei nach Angaben des Product Owners 25.12.2026: Gruppenname in C1
+// (B1 „Gruppenname:“), Gruppennummer in F1, Bereiche in Zeile 2, Spaltenköpfe in Zeile 3, Daten ab Zeile 4; je Kind eine
+// Zeile, darunter eine Zeile mit der zweiten erziehungsberechtigten Person (nur G–K); ab der Zeile „gekündigt“ ehemalige
+// Teilnehmer:innen, die nicht übernommen werden. Ohne Datenbank, damit sich die Regeln mit Unit-Tests prüfen lassen.
 // Meldungen nennen nur Spalte und Grund (Blatt und Zeile stehen daneben), nie Namen, IBAN oder Gesundheitsangaben.
 import type { Cell, Workbook, Worksheet } from 'exceljs'
 
@@ -13,19 +16,22 @@ export type ContactIn = {
   email?: string
 }
 
+export type GuardianIn = {
+  first_name: string | null
+  last_name: string | null
+  street: string | null
+  postal_code: string | null
+  city: string | null
+  phone_mobile?: string
+  phone_landline?: string
+  email: string | null
+}
+
 export type ImportRow = {
   row: number
   child: { first_name: string | null; last_name: string | null; birth_date: string | null; member_number: string | null }
-  guardian: {
-    first_name: string | null
-    last_name: string | null
-    street: string | null
-    postal_code: string | null
-    city: string | null
-    phone_mobile?: string
-    phone_landline?: string
-    email: string | null
-  }
+  /** erste Person aus der Zeile des Kindes, zweite aus der Zeile darunter */
+  guardians: GuardianIn[]
   emergency_contacts: ContactIn[]
   contract: {
     account_holder: string | null
@@ -47,7 +53,9 @@ export type ParseResult = { sheets: ImportSheet[]; formatErrors: Finding[]; warn
 export type ParseOptions = {
   /** nur diese Tabellenblätter (Name ohne Groß-/Kleinschreibung); leer = alle */
   sheets?: string[]
-  /** erste Datenzeile [ANNAHME: 3, spec.md 7] */
+  /** diese Tabellenblätter auslassen (Name ohne Groß-/Kleinschreibung) */
+  skip?: string[]
+  /** erste Datenzeile, Standard 4 (Zeile 3 = Spaltenköpfe) */
   firstRow?: number
 }
 
@@ -81,9 +89,28 @@ export function cellDate(value: Cell['value']): string | null | undefined {
   if (text === null) return null
   const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(text)
   if (!m) return /^\d{4}-\d{2}-\d{2}$/.test(text) && validIso(text) ? text : undefined
-  const year = m[3].length === 2 ? `20${m[3]}` : m[3]
+  const year = m[3].length === 2 ? twoDigitYear(Number(m[3])) : m[3]
   const iso = `${year}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
   return validIso(iso) ? iso : undefined
+}
+
+/** zweistelliges Jahr: bis zum laufenden Jahr 20JJ, sonst 19JJ („16“ → 2016, „98“ → 1998) */
+function twoDigitYear(yy: number): string {
+  const current = new Date().getUTCFullYear() % 100
+  return String(yy <= current ? 2000 + yy : 1900 + yy)
+}
+
+/** Mitgliedsnummer bzw. Mandatsreferenz: 6-stellig; fehlt die führende 0 (Zahlenzelle), wird sie ergänzt */
+export function sixDigits(value: string | null): string | null {
+  if (!value) return null
+  return /^\d{1,5}$/.test(value) ? value.padStart(6, '0') : value
+}
+
+/** „IBAN korrekt“ (Spalte AA): false, FALSCH oder nein = als nicht korrekt markiert */
+export function ibanMarkedWrong(value: Cell['value']): boolean {
+  if (value === false) return true
+  const text = cellText(value)?.toLowerCase()
+  return text === 'falsch' || text === 'false' || text === 'nein'
 }
 
 function validIso(iso: string): boolean {
@@ -138,14 +165,44 @@ export function photoConsent(value: Cell['value']): boolean | undefined {
 const COLUMN = {
   first: 'B', last: 'C', birth: 'D', member: 'F', guardian: 'G', street: 'H', postalCity: 'I', phone: 'J', email: 'K',
   contact1Name: 'L', contact1Reach: 'M', contact2Name: 'N', contact2Reach: 'O',
-  accountHolder: 'P', iban: 'Q', mandate: 'R', signed: 'S', purpose: 'T', amount: 'U', starts: 'V', health: 'W', photo: 'X',
+  accountHolder: 'P', iban: 'Q', mandate: 'R', signed: 'S', purpose: 'T', amount: 'U', starts: 'X', health: 'Y', photo: 'Z',
+  ibanOk: 'AA',
 } as const
+
+/** Zellen der Kopfzeile 1 */
+const HEAD = { label: 'B1', group: 'C1', number: 'F1' } as const
 
 function reach(value: string): Omit<ContactIn, 'first_name' | 'last_name'> {
   return value.includes('@') ? { email: value } : { [phoneKind(value)]: value }
 }
 
-function parseRow(ws: Worksheet, n: number, sheet: string, errors: Finding[], warnings: Finding[]): ImportRow {
+type Ctx = { sheet: string; groupNumber: string | null; errors: Finding[]; warnings: Finding[] }
+
+/** Erziehungsberechtigte Person aus G–K einer Zeile */
+function parseGuardian(ws: Worksheet, n: number, ctx: Ctx): GuardianIn {
+  const row = ws.getRow(n)
+  const text = (col: string) => cellText(row.getCell(col).value)
+  const err = (message: string) => ctx.errors.push({ sheet: ctx.sheet, row: n, message })
+  const guardianName = text(COLUMN.guardian)
+  const guardian = splitName(guardianName)
+  if (guardianName && !guardian) err(`Name der erziehungsberechtigten Person (Spalte ${COLUMN.guardian}) nicht teilbar in Vor- und Nachname`)
+  const postalCityText = text(COLUMN.postalCity)
+  const postalCity = splitPostalCity(postalCityText)
+  if (postalCityText && !postalCity) err(`PLZ und Ort (Spalte ${COLUMN.postalCity}) nicht lesbar (erwartet z. B. „04109 Leipzig“)`)
+  const phone = text(COLUMN.phone)
+  return {
+    first_name: guardian?.first_name ?? null,
+    last_name: guardian?.last_name ?? null,
+    street: text(COLUMN.street),
+    postal_code: postalCity?.postal_code ?? null,
+    city: postalCity?.city ?? null,
+    ...(phone ? { [phoneKind(phone)]: phone } : {}),
+    email: text(COLUMN.email),
+  }
+}
+
+function parseRow(ws: Worksheet, n: number, ctx: Ctx): ImportRow {
+  const { sheet, errors, warnings } = ctx
   const row = ws.getRow(n)
   const get = (col: string) => row.getCell(col).value
   const text = (col: string) => cellText(get(col))
@@ -161,15 +218,7 @@ function parseRow(ws: Worksheet, n: number, sheet: string, errors: Finding[], wa
     return d
   }
 
-  const guardianName = text(COLUMN.guardian)
-  const guardian = splitName(guardianName)
-  if (guardianName && !guardian) err(`Name der erziehungsberechtigten Person (Spalte ${COLUMN.guardian}) nicht teilbar in Vor- und Nachname`)
-
-  const postalCityText = text(COLUMN.postalCity)
-  const postalCity = splitPostalCity(postalCityText)
-  if (postalCityText && !postalCity) err(`PLZ und Ort (Spalte ${COLUMN.postalCity}) nicht lesbar (erwartet z. B. „04109 Leipzig“)`)
-
-  const phone = text(COLUMN.phone)
+  const guardian = parseGuardian(ws, n, ctx)
   const contacts: ContactIn[] = []
   for (const [nameCol, reachCol] of [
     [COLUMN.contact1Name, COLUMN.contact1Reach],
@@ -192,30 +241,32 @@ function parseRow(ws: Worksheet, n: number, sheet: string, errors: Finding[], wa
   const photo = photoConsent(get(COLUMN.photo))
   if (photo === undefined) warn(`Fotoerlaubnis (Spalte ${COLUMN.photo}) nicht lesbar, gilt als „nein“`)
 
+  if (ibanMarkedWrong(get(COLUMN.ibanOk))) warn(`IBAN in Spalte ${COLUMN.ibanOk} als nicht korrekt markiert`)
+
+  const member = sixDigits(text(COLUMN.member))
+  const mandate = sixDigits(text(COLUMN.mandate))
+  if (member && mandate && member !== mandate) warn(`Mandatsreferenz (Spalte ${COLUMN.mandate}) ist nicht die Mitgliedsnummer (Spalte ${COLUMN.member})`)
+
+  // leerer Verwendungszweck: „<Gruppennummer aus F1> Beitragszahlung“; Monat und Jahr setzt erst der Einzug
+  let purpose = text(COLUMN.purpose)
+  if (!purpose && ctx.groupNumber) purpose = `${ctx.groupNumber} Beitragszahlung`
+
   return {
     row: n,
     child: {
       first_name: text(COLUMN.first),
       last_name: text(COLUMN.last),
       birth_date: date(COLUMN.birth, 'Geburtsdatum'),
-      member_number: text(COLUMN.member),
+      member_number: member,
     },
-    guardian: {
-      first_name: guardian?.first_name ?? null,
-      last_name: guardian?.last_name ?? null,
-      street: text(COLUMN.street),
-      postal_code: postalCity?.postal_code ?? null,
-      city: postalCity?.city ?? null,
-      ...(phone ? { [phoneKind(phone)]: phone } : {}),
-      email: text(COLUMN.email),
-    },
+    guardians: [guardian],
     emergency_contacts: contacts,
     contract: {
       account_holder: text(COLUMN.accountHolder),
       iban: text(COLUMN.iban),
-      mandate_reference: text(COLUMN.mandate),
+      mandate_reference: mandate,
       mandate_signed_on: date(COLUMN.signed, 'Unterschriftsdatum'),
-      purpose: text(COLUMN.purpose),
+      purpose,
       monthly_amount: amount ?? null,
       starts_on: date(COLUMN.starts, 'Vertragsbeginn'),
     },
@@ -224,39 +275,93 @@ function parseRow(ws: Worksheet, n: number, sheet: string, errors: Finding[], wa
   }
 }
 
-/** Zeile ist leer, wenn Vor- und Nachname des Kindes fehlen */
-function isEmpty(ws: Worksheet, n: number): boolean {
+/** Zeile eines Kindes: Vor- oder Nachname des Kindes gefüllt */
+function isChildRow(ws: Worksheet, n: number): boolean {
   const row = ws.getRow(n)
-  return cellText(row.getCell(COLUMN.first).value) === null && cellText(row.getCell(COLUMN.last).value) === null
+  return cellText(row.getCell(COLUMN.first).value) !== null || cellText(row.getCell(COLUMN.last).value) !== null
+}
+
+/** Ab der Zeile „gekündigt“ (in A bis C) stehen ehemalige Teilnehmer:innen */
+function isCancelledMarker(ws: Worksheet, n: number): boolean {
+  const row = ws.getRow(n)
+  return ['A', 'B', 'C'].some((col) => /^gekündigt/i.test(cellText(row.getCell(col).value) ?? ''))
+}
+
+/** Gruppenblatt: B1 beginnt mit „Gruppenname“; andere Blätter (z. B. „SEPA-Monat generiert“) werden übersprungen */
+function isGroupSheet(ws: Worksheet): boolean {
+  return /^gruppenname/i.test(cellText(ws.getCell(HEAD.label).value) ?? '')
 }
 
 export function parseWorkbook(wb: Workbook, options: ParseOptions = {}): ParseResult {
-  const firstRow = options.firstRow ?? 3
+  const firstRow = options.firstRow ?? 4
   const wanted = (options.sheets ?? []).map((s) => s.trim().toLowerCase())
   const sheets: ImportSheet[] = []
   const formatErrors: Finding[] = []
   const warnings: Finding[] = []
 
-  for (const want of wanted) {
+  const skipped = (options.skip ?? []).map((s) => s.trim().toLowerCase())
+  // Tippfehler bei --blatt oder --ohne-blatt fallen sofort auf
+  for (const want of [...wanted, ...skipped]) {
     if (!wb.worksheets.some((ws) => ws.name.trim().toLowerCase() === want)) {
       formatErrors.push({ sheet: want, row: 0, message: 'Tabellenblatt gibt es in der Datei nicht' })
     }
   }
 
   for (const ws of wb.worksheets) {
-    if (wanted.length > 0 && !wanted.includes(ws.name.trim().toLowerCase())) continue
-    const groupName = cellText(ws.getCell('F1').value)
-    if (!groupName) {
-      formatErrors.push({ sheet: ws.name, row: 0, message: 'Gruppenname in F1 fehlt' })
+    const requested = wanted.includes(ws.name.trim().toLowerCase())
+    if (wanted.length > 0 && !requested) continue
+    if (skipped.includes(ws.name.trim().toLowerCase())) continue
+    if (!isGroupSheet(ws)) {
+      // ausdrücklich verlangt, aber kein Gruppenblatt: Fehler; sonst still übersprungen
+      if (requested) formatErrors.push({ sheet: ws.name, row: 0, message: 'Kein Gruppenblatt (B1 „Gruppenname:“ fehlt)' })
       continue
     }
+    const groupName = cellText(ws.getCell(HEAD.group).value)
+    if (!groupName) {
+      formatErrors.push({ sheet: ws.name, row: 0, message: 'Gruppenname in C1 fehlt' })
+      continue
+    }
+    const ctx: Ctx = { sheet: ws.name, groupNumber: cellText(ws.getCell(HEAD.number).value), errors: formatErrors, warnings }
+    if (!ctx.groupNumber) warnings.push({ sheet: ws.name, row: 0, message: 'Gruppennummer in F1 fehlt; leerer Verwendungszweck bleibt leer' })
+
     const rows: ImportRow[] = []
+    // letzte Zeile eines Kindes: die Zeile darunter kann die zweite erziehungsberechtigte Person enthalten
+    let last: { row: ImportRow | null; n: number } | null = null
     for (let n = firstRow; n <= ws.rowCount; n++) {
-      if (isEmpty(ws, n)) continue
-      // Zeilen mit Formatfehlern gehen nicht an die Datenbank, damit der Bericht sie nicht doppelt nennt
+      if (isCancelledMarker(ws, n)) break
+      if (isChildRow(ws, n)) {
+        // Zeilen mit Formatfehlern gehen nicht an die Datenbank, damit der Bericht sie nicht doppelt nennt
+        const before = formatErrors.length
+        const row = parseRow(ws, n, ctx)
+        const ok = formatErrors.length === before
+        if (ok) rows.push(row)
+        last = { row: ok ? row : null, n }
+        continue
+      }
+      if (cellText(ws.getRow(n).getCell(COLUMN.guardian).value) === null) continue
+      if (!last || last.n !== n - 1) {
+        warnings.push({ sheet: ws.name, row: n, message: 'Erziehungsberechtigte Person ohne Kind in der Zeile darüber, wird nicht angelegt' })
+        continue
+      }
       const before = formatErrors.length
-      const row = parseRow(ws, n, ws.name, formatErrors, warnings)
-      if (formatErrors.length === before) rows.push(row)
+      const second = parseGuardian(ws, n, ctx)
+      if (formatErrors.length !== before) {
+        // Fehler bei der zweiten Person: das ganze Kind nicht übernehmen
+        if (last.row) rows.splice(rows.indexOf(last.row), 1)
+        last = null
+        continue
+      }
+      if (last.row) {
+        const first = last.row.guardians[0]
+        // ohne eigene Adresse: Adresse der ersten Person
+        if (!second.street && !second.postal_code && !second.city) {
+          second.street = first.street
+          second.postal_code = first.postal_code
+          second.city = first.city
+        }
+        last.row.guardians.push(second)
+      }
+      last = null
     }
     sheets.push({ sheet: ws.name, group_name: groupName, rows })
   }

@@ -15,6 +15,7 @@ export type ReportInput = {
   projectRef: string
   importDate: string
   sheets: string[]
+  skip?: string[]
   at: Date
   mode: 'dry-run' | 'run'
   formatErrors: Finding[]
@@ -64,7 +65,7 @@ export function buildReport(input: ReportInput): string {
     `- Datei: ${input.file}`,
     `- Projekt: ${input.projectRef}`,
     `- Datum für Fotoerlaubnis und Einwilligung: ${formatDate(input.importDate)}`,
-    `- Tabellenblätter: ${input.sheets.length > 0 ? input.sheets.join(', ') : 'alle'}`,
+    `- Tabellenblätter: ${input.sheets.length > 0 ? input.sheets.join(', ') : 'alle'}${input.skip?.length ? ` ohne ${input.skip.join(', ')}` : ''}`,
     `- Zeitpunkt: ${input.at.toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}`,
     `- Art: ${input.mode === 'run' ? 'Lauf' : 'Probelauf'}${result ? (result.written ? ' – geschrieben' : ' – nichts geschrieben') : ''}`,
     '',
