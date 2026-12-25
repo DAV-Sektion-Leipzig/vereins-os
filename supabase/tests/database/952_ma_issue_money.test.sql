@@ -222,7 +222,7 @@ select throws_ok($$ select public.ma_return_loan(pg_temp.id('t1'), pg_temp.d(0),
 select throws_ok($$ select public.ma_return_loan(pg_temp.id('t1'), pg_temp.d(0), jsonb_build_array(
     jsonb_build_object('piece_id', pg_temp.piece('lvs', 1)), jsonb_build_object('piece_id', pg_temp.piece('ls', 1)), jsonb_build_object('piece_id', pg_temp.piece('so', 9))), null, null) $$,
   'P0001', 'MA_PIECES_UNCHECKED', 'fremdes Stück');
-select throws_ok($$ select public.ma_return_loan(pg_temp.id('t1'), pg_temp.d(0), null, null, null) $$, 'P0001', 'MA_PIECES_UNCHECKED', 'keine Stücke geprüft');
+select throws_ok($$ select public.ma_return_loan(pg_temp.id('t1'), pg_temp.d(0), '[]', null, null) $$, 'P0001', 'MA_PIECES_UNCHECKED', 'keine Stücke geprüft');
 select throws_ok($$ select pg_temp.ret('t1', 0, '{"ls-1": ["defective", null]}') $$, 'P0001', 'MA_NOTE_REQUIRED', 'defekt ohne Bemerkung');
 select throws_ok($$ select pg_temp.ret('t1', 0, '{"ls-1": ["retired", " "]}') $$, 'P0001', 'MA_NOTE_REQUIRED', 'ausgesondert ohne Bemerkung');
 select throws_ok($$ select pg_temp.ret('t1', 0, '{}', 0, null) $$, 'P0001', 'MA_REASON_REQUIRED', 'Erlass ohne Grund');
@@ -490,6 +490,13 @@ select is((select pg_temp.pick(to_jsonb(l), array['status', 'fee', 'deposit', 'f
 select is((select pg_temp.pick(to_jsonb(l), array['borrower_name', 'note', 'retained_reason']) from public.ma_loans l join ma_del x on x.id = l.id and x.nr = 1),
   '{"borrower_name": "Alt Probe", "note": "Notiz", "retained_reason": "Grund Einbehalt"}', 'vor Ablauf der Frist bleibt alles');
 select is((select count(*)::int from public.ma_loan_charges c where c.loan_id = pg_temp.id('t2')), 3, 'Beträge je Stück bleiben');
+
+-- Person gelöscht: auch die neuen Gründe werden geleert (C5.5)
+update public.ma_loans set fee_reason = 'x', deposit_reason = 'x', retained_reason = 'x', note = 'x' where id = pg_temp.id('r7');
+select lives_ok($$ delete from public.ea_persons where id = 'c0000000-0000-4000-8000-000000000952' $$, 'Person mit Ausleihen gelöscht');
+select is(pg_temp.loan('r7', 'person_id', 'note', 'fee_reason', 'deposit_reason', 'late_fee_reason', 'retained_reason', 'late_fee_calc'),
+  '{"person_id": null, "note": null, "fee_reason": null, "deposit_reason": null, "late_fee_reason": null, "retained_reason": null, "late_fee_calc": 5}',
+  'Gründe geleert, Beträge bleiben');
 
 select * from finish();
 rollback;

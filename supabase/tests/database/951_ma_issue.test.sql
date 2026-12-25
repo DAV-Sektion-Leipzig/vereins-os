@@ -376,6 +376,8 @@ select pg_temp.price('lvs', 25, 240);
 -- früher oder später als geplant (A35, A52)
 select lives_ok($$ select pg_temp.mk('p1', 'member', 5, 26, pg_temp.trio(11)); select pg_temp.pay('p1') $$, '21 Tage geplant und bezahlt');
 select throws_ok($$ select pg_temp.issue('p1', 0) $$, 'P0001', 'MA_PAYMENT_MISSING', 'früher ausgegeben: 26 Tage kosten 90 €, bezahlt sind 45 €');
+select lives_ok($$ select pg_temp.save(pg_temp.id('p1'), 'member', 0, 26, pg_temp.trio(11)); select pg_temp.pay('p1'); select pg_temp.issue('p1', 0) $$, 'Beginn auf heute gelegt, Unterschied bestätigt, ausgegeben');
+select is(pg_temp.loan('p1', 'fee', 'fee_paid'), '{"fee": 90, "fee_paid": 90}', '26 Tage: 90 €');
 select lives_ok($$ select pg_temp.mk('p2', 'member', -3, 19, pg_temp.trio(12)); select pg_temp.pay('p2') $$, '22 Tage geplant, 90 € bezahlt');
 select is(pg_temp.loan('p2', 'fee_paid'), '{"fee_paid": 90}', '90 € eingegangen');
 select lives_ok($$ select pg_temp.issue('p2', 0) $$, '3 Tage später abgeholt');
