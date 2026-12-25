@@ -256,5 +256,42 @@ select ok('Gruppe 77:0 Gruppe Nr. 77 gibt es nicht (oder sie ist aufgelöst).'
             = any(pg_temp.messages((select value from result where kind = 'by_number'), 'errors')),
   'unbekannte Gruppennummer ist ein Fehler, auch wenn der Name passt');
 
+-- v0.13: Volljährige ohne Erziehungsberechtigte (Name leer oder eigener Name), Minderjährige ohne bleibt Fehler
+select pg_temp.as_service();
+insert into result values ('adult', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Gruppe 3', 'group_number', '3', 'rows', jsonb_build_array(
+    pg_temp.child_row(4, 'Ada', 'Volltest', '2001-03-03', 'IMP-TEST-0030')
+      || jsonb_build_object('guardian', jsonb_build_object('street', 'Erwachsenenweg 3', 'postal_code', '04107', 'city', 'Leipzig',
+                                                           'email', 'ada.volltest@example.test'),
+                            'contract', pg_temp.child_row(4, 'Ada', 'Volltest', '2001-03-03', 'IMP-TEST-0030') -> 'contract'
+                                        || jsonb_build_object('account_holder', 'Ada Volltest')),
+    pg_temp.child_row(6, 'Eli', 'Volltest', '2002-04-04', 'IMP-TEST-0031', 'Eli')))),
+  null, false));
+insert into result values ('minor', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Gruppe 3', 'group_number', '3', 'rows', jsonb_build_array(
+    pg_temp.child_row(8, 'Kim', 'Volltest', '2016-05-05', 'IMP-TEST-0032')
+      || jsonb_build_object('guardian', jsonb_build_object('street', 'Musterweg 1', 'postal_code', '04109', 'city', 'Leipzig'))))),
+  null, true));
+select pg_temp.as_owner();
+select is((select value -> 'counts' ->> 'memberships' from result where kind = 'adult'), '2',
+  'zwei Volljährige ohne Erziehungsberechtigte importiert');
+select is((select count(*)::int from public.gr_contracts k join public.gr_memberships m on m.id = k.membership_id
+            join public.ea_persons c on c.id = m.person_id
+           where c.last_name = 'Volltest' and k.holder_person_id = m.person_id), 2,
+  'Vertragsinhaber:in ist die volljährige Teilnehmer:in selbst');
+select is((select count(*)::int from public.gr_guardians g join public.ea_persons c on c.id = g.child_person_id
+           where c.last_name = 'Volltest'), 0, 'keine erziehungsberechtigte Person angelegt, auch nicht mit dem eigenen Namen');
+select is((select count(*)::int from public.ea_persons where last_name = 'Volltest' and first_name = 'Eli'), 1,
+  'eigener Name als Erziehungsberechtigte:r legt keine zweite Person an');
+select is((select p.field_values ->> 'postal_code' from public.ea_properties p join public.ea_property_types t on t.id = p.property_type_id
+             join public.ea_persons c on c.id = p.person_id
+           where t.system_key = 'contact' and c.first_name = 'Ada' and c.last_name = 'Volltest'), '04107',
+  'Adresse aus der Zeile gehört der volljährigen Teilnehmer:in');
+select ok('Gruppe 3:4 Volljährig am Vertragsbeginn: ohne erziehungsberechtigte Person angelegt, Vertragsinhaber:in ist die Teilnehmer:in.'
+            = any(pg_temp.messages((select value from result where kind = 'adult'), 'warnings')), 'Warnung bei Volljährigen');
+select ok(exists (select 1 from jsonb_array_elements((select value -> 'errors' from result where kind = 'minor')) e
+                  where e ->> 'row' = '8' and e ->> 'message' like '%Erziehungsberechtigte:r first_name%'),
+  'minderjährig ohne erziehungsberechtigte Person bleibt ein Fehler');
+
 select * from finish();
 rollback;

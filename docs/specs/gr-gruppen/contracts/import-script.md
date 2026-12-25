@@ -71,6 +71,7 @@ npm run gr:import:test       # Unit-Tests des Skripts
 
 ## Regeln in der Datenbank
 
+- Volljährige (Product Owner 26.12.2026, Jugendgruppen bis 27 Jahre): Ist die Teilnehmer:in am Vertragsbeginn volljährig und steht in der Zeile keine erziehungsberechtigte Person (Name leer oder der eigene Name), wird sie ohne Erziehungsberechtigte angelegt. Vertragsinhaber:in ist sie selbst (R4), Adresse und Kontakt aus G–K gehören ihr (Pflicht: Straße, PLZ, Ort), ein Notfallkontakt mit ihrem eigenen Namen wird übergangen; Warnung im Bericht. Minderjährige ohne erziehungsberechtigte Person bleiben ein Fehler.
 - Gruppe: nicht aufgelöst, gleiche Gruppennummer (`group_number`, ohne Groß-/Kleinschreibung); ohne `group_number` gleicher Name; sonst Fehler `GR_IMPORT_GROUP_UNKNOWN` beim Blatt. Hat die Gruppe schon Teilnehmer:innen: Warnung beim Blatt.
 - Kind: vorhandene Person mit gleichem Nachnamen, passendem Vor- oder Rufnamen (R3a) und gleichem Geburtsdatum wird übernommen; ist sie am Vertragsbeginn schon Teilnehmer:in der Gruppe, wird die Zeile übersprungen (Warnung, AK9). Ähnlicher Name mit anderem oder ohne Geburtsdatum: neue Person, Warnung „Dublettenverdacht“.
 - Erziehungsberechtigte (`guardians`, eine oder zwei Personen; `guardian` mit einer Person wird weiter gelesen), je Person: aus diesem Lauf bei gleichem Namen und gleicher E-Mail (ohne E-Mail: gleiche Straße und PLZ); vorhandene Person bei gleichem Namen und gleicher E-Mail (Angaben bleiben unverändert); sonst neu, bei gleichem Namen mit Warnung.
