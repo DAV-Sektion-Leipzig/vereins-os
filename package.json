@@ -33,7 +33,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.64.0",
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@mermaid-js/plugin-html-labels": "13.0.0",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.4",
