@@ -78,7 +78,7 @@ export const OBERFLAECHE_URL = 'https://vereins-os-leipzig.de'
 export const PROD_PROJECT_REF = 'bihzvargwycqdpdxysvo'
 /** Project Ref von vereins-os-test: darf hier nie geprüft werden. */
 export const TEST_PROJECT_REF = 'zskpywhanbthaytmiqxe'
-export const STANDARD_ABSENDER = 'noreply@vereinsos.dav-leipzig.de'
+export const STANDARD_ABSENDER = 'noreply@vereins-os-leipzig.de'
 
 export interface Einstellungen {
   oberflaecheUrl: string

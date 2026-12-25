@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 25.12.2026 · Version 6.0
+Stand: 25.12.2026 · Version 6.1
+Änderungen v6.1: Schnittstellen: neue Absenderadresse `noreply@vereins-os-leipzig.de` (Admin).
 Änderungen v6.0: neuer Teil „Betrieb und Notfall“ für den Admin und die Vertretung aus der Geschäftsstelle: Störung melden, Verdacht auf unbefugten Zugriff, erste Schritte bei einem Ausfall, Oberfläche zurückrollen, Daten aus der Sicherung wiederherstellen, Übergabe nach Produktiv, Zugänge, Notbetrieb, Prüfliste zum Ausdrucken; Ablaufbild Ausfall, neue Wörter.
 Änderungen v5.10: Erste Schritte: „Breiter anzeigen“ macht nur noch die Tabelle breiter, der Rest der Seite bleibt stehen.
 Änderungen v5.9: Materialausleihe: Belegungsplan mit 1, 4 oder 8 Wochen am Stück über den Monatswechsel, Beginn 3 Tage vor heute, Monate über den Tagen, Balken mit Datum, „Breiter anzeigen“; Bild Belegungsplan erneuert.

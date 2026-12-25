@@ -155,7 +155,7 @@ test('Protokoll: Aufruf der Brevo-API, Fehler ohne Key und ohne Text der Antwort
   assert.equal(aufrufe[0].url, 'https://api.brevo.com/v3/smtp/email')
   assert.equal((aufrufe[0].init.headers as Record<string, string>)['api-key'], 'geheim')
   assert.deepEqual(JSON.parse(aufrufe[0].init.body as string), {
-    sender: { email: 'noreply@vereinsos.dav-leipzig.de', name: 'Vereins OS' },
+    sender: { email: 'noreply@vereins-os-leipzig.de', name: 'Vereins OS' },
     to: [{ email: 'gs@example.org' }, { email: 'po@example.org' }],
     subject: 'Betreff',
     textContent: 'Text',
