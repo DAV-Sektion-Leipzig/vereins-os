@@ -44,10 +44,10 @@ function fakeIo(answers: string[], hidden: string, rpc: Rpc, parsed: ParseResult
 test('Argumente: Modus, Datum, Blätter, erste Zeile', () => {
   const now = new Date('2026-12-25T23:30:00Z')
   assert.deepEqual(parseArgs(['--file', 'a.xlsx', '--dry-run'], now),
-    { file: 'a.xlsx', mode: 'dry-run', importDate: '2026-12-26', sheets: [], firstRow: 3 })
+    { file: 'a.xlsx', mode: 'dry-run', importDate: '2026-12-26', sheets: [], firstRow: 4 })
   assert.deepEqual(
-    parseArgs(['--file', 'a.xlsx', '--run', '--import-date', '1.1.2027', '--blatt', 'Murmeltiere', '--blatt', 'Kletterexxen', '--erste-zeile', '4'], now),
-    { file: 'a.xlsx', mode: 'run', importDate: '2027-01-01', sheets: ['Murmeltiere', 'Kletterexxen'], firstRow: 4 })
+    parseArgs(['--file', 'a.xlsx', '--run', '--import-date', '1.1.2027', '--blatt', 'Murmeltiere', '--blatt', 'Kletterexxen', '--erste-zeile', '5'], now),
+    { file: 'a.xlsx', mode: 'run', importDate: '2027-01-01', sheets: ['Murmeltiere', 'Kletterexxen'], firstRow: 5 })
   assert.match(parseArgs(['--file', 'a.xlsx'], now) as string, /^Aufruf/)
   assert.match(parseArgs(['--file', 'a.xlsx', '--dry-run', '--run'], now) as string, /^Aufruf/)
   assert.match(parseArgs(['--file', 'a.xlsx', '--dry-run', '--import-date', '2027-01-01'], now) as string, /nicht lesbar/)
@@ -83,7 +83,7 @@ test('Probelauf: ein Aufruf mit dry_run, Prüfbericht neben der Datei', async ()
   const { io, files, logs, calls, parseCalls } = fakeIo([URL_TEST], KEY, async () => clean)
   assert.equal(await main(['--file', FILE, '--dry-run', '--blatt', 'Murmeltiere'], io), EXIT.ok)
   assert.deepEqual(calls, [true])
-  assert.deepEqual(parseCalls, [{ path: FILE, options: { sheets: ['Murmeltiere'], firstRow: 3 } }])
+  assert.deepEqual(parseCalls, [{ path: FILE, options: { sheets: ['Murmeltiere'], firstRow: 4 } }])
   assert.ok(files['/daten/bestand.pruefbericht.md'])
   assert.match(logs.at(-1) ?? '', /0 Fehler, 0 Warnungen/)
   for (const content of Object.values(files)) assert.doesNotMatch(content, new RegExp(KEY))

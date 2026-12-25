@@ -42,7 +42,7 @@ export type Io = {
 export type Args = { file: string; mode: 'dry-run' | 'run'; importDate: string; sheets: string[]; firstRow: number }
 
 const USAGE =
-  'Aufruf: npm run gr:import -- --file <pfad> --dry-run|--run [--import-date TT.MM.JJJJ] [--blatt "<Name>" …] [--erste-zeile 3]'
+  'Aufruf: npm run gr:import -- --file <pfad> --dry-run|--run [--import-date TT.MM.JJJJ] [--blatt "<Name>" …] [--erste-zeile 4]'
 
 /** Exitcodes: 0 Probelauf ohne Fehler bzw. Lauf geschrieben; 1 Befunde oder Abbruch; 2 falscher Aufruf. */
 export const EXIT = { ok: 0, findings: 1, usage: 2 } as const
@@ -68,7 +68,7 @@ export function parseArgs(argv: string[], now: Date): Args | string {
   const importDate = dateArg ? toIso(dateArg) : berlinToday(now)
   if (!importDate) return `Datum ${dateArg} nicht lesbar (TT.MM.JJJJ).`
   const firstRowArg = values('--erste-zeile')[0]
-  const firstRow = firstRowArg ? Number(firstRowArg) : 3
+  const firstRow = firstRowArg ? Number(firstRowArg) : 4
   if (!Number.isInteger(firstRow) || firstRow < 2) return `Erste Zeile ${firstRowArg} ungültig (ganze Zahl ab 2).`
   return { file, mode: dry ? 'dry-run' : 'run', importDate, sheets: values('--blatt'), firstRow }
 }

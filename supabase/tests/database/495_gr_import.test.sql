@@ -185,5 +185,63 @@ select ok('Kletterexxen:9 Dublettenverdacht: Eine Person mit ähnlichem Namen gi
             = any(pg_temp.messages((select value from result where kind = 'similar'), 'warnings')),
   'Dublettenverdacht bei ähnlichem Namen mit anderem Geburtsdatum');
 
+-- v0.11: zwei Erziehungsberechtigte je Kind (guardians); Vertragsinhaber:in nach Kontoinhaber:in, sonst die erste
+select pg_temp.as_service();
+insert into result values ('two', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Gruppe 5', 'group_name', 'Kletterexxen', 'rows', jsonb_build_array(
+    (pg_temp.child_row(4, 'Lia', 'Zweitest', '2016-03-03', 'IMP-TEST-0010') - 'guardian')
+      || jsonb_build_object('guardians', jsonb_build_array(
+           jsonb_build_object('first_name', 'Jana', 'last_name', 'Zweitest', 'street', 'Musterweg 1', 'postal_code', '04109',
+                              'city', 'Leipzig', 'email', 'jana.zweitest@example.test'),
+           jsonb_build_object('first_name', 'Tom', 'last_name', 'Zweitest', 'street', 'Beispielgasse 2', 'postal_code', '04105',
+                              'city', 'Leipzig', 'email', 'tom.zweitest@example.test')))
+      || jsonb_build_object('contract', pg_temp.child_row(4, 'Lia', 'Zweitest', '2016-03-03', 'IMP-TEST-0010') -> 'contract'
+                                        || jsonb_build_object('account_holder', 'Tom  Zweitest')),
+    (pg_temp.child_row(6, 'Kai', 'Zweitest', '2017-04-04', 'IMP-TEST-0011') - 'guardian')
+      || jsonb_build_object('guardians', jsonb_build_array(
+           jsonb_build_object('first_name', 'Jana', 'last_name', 'Zweitest', 'street', 'Musterweg 1', 'postal_code', '04109',
+                              'city', 'Leipzig', 'email', 'jana.zweitest@example.test'),
+           jsonb_build_object('first_name', 'Tom', 'last_name', 'Zweitest', 'street', 'Beispielgasse 2', 'postal_code', '04105',
+                              'city', 'Leipzig', 'email', 'tom.zweitest@example.test')))
+      || jsonb_build_object('contract', pg_temp.child_row(6, 'Kai', 'Zweitest', '2017-04-04', 'IMP-TEST-0011') -> 'contract'
+                                        || jsonb_build_object('account_holder', 'Oma Zweitest'))))), null, false));
+select pg_temp.as_owner();
+select is((select value -> 'errors' from result where kind = 'two'), '[]'::jsonb, 'zwei Erziehungsberechtigte: ohne Fehler');
+select is((select (value -> 'counts' ->> 'guardians_new')::int from result where kind = 'two'), 2,
+  'zwei Erziehungsberechtigte neu, beim Geschwisterkind wiederverwendet');
+select is((select count(*) from public.gr_guardians g join public.ea_persons c on c.id = g.child_person_id
+            where c.last_name = 'Zweitest' and c.first_name in ('Lia', 'Kai')), 4::bigint, 'je Kind zwei Erziehungsberechtigte');
+select is((select h.first_name from public.gr_contracts k join public.gr_memberships m on m.id = k.membership_id
+            join public.ea_persons c on c.id = m.person_id join public.ea_persons h on h.id = k.holder_person_id
+            where c.first_name = 'Lia' and c.last_name = 'Zweitest'), 'Tom', 'Vertragsinhaber:in nach Kontoinhaber:in');
+select is((select h.first_name from public.gr_contracts k join public.gr_memberships m on m.id = k.membership_id
+            join public.ea_persons c on c.id = m.person_id join public.ea_persons h on h.id = k.holder_person_id
+            where c.first_name = 'Kai' and c.last_name = 'Zweitest'), 'Jana', 'sonst die erste erziehungsberechtigte Person');
+select ok('Gruppe 5:6 Kontoinhaber:in (Spalte P) passt zu keiner erziehungsberechtigten Person. Vertragsinhaber:in ist die erste erziehungsberechtigte Person.'
+            = any(pg_temp.messages((select value from result where kind = 'two'), 'warnings')),
+  'Warnung, wenn Kontoinhaber:in zu niemandem passt');
+select is((select c.field_values ->> 'postal_code' from public.ea_persons p
+             join public.ea_properties c on c.person_id = p.id
+             join public.ea_property_types t on t.id = c.property_type_id and t.system_key = 'contact'
+            where p.first_name = 'Lia' and p.last_name = 'Zweitest'), '04109', 'Adresse des Kindes von der ersten Person');
+select ok(exists (select 1 from public.gr_emergency_contacts e join public.ea_persons c on c.id = e.child_person_id
+                   join public.ea_persons p on p.id = e.contact_person_id
+                   where c.first_name = 'Lia' and c.last_name = 'Zweitest' and p.first_name = 'Jana'
+                     and p.id in (select g.guardian_person_id from public.gr_guardians g where g.child_person_id = c.id)),
+  'Notfallkontakt mit dem Namen einer erziehungsberechtigten Person ist diese Person');
+
+-- Pflichtfelder auch für die zweite erziehungsberechtigte Person
+select pg_temp.as_service();
+insert into result values ('second_missing', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Gruppe 5', 'group_name', 'Kletterexxen', 'rows', jsonb_build_array(
+    (pg_temp.child_row(8, 'Ole', 'Zweitest', '2016-05-05', 'IMP-TEST-0012') - 'guardian')
+      || jsonb_build_object('guardians', jsonb_build_array(
+           pg_temp.child_row(8, 'Ole', 'Zweitest', '2016-05-05', 'IMP-TEST-0012') -> 'guardian',
+           jsonb_build_object('first_name', 'Tom', 'last_name', 'Zweitest')))))), null, true));
+select pg_temp.as_owner();
+select ok('Gruppe 5:8 Pflichtfeld fehlt: Erziehungsberechtigte:r 2 street, Erziehungsberechtigte:r 2 postal_code, Erziehungsberechtigte:r 2 city'
+            = any(pg_temp.messages((select value from result where kind = 'second_missing'), 'errors')),
+  'fehlende Adresse der zweiten Person ist ein Fehler');
+
 select * from finish();
 rollback;
