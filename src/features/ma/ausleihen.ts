@@ -5,6 +5,7 @@ import { redirect } from 'react-router-dom'
 import { requireMaEdit } from '@/features/ma/access'
 import type { PieceStat, StatPiece } from '@/features/ma/auswertung'
 import { MA_MESSAGES } from '@/features/ma/errors'
+import { loadFinance, type Finance } from '@/features/ma/kosten'
 import type { BorrowerKind, Condition, LoanStatus } from '@/features/ma/labels'
 import { compareNumbers } from '@/features/ma/nummern'
 import { maRpc } from '@/features/ma/rpc'
@@ -111,42 +112,85 @@ export type Loan = {
   label: string
   created_by_name: string
   updated_by_name: string | null
+  issued_on: string | null
+  issued_by_name: string | null
+  returned_on: string | null
+  returned_by_name: string | null
+  fee: number | null
+  deposit: number | null
+  fee_reason: string | null
+  deposit_reason: string | null
+  fee_paid: number
+  fee_paid_on: string | null
+  deposit_paid: number
+  deposit_paid_on: string | null
+  late_fee_calc: number | null
+  late_fee: number | null
+  late_fee_reason: string | null
+  retained: number
+  retained_reason: string | null
+  released_at: string | null
+  released_by_name: string | null
+  refunded_on: string | null
+  refunded_by_name: string | null
+  finance: Finance
   pieces: StockPiece[]
 }
 
 const LOAN_COLUMNS =
   'id, borrower_kind, person_id, borrower_name, borrower_email, starts_on, ends_on, status, note, cancel_reason, cancelled_at, ' +
-  'anonymized_at, created_at, updated_at, ma_loan_pieces(piece_id)'
+  'anonymized_at, created_at, updated_at, issued_on, returned_on, fee, deposit, fee_reason, deposit_reason, fee_paid, fee_paid_on, ' +
+  'deposit_paid, deposit_paid_on, late_fee_calc, late_fee, late_fee_reason, retained, retained_reason, released_at, refunded_on, ' +
+  'ma_loan_pieces(piece_id)'
 
 /** Höchstens so viele vergangene Ausleihen lädt die Liste (neueste zuerst). */
 export const LIST_LIMIT = 500
 
-type RawLoan = Omit<Loan, 'label' | 'created_by_name' | 'updated_by_name' | 'pieces'> & { ma_loan_pieces: { piece_id: string }[] }
-type LabelRow = { loan_id: string; borrower_label: string; created_by_name: string; updated_by_name: string | null }
+type LabelRow = {
+  loan_id: string
+  borrower_label: string
+  created_by_name: string
+  updated_by_name: string | null
+  issued_by_name: string | null
+  returned_by_name: string | null
+  released_by_name: string | null
+  refunded_by_name: string | null
+}
+type RawLoan = Omit<Loan, 'label' | 'finance' | 'pieces' | keyof LabelRow> & { ma_loan_pieces: { piece_id: string }[] }
 
 async function complete(rows: RawLoan[], stock: StockPiece[]): Promise<Loan[] | null> {
   if (rows.length === 0) return []
-  const labels = await maRpc<LabelRow[]>('ma_loan_labels', { p_loans: rows.map((r) => r.id) })
-  if (labels.error !== null) return null
+  const ids = rows.map((r) => r.id)
+  const [labels, finance] = await Promise.all([maRpc<LabelRow[]>('ma_loan_labels', { p_loans: ids }), loadFinance(ids)])
+  if (labels.error !== null || !finance || rows.some((r) => !finance.has(r.id))) return null
   const byLoan = new Map(labels.data.map((l) => [l.loan_id, l]))
   return rows.map(({ ma_loan_pieces, ...loan }) => {
-    const ids = new Set(ma_loan_pieces.map((p) => p.piece_id))
+    const pieceIds = new Set(ma_loan_pieces.map((p) => p.piece_id))
     const l = byLoan.get(loan.id)
     return {
       ...loan,
       label: l?.borrower_label ?? 'unkenntlich',
       created_by_name: l?.created_by_name ?? 'unbekannt',
       updated_by_name: l?.updated_by_name ?? null,
-      pieces: stock.filter((p) => ids.has(p.id)),
+      issued_by_name: l?.issued_by_name ?? null,
+      returned_by_name: l?.returned_by_name ?? null,
+      released_by_name: l?.released_by_name ?? null,
+      refunded_by_name: l?.refunded_by_name ?? null,
+      finance: finance.get(loan.id)!,
+      pieces: stock.filter((p) => pieceIds.has(p.id)),
     }
   })
 }
 
-/** Änderbar bis zum Rückgabetag, solange nicht abgesagt (R28). */
-export const isOpen = (l: Pick<Loan, 'status' | 'ends_on'>): boolean => l.status === 'reserved' && l.ends_on >= todayIso()
+/** Änderbar, solange reserviert; auch nach dem Rückgabedatum, dann mit neuem Zeitraum (C4). */
+export const isOpen = (l: Pick<Loan, 'status'>): boolean => l.status === 'reserved'
+/** Hinweis „nicht abgeholt“ (R46). */
+export const isNotCollected = (l: Pick<Loan, 'status' | 'starts_on'>): boolean => l.status === 'reserved' && l.starts_on < todayIso()
+/** Hinweis „überfällig“ (R46). */
+export const isOverdue = (l: Pick<Loan, 'status' | 'ends_on'>): boolean => l.status === 'issued' && l.ends_on < todayIso()
 
 /** Fällt das Stück für diese Ausleihe aus (R22)? Gleiche Regel wie ma_failed_loans. */
-export const pieceFails = (l: Pick<Loan, 'status' | 'ends_on'>, p: Pick<StockPiece, 'condition'>): boolean =>
+export const pieceFails = (l: Pick<Loan, 'status'>, p: Pick<StockPiece, 'condition'>): boolean =>
   isOpen(l) && (p.condition === 'defective' || p.condition === 'retired')
 
 export type LoanListData = { loans: Loan[]; failed: boolean }
