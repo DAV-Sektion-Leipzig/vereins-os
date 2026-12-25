@@ -94,7 +94,7 @@ Umsetzungsdatei zu C-T10 (tasks.md T163). Grundlage: spec.md Teil C. Stand: 25.1
 
 | Punkt | Stand |
 |---|---|
-| Migrationen `20270104000300`–`…0700` in TEST (Merge von Pull Request 1) | offen |
+| Migrationen `20270104000400`–`…0800` in TEST (Merge von Pull Request 1) | offen |
 | Ausleihgebühren aller Materialien eingetragen, sonst „Ausleihgebühr fehlt“ | offen (PO) |
 
 ## C2. Automatische Prüfungen
