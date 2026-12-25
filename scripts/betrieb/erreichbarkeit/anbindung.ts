@@ -120,7 +120,7 @@ export async function mailSenden(
   e: Pick<Einstellungen, 'brevoKey' | 'empfaenger' | 'absender'>,
   mail: Mail,
 ): Promise<void> {
-  if (!e.brevoKey || e.empfaenger.length === 0) throw new Error('Versand nicht eingerichtet')
+  if (!e.brevoKey || !e.absender || e.empfaenger.length === 0) throw new Error('Versand nicht eingerichtet')
   let res: Response
   try {
     res = await fetchFn(BREVO_URL, {
