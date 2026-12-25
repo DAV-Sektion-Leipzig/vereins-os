@@ -79,3 +79,13 @@ select v.id, v.module, 'seed:' || v.id, v.description, v.cents, v.state::public.
      now() - interval '1 hour', null)
   ) as v (id, module, description, cents, state, refunded, error, created, paid)
 on conflict (id) do nothing;
+
+-- E-Mail an eine Adresse ohne Person (Abschnitt 13), schon versendet
+insert into public.sc_outbox (id, occasion_code, module_code, recipient_email, subject, body, dedupe_key, state, attempts,
+                              connection_id, provider_message_id, created_at, sent_at, state_changed_at)
+select 'f5c00000-0000-4000-8000-000000000107', o.code, o.module_code, 'paula.probe@example.test', o.subject, o.body,
+       'seed:f5c00000-0000-4000-8000-000000000107', 'sent', 1, 'f5c00000-0000-4000-8000-000000000001', '<seed-3@brevo.test>',
+       now() - interval '3 days', now() - interval '3 days' + interval '2 minutes', now() - interval '3 days'
+  from public.sc_mail_occasions o
+ where o.code = 'ma_loan_before_return'
+on conflict (id) do nothing;

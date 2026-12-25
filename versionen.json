@@ -20,8 +20,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.1.8",
+      "version": "1.2.0",
       "aenderungen": [
+        { "version": "1.2.0", "datum": "2026-12-25", "text": "E-Mails gehen jetzt auch an Menschen, die nicht als Person im Vereins OS stehen, zum Beispiel an Mitglieder, die Material ausleihen. Im Postausgang siehst du dann nur die Adresse. Neue Vorlagen: vier Erinnerungen der Materialausleihe. Damit sie verschickt werden, muss die Materialausleihe bei der E-Mail-Anbindung freigegeben sein." },
         { "version": "1.1.8", "datum": "2026-12-25", "text": "Neue E-Mail-Anbindung: Vorbelegt ist jetzt der Absender noreply@vereins-os-leipzig.de. Bestehende Anbindungen ändern sich nicht von selbst." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Innen vereinfacht: E-Mail-Versand und Zahlungen nutzen denselben Programmcode für Anmeldung und Fehlermeldungen. Für dich ändert sich nichts." },
         { "version": "1.1.6", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Empfänger automatischer Mails." },

@@ -31,6 +31,10 @@ select ok(not has_column_privilege('authenticated', 'public.sc_mail_occasions', 
 select ok(has_column_privilege('authenticated', 'public.sc_outbox', 'recipient_email', 'SELECT'), 'Empfänger lesbar');
 select ok(not has_function_privilege('authenticated', 'public.sc_mail_enqueue(text, uuid, jsonb, text)', 'EXECUTE'),
   'sc_mail_enqueue nur aus Datenbankfunktionen');
+select ok(not has_function_privilege(r, p.oid, 'EXECUTE'), 'nur intern: ' || p.proname || ' (' || r || ')')
+  from pg_proc p, unnest(array['anon', 'authenticated']) r
+ where p.pronamespace = 'public'::regnamespace
+   and p.proname in ('sc_mail_insert', 'sc_mail_enqueue_address', 'sc_mail_try_enqueue_address', 'sc_email_valid');
 select ok(not has_function_privilege('authenticated', 'public.sc_connection_key(uuid)', 'EXECUTE'), 'Key nicht für Nutzer');
 select ok(has_function_privilege('service_role', 'public.sc_connection_key(uuid)', 'EXECUTE'), 'Key für die Edge Function');
 select ok(not has_function_privilege('authenticated', 'public.sc_claim(int)', 'EXECUTE'), 'sc_claim nur service_role');
@@ -47,7 +51,8 @@ select results_eq(
   'Startwerte SC: Admin verwalten, Geschäftsstelle lesen');
 select is((select name from public.ad_modules where code = 'SC'), 'Schnittstellen', 'Name in der Oberfläche (Q-SC1)');
 select results_eq($$ select code from public.sc_mail_occasions order by code $$,
-  $$ values ('ad_emergency_login'::text), ('sc_key_expiry'), ('sc_test') $$, 'Anlässe des MVP (E3)');
+  $$ values ('ad_emergency_login'::text), ('ma_loan_before_return'), ('ma_loan_not_collected'), ('ma_loan_overdue'),
+            ('ma_loan_overdue_office'), ('sc_key_expiry'), ('sc_test') $$, 'Anlässe des MVP (E3) und der Materialausleihe');
 
 -- Rechte: Referent:in und Geschäftsstelle (R17)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
@@ -61,7 +66,7 @@ select throws_ok($$ select public.sc_save_connection(null, 'email_brevo', 'X', '
   'P0001', 'SC_FORBIDDEN', 'Geschäftsstelle legt keine Anbindung an');
 select throws_ok($$ select * from public.sc_occasion_texts() $$, 'P0001', 'SC_FORBIDDEN',
   'Geschäftsstelle liest keine Vorlagentexte');
-select is((select count(*)::int from public.sc_mail_occasions), 3, 'Geschäftsstelle sieht die Anlässe');
+select is((select count(*)::int from public.sc_mail_occasions), 7, 'Geschäftsstelle sieht die Anlässe');
 
 -- Anbindung anlegen (US-SC-02)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
@@ -170,6 +175,48 @@ select ok(exists (select 1 from public.sc_log where kind = 'enqueue_rejected' an
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
 select lives_ok($$ select public.sc_set_modules((select id from conn), '{SC,AD}') $$, 'AD wieder freigeben');
 select pg_temp.as_owner();
+
+-- E-Mails an Adressen ohne Person (Abschnitt 13). In einem Block, der am Ende zurückgerollt wird, damit die Zahlen der
+-- folgenden Tests gleich bleiben.
+savepoint adresse;
+insert into public.sc_mail_occasions (code, module_code, name, description, placeholders, link_path, subject, body)
+values ('sc_adresse_test', 'AD', 'Test', 'Test', '{zeitpunkt,link}', '/ad/{ziel}', 'Am {zeitpunkt}', '{zeitpunkt} {link}');
+create temp table m3 on commit drop as
+  select public.sc_mail_enqueue_address('sc_adresse_test', ' paula.probe@example.test ',
+                                        '{"zeitpunkt": "08:00", "ziel": "4711"}', 'adresse:1') as id;
+select results_eq($$ select recipient_person_id, recipient_email::text, state::text, module_code, subject, body
+                       from public.sc_outbox where id = (select id from m3) $$,
+  $$ values (null::uuid, 'paula.probe@example.test'::text, 'waiting'::text, 'AD'::text, 'Am 08:00'::text,
+             '08:00 http://localhost:5173/ad/4711'::text) $$, 'Adresse ohne Person; Platzhalter im Pfad des Links');
+select is(public.sc_mail_enqueue_address('sc_adresse_test', 'andere@example.test', '{}', 'adresse:1'), (select id from m3),
+  'Adresse: gleicher Schlüssel, keine zweite E-Mail (R10)');
+select throws_ok(format('select public.sc_mail_enqueue_address(''sc_adresse_test'', %L, ''{}'', ''adresse:2'')', e),
+  'P0001', 'SC_NO_EMAIL', 'keine gültige Adresse: ' || coalesce(left(replace(e, e'\n', ' '), 40), 'null'))
+  from unnest(array[null, '', 'keine-adresse', 'a@b', 'a b@example.test', e'a@example.test\nb@example.test',
+                    repeat('x', 250) || '@example.test']) e;
+select throws_ok($$ select public.sc_mail_enqueue_address('sc_unbekannt', 'a@example.test', '{}', 'adresse:3') $$,
+  'P0001', 'SC_OCCASION_UNKNOWN', 'Adresse: unbekannter Anlass');
+select throws_ok($$ select public.sc_mail_enqueue_address('sc_adresse_test', 'a@example.test', '{"vorname": "X"}', 'adresse:3') $$,
+  'P0001', 'SC_PLACEHOLDER_UNKNOWN', 'Adresse: kein Platzhalter für Namen (R8)');
+select throws_ok($$ select public.sc_mail_enqueue_address('sc_adresse_test', 'a@example.test', '{"link": "X"}', 'adresse:3') $$,
+  'P0001', 'SC_PLACEHOLDER_UNKNOWN', 'Adresse: {link} setzt nur der Connector');
+select throws_ok($$ select public.sc_mail_enqueue_address('sc_adresse_test', 'a@example.test', '{}', ' ') $$,
+  'P0001', 'SC_DEDUPE_KEY_REQUIRED', 'Adresse: Schlüssel nötig');
+select is(public.sc_mail_try_enqueue_address('sc_adresse_test', 'paula.probe@', '{}', 'adresse:4'), null,
+  'Adresse: abgelehnt ohne Fehler');
+select ok(exists (select 1 from public.sc_log where message = 'sc_adresse_test: SC_NO_EMAIL' and module_code = 'AD'),
+  'Adresse: Ablehnung im Protokoll');
+delete from public.sc_connection_modules where module_code = 'AD';
+select throws_ok($$ select public.sc_mail_enqueue_address('sc_adresse_test', 'a@example.test', '{}', 'adresse:5') $$,
+  'P0001', 'SC_MODULE_NOT_ALLOWED', 'Adresse: Modul nicht freigegeben (R2)');
+insert into public.sc_connection_modules (connection_id, module_code) select id, 'AD' from conn;
+-- Fehler der Datenbank selbst: Die Meldung nennt die ganze Zeile, ins Protokoll kommt nur der Code
+alter table public.sc_outbox add constraint sc_outbox_test check (recipient_email <> 'verboten@example.test');
+select is(public.sc_mail_try_enqueue_address('sc_adresse_test', 'verboten@example.test', '{}', 'adresse:6'), null,
+  'Adresse: Datenbankfehler abgefangen');
+select ok(exists (select 1 from public.sc_log where message = 'sc_adresse_test: Fehler 23514'), 'nur der Fehlercode im Protokoll');
+select is((select count(*)::int from public.sc_log where message like '%@%'), 0, 'keine Adresse im Protokoll');
+rollback to savepoint adresse;
 
 -- Notfall-Admin meldet sich an (US-SC-14)
 update auth.users set last_sign_in_at = now() where id = 'b0000000-0000-4000-8000-000000000008';

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { AbsagenDialog } from '@/features/ma/ausleihe/AbsagenDialog'
 import { AusleiheForm } from '@/features/ma/ausleihe/AusleiheForm'
+import { MailHinweise } from '@/features/ma/ausleihe/MailHinweise'
 import { isOpen, pieceFails, type Loan, type LoanData } from '@/features/ma/ausleihen'
 import { BORROWER_LABELS, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
 import { ConditionBadge, FailsBadge } from '@/features/ma/shared/ui'
@@ -127,6 +128,8 @@ function Ansicht({ loan, onChanged }: { loan: Loan; onChanged: () => void }) {
           </>
         )}
       </dl>
+
+      <MailHinweise loanId={loan.id} />
 
       <AbsagenDialog
         loanId={loan.id}
