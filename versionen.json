@@ -53,8 +53,9 @@
     },
     "GR": {
       "name": "Gruppen",
-      "version": "1.2.7",
+      "version": "1.3.0",
       "aenderungen": [
+        { "version": "1.3.0", "datum": "2026-12-25", "text": "Neues Importskript für die Teilnehmer:innen aus der Bestands-Excel: Der Admin übernimmt Kinder mit Erziehungsberechtigten, Notfallkontakten, Teilnahme und Vertrag in die vorhandenen Gruppen. Erst Probelauf mit Prüfbericht, dann Lauf. Wer schon Teilnehmer:in ist, wird übersprungen." },
         { "version": "1.2.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },
         { "version": "1.2.6", "datum": "2026-12-24", "text": "Aufnahme und Einwilligungen: Nach „Abbrechen“ bleibt keine alte Meldung stehen. Die Knöpfe der Aufnahme bleiben bis zum Seitenwechsel gesperrt." },
         { "version": "1.2.5", "datum": "2026-12-24", "text": "Person hinzufügen: Klappt „Trotzdem anlegen“ oder „Vorhandene Person übernehmen“ nicht, steht die Meldung jetzt sichtbar im Dialog. „Gruppe ändern“ meldet, wenn die Referate nicht geladen werden konnten." },

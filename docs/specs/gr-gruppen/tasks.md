@@ -223,12 +223,14 @@ description: "Tasks für das Modul Gruppen (GR)"
 
 ---
 
-## Phase 10: Import (Branch `us-gr-16-import`) – US-GR-16 ⛔ gesperrt bis O1
+## Phase 10: Import der Teilnehmer:innen (Branch `us-gr-16-import`) – US-GR-16 v0.10
 
-- [ ] T046 [P] [US-GR-16] (spec T10 Teil) `supabase/tests/database/495_gr_import.test.sql`: `authenticated` kann `gr_import_groups` nicht ausführen; Probelauf schreibt nichts; Fehler (fehlende Pflichtfelder, ohne Vertrag, ungültige IBAN, doppelte Mandatsreferenz, unbekanntes Referat) blockieren; gleiche Person in zwei Blättern → eine Person, zwei Teilnahmen; `created_in = 'script'`.
-- [ ] T047 [US-GR-16] (spec T18) `supabase/migrations/2026…_gr_import.sql` (Nummer nach `20261027000100`): `gr_import_groups` nach contracts/import-script.md, Grant nur `service_role`.
-- [ ] T048 [US-GR-16] (spec T18) `scripts/gr-import/` nach contracts/import-script.md (Schlüsseleingabe nach Entscheidung O1; zwei Zeiten am selben Wochentag nach spec.md v0.3 Abschnitt 7, G8); `package.json` Scripts `gr:import`, `gr:import:test`, devDependency `exceljs`; `.gitignore`; `beispiel.xlsx` mit Erzeugungsskript; Unit-Tests für Trainingszeit-Muster, Namensteilung, Telefonzuordnung, Bericht (IBAN gekürzt, keine Gesundheitsangaben).
-- [ ] T049 PR `us-gr-16-import`; Merge durch den Product Owner. Probelauf gegen TEST macht der Admin.
+O1 entschieden (verdeckte Schlüsseleingabe, spec.md v0.7 Abschnitt 7). Seit v0.10 legt der Import keine Gruppen und keine Trainingszeiten an; die Gruppen kommen aus dem Startbestand (`20261226000200_gr_groups_bestand.sql`).
+
+- [x] T046 [P] [US-GR-16] (spec T10 Teil) `supabase/tests/database/495_gr_import.test.sql`: `authenticated` kann `gr_import_participants` nicht ausführen; Probelauf schreibt nichts; Fehler (unbekannte Gruppe, fehlende Pflichtfelder, ohne Vertrag, ungültige IBAN, doppelte Mandatsreferenz, Format der Mandatsreferenz, Datum) blockieren den ganzen Lauf; gleiche Person in zwei Blättern → eine Person, zwei Teilnahmen; Erziehungsberechtigte und Notfallkontakte der Geschwister je eine Person; keine Gruppen und Trainingszeiten; Wiederholung überspringt (AK9); Dublettenverdacht; `created_in = 'script'`.
+- [x] T047 [US-GR-16] (spec T18) Migration `supabase/migrations/20270104000100_gr_import_participants.sql` (Nummer vor dem Merge höher als die letzte auf `main` setzen): `gr_import_participants` nach contracts/import-script.md, Grant nur `service_role`.
+- [x] T048 [US-GR-16] (spec T18) `scripts/gr-import/` nach contracts/import-script.md; `package.json` Scripts `gr:import`, `gr:import:beispiel`, `gr:import:test`, devDependency `exceljs`; `.gitignore`; `beispiel.xlsx` und `beispiel-fehler.xlsx` mit Erzeugungsskript; Unit-Tests für Datum, Betrag, Namensteilung, PLZ/Ort, Telefonzuordnung, Fotoerlaubnis, Ablauf und Bericht (keine Namen, keine IBAN, keine Gesundheitsangaben).
+- [ ] T049 PR `us-gr-16-import`; Merge durch den Product Owner. Probelauf gegen TEST mit `beispiel.xlsx` macht der Admin; Probelauf und Lauf mit der echten Datei gegen PROD nur der Product Owner.
 
 ---
 

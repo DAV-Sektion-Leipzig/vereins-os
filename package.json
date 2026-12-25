@@ -10,6 +10,9 @@
     "test": "tsx --test \"scripts/**/*.test.ts\"",
     "preview": "vite preview",
     "ea:migrate": "tsx scripts/ea-migrate/index.ts",
+    "gr:import": "tsx scripts/gr-import/index.ts",
+    "gr:import:beispiel": "tsx scripts/gr-import/beispiel.ts",
+    "gr:import:test": "tsx --test \"scripts/gr-import/*.test.ts\"",
     "anleitung:screenshots": "tsx scripts/anleitung/screenshots.ts",
     "anleitung:diagramme": "tsx scripts/anleitung/diagramme.ts",
     "anleitung:pdf": "tsx scripts/anleitung/pdf.ts"
@@ -40,6 +43,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
     "marked": "^18.4.2",
     "mermaid": "13.0.0",
     "oxlint": "^1.98.0",
