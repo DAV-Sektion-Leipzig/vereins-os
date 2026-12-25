@@ -147,14 +147,19 @@ jobs:
 
       - name: Frontend bauen
         env:
-          CLOUDFLARE_ENV: produktiv
           VITE_UMGEBUNG: produktiv
-        run: npm run build
+        run: |
+          npm run build -- --mode produktiv
+          # Ohne --mode entstünde der Worker des Testsystems, gebaut mit den Werten von PROD.
+          worker="$(jq -r .name .cloudflare/output/v1/workers/default/worker.config.json)"
+          if [ "$worker" != "vereins-os-produktiv" ]; then
+            echo "::error::Gebaut wurde „$worker“ statt „vereins-os-produktiv“."; exit 1
+          fi
 
       - name: Frontend ausrollen
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy
+        run: npx cf deploy --prebuilt --mode produktiv
 
       - name: Zusammenfassung
         env:
