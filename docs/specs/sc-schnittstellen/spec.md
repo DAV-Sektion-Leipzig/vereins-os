@@ -1,8 +1,9 @@
 # Spec: Schnittstellen-Connector (SC) – MVP E-Mail über Brevo
 
-Version: 0.4 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.5 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf · Stand: 25.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/sc-schnittstellen/02-stories.md (US-SC-01 bis US-SC-16, v0.2)
 Grundlage: 00-steckbrief.md v0.6, 01-erhebung.md v0.4 (Regeln R1–R16), 02-stories.md v0.2 (R17, R18), rollen.md v1.4, glossar.md v1.11, tech-stack.md v0.10, spec.md AD (Zugänge, `ad_audit_log`, Notfall-Admin, Muster der Edge Functions `ad-invite`), querschnitt-administration.md (P9, P10, P16).
+Änderungen v0.5: Abschnitt 12: zum Start nur Überweisung über Stripe, Stufe 2 vor Iteration 3 der Materialausleihe (Product Owner 25.12.2026, Q-MA49, Q-MA50).
 Änderungen v0.4: Beispiel der Absenderadresse nach Erhebung v0.6 (E8) angepasst (Product Owner 25.12.2026).
 Änderungen v0.3: Abschnitt 12 Bezahldienst Stripe mit R19 bis R27 und Annahmen A11 bis A19 (Auftrag Product Owner 22.12.2026); Kaution, automatische Erstattung (Stufe 2) und PayPal nach Q-MA16 (Product Owner 22.12.2026, bestätigt 23.12.2026); übrige Annahmen bestätigt (Product Owner 23.12.2026).
 Änderungen v0.2: Status Ready (Product Owner 27.10.2026); Annahmen A1 bis A10 in Abschnitt 11 bestätigt; Begriffe im Glossar v1.12.
@@ -309,7 +310,7 @@ Offene Punkte: keine. Abhängig: Iteration 1 (DATEV, Q-SC4) und Iteration 2 (Ins
 
 **Stufen** (Q-MA16, Product Owner 22.12.2026, bestätigt 23.12.2026; specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md):
 - **Stufe 1:** Zahlungen anlegen, bezahlen, Stand übernehmen; Erstattung im Stripe-Konto.
-- **Stufe 2, vor Iteration 2 der Materialausleihe:** Kaution als Zahlung mit automatischer Erstattung aus dem Vereins OS. Eigene Stories, Regeln und Rechte folgen vor der Umsetzung.
+- **Stufe 2, vor Iteration 3 der Materialausleihe (Online-Zahlung):** Kaution als Zahlung mit automatischer Erstattung aus dem Vereins OS. Eigene Stories, Regeln und Rechte folgen vor der Umsetzung.
 
 ### Regeln
 
@@ -344,5 +345,5 @@ Annahmen A11, A12, A14, A15 und A17 bis A19 **bestätigt (Product Owner 23.12.20
 - A17 Löschung nach 5 Jahren.
 - A18 Einzige eingehende Schnittstelle sind die Meldungen von Stripe (Q-SC7).
 - A19 Rechte wie oben; das Modul braucht „bearbeiten“, nicht SC.
-- **Entschieden (Q-MA16):** Eigenes Stripe-Konto der Sektion; Karte und PayPal sind Pflicht. SEPA-Lastschrift [OFFEN] (Materialausleihe).
+- **Entschieden (Q-MA16):** Eigenes Stripe-Konto der Sektion. **Geändert (Product Owner 25.12.2026, Q-MA39, Q-MA49):** zum Start nur Überweisung über Stripe, keine Karte, kein PayPal, keine SEPA-Lastschrift. [OFFEN] Ein Zahlungslink gilt höchstens 24 Stunden (R24), eine Überweisung dauert länger; vor Stufe 2 anpassen.
 - [OFFEN] Stufe 2: Gebühr und Kaution als zwei Zahlungen oder als eine Zahlung mit getrennt ausgewiesenen Beträgen (berührt R20)? Klärt: Product Owner, vor Stufe 2.

@@ -1,7 +1,8 @@
 # Steckbrief: Materialausleihe
 
-Stand: 25.12.2026 · Version 1.6 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: MVP umgesetzt; Iteration 1 in der Anforderungsaufnahme · Product Owner: Toni Werner
+Stand: 25.12.2026 · Version 1.7 · Kürzel: MA · Priorität: [OFFEN] · Ablage: docs/specs/ma-materialausleihe/ · Status: MVP umgesetzt; Iteration 1 in der Anforderungsaufnahme · Product Owner: Toni Werner
 Grundlage: vision.md v0.4, modul-landkarte.md v2.30, rollen.md v1.4, glossar.md v1.13, tech-stack.md, vorlagen.md, offene-punkte.md v5.33 (Abschnitt MA); Bezüge aus tk-touren-kurse/00-steckbrief.md v0.8 (Material der Sektion „später, eigenes Modul“), ds-dashboard/00-steckbrief.md v0.13 (Gesamtbudget „Ausleihe/Bibliothek“, ohne Referat), ea-ehrenamt/02-stories.md (Eigenschaftsart „Schlüssel Materiallager“).
+Änderungen v1.7: Ausleihordnung und Preisliste 2026 übernommen, Homepage zuerst ohne Zahlung, Online-Zahlung in Iteration 3 (Product Owner 25.12.2026); Q-MA20, Q-MA43, Q-MA44, Q-MA46, Q-MA48 bis Q-MA50 entschieden, neue Fragen Q-MA51 bis Q-MA53 (01-erhebung.md v0.12).
 Änderungen v1.6: Antworten des Product Owners vom 25.12.2026: Q-MA38, Q-MA39, Q-MA42, Q-MA45, Q-MA47 entschieden, Q-MA15 und Q-MA43 teilweise; neue Fragen Q-MA48 bis Q-MA50 (01-erhebung.md v0.11).
 Änderungen v1.5: Anforderungsaufnahme Iteration 1b begonnen (Auftrag Product Owner 23.12.2026): Entwurf in 01-erhebung.md Abschnitt H; neue Fragen Q-MA42 bis Q-MA47.
 Änderungen v1.4: Pakete (Product Owner 22.12.2026): Begriff „Paket“ (Q-MA34); ein Paket hat eigene Gebühr und Kaution (Q-MA36) und wird nur vollständig ausgeliehen (Q-MA37), beides in einer späteren Iteration. [ANNAHME] Pakete insgesamt in Iteration 1c; Iteration 1a mit Ausleihe mehrerer einzelner Stücke. Stories Iteration 1a v0.3 (Entwurf).
@@ -38,13 +39,14 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - **Zusatzfeld:** frei benannte weitere Angabe, wie eine zusätzliche Spalte in der Excel-Liste (z. B. „Seriennummer“); Art Text, Datum oder Zahl; der Wert wird immer am einzelnen Stück gepflegt (Product Owner 22.12.2026, Q-MA21).
 - **Prüfung:** Kontrolle eines Stücks (z. B. PSA). Gepflegt werden das Datum der letzten Prüfung (je Stück) und der Prüfabstand in Monaten (beim Material, für alle Stücke); die **nächste Prüfung** berechnet das Modul (Product Owner 22.12.2026, Q-MA22). Beispiel: letzte Prüfung 01.05.2026, Prüfabstand 12 Monate → nächste Prüfung 01.05.2027.
 - **Zustand:** Bewertung eines Stücks (je Stück, nicht je Material): neu, gut, gebraucht, defekt, ausgesondert (Product Owner 22.12.2026).
-- **Gebühr:** Ausleihgebühr je Material, je Tag und je Woche; für alle Mitglieder gleich (Product Owner 22.12.2026).
+- **Ausleihgebühr:** Betrag je Material, gültig für 3 Wochen; für alle Mitglieder gleich (Preisliste 01.01.2026, Product Owner 25.12.2026; ersetzt „je Tag und je Woche“).
+- **Überziehungsgebühr:** 5 € pro Teil und Tag bei verspäteter Rückgabe (Ausleihordnung, Vorstandsbeschluss 11.03.2025).
 - **Kaution:** Betrag, der bei der Ausgabe hinterlegt und nach ordnungsgemäßer Rückgabe zurückgezahlt wird.
 - **Ausleihe:** Ausgabe eines oder mehrerer Materialien an eine Person für einen Zeitraum, mit Rückgabe (ab Iteration 1).
 - **Übergabezeit:** feste Zeit für Ausgabe und Rücknahme (heute mittwochs in der Geschäftsstelle).
 
 **Im Scope (MVP) – Bestand (Product Owner 22.12.2026):**
-- Bestand pflegen: Material anlegen, ändern, aussondern; Name, Kategorie, Größen (optional) mit Anzahl je Größe, Foto, Beschreibung [ANNAHME], Gebühr je Tag und je Woche, Kaution.
+- Bestand pflegen: Material anlegen, ändern, aussondern; Name, Kategorie, Größen (optional) mit Anzahl je Größe, Foto, Beschreibung [ANNAHME], Gebühr, Kaution. (Im MVP umgesetzt als Gebühr je Tag und je Woche; Umstellung auf eine Ausleihgebühr mit Iteration 1b.)
 - Stücke: aus der Anzahl entstehen nummerierte Stücke; je Stück Zustand, Anschaffungsdatum und letzte Prüfung; Prüfabstand in Monaten beim Material; nächste Prüfung wird berechnet (Product Owner 22.12.2026). [ANNAHME] Überfällige und in den nächsten 30 Tagen fällige Prüfungen werden in der Übersicht hervorgehoben und lassen sich filtern.
 - Zusatzfelder: frei benannte weitere Angaben mit Art Text, Datum oder Zahl; Wert immer am einzelnen Stück (Product Owner 22.12.2026). [ANNAHME] Das Feld wird beim Material angelegt und gilt für alle seine Stücke (so bleibt es eine Spalte, wie in Excel).
 - [ANNAHME] Lebensdauer (Hinweis zur Aussonderung nach x Jahren ab Anschaffung) nicht im MVP; das Anschaffungsdatum ist sichtbar und filterbar.
@@ -66,15 +68,17 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - **Löschung:** 6 Monate nach der Rückgabe werden die Personendaten der Ausleihe gelöscht bzw. unkenntlich gemacht; die Ausleihe selbst (Stücke, Zeitraum) bleibt für die Auswertung erhalten (Q-MA28); abgesagte Ausleihen ebenso 6 Monate nach dem geplanten Rückgabedatum (Product Owner 22.12.2026).
 - **Historie und Auswertung:** Je Stück wird festgehalten, wie oft und wie lange es ausgeliehen war; später Auswertungen je Material und Kategorie (welche Kategorien sich besonders lohnen) und eine Wirtschaftlichkeitsrechnung (Q-MA29). Dafür wird je Stück der Anschaffungspreis erfasst (Q-MA32); Beispiel: Helm für 40 €, 10-mal für 5 € ausgeliehen = 10 € Überschuss. Die Einnahmen je Ausleihe kommen mit der Gebühr in Iteration 1b.
 - **Keine Überbuchung:** Ein Stück lässt sich nicht für einen Zeitraum buchen, der eine andere Ausleihe überschneidet. Wird ein gebuchtes Stück defekt oder ausgesondert, zeigt der Belegungsplan die betroffenen Ausleihen als „Stück fällt aus“ und die Startseite einen Hinweis (Q-MA30).
-- **Gebühr und Kaution:** Gebühr je Tag und je Woche wie im MVP; die Berechnung gemischter Zeiträume ist zurückgestellt (Q-MA20, Product Owner 22.12.2026).
+- **Gebühr und Kaution** (Ausleihordnung, Preisliste, Product Owner 25.12.2026): Ausleihgebühr für 3 Wochen, bei Verlängerung erneut; bei verspäteter Rückgabe 5 € pro Teil und Tag. Aktive für sich selbst frei; Familienangehörige von Aktiven ohne Kaution; Gruppen frei mit Zustimmung des Referats. Kaution = Summe der Stücke, in Absprache geringer. Regeln: 01-erhebung.md R33 bis R45.
 - **Schnitt (Q-MA30):**
   - **Iteration 1a – Belegungsplan und Ausleihen:** Ausleihe anlegen (Person, ein oder mehrere Stücke, Zeitraum), ändern, absagen; Anschaffungspreis je Stück; Belegungsplan; Verfügbarkeit im Zeitraum; Überbuchung verhindern; Hinweis bei Ausfall; Häufigkeit der Ausleihen je Stück; Löschung nach 6 Monaten.
   - **Iteration 1c – Pakete [ANNAHME]:** Pakete anlegen (Materialien mit Anzahl), eigene Gebühr und Kaution, nur vollständig ausleihen (Q-MA34 bis Q-MA37).
   - **Iteration 1b – Ausgabe und Rücknahme:** Ausgabe und Rücknahme bestätigen (auch außerhalb der Übergabezeit), Zustand bei Rückgabe, Gebühr und Kaution (Aktive frei), Kaution zur Rücküberweisung an die Geschäftsstelle, Erinnerung zur Rückgabe per E-Mail über SC [ANNAHME], überfällige Rückgaben.
 
 **Iteration 2 (Product Owner 22.12.2026):**
-- Verfügbarkeit des Materials auf der Homepage anzeigen und dort buchbar machen.
-- Zahlung von Gebühr und Kaution über **Stripe** (eigenes Konto der Sektion, nicht das Subkonto bei Yolawo), als Anbindung im Schnittstellen-Connector (Q-MA16, Product Owner 22.12.2026). Zahlarten: Überweisung über Stripe (Product Owner 25.12.2026, Q-MA43); Karte und PayPal bisher Pflicht, [OFFEN] ob weiterhin (Q-MA49); keine SEPA-Lastschrift (Q-MA39).
+- Verfügbarkeit des Materials auf der Homepage anzeigen und dort reservierbar machen, zunächst ohne Online-Zahlung (Product Owner 25.12.2026).
+
+**Iteration 3 – Online-Zahlung (deutlich später, Product Owner 25.12.2026):**
+- Zahlung von Gebühr und Kaution über **Stripe** (eigenes Konto der Sektion, nicht das Subkonto bei Yolawo), als Anbindung im Schnittstellen-Connector (Q-MA16, Product Owner 22.12.2026). Zahlart zum Start: nur Überweisung über Stripe, keine Karte, kein PayPal (Product Owner 25.12.2026, Q-MA49), keine SEPA-Lastschrift (Q-MA39).
 - Kaution als Zahlung mit automatischer Erstattung auf dasselbe Zahlungsmittel nach „Kaution freigegeben“, bei Schaden Teilerstattung (Q-MA9); keine Kartenreservierung, weil Reservierungen bei Visa nach 5 bis 7 Tagen verfallen und eine Ausleihe mindestens 7 Tage dauert (uebergabe-zahlungsdienstleister.md).
 
 **Nicht im Scope:**
@@ -87,10 +91,10 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - AD → Zugang, Rechte, neue Rechtevorlage [ANNAHME], Personenmodell.
 - EA → Ehrenamtsstatus „aktiv“ (Personen mit Amt oder Funktion im Ehrenamtsmanagement) als Grundlage für „Aktive leihen ohne Gebühr und Kaution“ (Product Owner 22.12.2026, ab Iteration 1); Eigenschaftsart „Schlüssel Materiallager“ (Q-MA8).
 - TK → Reservierung von Material aus einer Planung [OFFEN] (Q-MA7).
-- SC → E-Mail (Brevo) für Erinnerungen [ANNAHME]; Anbindung Stripe in Iteration 2 (uebergabe-zahlungsdienstleister.md).
+- SC → E-Mail (Brevo) für Erinnerungen [ANNAHME]; Anbindung Stripe in Iteration 3 (uebergabe-zahlungsdienstleister.md).
 - FI → Verbuchung von Gebühren und Kautionen in DATEV: Verrechnungskonto für Kautionen, Weg der Stripe-Daten nach DATEV [OFFEN] (Q-MA40; uebergabe-zahlungsdienstleister.md).
 - FI / DS → Gesamtbudget „Ausleihe/Bibliothek“; Kennzahlen [OFFEN] (Q-MA9).
-- Homepage der Sektion → Inventarliste und Kosten heute von Hand; Iteration 2 Anzeige und Buchung (Q-MA15).
+- Homepage der Sektion → Inventarliste und Kosten heute von Hand; Iteration 2 Anzeige und Reservierung (Q-MA15).
 
 **Risiken / Besonderheiten:**
 - **Homepage und öffentlicher Zugriff (Iteration 2):** Das Vereins OS vergibt Rechte nie an `anon` (CLAUDE.md); die Homepage braucht einen eigenen, serverseitigen Weg (z. B. Edge Function mit nur öffentlichen Bestandsdaten). Buchung durch Mitglieder ohne Zugang bedeutet Mitgliederdaten im Vereins OS, das bisher getrennt von der Mitgliederverwaltung ist (Q-MA15).
@@ -105,19 +109,17 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - [OFFEN] Q-MA6 Gehört die Bibliothek dazu?
 - [OFFEN] Q-MA7 Reservieren Touren und Kurse (TK) Material?
 - [OFFEN] Q-MA8 Schlüssel Materiallager als Material oder weiter als Eigenschaft in EA?
-- [OFFEN] Q-MA9 Verlust und Schaden (Abzug von der Kaution, Ersatz)?
+- [OFFEN] Q-MA9 Verlust und Schaden: Schaden, Wiederbeschaffungswert oder Zeitwert, verrechnet mit der Kaution (Ausleihordnung). Offen: Kennzahlen und Verbuchung.
 - [OFFEN] Q-MA15 Homepage: Das System ist Pimcore (Product Owner 25.12.2026). Offen: Weg der Einbindung und Anfrage ohne Login (Vorschlag in 01-erhebung.md Abschnitt I).
-- Entschieden 22.12.2026 (Product Owner): **Q-MA16** Stripe mit eigenem Konto der Sektion, Iteration 2, Kaution online als Zahlung mit automatischer Erstattung; PayPal ist Pflicht; mehr als 200 Ausleihen im Jahr.
-- Entschieden 25.12.2026 (Product Owner): **Q-MA38** Die Zahlungsgebühren trägt vorerst die Sektion; **Q-MA39** keine SEPA-Lastschrift; **Q-MA42** Mittwoch bis Mittwoch zählt als 7 Tage; **Q-MA45** Kaution = Summe aller Stücke, Obergrenze später prüfen; **Q-MA47** einzelne Rückgabe nicht im Scope; **Q-MA43** (teilweise) Zahlweg Überweisung über Stripe, keine IBAN im Vereins OS.
+- Entschieden 22.12.2026 (Product Owner): **Q-MA16** Stripe mit eigenem Konto der Sektion, Iteration 2 (geändert 25.12.2026: Iteration 3), Kaution online als Zahlung mit automatischer Erstattung; PayPal ist Pflicht (geändert 25.12.2026, Q-MA49); mehr als 200 Ausleihen im Jahr.
+- Entschieden 25.12.2026 (Product Owner): **Q-MA38** Die Zahlungsgebühren trägt vorerst die Sektion; **Q-MA39** keine SEPA-Lastschrift; **Q-MA42** Mittwoch bis Mittwoch zählt als 7 Tage; **Q-MA45** Kaution = Summe aller Stücke, Obergrenze später prüfen; **Q-MA47** einzelne Rückgabe nicht im Scope; **Q-MA43** Überweisung, später über Stripe, keine IBAN im Vereins OS.
+- Entschieden 25.12.2026 (Product Owner, mit Ausleihordnung und Preisliste): **Q-MA48** Ausleihgebühr gilt für 3 Wochen, damit entfallen **Q-MA20** und die Preise je Tag und Woche (Q-MA18); **Q-MA44** Überziehungsgebühr 5 € pro Teil und Tag; **Q-MA46** Erinnerungen wie in 01-erhebung.md H5; **Q-MA49** zum Start nur Überweisung (ersetzt „PayPal ist Pflicht“ aus Q-MA16); **Q-MA50** Online-Zahlung über Stripe erst in Iteration 3, nach der Homepage.
 - [OFFEN] Q-MA40 Weg der Stripe-Zahlungen nach DATEV (Export oder von Hand; **entschieden 23.12.2026:** ohne DATEV Datenservice Zahlungsdienstleister) und Verrechnungskonto für Kautionen; wie kommen die Yolawo-Zahlungen heute nach DATEV?
 - [OFFEN] Q-MA41 Auszahlungsrhythmus bei Stripe, damit Guthaben für Erstattungen bleibt.
 - Entschieden 22.12.2026 (Product Owner, Iteration 1): **Q-MA24** Ausleihen nicht an den Mittwoch gebunden, Übergabezeit ist der Regelfall; **Q-MA25** gebucht wird ein bestimmtes Stück; **Q-MA26** Belegungsplan mit Wechsel zwischen Wochen und Monaten; **Q-MA27** buchen: Geschäftsstelle und Ehrenamtliche, später Mitglieder über die Homepage; sehen: Ehrenamtliche und Hauptamtliche; jede Ausleihe nennt die Person; **Q-MA28** Aktive aus den Personen, Mitglieder mit Name und E-Mail, Personendaten nach 6 Monaten unkenntlich; **Q-MA29** Häufigkeit der Ausleihen je Stück für Auswertungen und Wirtschaftlichkeit; **Q-MA30** Schnitt Iteration 1a/1b, keine Überbuchung, Hinweis bei Ausfall.
-- [OFFEN] Q-MA20 Berechnung der Gebühr bei gemischten Zeiträumen (z. B. 9 Tage = 1 Woche + 2 Tage oder 2 Wochen?); entfällt, falls die Pauschale für 3 Wochen gilt (Q-MA48).
-- [OFFEN] Q-MA48 Gebührenmodell: Laut Homepage gilt die Ausleihgebühr für 3 Wochen, das Vereins OS rechnet je Tag und je Woche. Preisliste 2026 und Ausleihordnung liefert der Product Owner (01-erhebung.md R34).
-- [OFFEN] Q-MA49 Nur Überweisung über Stripe, oder zusätzlich Karte und PayPal?
-- [OFFEN] Q-MA50 Überweisung über Stripe schon in Iteration 1b oder erst in Iteration 2?
-- [OFFEN] Q-MA44 Verspätete Rückgabe: immer die gleiche Ausleihgebühr (Product Owner 25.12.2026) oder 5 € pro Tag und Teil (Vorstandsbeschluss 11.03.2025)? Frühere Rückgabe? (01-erhebung.md R38)
-- [OFFEN] Q-MA46 Erinnerung per E-Mail: Vorschlag in 01-erhebung.md H5 bestätigen. Für Mitglieder ist eine Erweiterung des Schnittstellen-Connectors nötig.
+- [OFFEN] Q-MA51 Dritte Ausleihgebühr ab der 6. Woche (Preisliste) oder ab der 7. (3-Wochen-Rhythmus)?
+- [OFFEN] Q-MA52 Zahlen Aktive und Gruppen die Überziehungsgebühr?
+- [OFFEN] Q-MA53 Wie wird die Zustimmung des Referats bei Ausleihen für Gruppen festgehalten?
 - Entschieden 22.12.2026 (Product Owner, Iteration 1): **Q-MA31** nach der Kontrolle am Rückgabetag wieder ausleihbar; **Q-MA32** Anschaffungspreis je Stück; **Q-MA33** Belegungsplan für alle mit MA lesen, ohne Namen.
 - Entschieden 22.12.2026 (Product Owner, Pakete): **Q-MA34** Begriff „Paket“; **Q-MA36** eigene Gebühr und Kaution; **Q-MA37** nur vollständig ausleihen; beides in einer späteren Iteration.
 - [OFFEN] Q-MA35 Aufbau eines Pakets: Vorlage aus Materialien mit Anzahl (das konkrete Stück wird bei der Ausleihe gewählt) oder feste Gruppe bestimmter Stücke? Klärung vor Iteration 1c.
