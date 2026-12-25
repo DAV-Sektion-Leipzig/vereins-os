@@ -43,12 +43,12 @@ jobs:
       titel: ${{ steps.sammeln.outputs.titel }}
       nummer: ${{ steps.sammeln.outputs.nummer }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Branch produktiv für den Vergleich produktiv...main
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -64,7 +64,7 @@ jobs:
         run: npx tsx scripts/betrieb/check/sammeln.ts "$RUNNER_TEMP/betriebs-check.md"
 
       - name: Text für den zweiten Job aufheben
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: betriebs-check
           path: ${{ runner.temp }}/betriebs-check.md
@@ -81,7 +81,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: betriebs-check
 

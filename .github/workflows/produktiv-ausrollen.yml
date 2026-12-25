@@ -43,7 +43,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       SITE_URL: https://vereins-os-leipzig.de
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0 # Tags und Verlauf für die Gesamtversion
@@ -88,7 +88,7 @@ jobs:
           fi
 
       # 1. Datenbank und Edge Functions (Supabase PROD)
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.121.0
 
@@ -123,7 +123,7 @@ jobs:
         run: supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" SITE_URL="$SITE_URL"
 
       # 2. Frontend (Cloudflare, Worker „vereins-os-produktiv“)
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -139,7 +139,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Release-Text für den zweiten Job aufheben
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-text
           path: ${{ runner.temp }}/release/release-text.md
@@ -174,7 +174,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-text
 
