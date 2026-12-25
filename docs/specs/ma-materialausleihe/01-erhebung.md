@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 25.12.2026 · Version 0.13 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.8; Ausleihordnung (Vorstandsbeschluss 11.03.2025) und Preisliste Materialausleihe (Stand 01.01.2026), beide vom Product Owner am 25.12.2026 geliefert.
+Datum: 25.12.2026 · Version 0.14 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.9; Ausleihordnung (Vorstandsbeschluss 11.03.2025) und Preisliste Materialausleihe (Stand 01.01.2026), beide vom Product Owner am 25.12.2026 geliefert.
+Änderungen v0.14: Gruppen (R45, Q-MA53) nicht im Scope von 1b; nicht abgeholte Ausleihen nachfragen und verschieben (Product Owner 25.12.2026).
 Änderungen v0.13: Q-MA51 bis Q-MA53 entschieden; Umstellung auf die Ausleihgebühr vor Iteration 1b vorgezogen (Product Owner 25.12.2026).
 Änderungen v0.12: Ausleihordnung und Preisliste übernommen (Product Owner 25.12.2026): Ausleihgebühr für 3 Wochen statt je Tag und Woche (R5, R34), Überziehungsgebühr 5 € pro Teil und Tag (R38), Familienangehörige und Gruppen (R44, R45), Kaution reduzierbar (R39), Preisliste in H7. Q-MA20, Q-MA43, Q-MA44, Q-MA46, Q-MA48 bis Q-MA50 erledigt. Homepage zuerst ohne Zahlung (Iteration 2), Online-Zahlung über Stripe später (Iteration 3). Neue Fragen Q-MA51 bis Q-MA53.
 Änderungen v0.11: Antworten des Product Owners vom 25.12.2026 zu Iteration 1b und zur Homepage: Q-MA38, Q-MA39, Q-MA42, Q-MA45, Q-MA47 entschieden, Q-MA15 und Q-MA43 teilweise; Q-MA20 und Q-MA44 bleiben offen, weil das Gebührenmodell nicht zur Ausleihordnung zu passen scheint (neue Frage Q-MA48); neue Fragen Q-MA49, Q-MA50; Vorschläge zu Erinnerungen (H5) und Homepage (Abschnitt I).
@@ -166,6 +167,8 @@ Auftrag Product Owner 23.12.2026. Alles in diesem Abschnitt ist [ANNAHME], wenn 
 2. Stücke abhaken; ein Stück lässt sich gegen ein freies tauschen.
 3. Das Modul zeigt Gebühr und Kaution. Eingang bestätigen, „Ausgeben“. Beides wird vorzugsweise vorab überwiesen, die Kaution spätestens am Tag der Ausgabe (Ausleihordnung).
 
+**Nicht abgeholt** (Product Owner 25.12.2026): Das Vereins OS fragt per E-Mail nach. Die Bearbeitenden verschieben die Ausleihe; bezahlte Beträge gelten weiter.
+
 **Verlängerung** (MA bearbeiten) [ANNAHME]: Rückgabedatum einer ausgegebenen Ausleihe nach hinten legen, solange es nicht vorbei ist und alle Stücke frei sind (R21). Das Modul zeigt die zusätzliche Gebühr (R34).
 
 **Rücknahme** (MA bearbeiten):
@@ -204,7 +207,7 @@ Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution kein
 - R34 – Ausleihgebühr je Stück (Product Owner 25.12.2026, Quelle Preisliste 01.01.2026): Die Gebühr gilt für 3 Wochen, auch bei kürzerer Ausleihe. Bei Verlängerung fällt sie ab der 4. Woche noch einmal an. Eine Gebühr je angefangene 3 Wochen (Product Owner 25.12.2026, Q-MA51; die Preisliste nennt für die dritte Gebühr „ab 6. Wo.“, es gilt die 7. Woche). Beispiel Kletterhelm 10 €: bis 21 Tage 10 €, 22 bis 42 Tage 20 €, ab 43 Tagen 30 €.
 - R35 – Aktive zahlen für sich selbst weder Gebühr noch Kaution (R1, Ausleihordnung Punkt 1). Das gilt nicht stellvertretend für andere; Mitnahme für andere Aktive nur mit deren schriftlicher Bestellung (Punkt 2). [ANNAHME] Dafür wird eine eigene Ausleihe auf die andere Person angelegt; die Bestellung prüfen die Bearbeitenden, sie wird nicht im Vereins OS abgelegt.
 - R44 – Familienangehörige von Aktiven zahlen die Gebühr, aber keine Kaution (Ausleihordnung Punkt 4). [ANNAHME] Erfasst wie ein Mitglied (Name, E-Mail) mit der Angabe „Familie einer/eines Aktiven“, ohne deren Namen.
-- R45 – Gruppen der Sektion leihen ohne Gebühr und Kaution, wenn das zuständige Referat zustimmt (Ausleihordnung Punkt 5). Die Bearbeitenden haken bei der Ausleihe „vom Referat bestätigt“ an (Product Owner 25.12.2026, Q-MA53). [ANNAHME] Sie wählen dazu die Gruppe; eine Person ist als Ausleihende:r eingetragen.
+- R45 – **Nicht im Scope von 1b** (Product Owner 25.12.2026, seltener Fall); bis dahin leiht eine aktive Person für sich [ANNAHME]. Für später festgehalten: Gruppen der Sektion leihen ohne Gebühr und Kaution, wenn das zuständige Referat zustimmt (Ausleihordnung Punkt 5). Die Bearbeitenden haken bei der Ausleihe „vom Referat bestätigt“ an (Product Owner 25.12.2026, Q-MA53). [ANNAHME] Sie wählen dazu die Gruppe; eine Person ist als Ausleihende:r eingetragen.
 - R36 – Gebühr und Kaution werden bei der Ausgabe festgehalten; spätere Preisänderungen am Material wirken nicht auf ausgegebene Ausleihen.
 - R37 – Abweichung: Gebühr und Überziehungsgebühr lassen sich mit Grund von Hand ändern (z. B. Erlass; bis zu den Paketen in 1c auch der Preis des Klettersteig Komplettsets) [ANNAHME].
 - R38 – Verspätete Rückgabe (Product Owner 25.12.2026, Quelle Ausleihordnung; Q-MA44): Überziehungsgebühr 5 € pro Teil und Tag ab dem Tag nach dem Rückgabedatum, ohne Höchstbetrag. Beispiel: 2 Stücke, 3 Tage zu spät = 30 €. Abgrenzung [ANNAHME]: Wer vor dem Rückgabedatum verlängert, zahlt die Gebühr nach R34; wer ohne Verlängerung zu spät zurückgibt, zahlt die Überziehungsgebühr, nicht beides. [ANNAHME] Der Satz von 5 € ist in den Einstellungen änderbar (MA verwalten). Auch Aktive und Gruppen zahlen die Überziehungsgebühr; sie lässt sich mit Grund erlassen (R37) (Product Owner 25.12.2026, Q-MA52). Frühere Rückgabe: keine Erstattung, die Gebühr ist eine Pauschale [ANNAHME].
@@ -221,6 +224,7 @@ Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution kein
 
   | Wann | An wen | Inhalt |
   |---|---|---|
+  | 1 Tag nach dem Ausgabedatum, nicht abgeholt (Product Owner 25.12.2026) | ausleihende Person | Nachfrage, ob das Material noch gebraucht wird; die Ausleihe wird dann verschoben |
   | 2 Tage vor Rückgabe | ausleihende Person | Termin, Stücke, Übergabezeit |
   | 1 Tag überfällig | ausleihende Person | Bitte um Rückgabe, Hinweis auf 5 € pro Teil und Tag |
   | danach wöchentlich, höchstens 3-mal | ausleihende Person | erneute Erinnerung |
@@ -231,7 +235,7 @@ Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution kein
 
 ### H6. Nicht in 1b
 
-Homepage (Iteration 2), Online-Zahlung (Iteration 3), einzelne Rückgabe von Stücken (Q-MA47), Pakete (1c), Verlust über die Kaution hinaus, Mahnverfahren, Quittung als PDF.
+Gruppen der Sektion (R45), Homepage (Iteration 2), Online-Zahlung (Iteration 3), einzelne Rückgabe von Stücken (Q-MA47), Pakete (1c), Verlust über die Kaution hinaus, Mahnverfahren, Quittung als PDF.
 
 ### H7. Preisliste (Stand 01.01.2026)
 

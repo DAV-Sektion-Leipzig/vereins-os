@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 25.12.2026 · Version 0.8 · Kürzel: MA · Status: MVP und Iteration 1a abgestimmt und umgesetzt; Iteration 1b Entwurf (Annahmen A34–A47 zu bestätigen)
-Quellen: 00-steckbrief.md (v1.8), 01-erhebung.md (v0.13, Regeln R1–R7, R19–R26, R33–R45), rollen.md (v1.4), glossar.md (v1.19, Abschnitt „Materialausleihe“), tech-stack.md.
-Umfang: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (US-MA-24 bis US-MA-35). Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Stand: 25.12.2026 · Version 0.9 · Kürzel: MA · Status: MVP und Iteration 1a abgestimmt und umgesetzt; Iteration 1b abgestimmt (Annahmen A34–A47 bestätigt 25.12.2026)
+Quellen: 00-steckbrief.md (v1.8), 01-erhebung.md (v0.14, Regeln R1–R7, R19–R26, R33–R45), rollen.md (v1.4), glossar.md (v1.19, Abschnitt „Materialausleihe“), tech-stack.md.
+Umfang: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (US-MA-24 bis US-MA-36). Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.9: Gruppen nicht im Scope von 1b (A37 entfällt); nicht abgeholte Ausleihen: Nachfrage per E-Mail und Verschieben ohne neue Zahlung (neu US-MA-36, R51; A42); Ausgabe und Rücknahme setzt auch die Rechtevorlage Materialausleihe zurück (A47); übrige Annahmen bestätigt (Product Owner 25.12.2026). Eingang vorab bestätigen, Rückzahlung bei Absage und automatische Verrechnung ergänzt (Spec Teil C).
 Änderungen v0.8: Stories Iteration 1b (US-MA-24 bis US-MA-35, Regeln R46–R50, Annahmen A34–A47; Auftrag Product Owner 25.12.2026). R8, US-MA-01, US-MA-03 und US-MA-04: eine Ausleihgebühr für 3 Wochen statt Gebühr je Tag und je Woche (Product Owner 25.12.2026; umgesetzt mit Pull Request #198).
 Änderungen v0.7: US-MA-14: Belegungsplan zeigt einen fortlaufenden Zeitraum von 1, 4 (Standard) oder 8 Wochen, der 3 Tage vor heute bzw. dem gewählten Tag beginnt; „vor“/„zurück“ blättern um eine Woche; Monate stehen über den Tagen, Ausleihen laufen über den Monatswechsel durch (Product Owner 23.12.2026, ersetzt Woche ab Montag und Kalendermonat).
 Änderungen v0.6: R10, US-MA-03 und US-MA-04: Nummer eines Stücks frei eingeben (z. B. „KG-01“), im ganzen Bestand eindeutig, änderbar; statt Anzahl und fortlaufender Nummer (Product Owner 23.12.2026).
@@ -416,25 +417,26 @@ Quellen: 00-steckbrief.md v1.4 (Iteration 1), 01-erhebung.md v0.9 (R19–R26). W
 
 ---
 
-## Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (Entwurf v0.8)
+## Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (abgestimmt v0.9)
 
-Grundlage: 01-erhebung.md v0.13 Abschnitt H (R33 bis R45), Ausleihordnung (Vorstandsbeschluss 11.03.2025), Preisliste Stand 01.01.2026. Alle Annahmen (A34 bis A47) sind noch vom Product Owner zu bestätigen.
+Grundlage: 01-erhebung.md v0.14 Abschnitt H (R33 bis R44), Ausleihordnung (Vorstandsbeschluss 11.03.2025), Preisliste Stand 01.01.2026. Gruppen der Sektion (R45) sind nicht im Scope (Product Owner 25.12.2026).
 
 Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Ausleihgebühr 25 €, Kaution 240 €), Lawinenschaufel Test LS-01 und Lawinensonde Test SO-01 (je 10 €, je 60 €) von Mi 13.01. bis Mi 20.01.2027. Ausleihgebühr 45 €, Kaution 360 €.
 
 ### Zusätzliche Regeln
 
-- **R46 – Zustände:** reserviert → ausgegeben → zurückgegeben; Absagen nur vor der Ausgabe. „Nicht abgeholt“ (reserviert, Ausgabedatum vorbei) und „überfällig“ (ausgegeben, Rückgabedatum vorbei) sind Hinweise, keine Zustände.
-- **R47 – Tatsächliche Daten:** Ausgabe und Rücknahme speichern das tatsächliche Datum. Vorgeschlagen ist heute; ein früherer Tag ist möglich (Nachtrag vom Übergabezettel), ein späterer nicht [ANNAHME A34]. Mit der Ausgabe wird das tatsächliche Datum zum Ausgabedatum der Ausleihe; die Ausleihgebühr rechnet von diesem Tag bis zum vereinbarten Rückgabedatum [ANNAHME A35].
-- **R48 – Offener Betrag:** Ausleihgebühr (auch aus Verlängerungen) plus Überziehungsgebühr minus bestätigte Eingänge. Bezahlt wird per Überweisung außerhalb des Vereins OS; die Bearbeitenden bestätigen den Eingang, das Vereins OS prüft ihn nicht (Q-MA49, Q-MA50).
+- **R46 – Zustände:** reserviert → ausgegeben → zurückgegeben; Absagen und Verschieben nur vor der Ausgabe. „Nicht abgeholt“ (reserviert, Ausgabedatum vorbei) und „überfällig“ (ausgegeben, Rückgabedatum vorbei) sind Hinweise, keine Zustände.
+- **R47 – Tatsächliche Daten:** Ausgabe und Rücknahme speichern das tatsächliche Datum. Vorgeschlagen ist heute; ein früherer Tag ist möglich (Nachtrag vom Übergabezettel), ein späterer nicht (A34). Mit der Ausgabe wird das tatsächliche Datum zum Ausgabedatum der Ausleihe; die Ausleihgebühr rechnet von diesem Tag bis zum vereinbarten Rückgabedatum (A35).
+- **R48 – Offener Betrag:** Ausleihgebühr (auch aus Verlängerungen) plus Überziehungsgebühr minus bestätigte Eingänge. Bezahlt wird per Überweisung außerhalb des Vereins OS; die Bearbeitenden bestätigen den Eingang, das Vereins OS prüft ihn nicht (Q-MA49, Q-MA50). Der Eingang lässt sich schon vor der Ausgabe bestätigen.
 - **R49 – Stand der Kaution:** keine → erhalten → freigegeben → zurückgezahlt. Verrechnen lassen sich Schaden, Verlust und offener Betrag, zusammen höchstens die Kaution (R40).
-- **R50 – Erinnerungen:** nur für ausgegebene Ausleihen. Jede Erinnerung geht je Ausleihe und Termin höchstens einmal raus; nach Verlängerung gelten die Termine des neuen Rückgabedatums.
+- **R50 – Erinnerungen:** für ausgegebene Ausleihen; für nicht abgeholte nur die Nachfrage (R51). Jede Erinnerung geht je Ausleihe und Termin höchstens einmal raus; nach Verlängerung gelten die Termine des neuen Rückgabedatums.
+- **R51 – Nicht abgeholt** (Product Owner 25.12.2026): Holt jemand das Material nicht ab, fragt das Vereins OS nach. Die Ausleihe wird verschoben, nicht neu angelegt; bestätigte Eingänge gelten weiter, bei gleicher Dauer entstehen keine neuen Kosten.
 
 ### Übersicht
 
 | ID | Titel | Priorität | Rechtevorlage | Regeln |
 |---|---|---|---|---|
-| US-MA-24 | Art der Ausleihe angeben (Familie, Gruppe) | Must | Materialausleihe, Geschäftsstelle | R35, R44, R45 |
+| US-MA-24 | Art der Ausleihe angeben (Mitglied, Aktive, Familie) | Must | Materialausleihe, Geschäftsstelle | R35, R44 |
 | US-MA-25 | Gebühr und Kaution berechnen und anpassen | Must | Materialausleihe, Geschäftsstelle | R33–R37, R39 |
 | US-MA-26 | Ausleihe ausgeben | Must | Materialausleihe, Geschäftsstelle | R36, R46, R47, R48 |
 | US-MA-27 | Ausleihe verlängern | Must | Materialausleihe, Geschäftsstelle | R21, R34, R38 |
@@ -444,26 +446,25 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 | US-MA-31 | Erinnerungen per E-Mail | Must | – (täglicher Job) | R50 |
 | US-MA-32 | Einnahmen und Überschuss auswerten | Should | alle mit MA lesen | R31 |
 | US-MA-33 | Löschfrist ab tatsächlicher Rückgabe | Must | – (täglicher Job) | R24, R42 |
-| US-MA-34 | Ausgabe oder Rücknahme korrigieren | Should | Geschäftsstelle | R46 |
+| US-MA-34 | Ausgabe oder Rücknahme korrigieren | Should | Materialausleihe, Geschäftsstelle | R46 |
 | US-MA-35 | Rechte, Umstellung und Testdaten Iteration 1b | Must | Admin (Migration), Seed | R29 |
+| US-MA-36 | Nicht abgeholte Ausleihe nachfragen und verschieben | Must | Materialausleihe, Geschäftsstelle | R48, R51 |
 
 ---
 
-### US-MA-24: Art der Ausleihe angeben (Familie, Gruppe)
+### US-MA-24: Art der Ausleihe angeben (Mitglied, Aktive, Familie)
 **Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
-**möchte ich** angeben, ob eine Ausleihe für ein Mitglied, eine:n Aktive:n, Familienangehörige von Aktiven oder eine Gruppe ist,
+**möchte ich** angeben, ob eine Ausleihe für ein Mitglied, eine:n Aktive:n oder Familienangehörige von Aktiven ist,
 **damit** Gebühr und Kaution nach der Ausleihordnung stimmen.
-**Priorität:** Must · **Regeln:** R35, R44, R45 · **Abhängig von:** US-MA-16
+**Priorität:** Must · **Regeln:** R35, R44 · **Abhängig von:** US-MA-16
 
 **Akzeptanzkriterien**
-- AK1: Gegeben Mia legt eine Ausleihe an, dann wählt sie unter „Für wen?“ zwischen „Mitglied“, „Aktive:r“, „Familie einer/eines Aktiven“ und „Gruppe“.
-- AK2: Gegeben „Familie einer/eines Aktiven“, dann erfasst sie Name und E-Mail wie bei einem Mitglied; der Name der aktiven Person wird nicht erfasst [ANNAHME A36].
-- AK3: Gegeben „Gruppe“, dann wählt sie die Gruppe (z. B. „Klettergruppe Test“), eine aktive Person als Ausleihende:n und das Häkchen „vom Referat bestätigt“ (Q-MA53) [ANNAHME A37].
-- AK4: Gegeben eine Gruppe ohne dieses Häkchen, dann lässt sich die Ausleihe speichern, aber nicht ausgeben: „Bitte bestätige zuerst, dass das Referat zugestimmt hat.“ [ANNAHME A37] (Fehlerfall).
-- AK5: Gegeben „Aktive:r“, dann steht dort der Hinweis „Nur für die Person selbst. Für andere Aktive lege eine eigene Ausleihe an.“ (Ausleihordnung Punkt 2).
-- AK6: Gegeben Rita (nur lesen), dann sieht sie weder die Art noch die Gruppe; ein direkter Abruf über die API liefert sie nicht (Rechte-Fall).
+- AK1: Gegeben Mia legt eine Ausleihe an, dann wählt sie unter „Für wen?“ zwischen „Mitglied“, „Aktive:r“ und „Familie einer/eines Aktiven“.
+- AK2: Gegeben „Familie einer/eines Aktiven“, dann erfasst sie Name und E-Mail wie bei einem Mitglied; der Name der aktiven Person wird nicht erfasst (A36).
+- AK3: Gegeben „Aktive:r“, dann steht dort der Hinweis „Nur für die Person selbst. Für andere Aktive lege eine eigene Ausleihe an.“ (Ausleihordnung Punkt 2).
+- AK4: Gegeben Rita (nur lesen), dann sieht sie die Art nicht; ein direkter Abruf über die API liefert sie nicht (Rechte-Fall).
 
-**Nicht Teil dieser Story:** Freigabe durch das Referat im Vereins OS, Ablage der schriftlichen Bestellung, Prüfung der Mitgliedschaft.
+**Nicht Teil dieser Story:** Gruppen der Sektion mit Zustimmung des Referats, Ablage der schriftlichen Bestellung, Prüfung der Mitgliedschaft.
 
 ### US-MA-25: Gebühr und Kaution berechnen und anpassen
 **Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
@@ -474,10 +475,10 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 **Akzeptanzkriterien**
 - AK1: Gegeben Paulas Ausleihe (7 Tage), dann zeigt sie je Stück und als Summe „Ausleihgebühr 45,00 €“ und „Kaution 360,00 €“.
 - AK2: Gegeben Rückgabe am 03.02. (21 Tage), dann bleibt es bei 45,00 €; am 04.02. (22 Tage) sind es 90,00 €, am 24.02. (42 Tage) 90,00 €, am 25.02. (43 Tage) 135,00 € (Q-MA51).
-- AK3: Gegeben dieselben Stücke für Erik Ehrenamt (Aktiver) oder eine bestätigte Gruppe, dann Gebühr 0 € und Kaution „keine“; für Familienangehörige Gebühr 45,00 € und Kaution „keine“.
+- AK3: Gegeben dieselben Stücke für Erik Ehrenamt (Aktiver), dann Gebühr 0 € und Kaution „keine“; für Familienangehörige Gebühr 45,00 € und Kaution „keine“.
 - AK4: Gegeben Mia ändert die Gebühr oder verringert die Kaution (z. B. auf 200,00 €), dann ist ein Grund Pflicht („Bitte gib einen Grund an.“); berechneter Betrag, geänderter Betrag und Grund bleiben sichtbar.
 - AK5: Gegeben Klettergurt, Klettersteigset und Helm als Komplettset, dann ändert Mia die Summe von 35 € von Hand auf 25 €, bis es Pakete gibt (Iteration 1c).
-- AK6: Gegeben die Ausleihe ist nur reserviert und der Preis am Material ändert sich, dann rechnet das Modul neu; ab der Ausgabe bleiben die Beträge fest (R36). Ändern sich Stücke, Zeitraum oder Art, verfällt eine Anpassung von Hand mit Hinweis [ANNAHME A38].
+- AK6: Gegeben die Ausleihe ist nur reserviert und der Preis am Material ändert sich, dann rechnet das Modul neu; ab der Ausgabe bleiben die Beträge fest (R36). Ändert sich der berechnete Betrag durch andere Stücke, Zeiträume oder Art, verfällt eine Anpassung von Hand mit Hinweis (A38).
 - AK7: Gegeben ein Material, bei dem die Ausleihgebühr „noch nicht eingetragen“ ist, dann steht beim Stück „Ausleihgebühr fehlt“, und die Ausleihe lässt sich nicht ausgeben, außer sie ist kostenfrei (Fehlerfall).
 - AK8: Gegeben Rita (nur lesen), dann sieht sie keine Beträge einer Ausleihe (Rechte-Fall).
 
@@ -495,11 +496,12 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 - AK3: Gegeben eine kostenfreie Ausleihe, dann entfallen beide Bestätigungen; ohne Kaution entfällt nur diese.
 - AK4: Gegeben LVS-01 liegt nicht bereit, dann tauscht Mia es direkt gegen ein freies Stück; Gebühr und Kaution werden neu berechnet.
 - AK5: Gegeben ein Stück ist defekt, ausgesondert oder noch nicht zurück, dann ist die Ausgabe gesperrt, z. B. „Stück LVS-01 ist noch nicht zurück.“ (Fehlerfall).
-- AK6: Gegeben Mia gibt schon am Di 12.01. aus, dann beginnt die Ausleihe am 12.01., sofern die Stücke frei sind; sonst erscheint die Meldung zur Doppelbelegung (US-MA-16 AK3) [ANNAHME A35].
+- AK6: Gegeben Mia gibt schon am Di 12.01. aus, dann beginnt die Ausleihe am 12.01., sofern die Stücke frei sind; sonst erscheint die Meldung zur Doppelbelegung (US-MA-16 AK3) (A35).
 - AK7: Gegeben ein Datum in der Zukunft, dann „Das Datum kann nicht in der Zukunft liegen.“ (Fehlerfall).
 - AK8: Gegeben die Ausleihe ist ausgegeben, dann sind Stücke, Ausleihende:r und Art nicht mehr änderbar und „Absagen“ entfällt.
 - AK9: Gegeben 375 px Breite, dann ist der ganze Ablauf in einer Spalte bedienbar; zwei schnelle Klicks geben nur einmal aus.
 - AK10: Gegeben Rita (nur lesen), dann keine Schaltfläche, die Datenbank lehnt ab (Rechte-Fall).
+- AK11: Gegeben Paula hat schon am 08.01. überwiesen, dann bestätigt Mia den Eingang an der reservierten Ausleihe; bei der Ausgabe steht „eingegangen am 08.01.“.
 
 **Nicht Teil dieser Story:** Unterschrift, Übergabeprotokoll als PDF, Abgleich mit dem Bankkonto.
 
@@ -513,7 +515,7 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 - AK1: Gegeben Paulas Ausleihe bis 20.01., wenn Mia am 18.01. auf den 03.02. verlängert, dann bleibt es bei 45,00 € (21 Tage).
 - AK2: Gegeben eine Verlängerung auf den 10.02. (28 Tage), dann zeigt das Modul vor dem Speichern „zusätzlich 45,00 €“; der Betrag gilt als offen, bis der Eingang bestätigt ist.
 - AK3: Gegeben LVS-01 ist ab 27.01. für eine andere Ausleihe reserviert, dann wird die Verlängerung auf den 03.02. abgelehnt; die Meldung nennt Stück und Zeitraum (Fehlerfall).
-- AK4: Gegeben das Rückgabedatum ist vorbei, dann ist Verlängern nicht möglich: „Diese Ausleihe ist überfällig und lässt sich nicht mehr verlängern.“ (Fehlerfall). Am Rückgabetag selbst geht es noch [ANNAHME A39].
+- AK4: Gegeben das Rückgabedatum ist vorbei, dann ist Verlängern nicht möglich: „Diese Ausleihe ist überfällig und lässt sich nicht mehr verlängern.“ (Fehlerfall). Am Rückgabetag selbst geht es noch (A39).
 - AK5: Gegeben Rita (nur lesen), dann keine Schaltfläche, die Datenbank lehnt ab (Rechte-Fall).
 
 **Nicht Teil dieser Story:** Verlängerung durch das Mitglied selbst, Höchstdauer einer Ausleihe.
@@ -527,10 +529,10 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 **Akzeptanzkriterien**
 - AK1: Gegeben Paula bringt am 20.01. alles zurück, wenn Mia je Stück den Zustand bestätigt oder ändert und „Zurücknehmen“ wählt, dann ist die Ausleihe „zurückgegeben“ und die Stücke sind ab dem 20.01. wieder frei.
 - AK2: Gegeben LS-01 wird auf „defekt“ gesetzt, dann ist eine Bemerkung Pflicht (R12), der Eintrag steht im Verlauf des Stücks, und bei künftigen Ausleihen erscheint „Stück fällt aus“ (US-MA-19).
-- AK3: Gegeben Rückgabe am Sa 23.01. (3 Tage zu spät, 3 Stücke), dann zeigt das Modul „Überziehungsgebühr 45,00 €“ (3 × 3 × 5 €). Das gilt auch für Aktive, Familien und Gruppen (Q-MA52).
+- AK3: Gegeben Rückgabe am Sa 23.01. (3 Tage zu spät, 3 Stücke), dann zeigt das Modul „Überziehungsgebühr 45,00 €“ (3 × 3 × 5 €). Das gilt auch für Aktive und ihre Familienangehörigen (Q-MA52).
 - AK4: Gegeben Mia ändert oder erlässt die Überziehungsgebühr, dann ist ein Grund Pflicht (R37).
-- AK5: Gegeben ein offener Betrag, dann bestätigt Mia den Eingang oder lässt ihn offen; er wird dann mit der Kaution verrechnet (US-MA-30) oder bleibt als „offen“ in der Liste sichtbar [ANNAHME A40].
-- AK6: Gegeben ein Stück fehlt, dann ist die Rücknahme nicht möglich („Bitte prüfe alle Stücke.“). Ist es verloren, wählt Mia „verloren“: Das Stück wird mit der Bemerkung „verloren“ ausgesondert, und die Rücknahme geht weiter [ANNAHME A41].
+- AK5: Gegeben ein offener Betrag, dann bestätigt Mia den Eingang oder lässt ihn offen; er wird dann mit der Kaution verrechnet (US-MA-30) oder bleibt als „offen“ in der Liste sichtbar (A40).
+- AK6: Gegeben ein Stück fehlt, dann ist die Rücknahme nicht möglich („Bitte prüfe alle Stücke.“). Ist es verloren, wählt Mia „verloren“: Das Stück wird mit der Bemerkung „verloren“ ausgesondert, und die Rücknahme geht weiter (A41).
 - AK7: Gegeben Rückgabe schon am 16.01., dann sind die Stücke ab dann frei; die Gebühr bleibt 45,00 €.
 - AK8: Gegeben Rita (nur lesen), dann keine Schaltfläche, die Datenbank lehnt ab (Rechte-Fall).
 
@@ -547,7 +549,7 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 - AK2: Gegeben Paulas Ausleihe ist am 23.01. noch nicht zurück, dann steht dort „3 Tage überfällig“, und der Belegungsplan zeigt die Stücke bis heute als belegt.
 - AK3: Gegeben LVS-01 ist überfällig und ab 27.01. für Paul Muster reserviert, dann zeigt dessen Ausleihe „Stück LVS-01 ist noch nicht zurück“; die Reservierung bleibt bestehen.
 - AK4: Gegeben mindestens eine überfällige Ausleihe, dann zeigt die Startseite bei MA bearbeiten „1 Ausleihe überfällig“ mit Link; Rita sieht den Hinweis nicht (Rechte-Fall).
-- AK5: Gegeben eine Ausleihe wurde nicht abgeholt, dann lässt sie sich noch ausgeben, solange das Rückgabedatum nicht vorbei ist, und auch danach noch absagen [ANNAHME A42].
+- AK5: Gegeben eine Ausleihe wurde nicht abgeholt, dann bleibt sie unter „nicht abgeholt“, bis Mia sie ausgibt, verschiebt (US-MA-36) oder absagt; auch nach dem Rückgabedatum (A42).
 - AK6: Gegeben nichts ist fällig, dann „Heute steht nichts an.“ (leerer Zustand).
 
 **Nicht Teil dieser Story:** automatisches Absagen nicht abgeholter Ausleihen, Mahnverfahren.
@@ -561,12 +563,13 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 **Akzeptanzkriterien**
 - AK1: Gegeben Paulas Ausleihe ist zurück und nichts offen, wenn Mia „Kaution freigeben“ wählt, dann steht sie mit 360,00 € in der Liste „Kaution zurückzuzahlen“.
 - AK2: Gegeben LS-01 ist beschädigt, wenn Mia 20,00 € mit Grund „Blatt verbogen“ einbehält, dann sind 340,00 € zurückzuzahlen; einbehaltener Betrag und Grund bleiben sichtbar.
-- AK3: Gegeben 45,00 € Überziehungsgebühr sind offen, dann schlägt das Modul vor, sie zu verrechnen; zurückzuzahlen sind 315,00 €.
-- AK4: Gegeben der Einbehalt ist höher als die Kaution oder ohne Grund, dann „Du kannst höchstens die Kaution von 360,00 € einbehalten.“ bzw. „Bitte gib einen Grund an.“ (Fehlerfälle).
+- AK3: Gegeben 45,00 € Überziehungsgebühr sind offen, dann verrechnet das Modul sie mit der Kaution; zurückzuzahlen sind 315,00 €.
+- AK4: Gegeben der Einbehalt ist höher als die Kaution oder ohne Grund, dann „Du kannst höchstens 360,00 € einbehalten.“ bzw. „Bitte gib einen Grund an.“ (Fehlerfälle).
 - AK5: Gegeben Gerd hat überwiesen, wenn er „zurückgezahlt“ mit Datum bestätigt, dann verschwindet der Eintrag aus der Liste; an der Ausleihe steht, wann und durch wen.
 - AK6: Gegeben die ganze Kaution ist einbehalten, dann ist sie sofort erledigt, ohne Eintrag in der Liste.
 - AK7: Gegeben Mia (MA bearbeiten), dann sieht sie die Liste, kann aber „zurückgezahlt“ nicht bestätigen; die Datenbank lehnt ab. Rita sieht die Liste nicht (Rechte-Fall).
-- AK8: Das Vereins OS speichert keine Bankdaten; die Liste sagt: „Die Bankverbindung findest du in der eingegangenen Überweisung.“
+- AK8: Gegeben Paulas bezahlte Ausleihe wird vor der Ausgabe abgesagt, dann stehen 405,00 € (Gebühr und Kaution) in der Liste.
+- AK9: Das Vereins OS speichert keine Bankdaten; die Liste sagt: „Die Bankverbindung findest du in der eingegangenen Überweisung.“
 
 **Nicht Teil dieser Story:** Überweisung auslösen, DATEV (Q-MA40), Schadenersatz über die Kaution hinaus.
 
@@ -579,11 +582,11 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 **Akzeptanzkriterien**
 - AK1: Gegeben Rückgabe am 20.01., dann bekommt Paula am 18.01. eine E-Mail mit Rückgabedatum, Stücken und Übergabezeit.
 - AK2: Gegeben die Ausleihe ist nicht zurück, dann bekommt sie am 21.01. eine E-Mail mit Bitte um Rückgabe und Hinweis auf 5 € pro Teil und Tag; danach wöchentlich am 28.01., 04.02. und 11.02., dann keine mehr (Q-MA46).
-- AK3: Gegeben 7 Tage überfällig (27.01.), dann bekommt die Geschäftsstelle einmal eine E-Mail an geschaeftsstelle@dav-leipzig.de mit Link zur Ausleihe, ohne Namen der Person [ANNAHME A43].
+- AK3: Gegeben 7 Tage überfällig (27.01.), dann bekommt die Geschäftsstelle einmal eine E-Mail an geschaeftsstelle@dav-leipzig.de mit Link zur Ausleihe, ohne Namen der Person (A43).
 - AK4: Gegeben Ausgabe und Rückgabe liegen weniger als 2 Tage auseinander, dann entfällt die Erinnerung vorab. Gegeben die Ausleihe ist zurück, dann geht keine E-Mail mehr raus.
 - AK5: Gegeben der Job läuft an einem Tag zweimal, dann kommt jede E-Mail nur einmal an. Gegeben er fällt einen Tag aus, dann holt er am nächsten Tag die letzte fällige Erinnerung nach, keine älteren.
 - AK6: Gegeben die Person ist Aktive:r, dann geht die E-Mail an die Adresse aus dem Vereins OS; fehlt sie, zeigt die Ausleihe „Keine E-Mail-Adresse, bitte selbst erinnern.“
-- AK7: Gegeben eine E-Mail lässt sich nicht zustellen, dann steht das im Postausgang der Schnittstellen und als Hinweis an der Ausleihe [ANNAHME A44].
+- AK7: Gegeben eine E-Mail lässt sich nicht zustellen, dann steht das im Postausgang der Schnittstellen und als Hinweis an der Ausleihe (A44).
 - AK8: E-Mails an Ausleihende nennen keinen Namen und enthalten keinen Link ins Vereins OS.
 
 **Nicht Teil dieser Story:** Bestätigung bei Reservierung oder Ausgabe, E-Mail zur Kaution, frei änderbare Termine.
@@ -596,8 +599,8 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 
 **Akzeptanzkriterien**
 - AK1: Gegeben Helm Test HE-01 (Anschaffung 40,00 €) wurde 5-mal für 10,00 € ausgeliehen, dann zeigt die Auswertung Einnahmen 50,00 € und Überschuss 10,00 €.
-- AK2: Gegeben eine Gebühr wurde von Hand geändert (z. B. 35 € auf 25 €), dann verteilt sie sich im Verhältnis der berechneten Beträge auf die Stücke [ANNAHME A45].
-- AK3: Gegeben Überziehungsgebühren und einbehaltene Kautionen, dann zählen sie nicht zu den Einnahmen je Stück [ANNAHME A45].
+- AK2: Gegeben eine Gebühr wurde von Hand geändert (z. B. 35 € auf 25 €), dann verteilt sie sich im Verhältnis der berechneten Beträge auf die Stücke (A45).
+- AK3: Gegeben Überziehungsgebühren und einbehaltene Kautionen, dann zählen sie nicht zu den Einnahmen je Stück (A45).
 - AK4: Gegeben nur reservierte oder abgesagte Ausleihen, dann zählen sie nicht; gezählt wird ab der Ausgabe.
 - AK5: Gegeben ein Stück ohne Anschaffungspreis, dann steht statt des Überschusses „Preis fehlt“.
 - AK6: Gegeben Rita (nur lesen), dann sieht sie die Summen ohne Namen (Rechte-Fall).
@@ -612,23 +615,23 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 
 **Akzeptanzkriterien**
 - AK1: Gegeben Rückgabe am 23.01. und Kaution zurückgezahlt am 29.01.2027, dann zählt die Frist ab dem späteren Datum; am 30.07.2027 sind Name, E-Mail und Verweis auf die Person entfernt.
-- AK2: Gegeben eine Ausleihe ist nicht zurück, die Kaution nicht erledigt oder ein Betrag offen, dann bleibt der Name erhalten [ANNAHME A46].
+- AK2: Gegeben eine Ausleihe ist nicht zurück, die Kaution nicht erledigt oder ein Betrag offen, dann bleibt der Name erhalten (A46).
 - AK3: Gegeben eine Ausleihe wurde abgesagt oder nie abgeholt, dann gilt weiter das geplante Rückgabedatum.
 - AK4: Gegeben die Daten sind unkenntlich, dann sind auch Gründe und Bemerkungen geleert; Beträge und Stücke bleiben für die Auswertung.
 
 **Nicht Teil dieser Story:** Aufbewahrung von Belegen in der Buchhaltung.
 
 ### US-MA-34: Ausgabe oder Rücknahme korrigieren
-**Als** Geschäftsstelle
+**Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
 **möchte ich** eine versehentliche Ausgabe oder Rücknahme zurücksetzen,
 **damit** ein falscher Klick am Handy den Bestand nicht verfälscht.
 **Priorität:** Should · **Regeln:** R46 · **Abhängig von:** US-MA-26, US-MA-28
 
 **Akzeptanzkriterien**
-- AK1: Gegeben Mia hat die falsche Ausleihe ausgegeben, wenn Gerd „Ausgabe zurücksetzen“ bestätigt, dann ist sie wieder „reserviert“ [ANNAHME A47].
-- AK2: Gegeben eine versehentliche Rücknahme, dann setzt Gerd sie auf „ausgegeben“ zurück, solange keine Kaution zurückgezahlt ist und die Stücke nicht neu vergeben sind; sonst „Das lässt sich nicht mehr zurücksetzen.“ (Fehlerfall).
+- AK1: Gegeben Mia hat die falsche Ausleihe ausgegeben, wenn sie „Ausgabe zurücksetzen“ bestätigt, dann ist sie wieder „reserviert“ (A47).
+- AK2: Gegeben eine versehentliche Rücknahme, dann setzt Mia die Ausleihe auf „ausgegeben“ zurück, solange keine Kaution zurückgezahlt ist und die Stücke nicht neu vergeben sind; sonst „Das lässt sich nicht mehr zurücksetzen.“ (Fehlerfall).
 - AK3: Gegeben bei der Rücknahme wurden Zustände geändert, dann bleiben sie bestehen; das Modul weist darauf hin.
-- AK4: Gegeben Mia (MA bearbeiten), dann keine Schaltfläche, die Datenbank lehnt ab (Rechte-Fall).
+- AK4: Gegeben Rita (nur lesen), dann keine Schaltfläche, die Datenbank lehnt ab (Rechte-Fall).
 
 **Nicht Teil dieser Story:** Verlauf aller Änderungen.
 
@@ -639,33 +642,51 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 **Priorität:** Must · **Regeln:** R29 · **Abhängig von:** US-MA-23
 
 **Akzeptanzkriterien**
-- AK1: Keine neue Rechtevorlage: MA bearbeiten gibt aus, verlängert, nimmt zurück und gibt Kautionen frei; MA verwalten bestätigt zusätzlich Rückzahlungen, setzt zurück und ändert den Satz der Überziehungsgebühr (Startwert 5,00 €).
-- AK2: Gegeben Ausleihen aus Iteration 1a mit vergangenem Rückgabedatum, dann gelten sie als zurückgegeben, ohne Gebühr und Kaution, und zählen weiter in der Auswertung. Laufende und künftige bleiben „reserviert“; laufende werden mit dem früheren Datum nachträglich ausgegeben [ANNAHME A34].
-- AK3: Der Seed (SEED_WITH_MA=1) enthält zusätzlich je eine ausgegebene, überfällige, nicht abgeholte und zurückgegebene Ausleihe mit offener Kaution sowie eine für eine Gruppe und eine für Familienangehörige.
+- AK1: Keine neue Rechtevorlage: MA bearbeiten gibt aus, verlängert, nimmt zurück, setzt zurück und gibt Kautionen frei; MA verwalten bestätigt zusätzlich Rückzahlungen und ändert den Satz der Überziehungsgebühr (Startwert 5,00 €).
+- AK2: Gegeben Ausleihen aus Iteration 1a mit vergangenem Rückgabedatum, dann gelten sie als zurückgegeben, ohne Gebühr und Kaution, und zählen weiter in der Auswertung. Laufende und künftige bleiben „reserviert“; laufende werden mit dem früheren Datum nachträglich ausgegeben (A34).
+- AK3: Der Seed (SEED_WITH_MA=1) enthält zusätzlich je eine ausgegebene, überfällige, nicht abgeholte und zurückgegebene Ausleihe mit offener Kaution sowie eine für Familienangehörige.
 - AK4: Der Seed bricht bei PROD ab (Fehlerfall).
 
 **Nicht Teil dieser Story:** Übernahme offener Kautionen aus der Excel-Liste.
 
+### US-MA-36: Nicht abgeholte Ausleihe nachfragen und verschieben
+**Als** Nutzer mit Rechtevorlage Materialausleihe oder Geschäftsstelle
+**möchte ich**, dass Ausleihende bei nicht abgeholtem Material gefragt werden, ob sie es noch brauchen, und die Ausleihe verschieben,
+**damit** niemand eine schon bezahlte Ausleihe neu anlegen und noch einmal bezahlen muss.
+**Priorität:** Must · **Regeln:** R48, R51 · **Abhängig von:** US-MA-26; Nachfrage per E-Mail zusätzlich wie US-MA-31
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Paula hat bezahlt, das Material am Mi 13.01. aber nicht abgeholt, dann bekommt sie am 14.01. einmal eine E-Mail: Das Material liegt noch bereit; brauchst du es noch? Bitte melde dich bei der Geschäftsstelle, dann verschieben wir den Zeitraum.
+- AK2: Gegeben Paula meldet sich, wenn Mia „Verschieben“ wählt, dann sind der nächste Mittwoch und dieselbe Dauer vorgeschlagen (20.01. bis 27.01.); nach dem Speichern ist der alte Zeitraum frei, und die Ausleihe bleibt „reserviert“.
+- AK3: Gegeben 45,00 € Gebühr und 360,00 € Kaution sind bestätigt, dann gelten sie nach dem Verschieben weiter; bei gleicher Dauer zeigt das Modul „keine weiteren Kosten“.
+- AK4: Gegeben ein längerer neuer Zeitraum mit höherer Gebühr, dann ist nur der Unterschied offen.
+- AK5: Gegeben ein Stück ist im neuen Zeitraum belegt, dann nennt die Meldung Stück und Zeitraum, und Mia kann es tauschen (Fehlerfall).
+- AK6: Gegeben das alte Rückgabedatum ist schon vorbei, dann lässt sich die Ausleihe trotzdem noch verschieben oder absagen.
+- AK7: Gegeben Paula braucht das Material nicht mehr, dann sagt Mia ab; Gebühr und Kaution sind zurückzuzahlen (US-MA-30 AK8).
+- AK8: Gegeben Rita (nur lesen), dann keine Schaltfläche, die Datenbank lehnt ab (Rechte-Fall).
+
+**Nicht Teil dieser Story:** automatisches Verschieben oder Absagen, Antwort über einen Link in der E-Mail.
+
 ---
 
-## Annahmen Iteration 1b (vom Product Owner zu bestätigen)
+## Annahmen Iteration 1b (bestätigt vom Product Owner 25.12.2026)
 
 | Nr. | Annahme | Story |
 |---|---|---|
 | A34 | Ausgabe und Rücknahme lassen sich mit einem früheren Datum nachtragen, nie mit einem künftigen. | US-MA-26, 28, 35 |
 | A35 | Die Gebühr rechnet ab der tatsächlichen Ausgabe bis zum vereinbarten Rückgabedatum. | US-MA-26 |
 | A36 | Bei Familienangehörigen wird der Name der aktiven Person nicht erfasst. | US-MA-24 |
-| A37 | Bei Gruppen werden Gruppe und eine aktive Person gewählt; ohne „vom Referat bestätigt“ ist Reservieren möglich, Ausgeben nicht. | US-MA-24 |
-| A38 | Von Hand geänderte Beträge verfallen, wenn sich Stücke, Zeitraum oder Art ändern. | US-MA-25 |
+| A37 | Entfällt: Gruppen sind nicht im Scope von 1b (Product Owner 25.12.2026). | – |
+| A38 | Von Hand geänderte Beträge verfallen, wenn sich der berechnete Betrag durch Stücke, Zeitraum oder Art ändert. | US-MA-25 |
 | A39 | Verlängern geht bis einschließlich Rückgabetag; danach gilt die Überziehungsgebühr. | US-MA-27 |
 | A40 | Eine Rücknahme ist auch mit offenem Betrag möglich; er bleibt sichtbar oder wird verrechnet. | US-MA-28 |
 | A41 | Verlorene Stücke werden bei der Rücknahme ausgesondert. | US-MA-28 |
-| A42 | Nicht abgeholte Ausleihen werden nicht automatisch abgesagt. | US-MA-29 |
+| A42 | Nicht abgeholte Ausleihen werden nicht automatisch abgesagt. Das Vereins OS fragt nach, und die Ausleihe lässt sich ohne neue Zahlung verschieben (Product Owner 25.12.2026). | US-MA-29, 36 |
 | A43 | Der Hinweis nach 7 Tagen geht an geschaeftsstelle@dav-leipzig.de, ohne Namen der Person. | US-MA-31 |
 | A44 | Nicht zustellbare E-Mails erscheinen als Hinweis an der Ausleihe. | US-MA-31 |
 | A45 | Einnahmen je Stück sind nur Ausleihgebühren; geänderte Summen werden anteilig verteilt. | US-MA-32 |
 | A46 | Auch ein offener Betrag hält die Löschung auf, bis er bezahlt, verrechnet oder erlassen ist. | US-MA-33 |
-| A47 | Ausgabe und Rücknahme kann nur die Geschäftsstelle zurücksetzen. | US-MA-34 |
+| A47 | Ausgabe und Rücknahme setzen Geschäftsstelle und Rechtevorlage Materialausleihe zurück (Product Owner 25.12.2026). | US-MA-34 |
 
 ## Annahmen Iteration 1a (bestätigt vom Product Owner 22.12.2026)
 

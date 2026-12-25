@@ -1,11 +1,11 @@
 # Spec: Materialausleihe (MA)
 
-Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen
+Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen (umgesetzt) · Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution
 
-Version: 0.7 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026) · Stand: 23.12.2026 · Product Owner: Toni Werner
-Hinweis 25.12.2026: `fee_day` und `fee_week` beschreiben den umgesetzten Stand; vor Iteration 1b ersetzt sie eine Ausleihgebühr für 3 Wochen, als eigene Umstellung vorgezogen (Product Owner 25.12.2026; 01-erhebung.md R5, R34).
+Version: 0.8 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Entwurf · Stand: 25.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.8: Teil C – Iteration 1b (US-MA-24 bis US-MA-36) mit Annahmen A48 bis A57 zur Bestätigung; Teil A: eine Ausleihgebühr für 3 Wochen (`loan_fee`) statt `fee_day` und `fee_week` (Auftrag Product Owner 25.12.2026; umgesetzt mit Migration `20270103000800`).
 Änderungen v0.7: Belegungsplan (B6, B6.1, US-MA-14 AK2/AK8): fortlaufender Zeitraum „1 Woche“, „4 Wochen“ (Standard) oder „8 Wochen“, Beginn 3 Tage vor heute bzw. dem gewählten Tag, „‹“/„›“ je eine Woche; Monatsband über den Tagen, Strich am Monatswechsel, vergangene Tage schraffiert; angeschnittene Balken mit Pfeil und „seit …“/„bis …“; breite Ansicht mit „Breiter anzeigen“ und Zeilen im Wechsel wie die Tabellen. Ersetzt Woche ab Montag und Kalendermonat (Product Owner 23.12.2026). Nur Oberfläche, `ma_occupancy` (höchstens 93 Tage) bleibt.
 Änderungen v0.6: Nummer eines Stücks frei wählbar statt fortlaufend (R10 neu gefasst): Text mit 1–20 Zeichen, z. B. „KG-01“, beim Anlegen und Ergänzen je Stück eingegeben, im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung, nachträglich änderbar (`ma_set_piece_number`, `MA_NUMBER_TAKEN`); `next_piece_number` entfällt; Testdaten mit Kürzeln (Product Owner 23.12.2026, umgesetzt mit Migration `20261229000100`).
 Änderungen v0.5: Material mit Ausleihen lässt sich nicht löschen, nur aussondern (R32, `MA_HAS_LOANS`; Product Owner 23.12.2026); Annahme A33 bestätigt. Testdaten L2 berichtigt: Kindergurt Nr. 3 hat Größe S (B9).
@@ -65,8 +65,8 @@ Alle Tabellen im Schema `public`, Präfix `ma_`, RLS auf jeder Tabelle, `select`
 | category_id | uuid | ja | – | FK `ma_categories`, `on delete restrict` (R18) |
 | name | text | ja | – | 1–80 Zeichen; eindeutig je Kategorie über `(category_id, lower(name))` (R8) |
 | description | text | nein | – | bis 1000 Zeichen |
-| fee_day | numeric(8,2) | ja | – | Gebühr je Tag, ≥ 0 (R5, R8, A6) |
-| fee_week | numeric(8,2) | ja | – | Gebühr je Woche, ≥ 0 |
+| loan_fee | numeric(8,2) | nein | – | Ausleihgebühr für 3 Wochen, ≥ 0 (R5, R8, A6); beim Speichern Pflicht, leer nur bei Material von vor der Umstellung („noch nicht eingetragen“) |
+| fee_day, fee_week | numeric(8,2) | nein | – | ungenutzt seit der Umstellung, werden später entfernt |
 | deposit | numeric(8,2) | nein | – | Kaution, ≥ 0; null = keine (A6) |
 | inspection_interval_months | int | nein | – | Prüfabstand 1–120; null = keine Prüfung (R13, Q-MA23) |
 | photo_path | text | nein | – | Pfad im Bucket `ma-photos` (R15) |
@@ -146,7 +146,7 @@ Alle `security definer`, `set search_path = ''`, `revoke all … from public, an
 |---|---|---|
 | `ma_save_category(p_id uuid, p_name text) returns uuid` | edit | anlegen oder umbenennen; `MA_NAME_TAKEN` |
 | `ma_delete_category(p_id uuid)` | edit | nur ohne Material, sonst `MA_CATEGORY_IN_USE` (R18) |
-| `ma_save_material(p_id uuid, p_category uuid, p_name text, p_description text, p_fee_day numeric, p_fee_week numeric, p_deposit numeric, p_interval int, p_sizes jsonb) returns uuid` | edit | anlegen oder ändern. `p_sizes` = Liste `{id?, name, numbers}` (`numbers` = Nummern der neuen Stücke); ohne Größen ein Eintrag mit `name = null`. Beim Anlegen muss jede Größe mindestens eine Nummer haben (`MA_COUNT_REQUIRED`). Neue Stücke über `ma_add_pieces`. Größe entfernen nur ohne Stücke im Bestand (`MA_SIZE_IN_USE`); ausgesonderte Stücke einer entfernten Größe behalten die Größe [ANNAHME: Größe wird nur ausgeblendet, `sort_order = -1`]. Wechsel von „ohne Größen“ zu „mit Größen“ nur, solange alle Stücke ausgesondert sind (`MA_SIZES_LOCKED`) [ANNAHME]. `MA_NAME_TAKEN`, `MA_VALUE_INVALID` |
+| `ma_save_material(p_id uuid, p_category uuid, p_name text, p_description text, p_loan_fee numeric, p_deposit numeric, p_interval int, p_sizes jsonb) returns uuid` | edit | anlegen oder ändern. `p_sizes` = Liste `{id?, name, numbers}` (`numbers` = Nummern der neuen Stücke); ohne Größen ein Eintrag mit `name = null`. Beim Anlegen muss jede Größe mindestens eine Nummer haben (`MA_COUNT_REQUIRED`). Neue Stücke über `ma_add_pieces`. Größe entfernen nur ohne Stücke im Bestand (`MA_SIZE_IN_USE`); ausgesonderte Stücke einer entfernten Größe behalten die Größe [ANNAHME: Größe wird nur ausgeblendet, `sort_order = -1`]. Wechsel von „ohne Größen“ zu „mit Größen“ nur, solange alle Stücke ausgesondert sind (`MA_SIZES_LOCKED`) [ANNAHME]. `MA_NAME_TAKEN`, `MA_VALUE_INVALID` |
 | `ma_add_pieces(p_material uuid, p_size uuid, p_numbers text[]) returns text[]` | edit | legt je Nummer (1–200 Nummern, je 1–20 Zeichen, getrimmt) ein Stück mit Zustand `new` und Verlaufseintrag an; doppelt in der Liste oder im Bestand vergeben → `MA_NUMBER_TAKEN` mit `detail` (JSON: `number`, `material`; `material` leer bei doppelter Eingabe), Prüfung unter Sperre (R10) |
 | `ma_set_piece_number(p_piece uuid, p_number text) returns text` | edit | ändert die Nummer eines Stücks, auch eines ausgesonderten; gleiche Prüfungen wie `ma_add_pieces` ohne das Stück selbst (R10) |
 | `ma_set_photo(p_material uuid, p_path text) returns text` | edit | setzt den Pfad (Präfix `<material_id>/` Pflicht) oder null; gibt den alten Pfad zurück, damit die Oberfläche die alte Datei löscht (R15) |
@@ -203,7 +203,7 @@ Fehlercodes in der Oberfläche (deutsch, „du“): `MA_FORBIDDEN` „Dafür feh
 
 - R1–R3 (Aktive, Externe, Mitgliedschaft) wirken erst mit Ausleihen (Iteration 1).
 - R4/R11: Wenn ein Stück defekt oder ausgesondert ist, dann zählt es nicht als verfügbar; ausgesondert zählt auch nicht im Bestand.
-- R5/R8: Wenn Name, Kategorie, Gebühr je Tag oder Gebühr je Woche fehlt oder ein Betrag negativ ist oder mehr als zwei Nachkommastellen hat, dann wird nicht gespeichert („Bitte gib … an.“ bzw. „Bitte gib einen gültigen Betrag ein.“).
+- R5/R8: Wenn Name, Kategorie oder Ausleihgebühr fehlt oder ein Betrag negativ ist oder mehr als zwei Nachkommastellen hat, dann wird nicht gespeichert („Bitte gib … an.“ bzw. „Bitte gib einen gültigen Betrag ein.“).
 - R6/R13: Nächste Prüfung = letzte Prüfung + Prüfabstand in Monaten (Monatsende: 31.01. + 1 Monat = 28./29.02., Postgres-`interval`); letzte Prüfung in der Zukunft → „Die letzte Prüfung kann nicht in der Zukunft liegen.“
 - R7/R14: Wenn ein Wert nicht zur Art des Zusatzfelds passt, dann „Bitte gib ein Datum ein.“ bzw. „Bitte gib eine Zahl ein.“; wenn ein Feld Werte hat, dann ist die Art gesperrt.
 - R9: Wenn ein Material Größen hat, dann gehört jedes Stück im Bestand zu genau einer Größe; Größen je Material eindeutig.
@@ -218,7 +218,7 @@ Fehlercodes in der Oberfläche (deutsch, „du“): `MA_FORBIDDEN` „Dafür feh
 Route `/materialausleihe`, Menüpunkt „Materialausleihe“ (nur mit MA lesen, `ad_my_modules`). Gestaltung nach DESIGN.md, shadcn/ui; mobil ab 375 px.
 
 **6.1 Übersicht (`/materialausleihe`)**
-- Zeigt: Suchfeld („Material suchen“, durchsucht Name, Kategorie, Beschreibung, ohne Groß-/Kleinschreibung); Filter Kategorie (Mehrfachauswahl), „nur verfügbare“, „Prüfung fällig“, „ausgesondertes Material anzeigen“. Je Material eine Zeile (Desktop: Tabelle; mobil: Karte) mit Foto (Vorschau, sonst Platzhalter), Name, Kategorie, „verfügbar x von y“, Größen mit „verfügbar x von y“, Gebühr je Tag / je Woche, Kaution, Hinweis zur Prüfung (Badge „überfällig“ rot, „bald fällig“ gelb, „nicht geprüft“ grau mit Anzahl der Stücke). Sortierung: Kategorie, dann Name.
+- Zeigt: Suchfeld („Material suchen“, durchsucht Name, Kategorie, Beschreibung, ohne Groß-/Kleinschreibung); Filter Kategorie (Mehrfachauswahl), „nur verfügbare“, „Prüfung fällig“, „ausgesondertes Material anzeigen“. Je Material eine Zeile (Desktop: Tabelle; mobil: Karte) mit Foto (Vorschau, sonst Platzhalter), Name, Kategorie, „verfügbar x von y“, Größen mit „verfügbar x von y“, Ausleihgebühr, Kaution, Hinweis zur Prüfung (Badge „überfällig“ rot, „bald fällig“ gelb, „nicht geprüft“ grau mit Anzahl der Stücke). Sortierung: Kategorie, dann Name.
 - Aktionen (MA bearbeiten): „Material anlegen“, „Kategorien“ (Dialog). Klick auf eine Zeile öffnet das Detail.
 - Leer: „Es ist noch kein Material angelegt.“ (mit „Material anlegen“, wenn berechtigt); ohne Treffer: „Kein Material passt zu deiner Suche.“ (R17).
 
@@ -226,7 +226,7 @@ Route `/materialausleihe`, Menüpunkt „Materialausleihe“ (nur mit MA lesen, 
 - Liste mit Anzahl der Materialien; anlegen, umbenennen (inline), löschen (nur leere, mit Bestätigung).
 
 **6.3 Material anlegen / bearbeiten (Seite `/materialausleihe/neu` bzw. `/materialausleihe/:id/bearbeiten`)**
-- Felder: Name, Kategorie (Auswahl, mit „neue Kategorie“), Beschreibung, Gebühr je Tag, Gebühr je Woche, Kaution (optional), Prüfabstand in Monaten (optional, Hinweis „leer = keine Prüfung“), Schalter „hat Größen“; ohne Größen: „Nummern der Stücke“ (je Stück ein Feld, „Stück hinzufügen“, Enter legt das nächste Feld an, eine eingefügte Liste verteilt sich auf mehrere Felder, Anzeige „x neue Stücke“); mit Größen: je Größe Name und darunter die Nummern ihrer Stücke, „Größe hinzufügen“, Reihenfolge per Pfeilen. Eine doppelte Nummer in der Eingabe oder bei diesem Material meldet schon das Formular.
+- Felder: Name, Kategorie (Auswahl, mit „neue Kategorie“), Beschreibung, Ausleihgebühr (Hinweis „gilt für 3 Wochen“), Kaution (optional), Prüfabstand in Monaten (optional, Hinweis „leer = keine Prüfung“), Schalter „hat Größen“; ohne Größen: „Nummern der Stücke“ (je Stück ein Feld, „Stück hinzufügen“, Enter legt das nächste Feld an, eine eingefügte Liste verteilt sich auf mehrere Felder, Anzeige „x neue Stücke“); mit Größen: je Größe Name und darunter die Nummern ihrer Stücke, „Größe hinzufügen“, Reihenfolge per Pfeilen. Eine doppelte Nummer in der Eingabe oder bei diesem Material meldet schon das Formular.
 - Beim Bearbeiten: je Größe „im Bestand x“ und „Neue Stücke“ mit „Stück hinzufügen“; Hinweis „Weniger Stücke? Sondere das Stück aus.“; Größe entfernen nur ohne Stücke im Bestand.
 - Foto: hochladen (Datei oder Kamera, `accept="image/*" capture="environment"`), ersetzen, entfernen.
 - Zusatzfelder: Liste Name + Art, hinzufügen, umbenennen, sortieren, löschen (Bestätigung „Feld und alle Werte löschen?“).
@@ -259,16 +259,16 @@ Route `/materialausleihe`, Menüpunkt „Materialausleihe“ (nur mit MA lesen, 
 
 ## 9. Testdaten (supabase/seed.sql, Abschnitt MA, nur fiktiv, nur TEST und lokal)
 
-| Nr. | Material | Kategorie | Größen / Nummern | Gebühr Tag / Woche, Kaution | Prüfabstand | Besonderheit |
+| Nr. | Material | Kategorie | Größen / Nummern | Ausleihgebühr, Kaution | Prüfabstand | Besonderheit |
 |---|---|---|---|---|---|---|
-| 1 | Kindergurt | Klettergurt | S: KIG-01–03, L: KIG-04–08 | 2,00 / 8,00 €, 30,00 € | 12 | KIG-02 defekt („Schnalle klemmt“); KIG-04 letzte Prüfung heute − 11,5 Monate (bald fällig) |
-| 2 | Erwachsenengurt | Klettergurt | S: EG-01–02, M: EG-03–06, L: EG-07–10 | 2,00 / 8,00 €, 30,00 € | 12 | EG-01 letzte Prüfung heute − 13 Monate (überfällig); übrige geprüft heute − 2 Monate |
-| 3 | Helm Test | Helm | ohne Größen: HE-01–05 | 1,00 / 4,00 €, 20,00 € | 12 | HE-03 ausgesondert („Riss in der Schale“); HE-05 ohne Prüfung (nicht geprüft) |
-| 4 | LVS-Gerät Test | LVS-Gerät | ohne Größen: LVS-01–04 | 5,00 / 20,00 €, 100,00 € | 12 | Zusatzfeld „Seriennummer“ (Text) mit SN-TEST-0001 bis -0004; Zusatzfeld „Batterie gewechselt“ (Datum) bei LVS-01 |
-| 5 | Lawinenschaufel Test | Lawinenschaufel | ohne Größen: LS-01–04 | 1,00 / 4,00 €, keine | – | keine Prüfung |
-| 6 | Lawinensonde Test | Lawinensonde | ohne Größen: SO-01–04 | 1,00 / 4,00 €, keine | – | |
-| 7 | Steigeisen Test | Steigeisen | ohne Größen: ST-01–03 | 3,00 / 12,00 €, 50,00 € | 24 | Zusatzfeld „Bindung“ (Text) |
-| 8 | Klettersteigset Test | Klettersteigset | ohne Größen: KS-01–04 | 3,00 / 12,00 €, 50,00 € | 12 | Anschaffung heute − 3 Jahre |
+| 1 | Kindergurt | Klettergurt | S: KIG-01–03, L: KIG-04–08 | 10,00 €, 50,00 € | 12 | KIG-02 defekt („Schnalle klemmt“); KIG-04 letzte Prüfung heute − 11,5 Monate (bald fällig) |
+| 2 | Erwachsenengurt | Klettergurt | S: EG-01–02, M: EG-03–06, L: EG-07–10 | 10,00 €, 50,00 € | 12 | EG-01 letzte Prüfung heute − 13 Monate (überfällig); übrige geprüft heute − 2 Monate |
+| 3 | Helm Test | Helm | ohne Größen: HE-01–05 | 10,00 €, 50,00 € | 12 | HE-03 ausgesondert („Riss in der Schale“); HE-05 ohne Prüfung (nicht geprüft) |
+| 4 | LVS-Gerät Test | LVS-Gerät | ohne Größen: LVS-01–04 | 25,00 €, 240,00 € | 12 | Zusatzfeld „Seriennummer“ (Text) mit SN-TEST-0001 bis -0004; Zusatzfeld „Batterie gewechselt“ (Datum) bei LVS-01 |
+| 5 | Lawinenschaufel Test | Lawinenschaufel | ohne Größen: LS-01–04 | 10,00 €, keine | – | keine Prüfung |
+| 6 | Lawinensonde Test | Lawinensonde | ohne Größen: SO-01–04 | 10,00 €, keine | – | |
+| 7 | Steigeisen Test | Steigeisen | ohne Größen: ST-01–03 | 15,00 €, 100,00 € | 24 | Zusatzfeld „Bindung“ (Text) |
+| 8 | Klettersteigset Test | Klettersteigset | ohne Größen: KS-01–04 | 15,00 €, 100,00 € | 12 | Anschaffung heute − 3 Jahre |
 
 Kategorien zusätzlich: „Bibliothek (Test)“ ohne Material (zum Löschen in US-MA-02). Datumsangaben relativ zu `current_date` des Seed-Laufs. Testzugang „Mia Ausleihe“ (Vorlage Materialausleihe, Testadresse `@dav-leipzig.de` nach dem Muster der übrigen Testzugänge); „Gerd Geschäftsstelle“ und „Rita Referentin“ bestehen. Seed bricht bei PROD ab (seed.sh).
 
@@ -531,4 +531,320 @@ Ergänzt und bestätigt am 23.12.2026:
 |---|---|---|
 | A33 | Auch eine künftige oder abgesagte Ausleihe sperrt das Löschen eines Materials (R32). | B2.3 |
 
-Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA20 Gebühr gemischter Zeiträume (vor Iteration 1b); Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später).
+Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA6 bis Q-MA9, Q-MA15, Q-MA16 (später).
+
+# Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution
+
+Version: 0.8 · Status: Entwurf, zur Freigabe durch den Product Owner (Annahmen A48–A57 zu bestätigen) · Stand: 25.12.2026
+Stories: 02-stories.md v0.9 (US-MA-24 bis US-MA-36, Regeln R46–R51)
+Grundlage: 01-erhebung.md v0.14 Abschnitt H (R33–R44), Ausleihordnung (Vorstandsbeschluss 11.03.2025), Preisliste (Stand 01.01.2026), glossar.md v1.19, Teil A und B dieser Spec (umgesetzt), spec.md SC v0.6 (Abschnitt 13).
+
+Es gelten alle Festlegungen aus Teil A und B (Schema `public`, Präfix `ma_`, RLS, Schreiben nur über Funktionen, Fehler `MA_…`). „Heute“ ist `public.ad_today()`.
+
+## C1. Ziel und Scope
+
+**Ziel:** Ehrenamtliche geben Material in der Übergabezeit am Handy aus und nehmen es zurück. Das Modul berechnet Gebühr, Kaution und Überziehungsgebühr, zeigt Fälliges und Überfälliges, erinnert per E-Mail und sagt der Geschäftsstelle, was zurückzuzahlen ist.
+
+**Im Scope:** US-MA-24 bis US-MA-36.
+
+**Nicht im Scope:** Gruppen der Sektion als eigene Art der Ausleihe (Product Owner 25.12.2026; R45), Pakete (1c), einzelne Rückgabe (Q-MA47), Homepage (Iteration 2), Online-Zahlung (Iteration 3), Abgleich mit dem Bankkonto oder DATEV, Quittung, Mahnverfahren, Schadenersatz über die Kaution hinaus.
+
+## C2. Datenmodell
+
+### C2.1 Typen (eigene Migration vor der ersten Verwendung)
+
+| Typ | neue Werte (Oberfläche) |
+|---|---|
+| `ma_loan_status` | `issued` (ausgegeben), `returned` (zurückgegeben) |
+| `ma_borrower_kind` | `family` (Familie einer/eines Aktiven); erfasst wie `member` |
+
+### C2.2 Tabellen
+
+**`ma_loans`** – neue Spalten
+
+| Spalte | Typ | Beschreibung |
+|---|---|---|
+| issued_on, issued_by | date, uuid | tatsächliche Ausgabe; Pflicht ab `issued` |
+| returned_on, returned_by | date, uuid | tatsächliche Rücknahme, `>= issued_on`; Pflicht bei `returned` |
+| fee_manual, fee_manual_base, fee_reason | numeric(8,2), numeric(8,2), text | Ausleihgebühr von Hand, der dabei berechnete Betrag, Grund (Pflicht, bis 500 Zeichen) |
+| deposit_manual, deposit_manual_base, deposit_reason | numeric(8,2), numeric(8,2), text | Kaution von Hand, höchstens der berechnete Betrag (R39) |
+| fee, deposit | numeric(8,2) | bei der Ausgabe festgehalten (R36); `fee` wächst mit Verlängerungen; bis zur Ausgabe leer |
+| fee_paid, fee_paid_on | numeric(8,2) default 0, date | bestätigter Eingang für Ausleih- und Überziehungsgebühr |
+| deposit_paid, deposit_paid_on | numeric(8,2) default 0, date | bestätigter Eingang der Kaution |
+| late_fee_calc, late_fee, late_fee_reason | numeric(8,2), numeric(8,2), text | Überziehungsgebühr berechnet und festgesetzt; Grund bei Abweichung |
+| retained, retained_reason | numeric(8,2) default 0, text | Einbehalt für Schaden oder Verlust |
+| released_at, released_by | timestamptz, uuid | Kaution freigegeben |
+| refund_amount, refunded_on, refunded_by | numeric(8,2), date, uuid | Rückzahlung bestätigt |
+
+Personenspalten verweisen auf `auth.users`, `on delete set null`. Alle Beträge ≥ 0. Der Check `ma_loans_borrower` behandelt `family` wie `member`. `ma_loans` ist nur mit MA bearbeiten lesbar; das gilt damit auch für alle Beträge.
+
+**`ma_loan_charges`** – Beträge je Stück, festgehalten bei der Ausgabe
+
+| Spalte | Typ | Beschreibung |
+|---|---|---|
+| loan_id, piece_id | uuid | PK; FK `ma_loans` und `ma_pieces`, `on delete cascade` |
+| unit_fee | numeric(8,2) | Ausleihgebühr des Materials für 3 Wochen zum Zeitpunkt der Ausgabe, Grundlage für Verlängerungen |
+| fee_calc | numeric(8,2) | berechnete Ausleihgebühr des Stücks |
+| income | numeric(8,2) | Anteil des Stücks an `ma_loans.fee` für die Auswertung (A45) |
+
+Eigene Tabelle, weil `ma_loan_pieces` mit MA lesen lesbar ist, Beträge einer Ausleihe aber nicht.
+
+**`ma_loan_mails`** – versendete Erinnerungen (kein Doppelversand, auch nach der Löschung im Postausgang)
+
+| Spalte | Typ | Beschreibung |
+|---|---|---|
+| loan_id, reference_on, step | uuid, date, text | PK; Bezugsdatum = Rückgabedatum bzw. Ausgabedatum bei `not_collected`; Schritte siehe C5.4 |
+| outbox_id | uuid | Eintrag im Postausgang, ohne FK (dort nach 90 Tagen gelöscht) |
+| result | text | `queued`, `no_email`, `rejected` |
+| created_at | timestamptz | |
+
+**`ma_settings`** – genau eine Zeile
+
+| Spalte | Typ | Startwert |
+|---|---|---|
+| late_fee_rate | numeric(8,2) | 5,00 (Überziehungsgebühr pro Teil und Tag) |
+| handover_text | text, 1–120 Zeichen | „mittwochs in der Geschäftsstelle“ |
+| office_email | text | geschaeftsstelle@dav-leipzig.de |
+
+**`ma_loan_pieces`** bleibt unverändert. Bei der Rücknahme wird `ends_on` auf das frühere der beiden Daten gesetzt (geplante oder tatsächliche Rückgabe). Bei verspäteter Rückgabe bleibt es beim geplanten Datum, damit eine schon bestehende Reservierung die Ausschlussbedingung nicht verletzt. Das tatsächliche Datum steht in `ma_loans.returned_on`.
+
+### C2.3 Funktionen
+
+Alle `security definer`, `set search_path = ''`, `grant execute` nur an `authenticated`, Rechteprüfung mit `ma_require`. Jede schreibende Funktion sperrt zuerst die Ausleihe (`for update`) und prüft dann den Zustand; ein zweiter gleichzeitiger Aufruf bekommt `MA_LOAN_LOCKED`.
+
+| Funktion | Recht | Wirkung |
+|---|---|---|
+| `ma_loan_quote(p_kind, p_starts date, p_ends date, p_pieces uuid[])` → je Stück `fee`, `deposit`, `fee_missing` | edit | Berechnung nach C5.1 für das Formular, ohne zu speichern |
+| `ma_loan_finance(p_loans uuid[])` → `fee_calc`, `fee_due`, `deposit_calc`, `deposit_due`, `fee_missing`, `open_amount`, `refund_amount`, `is_settled` | edit | Beträge je Ausleihe nach C5.1 und C5.2; einzige Stelle, an der gerechnet wird |
+| `ma_save_loan(…)` (Signatur wie bisher) | edit | nimmt `family` an; ändert reservierte Ausleihen auch nach dem Rückgabedatum, dann nur mit neuem Zeitraum (`MA_LOAN_EXPIRED`); bestätigte Eingänge bleiben; Beträge von Hand verfallen nach C5.1 |
+| `ma_cancel_loan(…)` (wie bisher) | edit | sagt reservierte Ausleihen auch nach dem Rückgabedatum ab; Eingänge werden zur Rückzahlung (C5.2) |
+| `ma_set_loan_amounts(p_id, p_fee, p_fee_reason, p_deposit, p_deposit_reason)` | edit | Beträge von Hand; null = wieder berechnet. Ohne Grund `MA_REASON_REQUIRED`; Kaution über dem berechneten Betrag `MA_DEPOSIT_TOO_HIGH`. Nach der Ausgabe nur noch die Gebühr, nach erledigter Rückzahlung nichts mehr |
+| `ma_confirm_receipt(p_id, p_kind text, p_on date)` | edit | `fee` oder `deposit`: setzt den Eingang auf den fälligen Betrag, nie niedriger als bisher; ab `reserved` möglich |
+| `ma_undo_receipt(p_id, p_kind text)` | edit | nimmt eine Bestätigung zurück; nur im Zustand `reserved` |
+| `ma_issue_loan(p_id, p_on date, p_pieces uuid[])` | edit | Ausgabe nach C5.3; `p_pieces` = abgehakte Stücke |
+| `ma_extend_loan(p_id, p_ends date)` | edit | verlängert; nur `issued` und `ends_on >= heute` (`MA_LOAN_OVERDUE`), neues Datum später als das alte (`MA_DATE_ORDER`), Stücke frei (`MA_PIECE_TAKEN`) |
+| `ma_return_loan(p_id, p_on date, p_pieces jsonb, p_late_fee numeric, p_late_fee_reason text)` | edit | Rücknahme nach C5.3; `p_pieces` = je Stück `piece_id`, `condition`, `note` |
+| `ma_release_deposit(p_id, p_retained numeric, p_reason text)` | edit | Kaution freigeben, ganz oder mit Einbehalt |
+| `ma_confirm_refund(p_id, p_on date)` | manage | hält Betrag, Datum und Person der Rückzahlung fest |
+| `ma_reset_issue(p_id)`, `ma_reset_return(p_id)` | edit | Zurücksetzen nach C4 |
+| `ma_occupancy(…)` | read | zusätzlich `is_issued`, `is_overdue` (nur mit MA bearbeiten, sonst null); überfällige Ausleihen reichen bis heute |
+| `ma_failed_loans()` | edit | zusätzlich Reservierungen, deren Stück aus einer überfälligen Ausleihe noch nicht zurück ist; Spalte `reason` (`condition`, `not_back`) |
+| `ma_loan_todo()` → Anzahl `overdue`, `due_today`, `issue_today`, `not_collected`, `refunds` | edit | Startseite und Kopf der Liste |
+| `ma_piece_stats(p_from, p_to)` | read | zählt `issued` und `returned` nach `starts_on`; Tage bis zur tatsächlichen Rückgabe bzw. bis heute; neu `income` (Zeitraum) und `income_total` (gesamt) |
+| `ma_save_settings(p_rate, p_handover, p_office_email)` | manage | Einstellungen ändern |
+| `ma_reminders()` | – (nur Cron) | Erinnerungen nach C5.4 |
+
+`ma_taken_detail` behandelt Stücke einer überfälligen Ausleihe zusätzlich als belegt bis einschließlich heute.
+
+### C2.4 Fehlercodes
+
+| Code | Text in der Oberfläche |
+|---|---|
+| `MA_REASON_REQUIRED` | „Bitte gib einen Grund an.“ |
+| `MA_DEPOSIT_TOO_HIGH` | „Die Kaution kann nicht höher sein als {Betrag}.“ |
+| `MA_FEE_MISSING` | „Beim Material {Name} fehlt die Ausleihgebühr.“ |
+| `MA_PIECES_UNCHECKED` | Ausgabe: „Bitte hake alle Stücke ab.“ · Rücknahme: „Bitte prüfe alle Stücke.“ |
+| `MA_PAYMENT_MISSING` | „Bitte bestätige zuerst, dass Gebühr und Kaution eingegangen sind.“ |
+| `MA_PIECE_NOT_BACK` | „Stück {Nr.} ist noch nicht zurück.“ |
+| `MA_DATE_FUTURE` | „Das Datum kann nicht in der Zukunft liegen.“ |
+| `MA_LOAN_EXPIRED` | „Der Zeitraum ist vorbei. Bitte wähle einen neuen.“ |
+| `MA_LOAN_OVERDUE` | „Diese Ausleihe ist überfällig und lässt sich nicht mehr verlängern.“ |
+| `MA_RETAINED_TOO_HIGH` | „Du kannst höchstens {Betrag} einbehalten.“ |
+| `MA_NOTHING_TO_REFUND` | „Hier ist nichts zurückzuzahlen.“ |
+| `MA_RESET_LOCKED` | „Das lässt sich nicht mehr zurücksetzen.“ |
+
+## C3. Rechte / RLS
+
+| Rechtevorlage | Beträge, Listen, ausgeben, verlängern, zurücknehmen, Kaution freigeben, zurücksetzen | Rückzahlung bestätigen, Einstellungen | Auswertung mit Einnahmen |
+|---|---|---|---|
+| Materialausleihe (MA bearbeiten) | ja | Rückzahlungen nur sehen | ja |
+| Geschäftsstelle (MA verwalten) | ja | ja | ja |
+| alle übrigen (MA lesen) | – | – | ja, Summen ohne Namen |
+
+- `ma_loan_charges`, `ma_loan_mails`, `ma_settings`: RLS, Policy `select` mit `ad_has_level('MA','edit')`, keine Schreib-Policies, `grant select` nur an `authenticated`.
+- Keine neue Rechtevorlage, keine neuen Startwerte.
+
+## C4. Zustände und Übergänge
+
+| Von | Nach | Bedingung |
+|---|---|---|
+| reserviert | reserviert (verschoben oder geändert) | auch nach Ausgabe- oder Rückgabedatum, dann mit neuem Zeitraum; Eingänge bleiben |
+| reserviert | ausgegeben | C5.3 |
+| reserviert | abgesagt | jederzeit; Eingänge werden zurückgezahlt |
+| ausgegeben | ausgegeben (verlängert) | Rückgabedatum nicht vorbei |
+| ausgegeben | zurückgegeben | alle Stücke geprüft |
+| ausgegeben | reserviert (zurückgesetzt) | jederzeit; festgehaltene Beträge werden verworfen, Eingänge bleiben |
+| zurückgegeben | ausgegeben (zurückgesetzt) | keine Rückzahlung bestätigt und Stücke bis zum geplanten Rückgabedatum nicht neu vergeben, sonst `MA_RESET_LOCKED`; Überziehungsgebühr, Einbehalt und Freigabe werden geleert, geänderte Zustände der Stücke bleiben |
+
+Hinweise statt Zustände: **nicht abgeholt** = reserviert und Ausgabedatum vor heute; **überfällig** = ausgegeben und Rückgabedatum vor heute.
+
+Stand der Kaution, aus den Feldern abgeleitet: keine → offen → erhalten → freigegeben → zurückgezahlt.
+
+## C5. Geschäftsregeln
+
+### C5.1 Gebühr und Kaution
+
+- Tage = Rückgabedatum − Ausgabedatum (R33). Anzahl Gebühren = Tage / 21, aufgerundet, mindestens 1 (R34).
+- Je Stück: Ausleihgebühr des Materials × Anzahl Gebühren; Kaution des Materials, leer = 0.
+
+| Art | Ausleihgebühr | Kaution | Überziehungsgebühr |
+|---|---|---|---|
+| Mitglied | ja | ja | ja |
+| Familie einer/eines Aktiven | ja | nein | ja |
+| Aktive:r | nein | nein | ja |
+
+- Bis zur Ausgabe wird immer aktuell gerechnet; ab der Ausgabe gelten `fee`, `deposit` und `unit_fee` (R36).
+- Fehlt die Ausleihgebühr eines Materials, gilt „Ausleihgebühr fehlt“. Die Ausgabe ist dann gesperrt (`MA_FEE_MISSING`), außer bei Aktiven oder mit einem Betrag von Hand.
+- Ein Betrag von Hand gilt, solange der berechnete Betrag gleich bleibt (`fee_manual_base`, `deposit_manual_base`); sonst wird er geleert und die Oberfläche weist darauf hin (A38, A51).
+- Verlängerung: zusätzliche Gebühr = berechnete Gebühr für den neuen Zeitraum minus berechnete Gebühr für den alten. Sie kommt zu `fee` hinzu; ein Betrag von Hand bleibt so erhalten.
+- Überziehungsgebühr = Tage nach dem Rückgabedatum × Anzahl Stücke × `late_fee_rate` (R38).
+
+### C5.2 Offener Betrag und Rückzahlung
+
+- Forderung = `fee` + `late_fee` + `retained`; bei „abgesagt“ 0.
+- Eingänge = `fee_paid` + `deposit_paid`.
+- **Offener Betrag**, mindestens 0: Bis zur Freigabe der Kaution `fee` + `late_fee` − `fee_paid`, damit sich der Eingang noch bestätigen lässt; danach Forderung − Eingänge.
+- **Rückzahlung** = Eingänge − Forderung, mindestens 0; sie wird fällig mit „Kaution freigeben“, bei „abgesagt“ und ohne Kaution sofort. Mit der Freigabe wird ein noch offener Betrag so automatisch mit der Kaution verrechnet (A50).
+- Einbehalt höchstens Eingänge − `fee` − `late_fee`, mit Grund (R40, R49).
+- **Erledigt** = zurückgegeben oder abgesagt, kein offener Betrag und Rückzahlung bestätigt oder 0.
+
+| Beispiel Paula (Gebühr 45 €, Kaution 360 €, beides eingegangen) | Rückzahlung |
+|---|---|
+| pünktlich, alles in Ordnung | 360,00 € |
+| Schaden 20 € | 340,00 € |
+| 3 Tage zu spät, 45 € nicht überwiesen | 315,00 € |
+| vor der Ausgabe abgesagt | 405,00 € |
+
+### C5.3 Ausgabe und Rücknahme
+
+- **Ausgabe:** Datum höchstens heute und höchstens das Rückgabedatum; `starts_on` wird auf dieses Datum gesetzt, die Stücke müssen im neuen Zeitraum frei sein. Alle Stücke abgehakt, keines defekt, ausgesondert oder in einer anderen noch nicht zurückgegebenen Ausleihe; Gebühr und Kaution vollständig eingegangen. Danach werden `fee`, `deposit` und `ma_loan_charges` geschrieben.
+- **Tausch bei der Ausgabe:** über `ma_save_loan`; auch bei einer nicht abgeholten Ausleihe, solange das Rückgabedatum nicht vorbei ist, ohne den Zeitraum zu ändern.
+- **Rücknahme:** Datum zwischen Ausgabe und heute; je Stück genau ein Eintrag. Ein geänderter Zustand wird wie in Teil A im Verlauf gespeichert, mit Pflicht-Bemerkung bei defekt und ausgesondert (R12). „Verloren“ ist in der Oberfläche eine eigene Auswahl und wird als ausgesondert mit der Bemerkung „verloren“ gespeichert. Überziehungsgebühr nach C5.1; ein anderer Betrag braucht einen Grund.
+- Frühere Rückgabe: keine Erstattung der Ausleihgebühr; die Stücke sind sofort frei.
+
+### C5.4 E-Mails
+
+Cron `ma_reminders` täglich um 07:00 UTC (8 bzw. 9 Uhr). Voraussetzung ist die Erweiterung im Schnittstellen-Connector (spec.md SC Abschnitt 13).
+
+| Schritt | Wann | An wen | Inhalt |
+|---|---|---|---|
+| `not_collected` | 1 Tag nach dem Ausgabedatum, wenn noch reserviert | ausleihende Person | Material liegt noch bereit; wird es noch gebraucht? Bitte melden, dann wird der Zeitraum verschoben |
+| `before_return` | 2 Tage vor Rückgabe | ausleihende Person | Rückgabedatum, Stücke, Übergabezeit |
+| `overdue_1` | 1 Tag überfällig | ausleihende Person | Bitte um Rückgabe, Hinweis auf die Überziehungsgebühr |
+| `overdue_8`, `overdue_15`, `overdue_22` | 8, 15 und 22 Tage überfällig | ausleihende Person | erneute Erinnerung |
+| `office_7` | 7 Tage überfällig | `office_email` | bitte nachfassen, Link zur Ausleihe, ohne Namen |
+
+- Je Ausleihe, Bezugsdatum und Schritt höchstens eine E-Mail (`ma_loan_mails`). Nach Verlängern oder Verschieben gelten die Schritte für das neue Datum.
+- Ausgefallener Tag: An die ausleihende Person geht nur der letzte fällige Schritt. `before_return` wird bis zum Rückgabedatum nachgeholt, `not_collected`, solange der Zeitraum nicht vorbei ist.
+- `before_return` entfällt, wenn zwischen Ausgabe und Rückgabe weniger als 2 Tage liegen.
+- Empfänger: Mitglied und Familie über die Adresse der Ausleihe, Aktive über die Person (R5 SC). Ohne Adresse: `result = 'no_email'` und Hinweis an der Ausleihe.
+- Vorlagen: Anlässe `ma_loan_not_collected`, `ma_loan_before_return`, `ma_loan_overdue`, `ma_loan_overdue_office`; änderbar im Schnittstellen-Connector. Platzhalter `rueckgabe`, `ausgabe`, `stuecke`, `uebergabezeit`, `satz`, `kontakt` (= `office_email`); `link` nur bei `ma_loan_overdue_office`. Kein Name in den E-Mails.
+
+### C5.5 Löschung (R24, R42)
+
+`ma_daily` leert die Personendaten 6 Monate nach dem Stichtag, nur wenn die Ausleihe erledigt ist (C5.2):
+- zurückgegeben: spätestes Datum aus Rücknahme, letztem Eingang, Freigabe und Rückzahlung;
+- abgesagt: geplantes Rückgabedatum oder Rückzahlung, je nachdem, was später ist;
+- reserviert und nie abgeholt: geplantes Rückgabedatum, aber nur ohne bestätigten Eingang.
+
+Zusätzlich zu Teil B werden `fee_reason`, `deposit_reason`, `late_fee_reason` und `retained_reason` geleert. Beträge bleiben.
+
+## C6. Screens und Interaktionen
+
+**C6.1 Ausleihen (Liste, Ergänzung B6.2):** Oben Abschnitte „überfällig“, „heute zurück“, „heute auszugeben“, „nicht abgeholt“ mit Anzahl; leere Abschnitte entfallen, ohne Einträge „Heute steht nichts an.“ Darunter die bisherige Liste mit Status und offenem Betrag; Filter zusätzlich „offene Beträge“ und „Kaution zurückzuzahlen“.
+
+**C6.2 Formular (Ergänzung B6.3):** „Für wen?“ mit „Mitglied“, „Aktive:r“, „Familie einer/eines Aktiven“; bei „Aktive:r“ der Hinweis „Nur für die Person selbst. Für andere Aktive lege eine eigene Ausleihe an.“ Neuer Abschnitt „Kosten“: je Stück und als Summe Ausleihgebühr und Kaution, sofort aktualisiert.
+
+**C6.3 Ausleihe ansehen (Ergänzung B6.4):** Abschnitt „Kosten“ mit Beträgen, Eingängen („eingegangen am …“ oder Schaltfläche „Eingang bestätigen“), „Betrag ändern“ mit Grund, offenem Betrag und Stand der Kaution. Hauptaktion je nach Zustand: „Ausgeben“, „Zurücknehmen“, „Kaution freigeben“ oder „Rückzahlung bestätigen“. Weitere Aktionen: „Ändern“, „Verlängern“, „Absagen“, „Zurücksetzen“. Bei „nicht abgeholt“: „Verschieben“ und Datum der Nachfrage per E-Mail. Hinweise zu E-Mails, die nicht zugestellt wurden.
+
+**C6.4 Ausgeben (Seite, mobil zuerst):** Stücke zum Abhaken mit Nummer, je Stück „tauschen“; Eingänge bestätigen; Datum (heute vorbelegt); „Ausgeben“ fest am unteren Rand.
+
+**C6.5 Zurücknehmen (Seite, mobil zuerst):** je Stück der Zustand mit „unverändert“ als erster Wahl, „verloren“, Bemerkung; darunter Datum und, falls verspätet, Überziehungsgebühr mit Rechenweg („3 Tage × 3 Stücke × 5,00 €“) und „ändern“. Danach direkt weiter zu „Kaution freigeben“.
+
+**C6.6 Verlängern und Verschieben (Dialoge):** neues Datum, Vorschau „zusätzlich 45,00 €“ bzw. „keine weiteren Kosten“, Meldung bei belegten Stücken mit Link zum Tauschen. Verschieben schlägt den nächsten Mittwoch und dieselbe Dauer vor.
+
+**C6.7 Kaution zurückzuzahlen (`/materialausleihe/rueckzahlungen`, MA bearbeiten):** Name, Zeitraum, Rückzahlung mit Rechenweg, freigegeben am; „zurückgezahlt“ mit Datum nur für MA verwalten. Text oben: „Die Bankverbindung findest du in der eingegangenen Überweisung.“
+
+**C6.8 Belegungsplan:** ausgegebene Ausleihen als ausgefüllter Balken, reservierte wie bisher; überfällige bis heute mit Zeichen und Text „überfällig“. Ohne MA bearbeiten weiter nur „belegt“.
+
+**C6.9 Auswertung:** Spalten „Einnahmen“ (Zeitraum) und „Überschuss“ (alle Einnahmen minus Anschaffungspreis), ohne Preis „Preis fehlt“.
+
+**C6.10 Startseite (MA bearbeiten):** „n Ausleihen überfällig“; für MA verwalten zusätzlich „n Kautionen zurückzuzahlen“.
+
+**C6.11 Einstellungen (MA verwalten, Dialog auf der Seite Ausleihen):** Überziehungsgebühr pro Teil und Tag, Übergabezeit, Adresse der Geschäftsstelle.
+
+Solange die Migration in TEST fehlt, zeigt die Vorschau `LoadFailed`, ohne Absturz.
+
+## C7. Schnittstellen
+
+- **SC:** neue Funktion `sc_mail_enqueue_address` (spec.md SC Abschnitt 13); das Modul MA muss im Schnittstellen-Connector für die E-Mail-Anbindung freigegeben sein. Ohne Freigabe gehen keine E-Mails raus; `result = 'rejected'` und Hinweis an der Ausleihe.
+- **EA, AD:** wie Teil B. **FI:** keine Übergabe von Buchungen (Q-MA40).
+
+## C8. Umstellung vorhandener Ausleihen
+
+- Reservierte Ausleihen aus Iteration 1a mit vergangenem Rückgabedatum werden `returned` mit `issued_on = starts_on`, `returned_on = ends_on`, ohne Beträge.
+- Laufende und künftige bleiben reserviert. Laufende erscheinen unter „nicht abgeholt“ und werden mit dem tatsächlichen Datum nachträglich ausgegeben. Damit sie keine Nachfrage per E-Mail auslösen, trägt die Migration für sie `not_collected` in `ma_loan_mails` ein.
+- Vor dem Ausrollen muss an jedem Material die Ausleihgebühr eingetragen sein, sonst lässt es sich nicht an Mitglieder ausgeben.
+
+## C9. Nicht-funktionale Anforderungen
+
+- Ausgabe und Rücknahme bei 375 px vollständig bedienbar, Schaltflächen mindestens 44 px hoch; Hinweise nie nur über Farbe.
+- Beträge immer aus der Datenbank, nie im Frontend nachgerechnet.
+- pgTAP: Gebühr an den Grenzen 0, 21, 22, 42 und 43 Tage; jede Art; Beträge von Hand; alle Übergänge und Fehlercodes; Rückzahlung nach C5.2; Verschieben mit Eingang; überfällige Stücke und Folgereservierung; E-Mails inkl. zweitem Lauf und ausgefallenem Tag; Löschung mit festem Datum; MA lesen sieht keine Beträge; Rückzahlung nur mit MA verwalten.
+- Kein Versand an echte Adressen: Seed nur mit example.test.
+
+## C10. Testdaten (Ergänzung B9, relativ zu heute)
+
+| Nr. | Ausleihende:r | Zeitraum | Besonderheit |
+|---|---|---|---|
+| L9 | Mitglied Paula Probe | heute − 10 bis heute − 3 | ausgegeben, 3 Tage überfällig |
+| L10 | Mitglied Paul Muster | heute − 7 bis heute | ausgegeben, heute zurück |
+| L11 | Mitglied Petra Probe | heute bis heute + 7 | reserviert, Eingänge bestätigt, heute auszugeben |
+| L12 | Mitglied Peter Test | heute − 2 bis heute + 5 | nicht abgeholt, bezahlt |
+| L13 | Mitglied Paula Probe | heute − 20 bis heute − 13 | zurückgegeben, Kaution freigegeben, 20 € Einbehalt |
+| L14 | Familie, Frieda Familie, frieda.familie@example.test | heute + 7 bis heute + 14 | Gebühr ohne Kaution |
+
+L1 wird als ausgegeben angelegt, L8 als zurückgegeben. Lawinenschaufel Test und Lawinensonde Test bekommen je 60,00 € Kaution (Preisliste), damit die Beispiele der Stories stimmen.
+
+## C11. Umsetzungs-Tasks
+
+Drei Pull Requests, in dieser Reihenfolge (A57):
+
+**PR 1 – Datenbank**
+- [ ] C-T1: Migration Typen (`issued`, `returned`, `family`)
+- [ ] C-T2: Migration Tabellen, Spalten, Checks, RLS, Grants, Umstellung nach C8 (US-MA-35)
+- [ ] C-T3: Migration Beträge: `ma_loan_quote`, `ma_loan_finance`, `ma_set_loan_amounts`, Eingänge (US-MA-24, 25)
+- [ ] C-T4: Migration Abläufe: Ausgabe, Verlängern, Verschieben, Rücknahme, Kaution, Rückzahlung, Zurücksetzen (US-MA-26 bis 28, 30, 34, 36)
+- [ ] C-T5: Migration Belegung, Aufgaben, Auswertung, Löschung (US-MA-29, 32, 33)
+- [ ] C-T6: pgTAP und Seed nach C9 und C10
+
+**PR 2 – Oberfläche**
+- [ ] C-T7: Formular, Kosten, Eingänge (C6.2, C6.3)
+- [ ] C-T8: Ausgeben, Zurücknehmen, Verlängern, Verschieben, Zurücksetzen (C6.4 bis C6.6)
+- [ ] C-T9: Liste, Rückzahlungen, Belegungsplan, Startseite, Einstellungen, Auswertung (C6.1, C6.7 bis C6.11)
+- [ ] C-T10: Anleitung mit Bildern und Ablaufbild, Modulversion, `abnahme-test.md`
+
+**PR 3 – E-Mails**
+- [ ] C-T11: SC: `sc_mail_enqueue_address`, Postausgang ohne Person (spec.md SC Abschnitt 13)
+- [ ] C-T12: MA: Anlässe, `ma_reminders`, Hinweise an der Ausleihe, pgTAP, Anleitung (US-MA-31, 36)
+
+## C12. Annahmen und offene Punkte
+
+Bestätigt vom Product Owner (25.12.2026): A34 bis A47 in der Fassung von 02-stories.md v0.9.
+
+Zu bestätigen:
+
+| Nr. | Annahme | Abschnitt |
+|---|---|---|
+| A48 | Bei nicht abgeholtem Material fragt das Vereins OS einmal per E-Mail nach, am Tag nach dem Ausgabedatum. Verschieben oder Absagen machen die Bearbeitenden; Antworten gehen an die Geschäftsstelle. | C5.4 |
+| A49 | Wird vor der Ausgabe abgesagt, bekommt das Mitglied Gebühr und Kaution vollständig zurück. | C5.2 |
+| A50 | Offene Beträge werden bei der Rückzahlung automatisch mit der Kaution verrechnet. | C5.2 |
+| A51 | Ein Betrag von Hand bleibt, solange der berechnete Betrag gleich bleibt, z. B. beim Verschieben mit gleicher Dauer. | C5.1 |
+| A52 | Wird das Material später abgeholt und sinkt dadurch die Gebühr, wird der Unterschied zurückgezahlt. | C5.2, C5.3 |
+| A53 | Der Überschuss zählt alle Einnahmen seit der Anschaffung, die Spalte „Einnahmen“ nur den gewählten Zeitraum. | C6.9 |
+| A54 | Überziehungsgebühr, Übergabezeit und Adresse der Geschäftsstelle sind Einstellungen (MA verwalten). | C2.2 |
+| A55 | Als Einnahme zählt die festgesetzte Gebühr, auch wenn der Eingang noch offen ist. | C2.3 |
+| A56 | Nach dem Zurücksetzen bleiben bestätigte Eingänge erhalten. | C4 |
+| A57 | Umsetzung in drei Pull Requests: Datenbank, Oberfläche, E-Mails. | C11 |
+
+Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA15 Homepage (vor Iteration 2).
