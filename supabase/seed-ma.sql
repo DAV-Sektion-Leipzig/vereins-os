@@ -122,10 +122,10 @@ begin
   perform public.ma_set_field_value((select id from public.ma_pieces where material_id = m and number = 'LVS-01'),
                                     v_date_field, to_char(v_today - interval '1 month', 'YYYY-MM-DD'));
 
-  -- 5 Lawinenschaufel Test, 6 Lawinensonde Test: ohne Kaution, ohne Prüfung
-  perform public.ma_save_material(null, c_schaufel, 'Lawinenschaufel Test', null, 10.00, null, null,
+  -- 5 Lawinenschaufel Test, 6 Lawinensonde Test: ohne Prüfung
+  perform public.ma_save_material(null, c_schaufel, 'Lawinenschaufel Test', null, 10.00, 60.00, null,
                                   '[{"name": null, "numbers": ["LS-01", "LS-02", "LS-03", "LS-04"]}]');
-  perform public.ma_save_material(null, c_sonde, 'Lawinensonde Test', null, 10.00, null, null,
+  perform public.ma_save_material(null, c_sonde, 'Lawinensonde Test', null, 10.00, 60.00, null,
                                   '[{"name": null, "numbers": ["SO-01", "SO-02", "SO-03", "SO-04"]}]');
 
   -- 7 Steigeisen Test: 3 Stück, Prüfabstand 24 Monate, Zusatzfeld Bindung (Text)
@@ -198,9 +198,9 @@ begin
    where m.id = p.material_id and m.name = v.name and p.purchase_price is null;
 
   for v_loan in
-    select ('f8000000-0000-4000-8000-00000000000' || x.n)::uuid as id, x.*
+    select ('f8000000-0000-4000-8000-0000000000' || lpad(x.n::text, 2, '0'))::uuid as id, x.*
       from (values
-        (1, 'Paula Probe', 'paula.probe@example.test', v_today - 2, v_today + 5, '',
+        (1, 'Paula Probe', 'paula.probe@example.test', v_today - 2, v_today + 5, 'issued',
          '{"LVS-Gerät Test": "LVS-01", "Lawinenschaufel Test": "LS-01", "Lawinensonde Test": "SO-01"}'::jsonb),
         (2, null, null, v_wed, v_wed + 7, 'active', '{"Kindergurt": "KIG-03", "Helm Test": "HE-01"}'),
         (3, 'Paul Muster', 'paul.muster@example.test', v_today + 14, v_today + 21, '', '{"LVS-Gerät Test": "LVS-02"}'),
@@ -209,12 +209,21 @@ begin
         (6, 'Peter Test', 'peter.test@example.test', v_today + 3, v_today + 6, 'cancelled', '{"Helm Test": "HE-02"}'),
         (7, null, null, (v_today - interval '8 months')::date, (v_today - interval '7 months')::date, 'anonymized',
          '{"Steigeisen Test": "ST-01"}'),
-        (8, 'Paula Probe', 'paula.probe@example.test', v_today - 40, v_today - 33, '', '{"Helm Test": "HE-04"}')
+        (8, 'Paula Probe', 'paula.probe@example.test', v_today - 40, v_today - 33, 'returned', '{"Helm Test": "HE-04"}'),
+        -- Iteration 1b (spec.md C10): überfällig, heute zurück, heute auszugeben, nicht abgeholt, Kaution offen, Familie
+        (9, 'Paula Probe', 'paula.probe@example.test', v_today - 10, v_today - 3, 'issued', '{"Helm Test": "HE-04"}'),
+        (10, 'Paul Muster', 'paul.muster@example.test', v_today - 7, v_today, 'issued', '{"LVS-Gerät Test": "LVS-03"}'),
+        (11, 'Petra Probe', 'petra.probe@example.test', v_today, v_today + 7, 'paid', '{"Klettersteigset Test": "KS-01"}'),
+        (12, 'Peter Test', 'peter.test@example.test', v_today - 2, v_today + 5, 'paid', '{"Klettersteigset Test": "KS-02"}'),
+        (13, 'Paula Probe', 'paula.probe@example.test', v_today - 20, v_today - 13, 'released',
+         '{"Klettersteigset Test": "KS-03"}'),
+        (14, 'Frieda Familie', 'frieda.familie@example.test', v_today + 7, v_today + 14, 'family',
+         '{"Klettersteigset Test": "KS-04"}')
       ) x(n, name, email, starts, ends, special, pieces)
   loop
     insert into public.ma_loans (id, borrower_kind, person_id, borrower_name, borrower_email, starts_on, ends_on, status,
                                  cancel_reason, cancelled_at, cancelled_by, anonymized_at, created_by)
-    values (v_loan.id, case when v_loan.special = 'active' then 'active' else 'member' end::public.ma_borrower_kind,
+    values (v_loan.id, case when v_loan.special in ('active', 'family') then v_loan.special else 'member' end::public.ma_borrower_kind,
             case when v_loan.special = 'active' then 'a0000000-0000-4000-8000-000000000802'::uuid end,
             v_loan.name, v_loan.email, v_loan.starts, v_loan.ends,
             case when v_loan.special = 'cancelled' then 'cancelled' else 'reserved' end::public.ma_loan_status,
@@ -236,8 +245,44 @@ begin
         values (v_loan.id, v_piece.id, v_loan.starts, v_loan.ends, v_loan.special <> 'cancelled');
       end if;
     end loop;
+
+    -- Gebühr und Kaution eingegangen
+    if v_loan.special in ('paid', 'issued', 'returned', 'released') then
+      update public.ma_loans l
+         set fee_paid = m.fee_due, fee_paid_on = v_loan.starts, deposit_paid = m.deposit_due, deposit_paid_on = v_loan.starts
+        from public.ma_loan_money(array[v_loan.id]) m
+       where l.id = v_loan.id;
+    end if;
+    -- Ausgegeben: Beträge festhalten wie ma_issue_loan
+    if v_loan.special in ('issued', 'returned', 'released', 'anonymized') then
+      insert into public.ma_loan_charges (loan_id, piece_id, unit_fee, fee_calc, income)
+      select v_loan.id, c.piece_id, c.unit_fee, c.fee, c.fee
+        from public.ma_loan_calc('member', v_loan.starts, v_loan.ends,
+               array(select lp.piece_id from public.ma_loan_pieces lp where lp.loan_id = v_loan.id)) c;
+      update public.ma_loans l
+         set status = 'issued', issued_on = v_loan.starts, issued_by = v_mia, fee = m.fee_due,
+             deposit = case when v_loan.special = 'anonymized' then 0 else m.deposit_due end,
+             fee_paid = m.fee_due
+        from public.ma_loan_money(array[v_loan.id]) m
+       where l.id = v_loan.id;
+    end if;
+    if v_loan.special in ('returned', 'released', 'anonymized') then
+      update public.ma_loans l
+         set status = 'returned', returned_on = v_loan.ends, returned_by = v_mia, late_fee_calc = 0, late_fee = 0,
+             released_at = case when l.deposit_paid > 0 then v_loan.ends::timestamptz + interval '17 hours' end,
+             released_by = case when l.deposit_paid > 0 then v_mia end,
+             retained = case when v_loan.special = 'released' then 20 else 0 end,
+             retained_reason = case when v_loan.special = 'released' then 'Karabiner fehlt' end
+       where l.id = v_loan.id;
+    end if;
+    -- L8 ist ganz erledigt
+    if v_loan.special = 'returned' then
+      update public.ma_loans l
+         set refund_amount = l.deposit_paid, refunded_on = v_loan.ends + 2, refunded_by = v_mia
+       where l.id = v_loan.id;
+    end if;
   end loop;
 
-  raise notice 'Materialausleihe: Ausleihen L1 bis L8 angelegt.';
+  raise notice 'Materialausleihe: Ausleihen L1 bis L14 angelegt.';
 end;
 $$;
