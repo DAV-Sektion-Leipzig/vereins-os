@@ -246,7 +246,7 @@ function ConnectionDialog({
   const [kind, setKind] = useState<ConnectionKind>(connection?.kind ?? 'email_brevo')
   const [name, setName] = useState(connection?.name ?? 'E-Mail Sektion')
   const mail = kind === 'email_brevo'
-  const [senderEmail, setSenderEmail] = useState(connection?.sender_email ?? 'noreply@vereinsos.dav-leipzig.de')
+  const [senderEmail, setSenderEmail] = useState(connection?.sender_email ?? 'noreply@vereins-os-leipzig.de')
   const [senderName, setSenderName] = useState(connection?.sender_name ?? 'Vereins OS')
   const [expires, setExpires] = useState(connection?.key_expires_on ?? '')
   const [hourly, setHourly] = useState(String(connection?.hourly_limit ?? 100))

@@ -5,7 +5,7 @@ import { AUTOR, LABEL, LABEL_VERSENDET, TITEL_MUSTER, leseIssueText } from './be
 
 export const BREVO_URL = 'https://api.brevo.com/v3/smtp/email'
 /** Absender laut docs/tech-stack.md (Domain in Brevo eingerichtet). Keine Adresse einer Person. */
-export const ABSENDER = { email: 'noreply@vereinsos.dav-leipzig.de', name: 'Vereins OS' }
+export const ABSENDER = { email: 'noreply@vereins-os-leipzig.de', name: 'Vereins OS' }
 
 export type IssueEreignis = {
   action?: string

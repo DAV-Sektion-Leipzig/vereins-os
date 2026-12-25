@@ -40,7 +40,7 @@ GitHub → Repository → Settings → Secrets and variables → Actions. Alles 
 | Variable | `PROD_SUPABASE_URL` | `https://<project-ref>.supabase.co` von PROD | nein, die Adresse von PROD ist im Skript hinterlegt |
 | Secret | `BETRIEB_BREVO_API_KEY` | eigener API-Schlüssel in Brevo für den Betrieb (nicht der aus dem Vault von Supabase) | für E-Mail |
 | Secret | `BETRIEB_ALARM_EMPFAENGER` | E-Mail-Adressen von Product Owner und Postfach der Geschäftsstelle, mit Komma getrennt | für E-Mail |
-| Variable | `BETRIEB_ALARM_ABSENDER` | Absender, wenn nicht `noreply@vereinsos.dav-leipzig.de` | nein |
+| Variable | `BETRIEB_ALARM_ABSENDER` | Absender, wenn nicht `noreply@vereins-os-leipzig.de` | nein |
 | Variable | `BETRIEB_ISSUE_ZUSTAENDIG` | GitHub-Namen, denen das Issue zugewiesen wird, mit Komma getrennt | nein |
 
 - Fehlt der Publishable Key, prüft der Workflow bei Supabase nur, ob das Gateway antwortet, und schreibt einen Hinweis in
