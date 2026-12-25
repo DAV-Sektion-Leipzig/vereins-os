@@ -20,7 +20,7 @@ Umsetzungsdatei zu [plan.md](../plan.md). Was das Frontend von der Datenbank lie
 |---|---|---|---|
 | `ma_save_category` | `p_id` (uuid \| null), `p_name` | uuid | bearbeiten |
 | `ma_delete_category` | `p_id` | – | bearbeiten |
-| `ma_save_material` | `p_id`, `p_category`, `p_name`, `p_description`, `p_fee_day`, `p_fee_week`, `p_deposit`, `p_interval`, `p_sizes` (`[{id?, name \| null, numbers: text[], purchase_price?}]`) | uuid | bearbeiten |
+| `ma_save_material` | `p_id`, `p_category`, `p_name`, `p_description`, `p_loan_fee`, `p_deposit`, `p_interval`, `p_sizes` (`[{id?, name \| null, numbers: text[], purchase_price?}]`) | uuid | bearbeiten |
 | `ma_add_pieces` | `p_material`, `p_size` (uuid \| null), `p_numbers` (text[], 1–200), `p_purchase_price` (numeric \| null) | text[] (neue Nummern, getrimmt) | bearbeiten |
 | `ma_set_piece_number` | `p_piece`, `p_number` (text, 1–20 Zeichen) | text (neue Nummer) | bearbeiten |
 | `ma_set_photo` | `p_material`, `p_path` (text \| null) | text \| null (alter Pfad) | bearbeiten |
