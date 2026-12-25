@@ -1,0 +1,307 @@
+# Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
+
+Version: 0.1 · Status: **Entwurf zur Abstimmung** · Stand: 25.12.2026 · Product Owner: Toni Werner
+Auftrag: Product Owner 25.12.2026 (Stream 2). Zuerst nur die Anforderungen beschreiben, noch nichts umsetzen.
+Grundlage: spec.md EZ v0.7, 00-steckbrief.md EZ v0.9, 02-stories.md EZ v0.7, rollen.md v1.5, spec.md AD v0.12 (Abschnitt 11: Reichweite „Gruppe“ vorgemerkt), spec.md GR v0.3.1 (Abschnitt 7 Importskript), 02-stories.md GR v0.9 (US-GR-16), tasks.md GR (T046–T049), spec.md FI v0.1.2 (R17 Sperre), spec.md DS v0.2 und sichten.md v0.8 (Abschnitte 4.1, 5.5), glossar.md.
+Abgrenzung: Stream 1 (Materialausleihe MA, Schnittstellen-Connector SC) läuft parallel; dieser Entwurf ändert nichts an MA und SC.
+
+Dieser Entwurf ändert noch keine Spec. Nach der Abstimmung werden die Entscheidungen in die fachlichen Dateien übernommen (Abschnitt 8) und die offenen Punkte in `docs/offene-punkte.md` eingetragen. Bis dahin stehen sie hier, damit sich die beiden Streams in `offene-punkte.md` nicht ins Gehege kommen.
+
+Kennzeichen: **[VORSCHLAG]** = Vorschlag von Claude Code, bitte bestätigen oder ändern · **[OFFEN]** = Entscheidung des Product Owners nötig · **[ANNAHME]** wie in den Specs.
+
+---
+
+## 0. Ziel und Zeitplan
+
+**Ziel:** Das Microsoft-Forms-Formular „Anwesenheitserfassung – Jugend“ wird abgelöst. Gruppenleitungen und Trainer:innen erfassen ab 2027 Trainings und Fahrten ihrer Gruppe selbst im Vereins OS. Die Anwesenheiten 2026 kommen per Import dazu, damit Auswertungen und Vorjahresvergleich im Dashboard von Anfang an Daten haben.
+
+**Schnitt zum 01.01.2027:** Einsätze bis 31.12.2026 kommen aus der Forms-Excel, Einsätze ab 01.01.2027 entstehen im Vereins OS.
+
+| Termin | Was | Voraussetzung |
+|---|---|---|
+| bis 04.01.2027 | Pilot vorbereiten: Reichweite „Gruppe“ und Rechtevorlage in PROD, Pilotgruppen mit Teilnehmer:innen und Gruppenleitung/Trainer:innen in PROD, Zugänge eingeladen | Teile A und B (nur Pilotgruppen), Freigabe und „Produktiv ausrollen“ durch den Product Owner |
+| ab Mo 04.01.2027 | Pilot mit 1–2 Gruppen | – |
+| danach | übrige Gruppen per Import nachziehen (Teil B), Zugänge einladen | Pilot ohne grobe Fehler |
+| nach dem Pilot | Import der Anwesenheiten 2026 (Teil C), Auswertung im Dashboard (Teil D) | Gruppen und Teilnehmer:innen aller Gruppen in PROD |
+
+**Hinweis zum Zeitplan:** Bis zum 04.01.2027 sind es mit den Feiertagen etwa fünf Werktage. Für den Pilot reichen Teil A und die Pilotgruppen. Fällt der Import der Pilotgruppen zu knapp aus, kann die Geschäftsstelle die 1–2 Pilotgruppen auch in der Oberfläche des Moduls Gruppen anlegen [VORSCHLAG als Rückfallebene].
+
+**[OFFEN] Z1 – Übergang der übrigen Gruppen:** Wie erfassen die Gruppen, die erst nach dem Pilot dazukommen, ihre Trainings ab dem 01.01.2027?
+- (a) Sie nutzen bis zu ihrem Start Forms weiter; diese Einträge aus 2027 werden mit demselben Importskript (Teil C) übernommen und normal in Finanzen abgerechnet. **[VORSCHLAG]**
+- (b) Forms wird zum 01.01.2027 für alle abgeschaltet; die Referent:innen bzw. die Geschäftsstelle erfassen für diese Gruppen im Vereins OS, bis die Gruppe ihre Zugänge hat.
+Der Entwurf ist so geschrieben, dass beides geht: Das Importskript nimmt einen Zeitraum, und „außerhalb abgerechnet“ hängt nicht am Import, sondern am Abrechnungshalbjahr (C5).
+
+---
+
+## Teil A – Zugang für Gruppenleitungen und Trainer:innen (Reichweite „Gruppe“)
+
+### A1 Was sich ändert
+
+Bisher (MVP) erfassen nur Geschäftsstelle (Reichweite „alle“) und Referent:innen (Reichweite „Referat“). Neu kommt die Reichweite **„Gruppe“** für das Modul Anwesenheitserfassung (vorgemerkt in rollen.md, Abschnitt Gruppenleitung; spec.md AD Abschnitt 11; uebergabe-rechte-administration.md A6, A7).
+
+### A2 Welche Gruppen gehören zur Reichweite? [OFFEN] R-1
+
+| Variante | Beschreibung | Vorteil | Nachteil |
+|---|---|---|---|
+| (a) **aus dem Modul Gruppen** **[VORSCHLAG]** | Eine Person darf für die Gruppen erfassen, in denen sie **am Datum des Einsatzes** eine gültige Funktion Gruppenleitung oder Trainer:in hat (Quelle wie `gr_my_groups`). | keine doppelte Pflege; endet automatisch, wenn die Funktion endet; Vertretungsgruppen über eine befristete Funktion | Funktionen müssen im Modul Gruppen gepflegt sein (der Gruppen-Import übernimmt sie nicht, siehe B3) |
+| (b) bei der Zuweisung | Der Admin legt bei der Zuweisung der Rechtevorlage die Gruppen fest (wie die Referate bei „Referat“; bisherige [ANNAHME] in rollen.md). | unabhängig von der Pflege in Gruppen | doppelte Pflege; Zugriff bleibt, wenn jemand die Gruppe verlässt, bis der Admin ihn entzieht |
+
+**[OFFEN] R-2:** Zählen auch **Helfer:innen** zur Reichweite (dürfen sie erfassen)? Vorschlag: nein, nur Gruppenleitung und Trainer:in; Helfer:innen werden wie heute mit angekreuzt.
+
+### A3 Rechtevorlage
+
+**[VORSCHLAG]** Neue Rechtevorlage **„Gruppenleitung / Trainer:in“** (eine Vorlage für beide, wie [ANNAHME] in rollen.md): EZ bearbeiten mit Reichweite „Gruppe“; sonst kein Recht. Kein Recht auf das Modul Gruppen.
+
+Was die Vorlage darf (Reichweite = eigene Gruppen nach A2):
+
+| Aktion | Erlaubt | Bemerkung |
+|---|---|---|
+| Einsätze lesen | Einsätze mit einer eigenen Gruppe | auch weitere Gruppen einer Wettkampfbetreuung (R30) |
+| Anlegen | Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung, Trainingslager für eine eigene Gruppe | **nicht** Arbeitseinsatz, Kurs, Tour (ohne Gruppe) |
+| Ändern | Einsätze der eigenen Gruppen, solange nicht abgerechnet (R34, `EZ_SETTLED`) und nicht importiert (C5) | |
+| Absagen / Absage zurücknehmen | Einsätze der eigenen Gruppen | wie R22 |
+| Löschen | nein | bleibt bei der Geschäftsstelle |
+| Personen anlegen (Arbeitseinsatz) | nein | |
+| Vertretung eintragen („Person hinzufügen“) | ja, Suche über alle Aktiven (nur Name), wie bisher | `ea_search_active_persons` muss die Reichweite „Gruppe“ zulassen |
+| Probetraining eintragen | ja | |
+| Kontrolle Kletterhalle | nein | |
+
+**[OFFEN] R-3 – Zeitraum:** Sieht eine Trainer:in auch Einsätze ihrer Gruppe aus der Zeit **vor** ihrer Funktion (z. B. die importierten Einsätze 2026)? Vorschlag: Lesen und Ändern nur für Einsätze, deren Datum in einen Zeitraum mit gültiger Funktion fällt (folgt bei Variante (a) automatisch aus dem Stichtag).
+
+**[OFFEN] R-4 – Wettkampfbetreuung mit mehreren Gruppen:** Darf eine Trainer:in weitere Gruppen hinzufügen, die nicht ihre eigenen sind (R30 erlaubt bisher alle Gruppen desselben Referats)? Vorschlag: ja, wie bisher; die Trainer:innen der anderen Gruppe sehen den Einsatz dann ebenfalls.
+
+### A4 Anmeldung und Zugänge
+
+- Login wie bisher (Supabase Auth, Einladung per E-Mail, Passwort). Regel R1 der Administration: nur Adressen `@dav-leipzig.de` (in TEST zusätzlich die Testdomains).
+- **[OFFEN] Q1 – Haben alle Gruppenleitungen und Trainer:innen eine Adresse `@dav-leipzig.de`?** Wenn nicht:
+  - (a) Die Sektion legt die fehlenden Adressen an (Kosten und Aufwand je Postfach klären).
+  - (b) R1 wird für die neue Vorlage gelockert (private Adressen erlaubt). Das ist eine Änderung der Administration und der Sicherheitsregel; Vorschlag nur mit ausdrücklicher Entscheidung.
+  - (c) Wer keine Adresse hat, bekommt vorerst keinen Zugang; die Gruppenleitung erfasst für die Gruppe.
+  Für den Pilot reicht es, Pilotgruppen zu wählen, deren Gruppenleitung bereits eine Adresse hat.
+- Einladen macht der Admin wie bisher je Person. Bei 13+ Gruppen mit je 1–3 Personen sind das etwa 20–40 Einladungen. **[VORSCHLAG]** Kein Sammel-Einladen in dieser Iteration; bei Bedarf später.
+- Startseite: Wer nur diese Vorlage hat, landet nach der Anmeldung direkt in der Anwesenheitserfassung **[VORSCHLAG]** (heute nur eine Kachel).
+- Mobil zuerst: Erfassung eines Trainings mit 12 Personen auf dem Telefon in unter 1 Minute (wie spec.md EZ Abschnitt 8).
+
+### A5 Datenschutz
+
+- Gruppenleitungen und Trainer:innen sehen nur Vor- bzw. Rufname und Nachname der Teilnehmer:innen und Aktiven ihrer Gruppen (wie heute im Forms-Formular). Keine Geburtsdaten, Kontaktdaten, Verträge, Gesundheitsangaben (R20 Gruppen bleibt).
+- `ez_person_visible` wird um den Pfad „Gruppe“ erweitert (Personen in Einsätzen der eigenen Gruppen).
+
+### A6 Folgen für andere Dokumente
+
+- rollen.md: Vorlage „Gruppenleitung / Trainer:in“ aus „vorgemerkt“ in die Rechte-Matrix; Reichweite „Gruppe“ im MVP-Absatz.
+- spec.md AD: Reichweite `group` im Enum `ad_scope`, Check `ad_template_rights_scope_allowed` um `scope = 'group' and module_code = 'EZ'` erweitern, Funktion für „meine Gruppen“, Rechtevorlage im Startbestand, Oberfläche „Rechtevorlagen“ (Reichweite „Gruppe“ wählbar), Testzugang je neuer Vorlage im Seed.
+- spec.md EZ: Abschnitt 1 (Iteration 1 in den Scope), Abschnitt 3 (Zeile Gruppenleitung/Trainer:in füllen), `ez_can_read`/`ez_can_write` um die Reichweite „Gruppe“, R18 (Vorschlag der eigenen Gruppe) gilt dann auch als Recht.
+- glossar.md: Reichweite – „Gruppe“ nicht mehr nur „Iteration 1“.
+
+**Pull Request:** Die Rechteänderung kommt als **eigener kleiner Pull Request** (Regel des Product Owners), getrennt von der Oberfläche der Anwesenheitserfassung.
+
+---
+
+## Teil B – Import der Gruppen und Teilnehmer:innen (US-GR-16, T046–T049)
+
+### B1 Stand
+
+Fachlich beschrieben in spec.md GR Abschnitt 7 und US-GR-16. Die Entscheidung O1 (Schlüssel verdeckt im Terminal eingeben, keine `.env`-Datei) ist in spec.md GR Abschnitt 7 schon eingearbeitet; T046–T049 sind in tasks.md GR aber noch als „gesperrt bis O1“ markiert. Claude Code hebt die Sperre in tasks.md (Umsetzungsdatei) mit der Umsetzung auf.
+
+**[OFFEN] B-1 (seit v0.9 offen, US-GR-16 AK8):** Zwei Zeiten am selben Wochentag – entfällt nur dieser Wochentag oder wird die ganze Gruppe ohne Trainingszeit angelegt? Vorschlag: nur dieser Wochentag.
+
+### B2 Ergänzung: Import in Etappen **[VORSCHLAG]**
+
+Der Zeitplan sieht vor, erst die Pilotgruppen und danach die übrigen Gruppen zu importieren. Die Spec sieht bisher einen einmaligen Lauf vor. Ergänzung:
+- Option `--blatt "<Name>"` (mehrfach möglich): nur diese Tabellenblätter importieren.
+- Gibt es eine nicht aufgelöste Gruppe mit gleichem Namen schon, ist das ein **Fehler** im Probelauf (kein zweites Anlegen).
+- Dublettenprüfung der Kinder und Erziehungsberechtigten wie bisher auch gegen die Personen aus dem früheren Lauf: gleiche Person (Name und Geburtsdatum) → zweite Teilnahme statt zweiter Person.
+
+### B3 Gruppenleitung und Trainer:innen nach dem Import
+
+US-GR-16 übernimmt **keine** Funktionen Gruppenleitung, Trainer:in und Helfer:in („Nacharbeit über US-GR-13“). Für die Reichweite „Gruppe“ nach Variante A2 (a) müssen sie aber gesetzt sein, sonst sieht die Trainer:in ihre Gruppe nicht.
+- **[OFFEN] B-2:** (a) Die Geschäftsstelle trägt sie nach dem Import in der Oberfläche Gruppen ein (bisher so vorgesehen; bei 13+ Gruppen überschaubar) **[VORSCHLAG]**, oder (b) der Import übernimmt sie aus den Spalten „Gruppe“ und „Gruppenleitung“ der Aktivenliste (EA-Prüfbericht, Hinweis aus EA in offene-punkte.md GR).
+- Für die Pilotgruppen in jedem Fall vor dem 04.01.2027.
+
+### B4 Stand in Produktiv
+
+**[OFFEN] Q2 – Sind Gruppen und Teilnehmer:innen in Produktiv schon erfasst?** Davon hängt ab:
+- ob der Import gegen PROD überhaupt laufen muss oder nur für einzelne Gruppen,
+- ob die Dublettenprüfung gegen von Hand angelegte Gruppen greifen muss (B2),
+- ob der Pilot sofort starten kann.
+
+### B5 Ablauf (unverändert aus der Spec)
+
+Probelauf und Lauf gegen TEST nur mit der fiktiven `scripts/gr-import/beispiel.xlsx`. Gegen PROD führt den Lauf **nur der Product Owner** aus (Admin mit technischem Vollzugriff). Die echte Bestands-Excel liegt nie im Repository und wird nie im Chat geteilt; Prüf- und Abschlussbericht bleiben lokal neben der Datei.
+
+---
+
+## Teil C – Import der Anwesenheiten 2026 aus der Forms-Excel
+
+### C1 Entscheidung, die aufgehoben wird
+
+Bisher: „Keine Übernahme der Altdaten aus der Forms-Excel“ (00-steckbrief.md EZ, 01-erhebung.md EZ Abschnitt Schnittstellen, spec.md EZ Abschnitte 1 und 7). **Neu (Product Owner 25.12.2026):** Die Anwesenheiten 2026 werden per Skript übernommen. Zweck: Nachweis, Auswertung und Vorjahresvergleich im Dashboard. **Nicht** Zweck: Abrechnung – 2026 ist außerhalb des Vereins OS abgerechnet.
+
+### C2 Ablauf
+
+Wie das Importskript der Gruppen (spec.md GR Abschnitt 7), damit Bedienung und Schutz gleich sind:
+- Skript `scripts/ez-import/` (TypeScript mit `tsx`, `exceljs`), Aufruf `npm run ez:import -- --file <pfad> --dry-run` bzw. `--run`.
+- Projekt-URL und Secret Key werden beim Start abgefragt, der Schlüssel verdeckt eingegeben und nur im Arbeitsspeicher gehalten; keine `.env`-Datei.
+- Liegt die Datei im Repository-Verzeichnis: Abbruch. `--run` verlangt die Eingabe der Projekt-Ref und macht vorher einen Probelauf.
+- Schreiben über eine Datenbankfunktion `ez_import_events(p_rows jsonb, p_dry_run boolean)` mit Grant nur an `service_role` (wie `gr_import_groups`), alles oder nichts je Lauf.
+- **Probelauf und Prüfbericht** vor jedem Lauf. Der Bericht liegt lokal neben der Datei (`<datei>.pruefbericht.md`), nie im Repository, nie im Chat.
+- TEST nur mit einer fiktiven Beispieldatei `scripts/ez-import/beispiel.xlsx` (mit Erzeugungsskript, alle Fälle). **Gegen PROD führt den Lauf nur der Product Owner aus.** Claude Code führt keinen Lauf aus, auch nicht gegen TEST mit echten Daten.
+
+### C3 Spalten der Forms-Excel **[OFFEN] Q3**
+
+Die Spaltenüberschriften sind noch nicht bekannt. Bitte **nur die Kopfzeile** (Spaltenüberschriften) liefern, ohne Datenzeilen; Gruppennamen in den Überschriften dürfen bleiben, Namen von Kindern oder Trainer:innen nicht. Erwartet nach 01-erhebung.md EZ (Ist-Ablauf Forms):
+
+| Forms (erwartet) | Ziel im Vereins OS |
+|---|---|
+| ID, Startzeit, Fertigstellungszeit | nur für den Prüfbericht (Zeile wiederfinden) |
+| E-Mail, Name (erfassende Person) | **[OFFEN] C-1:** nicht übernehmen **[VORSCHLAG]** (Datensparsamkeit; „erfasst von“ = Import) oder als „erfasst von“ zuordnen |
+| Art | Einsatzart (Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung) |
+| Gruppe | Gruppe (Zuordnungstabelle, C4) |
+| Datum / Startdatum, Enddatum | `start_date`, `end_date` |
+| Ort | Ort (`ad_locations`, Zuordnungstabelle) |
+| Titel | Titel |
+| Wer hat die Ausfahrt organisiert? | organisierende Person |
+| Dauer | Dauer (unter 8 Stunden / mindestens 8 Stunden) |
+| Kinder Gruppe X (je Gruppe eine Spalte, Namen mit „;“ getrennt) | Anwesenheit Rolle Teilnehmer:in, Stand „anwesend“ |
+| Trainer*innen Gruppe X | Anwesenheit Rolle Trainer:in bzw. Helfer:in, Stand „anwesend“ |
+| weitere Trainer*innen und/oder Bemerkung | Bemerkung (Freitext, nicht ausgewertet) |
+
+### C4 Zuordnung von Gruppen, Orten und Personen
+
+- **Gruppen und Orte:** über eine lokale Zuordnungstabelle (CSV neben der Excel, nicht im Repository): Forms-Bezeichnung → Gruppe bzw. Ort im Vereins OS. Nicht zugeordnet = Fehler.
+- **Teilnehmer:innen:** Zuordnung über den Namen zu den Teilnehmer:innen der Gruppe am Datum des Einsatzes; Regel wie R3a (Nachname gleich, Vorname oder Rufname passt).
+- **Trainer:innen und Helfer:innen:** Zuordnung über den Namen zu allen Aktiven.
+- Mehrdeutig (zwei passende Personen) = Fehler; Auflösung über die Zuordnungstabelle (Forms-Name → Person-ID).
+- **[OFFEN] C-2 – Kinder, die es im Vereins OS nicht gibt** (Teilnahme 2026 beendet, deshalb nicht im Gruppen-Import):
+  - (a) Sie werden nicht als Person angelegt; der Einsatz bekommt eine **Anzahl „nicht zugeordnete Teilnehmer:innen“**, die in der Anwesenheitsquote mitzählt. Warnung im Bericht. **[VORSCHLAG]** (keine Personendaten von ausgeschiedenen Kindern neu anlegen)
+  - (b) Sie werden als Person mit beendeter Teilnahme angelegt (mehr Personendaten, Löschfrist läuft).
+  - (c) Sie werden weggelassen (Anwesenheitsquote 2026 zu niedrig).
+- **[OFFEN] C-3 – Trainer:innen, die es nicht gibt:** Fehler **[VORSCHLAG]**, weil Trainer:innen für den Nachweis zählen; Nacharbeit über die Zuordnungstabelle oder Anlegen im Ehrenamtsmanagement vor dem Lauf.
+- Personen erscheinen in der Anwesenheit eines importierten Einsatzes auch dann, wenn sie am Datum keine gültige Teilnahme bzw. Funktion hatten (z. B. Eintrittsdatum im Gruppen-Import = Vertragsbeginn liegt später) – Warnung, kein Fehler.
+
+### C5 Keine zweite Abrechnung in Finanzen
+
+Importierte Einsätze aus Zeiträumen, die außerhalb des Vereins OS abgerechnet sind, dürfen in Finanzen nicht noch einmal abgerechnet werden. **[VORSCHLAG]**:
+- Neues Kennzeichen am Einsatz **„außerhalb abgerechnet“** (Spalte z. B. `ez_events.settled_outside boolean`, dazu `import_run_id`).
+- Der Import setzt es für alle Einsätze in einem Abrechnungshalbjahr, das außerhalb abgerechnet wurde. Standard: alles bis 31.12.2026. Einsätze aus 2027 (Übergang Z1 (a)) bekommen es **nicht**.
+- `ez_settlement_basis` liefert Einsätze mit diesem Kennzeichen nicht (Ergänzung zu R33). Finanzen kann sie also nicht in eine Abrechnung übernehmen.
+- Die Einsätze sind gesperrt wie abgerechnete (R34): Kopf und Anwesenheit nicht änderbar, nicht absagbar. Meldung: „Dieser Einsatz wurde aus Microsoft Forms übernommen und außerhalb des Vereins OS abgerechnet. Er lässt sich nicht ändern.“ Löschen nur die Geschäftsstelle.
+- Im Detail und in der Liste ein Hinweis „aus Forms übernommen“.
+- **[OFFEN] C-4:** Ist das 2. Halbjahr 2026 vollständig außerhalb abgerechnet, auch Trainings nach der Abgabefrist 15.12.2026? Wenn nicht, muss die Grenze ein anderes Datum sein (Parameter `--abgerechnet-bis`).
+
+### C6 Doppelte Einsätze
+
+- Gibt es im Vereins OS schon einen Einsatz mit gleicher Gruppe, gleichem Datum und gleicher Einsatzart (z. B. im MVP von der Geschäftsstelle erfasst), wird die Forms-Zeile übersprungen und im Bericht genannt.
+- Zwei Forms-Zeilen für dieselbe Gruppe, dasselbe Datum und dieselbe Einsatzart (doppelt abgeschickt): Warnung, zusammenführen **[VORSCHLAG]** (Personen vereinigen).
+- Wiederholter Lauf mit derselben Datei schreibt nichts doppelt (Zeilen-ID aus Forms je Einsatz gespeichert).
+- **[VORSCHLAG]** Rücknahme eines ganzen Laufs (`--rueckgaengig <Lauf>`) für den Fall eines falschen Imports, nur per Skript.
+
+### C7 Prüfbericht
+
+Nennt je Forms-Zeile (ID und Zeilennummer): Fehler (blockieren), Warnungen, Zuordnungen, die über die Zuordnungstabelle liefen; am Ende Anzahlen je Gruppe und Einsatzart. Er enthält Namen nur dort, wo eine Zuordnung fehlt oder mehrdeutig ist, keine weiteren Personendaten. Er bleibt lokal.
+
+### C8 Datenschutz
+
+- Die Forms-Excel enthält Namen von Kindern. Sie liegt nur lokal beim Product Owner, nie im Repository (`.gitignore`: `scripts/ez-import/*.xlsx` außer `beispiel.xlsx`, `*.pruefbericht.md`, `*.abschlussbericht.md`, Zuordnungstabellen), nie im Chat.
+- Verarbeitungsverzeichnis „Anwesenheitserfassung“: Ergänzung „Übernahme der Anwesenheiten 2026 aus Microsoft Forms“.
+- Löschfrist wie alle Einsätze: 5 Jahre.
+
+---
+
+## Teil D – Auswertung im Dashboard und Geschwindigkeit
+
+### D1 Was dazukommt
+
+Das Dashboard zeigt bisher nur die Budget-Sicht. Neu: der **Baustein „Gruppen“** nach sichten.md 4.1 für die Referate mit Gruppen (Kinder und Jugend, Leistungssport, Klettern), mit Daten aus Anwesenheitserfassung und Gruppen.
+
+**[VORSCHLAG] Umfang dieser Iteration** (aus sichten.md, dort schon festgelegt):
+
+| Nr | Inhalt | Quelle |
+|---|---|---|
+| 4.1 | Liste der Gruppen je Referat: Status, Gruppe, TN, Anwesenheit, Trainings (stattgefunden/abgesagt), PT, Betreuung; Zählleiste, Filter „Mit Hinweis“, Vorjahresvergleich | EZ, GR |
+| 4.1 | Gruppendetail: Kopf mit Steuerungshinweisen, Verlauf über 4 Halbjahre, Teilnehmer:innen mit „x von n“, Liste der Trainings | EZ, GR |
+| K9 | Fahrten im Halbjahr (Tagesausflüge, Mehrtagesfahrten, Ausbildungsfahrten, Trainingslager), Teilnehmende gesamt | EZ |
+| L1, L2 | Wettkampfbetreuungen, Trainingslager (Leistungssport) | EZ |
+
+**[OFFEN] D-1:** Betreuungsschlüssel (braucht das Alter der Kinder intern aus Gruppen, Übergabe DS → GR v1.0 noch offen) und Spalte Betreuung (Lizenzen aus EA) gleich mit oder in einem zweiten Schritt? Vorschlag: zweiter Schritt; zuerst Anwesenheit, Trainings, Probetrainings.
+
+**[OFFEN] D-2:** Sicht für Gruppenleitungen (sichten.md 5.5, bisher „C“, nach dem MVP) jetzt mit aufnehmen? Vorschlag: nein, erst nach dem Pilot.
+
+Rechte: wie DS-Spec – Recht „Dashboard lesen“ mit Reichweite „Referat“ (Q-DS12); Admin, Vorstand, Geschäftsstelle sehen alle Referate. Teil D gibt keine neuen Rechte an Gruppenleitungen.
+
+Die importierten Einsätze 2026 zählen in allen Kennzahlen mit (Vorjahresvergleich, 4 Halbjahre). Nicht zugeordnete Teilnehmer:innen (C-2 (a)) zählen in der Anwesenheitsquote, erscheinen aber nicht in „x von n“.
+
+Datenquelle: je eine Lesefunktion in EZ und GR mit Recht auf DS, die nur Anzahlen, Summen und Quoten liefert (sichten.md 7); Namen nur im Gruppendetail (Teilnehmer:innen, Betreuung). Dafür sind Übergaben DS → EZ (neu) und DS → GR (v1.0, offen) nötig; sie entstehen mit der Spec.
+
+### D2 Geschwindigkeit bei langen Listen
+
+**Mengengerüst für die Tests [VORSCHLAG]:** dreifach über dem erwarteten Bestand, damit Wachstum und Import mehrerer Jahre abgedeckt sind:
+- 30 Gruppen, davon 5 mit 40 Teilnehmer:innen, insgesamt 600 Teilnehmer:innen, 120 Aktive
+- 3 Jahre mit je 3.600 Einsätzen und 45.000 Anwesenheiten (heute erwartet: 1.200 bzw. 15.000 je Jahr, spec.md EZ Abschnitt 8)
+
+**Zielwerte [VORSCHLAG]** (gemessen im lokalen Stack, Telefon-Profil im Browser):
+
+| Wo | Ziel |
+|---|---|
+| Liste Einsätze, eine Seite mit Filter | < 1 s; Filterwechsel < 1 s |
+| Anwesenheitsliste mit 45 Personen laden und ankreuzen | < 1 s laden, Ankreuzen ohne spürbare Verzögerung |
+| Speichern eines Trainings mit 45 Anwesenheiten | < 1 s |
+| Dashboard Referatssicht mit 15 Gruppen inkl. Vorjahr | < 1,5 s |
+| Gruppendetail mit Verlauf 4 Halbjahre | < 1 s |
+| Import der Anwesenheiten eines Jahres (Probelauf) | < 2 min |
+
+Umsetzungsregeln (fachlich: „lange Listen bleiben schnell“): Zählen und Rechnen in der Datenbank, nicht im Browser; Listen seitenweise; nur benötigte Spalten; passende Indizes. Wie, legt plan.md fest.
+
+**Testdaten:** Ein Skript erzeugt die fiktiven Massendaten nur im lokalen Stack bzw. in der CI, **nicht** in TEST, damit die Testzugänge in TEST übersichtlich bleiben [VORSCHLAG]. Keine Echtdaten. **[OFFEN] D-3:** Sollen die Massendaten auch einmal in TEST liegen, damit du die Geschwindigkeit in der Vorschau selbst prüfen kannst?
+
+---
+
+## 7. Umsetzungsreihenfolge und Pull Requests
+
+Nach Freigabe dieses Entwurfs:
+
+| Nr | Pull Request | Inhalt | Migration | Für den Pilot |
+|---|---|---|---|---|
+| 0 | `docs/ez-iteration-1-entwurf` (dieser) | Entwurf | – | – |
+| 1 | `docs/ez-iteration-1` | Entscheidungen in Specs und Stories übernehmen (Abschnitt 8) | – | ja |
+| 2 | eigener kleiner PR (AD) | Reichweite „Gruppe“, Rechtevorlage, Tests | ja | ja |
+| 3 | EZ | Reichweite „Gruppe“ in EZ-Rechten und Oberfläche, Startseite, Anleitung (Teil für Gruppenleitungen) | ja | ja |
+| 4 | GR | Importskript US-GR-16 mit Etappen (B2) | ja | ja (Pilotgruppen) |
+| 5 | EZ | Kennzeichen „außerhalb abgerechnet“, `ez_settlement_basis`, Sperre, Importfunktion und -skript | ja | nein |
+| 6 | DS, EZ, GR | Lesefunktionen und Baustein Gruppen im Dashboard, Anleitung | ja | nein |
+| 7 | EZ, DS | Massendaten-Skript, Messung, ggf. Indizes | ggf. | nein |
+
+Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte auf `main` (heute `20270103000700`). Pull Requests mit Migrationen nacheinander mergen. Je PR die Modulversion in `versionen.json` erhöhen (Iteration 1 = Hauptversion 2 für EZ [OFFEN] Z2: ab PR 3 oder erst, wenn Iteration 1 vollständig ist?). PRs mit Oberfläche mergt der Product Owner nach Prüfung der Vorschau; die Vorschau läuft gegen TEST ohne die Migrationen des Branches und muss das aushalten.
+
+## 8. Betroffene fachliche Dateien (Übernahme in PR 1)
+
+- `docs/specs/ez-einsaetze/00-steckbrief.md`, `01-erhebung.md`, `02-stories.md` (neue Stories: Erfassen mit Reichweite „Gruppe“, Import Anwesenheiten, Kennzeichen „außerhalb abgerechnet“), `spec.md` (v0.8: Abschnitte 1, 2, 3, 5, 7, 8, 10, 11)
+- `docs/specs/gr-gruppen/02-stories.md` (US-GR-16: B2, ggf. B3), `spec.md` Abschnitt 7
+- `docs/specs/ad-administration/spec.md` (Nachtrag Reichweite „Gruppe“), `docs/rollen.md`
+- `docs/specs/fi-finanzen/spec.md` (R33/R17: Einsätze mit „außerhalb abgerechnet“ nicht abrechenbar)
+- `docs/specs/ds-dashboard/spec.md` (Iteration 1: Baustein Gruppen), neue Übergabe DS → EZ
+- `docs/glossar.md` (Reichweite; ggf. Begriff „außerhalb abgerechnet“), `docs/offene-punkte.md`
+
+## 9. Offene Punkte (Übersicht)
+
+| Nr | Frage | Vorschlag | Für den Pilot nötig |
+|---|---|---|---|
+| Q1 | Haben alle Gruppenleitungen und Trainer:innen eine Adresse `@dav-leipzig.de`? Wenn nicht: Adressen anlegen, R1 lockern oder ohne Zugang? | Pilotgruppen mit vorhandenen Adressen wählen; Rest nach Antwort | ja |
+| Q2 | Sind Gruppen und Teilnehmer:innen in Produktiv schon erfasst? | – | ja |
+| Q3 | Spaltenüberschriften der Forms-Excel (nur Kopfzeile) | – | nein |
+| Z1 | Wie erfassen die übrigen Gruppen ab 01.01.2027 bis zu ihrem Start? | Forms weiter, Import mit normaler Abrechnung | ja |
+| Z2 | Ab wann Hauptversion 2 für EZ? | erst, wenn Iteration 1 vollständig ist | nein |
+| R-1 | Reichweite „Gruppe“ aus dem Modul Gruppen oder bei der Zuweisung? | aus dem Modul Gruppen | ja |
+| R-2 | Dürfen Helfer:innen erfassen? | nein | ja |
+| R-3 | Einsätze vor Beginn der eigenen Funktion sichtbar? | nein | ja |
+| R-4 | Wettkampfbetreuung: fremde Gruppen hinzufügen? | ja, wie bisher | nein |
+| B-1 | Gruppen-Import: zwei Zeiten am selben Wochentag | nur dieser Wochentag entfällt | ja |
+| B-2 | Funktionen Gruppenleitung/Trainer:in nach dem Import | Geschäftsstelle trägt ein | ja |
+| C-1 | Erfassende Person aus Forms übernehmen? | nein | nein |
+| C-2 | Kinder, die es im Vereins OS nicht gibt | nur als Anzahl | nein |
+| C-3 | Trainer:innen, die es nicht gibt | Fehler, vorher nacharbeiten | nein |
+| C-4 | Grenze „außerhalb abgerechnet“ = 31.12.2026? | ja, als Parameter | nein |
+| D-1 | Betreuungsschlüssel und Betreuung gleich mit? | zweiter Schritt | nein |
+| D-2 | Sicht für Gruppenleitungen jetzt? | nein, nach dem Pilot | nein |
+| D-3 | Massendaten auch in TEST? | nein | nein |

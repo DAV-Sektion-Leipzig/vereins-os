@@ -13,8 +13,8 @@ import { supabase } from '@/lib/supabase'
 export type Category = { id: string; name: string }
 
 export type MaterialRow = FilterableMaterial & {
-  fee_day: number
-  fee_week: number
+  /** Ausleihgebühr für 3 Wochen; null = noch nicht eingetragen (Umstellung 25.12.2026) */
+  loan_fee: number | null
   deposit: number | null
   inspection_interval_months: number | null
   photo_path: string | null
@@ -45,7 +45,7 @@ export type FieldValue = { piece_id: string; field_id: string; value_text: strin
 export type Size = { id: string; name: string; sort_order: number }
 
 const MATERIAL_COLUMNS =
-  'id, category_id, category_name, name, description, fee_day, fee_week, deposit, inspection_interval_months, photo_path, ' +
+  'id, category_id, category_name, name, description, loan_fee, deposit, inspection_interval_months, photo_path, ' +
   'pieces_total, pieces_in_stock, pieces_available, pieces_due_soon, pieces_overdue, pieces_not_inspected, all_retired, sizes'
 
 const PIECE_COLUMNS =

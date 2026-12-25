@@ -81,8 +81,8 @@ begin
   perform public.ma_save_category(null, 'Bibliothek (Test)');
 
   -- 1 Kindergurt: S 3, L 5; Stück 2 defekt; Stück 4 bald fällig, übrige geprüft vor 2 Monaten
-  m := public.ma_save_material(null, c_gurt, 'Kindergurt', 'Hüftgurt für Kinder, fiktiver Testbestand.', 2.00, 8.00,
-                               30.00, 12, '[{"name": "S", "numbers": ["KIG-01", "KIG-02", "KIG-03"]},
+  m := public.ma_save_material(null, c_gurt, 'Kindergurt', 'Hüftgurt für Kinder, fiktiver Testbestand.', 10.00,
+                               50.00, 12, '[{"name": "S", "numbers": ["KIG-01", "KIG-02", "KIG-03"]},
                                  {"name": "L", "numbers": ["KIG-04", "KIG-05", "KIG-06", "KIG-07", "KIG-08"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m), null,
                               (v_today - interval '2 months')::date, false, true);
@@ -92,8 +92,7 @@ begin
                                   'defective', 'Schnalle klemmt');
 
   -- 2 Erwachsenengurt: S 2, M 4, L 4; Stück 1 überfällig, übrige geprüft vor 2 Monaten
-  m := public.ma_save_material(null, c_gurt, 'Erwachsenengurt', 'Hüftgurt für Erwachsene, fiktiver Testbestand.', 2.00,
-                               8.00, 30.00, 12,
+  m := public.ma_save_material(null, c_gurt, 'Erwachsenengurt', 'Hüftgurt für Erwachsene, fiktiver Testbestand.', 10.00, 50.00, 12,
                                '[{"name": "S", "numbers": ["EG-01", "EG-02"]},
                                  {"name": "M", "numbers": ["EG-03", "EG-04", "EG-05", "EG-06"]},
                                  {"name": "L", "numbers": ["EG-07", "EG-08", "EG-09", "EG-10"]}]');
@@ -103,7 +102,7 @@ begin
                               (v_today - interval '13 months')::date, false, true);
 
   -- 3 Helm Test: 5 Stück; Stück 3 ausgesondert; Stück 5 ohne Prüfung
-  m := public.ma_save_material(null, c_helm, 'Helm Test', null, 1.00, 4.00, 20.00, 12,
+  m := public.ma_save_material(null, c_helm, 'Helm Test', null, 10.00, 50.00, 12,
                                '[{"name": null, "numbers": ["HE-01", "HE-02", "HE-03", "HE-04", "HE-05"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m and number <> 'HE-05'), null,
                               (v_today - interval '3 months')::date, false, true);
@@ -112,7 +111,7 @@ begin
 
   -- 4 LVS-Gerät Test: 4 Stück; Seriennummer (Text), Batterie gewechselt (Datum) bei Stück 1
   m := public.ma_save_material(null, c_lvs, 'LVS-Gerät Test', 'Lawinenverschüttetensuchgerät, fiktiver Testbestand.',
-                               5.00, 20.00, 100.00, 12, '[{"name": null, "numbers": ["LVS-01", "LVS-02", "LVS-03", "LVS-04"]}]');
+                               25.00, 240.00, 12, '[{"name": null, "numbers": ["LVS-01", "LVS-02", "LVS-03", "LVS-04"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m), null,
                               (v_today - interval '4 months')::date, false, true);
   v_field := public.ma_save_field(null, m, 'Seriennummer', 'text', 0);
@@ -124,13 +123,13 @@ begin
                                     v_date_field, to_char(v_today - interval '1 month', 'YYYY-MM-DD'));
 
   -- 5 Lawinenschaufel Test, 6 Lawinensonde Test: ohne Kaution, ohne Prüfung
-  perform public.ma_save_material(null, c_schaufel, 'Lawinenschaufel Test', null, 1.00, 4.00, null, null,
+  perform public.ma_save_material(null, c_schaufel, 'Lawinenschaufel Test', null, 10.00, null, null,
                                   '[{"name": null, "numbers": ["LS-01", "LS-02", "LS-03", "LS-04"]}]');
-  perform public.ma_save_material(null, c_sonde, 'Lawinensonde Test', null, 1.00, 4.00, null, null,
+  perform public.ma_save_material(null, c_sonde, 'Lawinensonde Test', null, 10.00, null, null,
                                   '[{"name": null, "numbers": ["SO-01", "SO-02", "SO-03", "SO-04"]}]');
 
   -- 7 Steigeisen Test: 3 Stück, Prüfabstand 24 Monate, Zusatzfeld Bindung (Text)
-  m := public.ma_save_material(null, c_eisen, 'Steigeisen Test', null, 3.00, 12.00, 50.00, 24,
+  m := public.ma_save_material(null, c_eisen, 'Steigeisen Test', null, 15.00, 100.00, 24,
                                '[{"name": null, "numbers": ["ST-01", "ST-02", "ST-03"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m), null,
                               (v_today - interval '6 months')::date, false, true);
@@ -141,7 +140,7 @@ begin
                                     'Riemen');
 
   -- 8 Klettersteigset Test: 4 Stück, Anschaffung vor 3 Jahren
-  m := public.ma_save_material(null, c_ks, 'Klettersteigset Test', null, 3.00, 12.00, 50.00, 12,
+  m := public.ma_save_material(null, c_ks, 'Klettersteigset Test', null, 15.00, 100.00, 12,
                                '[{"name": null, "numbers": ["KS-01", "KS-02", "KS-03", "KS-04"]}]');
   perform public.ma_set_dates(array(select id from public.ma_pieces where material_id = m),
                               (v_today - interval '3 years')::date, (v_today - interval '1 month')::date, true, true);

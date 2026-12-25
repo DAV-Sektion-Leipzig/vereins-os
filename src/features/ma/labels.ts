@@ -1,5 +1,5 @@
 import type { Field, FieldValue } from '@/features/ma/data'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatEuro } from '@/lib/format'
 
 // Begriffe der Materialausleihe nach glossar.md v1.13 (Abschnitt „Materialausleihe“).
 export type Condition = 'new' | 'good' | 'used' | 'defective' | 'retired'
@@ -64,6 +64,11 @@ export function euroInput(value: number | string | null | undefined): string {
   if (value === null || value === undefined || value === '') return ''
   const n = typeof value === 'number' ? value : Number(value)
   return Number.isFinite(n) ? n.toFixed(2).replace('.', ',') : ''
+}
+
+/** Ausleihgebühr für die Anzeige; leer, bis sie nach der Preisliste eingetragen ist. */
+export function loanFeeText(fee: number | null): string {
+  return fee === null ? 'noch nicht eingetragen' : formatEuro(fee)
 }
 
 /** Zahl eines Zusatzfelds für die Anzeige: Komma statt Punkt. */
