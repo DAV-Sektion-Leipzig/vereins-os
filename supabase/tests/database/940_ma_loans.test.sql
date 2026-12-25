@@ -193,8 +193,14 @@ insert into public.ma_loans (id, borrower_kind, borrower_name, borrower_email, s
 insert into public.ma_loan_pieces (loan_id, piece_id, starts_on, ends_on) values
   ('d0000000-0000-4000-8000-000000000941', pg_temp.piece('helm', 6), pg_temp.d(-10), pg_temp.d(-1));
 select pg_temp.mia();
-select throws_ok($$ select pg_temp.loan('d0000000-0000-4000-8000-000000000941', -10, 3, 6) $$, 'P0001', 'MA_LOAN_LOCKED', 'vergangene Ausleihe ändern');
-select throws_ok($$ select public.ma_cancel_loan('d0000000-0000-4000-8000-000000000941', null) $$, 'P0001', 'MA_LOAN_LOCKED', 'vergangene Ausleihe absagen');
+select throws_ok($$ select pg_temp.loan('d0000000-0000-4000-8000-000000000941', -10, -1, 6) $$, 'P0001', 'MA_LOAN_EXPIRED', 'Zeitraum vorbei: nur mit neuem Zeitraum');
+select pg_temp.as_owner();
+update public.ma_loans set status = 'returned', issued_on = starts_on, returned_on = ends_on, fee = 0, deposit = 0
+ where id = 'd0000000-0000-4000-8000-000000000941';
+update public.ma_loans set status = 'issued', issued_on = starts_on, fee = 0, deposit = 0 where id = pg_temp.id('l4');
+select pg_temp.mia();
+select throws_ok($$ select pg_temp.loan('d0000000-0000-4000-8000-000000000941', -10, 3, 6) $$, 'P0001', 'MA_LOAN_LOCKED', 'zurückgegebene Ausleihe ändern');
+select throws_ok($$ select public.ma_cancel_loan('d0000000-0000-4000-8000-000000000941', null) $$, 'P0001', 'MA_LOAN_LOCKED', 'zurückgegebene Ausleihe absagen');
 
 -- Absagen (T106)
 select lives_ok($$ select public.ma_cancel_loan(pg_temp.id('l3'), ' Tour fällt aus ') $$, 'absagen');
@@ -236,8 +242,8 @@ select throws_ok($$ insert into public.ma_loan_pieces values (pg_temp.id('l1'), 
 -- Zählung (T109, R31)
 select results_eq($$ select pg_temp.n(p.number), s.loan_count, s.loan_days from public.ma_piece_stats(pg_temp.d(-30), pg_temp.d(60)) s
                        join public.ma_pieces p on p.id = s.piece_id where p.material_id = pg_temp.id('helm') order by 1 $$,
-  $$ values (1, 0, 0), (2, 1, 7), (3, 0, 0), (4, 0, 0), (5, 1, 2), (6, 1, 10) $$,
-  'laufende und vergangene zählen, künftige und abgesagte nicht; alle Stücke gelistet');
+  $$ values (1, 0, 0), (2, 1, 4), (3, 0, 0), (4, 0, 0), (5, 0, 0), (6, 1, 10) $$,
+  'ausgegebene (bis heute) und zurückgegebene zählen, reservierte und abgesagte nicht; alle Stücke gelistet');
 select throws_ok($$ select public.ma_piece_stats(pg_temp.d(1), pg_temp.d(0)) $$, 'P0001', 'MA_DATE_ORDER', 'Auswertung: Zeitraum verdreht');
 
 -- Ohne Recht auf MA
@@ -267,12 +273,15 @@ select is((select borrower_label from public.ma_occupancy(pg_temp.d(7), pg_temp.
 
 -- Löschung nach 6 Monaten (T110, R24)
 select pg_temp.as_owner();
-insert into public.ma_loans (id, borrower_kind, person_id, borrower_name, borrower_email, starts_on, ends_on, status, cancelled_at, cancel_reason, note)
+insert into public.ma_loans (id, borrower_kind, person_id, borrower_name, borrower_email, starts_on, ends_on, status, cancelled_at, cancel_reason, note,
+                             issued_on, returned_on, fee, deposit)
 select v.id::uuid, v.kind::public.ma_borrower_kind, v.person::uuid, v.name, v.email, v.e - 3, v.e, v.status::public.ma_loan_status,
-       case when v.status = 'cancelled' then now() end, v.reason, 'Notiz'
+       case when v.status = 'cancelled' then now() end, v.reason, 'Notiz',
+       case when v.status = 'returned' then v.e - 3 end, case when v.status = 'returned' then v.e end,
+       case when v.status = 'returned' then 0 end, case when v.status = 'returned' then 0 end
   from (values
     ('d0000000-0000-4000-8000-000000000951', 'member', null, 'Genau', 'g@example.test', (public.ma_today() - interval '6 months')::date, 'reserved', null),
-    ('d0000000-0000-4000-8000-000000000952', 'member', null, 'Drüber', 'd@example.test', (public.ma_today() - interval '6 months')::date - 1, 'reserved', null),
+    ('d0000000-0000-4000-8000-000000000952', 'member', null, 'Drüber', 'd@example.test', (public.ma_today() - interval '6 months')::date - 1, 'returned', null),
     ('d0000000-0000-4000-8000-000000000953', 'active', 'c0000000-0000-4000-8000-000000000844', null, null, (public.ma_today() - interval '6 months')::date - 1, 'cancelled', 'krank')
   ) v(id, kind, person, name, email, e, status, reason);
 insert into public.ma_loan_pieces (loan_id, piece_id, starts_on, ends_on)
@@ -281,7 +290,7 @@ select is(public.ma_daily(), 0, 'ma_daily: Rückgabe bleibt die Zahl gelöschter
 select results_eq($$ select id, coalesce(borrower_name, borrower_email, person_id::text, note, cancel_reason) is null, anonymized_at is not null, status::text
                        from public.ma_loans where id between 'd0000000-0000-4000-8000-000000000951' and 'd0000000-0000-4000-8000-000000000953' order by id $$,
   $$ values ('d0000000-0000-4000-8000-000000000951'::uuid, false, false, 'reserved'::text),
-            ('d0000000-0000-4000-8000-000000000952', true, true, 'reserved'),
+            ('d0000000-0000-4000-8000-000000000952', true, true, 'returned'),
             ('d0000000-0000-4000-8000-000000000953', true, true, 'cancelled') $$, 'genau 6 Monate bleibt, danach leer, auch abgesagte');
 select is((select loan_count from (select pg_temp.vorstand()) x, public.ma_piece_stats((public.ma_today() - interval '7 months')::date, public.ma_today()) s
             where s.piece_id = pg_temp.piece('helm', 6)), 2, 'unkenntliche Ausleihen zählen weiter');
