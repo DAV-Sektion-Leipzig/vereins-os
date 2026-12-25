@@ -36,6 +36,7 @@ lerna-debug.log*
 !.env.example
 
 # Cloudflare Wrangler
+.cloudflare/
 .wrangler/
 .dev.vars*
 !.dev.vars.example
