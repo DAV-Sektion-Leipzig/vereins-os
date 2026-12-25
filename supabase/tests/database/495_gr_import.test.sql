@@ -1,0 +1,189 @@
+-- US-GR-16 v0.10 (GR spec T10 Teil, tasks.md T046): gr_import_participants – nur service_role, Probelauf schreibt nichts,
+-- Fehler blockieren den ganzen Lauf, gleiche Person in zwei Blättern → eine Person, zwei Teilnahmen, Wiederholung
+-- überspringt vorhandene Teilnahmen (AK9), keine Gruppen und keine Trainingszeiten. Gruppen aus dem Startbestand
+-- (20261226000200_gr_groups_bestand.sql). Alle Daten fiktiv; IBAN nur die Beispiel-IBAN.
+begin;
+create extension if not exists pgtap with schema extensions;
+select * from no_plan();
+
+create function pg_temp.as_user(p_user uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+end $$;
+create function pg_temp.as_service() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '', true);
+  execute 'set local role service_role';
+end $$;
+create function pg_temp.as_owner() returns void language plpgsql as $$
+begin
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+
+-- Zeile in der Form, die das Skript übergibt (contracts/import-script.md)
+create function pg_temp.child_row(p_row int, p_first text, p_last text, p_birth text, p_mandate text,
+                                  p_guardian_first text default 'Jana', p_email text default 'jana.import@example.test')
+returns jsonb language sql as $$
+  select jsonb_build_object(
+    'row', p_row,
+    'child', jsonb_build_object('first_name', p_first, 'last_name', p_last, 'birth_date', p_birth, 'member_number', null),
+    'guardian', jsonb_build_object('first_name', p_guardian_first, 'last_name', p_last, 'street', 'Musterweg 1',
+                                   'postal_code', '04109', 'city', 'Leipzig', 'phone_mobile', '0171 0000001', 'email', p_email),
+    'emergency_contacts', jsonb_build_array(
+      jsonb_build_object('first_name', p_guardian_first, 'last_name', p_last, 'phone_mobile', '0171 0000001'),
+      jsonb_build_object('first_name', 'Opa', 'last_name', p_last, 'phone_landline', '0341 000002')),
+    'contract', jsonb_build_object('account_holder', p_guardian_first || ' ' || p_last, 'iban', 'DE89 3704 0044 0532 0130 00',
+                                   'mandate_reference', p_mandate, 'mandate_signed_on', '2025-08-28', 'purpose', 'Beitrag Gruppe',
+                                   'monthly_amount', 15, 'starts_on', '2025-09-01'),
+    'health_note', null,
+    'photo_consent', true)
+$$;
+
+create function pg_temp.sheets() returns jsonb language sql as $$
+  select jsonb_build_array(
+    jsonb_build_object('sheet', 'Murmeltiere', 'group_name', 'murmeltiere', 'rows', jsonb_build_array(
+      pg_temp.child_row(3, 'Mia', 'Importtest', '2015-05-14', 'IMP-TEST-0001'),
+      pg_temp.child_row(4, 'Ben', 'Importtest', '2017-01-02', 'IMP-TEST-0002')
+        || jsonb_build_object('health_note', 'Heuschnupfen (fiktiv)'))),
+    jsonb_build_object('sheet', 'Kletterexxen', 'group_name', 'Kletterexxen', 'rows', jsonb_build_array(
+      pg_temp.child_row(3, 'Mia', 'Importtest', '2015-05-14', 'IMP-TEST-0003'))))
+$$;
+
+create function pg_temp.messages(p_result jsonb, p_kind text) returns text[] language sql as $$
+  select coalesce(array_agg((m ->> 'sheet') || ':' || (m ->> 'row') || ' ' || (m ->> 'message')
+                            order by m ->> 'sheet', (m ->> 'row')::int, m ->> 'message'), '{}')
+    from jsonb_array_elements(p_result -> p_kind) m
+$$;
+
+create temp table result (kind text primary key, value jsonb);
+grant all on result to service_role, authenticated;
+
+create temp table before (n_persons bigint, n_groups bigint, n_times bigint);
+insert into before select (select count(*) from public.ea_persons), (select count(*) from public.gr_groups),
+                          (select count(*) from public.gr_training_times);
+
+-- Rechte (AK6)
+select ok(not has_function_privilege('authenticated', 'public.gr_import_participants(jsonb, date, boolean)', 'EXECUTE'),
+  'authenticated darf gr_import_participants nicht ausführen');
+select ok(not has_function_privilege('anon', 'public.gr_import_participants(jsonb, date, boolean)', 'EXECUTE'), 'anon auch nicht');
+select ok(has_function_privilege('service_role', 'public.gr_import_participants(jsonb, date, boolean)', 'EXECUTE'), 'service_role darf');
+select ok(not has_function_privilege('authenticated', 'public.gr_import_find_child(text, text, date)', 'EXECUTE'),
+  'Hilfsfunktion nicht für authenticated');
+
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');
+select throws_ok($$ select public.gr_import_participants('[]', null, true) $$, '42501', null,
+  'test.admin erhält beim Aufruf einen Rechtefehler');
+
+-- Probelauf (AK1): nichts geschrieben, keine Fehler
+select pg_temp.as_service();
+insert into result values ('dry', public.gr_import_participants(pg_temp.sheets(), null, true));
+select pg_temp.as_owner();
+select is((select value -> 'errors' from result where kind = 'dry'), '[]'::jsonb, 'Probelauf ohne Fehler');
+select is((select (value ->> 'written')::boolean from result where kind = 'dry'), false, 'Probelauf schreibt nicht');
+select is((select (value -> 'counts' ->> 'memberships')::int from result where kind = 'dry'), 3, 'Probelauf zählt 3 Teilnahmen');
+select is((select count(*) from public.ea_persons), (select n_persons from before), 'Probelauf: keine Person angelegt');
+
+-- Fehler blockieren den ganzen Lauf (AK1, AK4)
+select pg_temp.as_service();
+insert into result values ('errors', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Unbekannt', 'group_name', 'Gibt es nicht', 'rows', '[]'::jsonb),
+  jsonb_build_object('sheet', 'Murmeltiere', 'group_name', 'Murmeltiere', 'rows', jsonb_build_array(
+    pg_temp.child_row(3, 'Ok', 'Fehlertest', '2016-01-01', 'IMP-TEST-0100'),
+    pg_temp.child_row(4, 'Iban', 'Fehlertest', '2016-01-01', 'IMP-TEST-0101')
+      || jsonb_build_object('contract', pg_temp.child_row(4, 'x', 'y', '2016-01-01', 'IMP-TEST-0101') -> 'contract'
+                                        || '{"iban": "DE00 1234"}'::jsonb),
+    pg_temp.child_row(5, 'Doppelt', 'Fehlertest', '2016-01-01', 'IMP-TEST-0100'),
+    pg_temp.child_row(6, 'Ohne', 'Fehlertest', '2016-01-01', 'IMP-TEST-0102')
+      || jsonb_build_object('contract', '{}'::jsonb),
+    pg_temp.child_row(7, 'Format', 'Fehlertest', '2016-01-01', 'IMP TEST ÜBER 35 ZEICHEN LANG 1234567890'),
+    pg_temp.child_row(8, 'Datum', 'Fehlertest', '2016-13-40', 'IMP-TEST-0103')))), null, false));
+select pg_temp.as_owner();
+select is((select (value ->> 'written')::boolean from result where kind = 'errors'), false, 'Lauf mit Fehlern schreibt nicht');
+select is(pg_temp.messages((select value from result where kind = 'errors'), 'errors'), array[
+  'Murmeltiere:4 IBAN ungültig.',
+  'Murmeltiere:5 Mandatsreferenz kommt schon vor (in der Datei oder im Vereins OS).',
+  'Murmeltiere:6 Pflichtfeld fehlt: Vertrag account_holder, Vertrag iban, Vertrag mandate_reference, Vertrag mandate_signed_on, Vertrag purpose, Vertrag monthly_amount, Vertrag starts_on',
+  'Murmeltiere:7 Mandatsreferenz ungültig (höchstens 35 Zeichen, nur Buchstaben, Ziffern und + ? / : ( ) . , '' -).',
+  'Murmeltiere:8 Datum nicht lesbar: Geburtsdatum, Vertragsbeginn oder Unterschriftsdatum',
+  'Unbekannt:0 Gruppe „Gibt es nicht“ gibt es nicht (oder sie ist aufgelöst).'],
+  'Fehler je Blatt und Zeile: unbekannte Gruppe, IBAN, doppelte Mandatsreferenz, ohne Vertrag, Format, Datum');
+select is((select count(*) from public.ea_persons where last_name = 'Fehlertest'), 0::bigint,
+  'auch die fehlerfreie Zeile wurde nicht geschrieben (alles oder nichts)');
+
+-- Lauf (AK2)
+select pg_temp.as_service();
+insert into result values ('run', public.gr_import_participants(pg_temp.sheets(), null, false));
+select pg_temp.as_owner();
+select is((select value -> 'errors' from result where kind = 'run'), '[]'::jsonb, 'Lauf ohne Fehler');
+select is((select (value ->> 'written')::boolean from result where kind = 'run'), true, 'Lauf schreibt');
+select is((select value -> 'counts' from result where kind = 'run'),
+  '{"sheets": 2, "rows": 3, "children_new": 2, "children_existing": 1, "guardians_new": 1, "guardians_existing": 2,
+    "emergency_contacts": 4, "memberships": 3, "contracts": 3, "skipped": 0, "photo_consents": 2, "health_notes": 1}'::jsonb,
+  'Zähler des Laufs');
+
+select is((select count(*) from public.ea_persons where last_name = 'Importtest' and first_name = 'Mia'), 1::bigint,
+  'Mia in zwei Blättern ist eine Person');
+select results_eq(
+  $$ select g.name, m.joined_on from public.gr_memberships m
+       join public.gr_groups g on g.id = m.group_id
+       join public.ea_persons p on p.id = m.person_id
+      where p.first_name = 'Mia' and p.last_name = 'Importtest' order by g.name $$,
+  $$ values ('Kletterexxen'::text, date '2025-09-01'), ('Murmeltiere', date '2025-09-01') $$,
+  'Mia hat zwei Teilnahmen, Eintrittsdatum = Vertragsbeginn (A10)');
+select is((select count(*) from public.gr_contracts c
+             join public.gr_memberships m on m.id = c.membership_id
+             join public.ea_persons p on p.id = m.person_id where p.last_name = 'Importtest'), 3::bigint, 'je Teilnahme ein Vertrag');
+select is((select c.iban from public.gr_contracts c where c.mandate_reference = 'IMP-TEST-0001'), 'DE89370400440532013000',
+  'IBAN normalisiert');
+select is((select count(*) from public.ea_persons where last_name = 'Importtest' and first_name = 'Jana'), 1::bigint,
+  'Erziehungsberechtigte mit gleichem Namen und gleicher E-Mail ist eine Person');
+select is((select count(*) from public.gr_guardians g join public.ea_persons p on p.id = g.child_person_id
+            where p.last_name = 'Importtest'), 2::bigint, 'Zuordnung Erziehungsberechtigte je Kind');
+select is((select c.field_values ->> 'street' from public.ea_persons p
+             join public.ea_properties c on c.person_id = p.id
+             join public.ea_property_types t on t.id = c.property_type_id and t.system_key = 'contact'
+            where p.first_name = 'Ben' and p.last_name = 'Importtest'), 'Musterweg 1',
+  'Adresse des Kindes von der erziehungsberechtigten Person');
+select is((select array_agg(cp.first_name order by e.sort_order) from public.gr_emergency_contacts e
+             join public.ea_persons c on c.id = e.child_person_id
+             join public.ea_persons cp on cp.id = e.contact_person_id
+            where c.first_name = 'Ben' and c.last_name = 'Importtest'), array['Jana', 'Opa'],
+  'Notfallkontakte in Reihenfolge, erziehungsberechtigte Person ohne zweite Person');
+select is((select count(*) from public.gr_photo_consents f join public.ea_persons p on p.id = f.person_id
+            where p.last_name = 'Importtest' and f.granted), 2::bigint, 'Fotoerlaubnis ja je Kind einmal');
+select is((select n.note from public.gr_health_notes n join public.ea_persons p on p.id = n.person_id
+            where p.first_name = 'Ben' and p.last_name = 'Importtest'), 'Heuschnupfen (fiktiv)', 'Gesundheitsangabe gespeichert');
+select is((select f.granted from public.gr_health_consents f join public.ea_persons p on p.id = f.person_id
+            where p.first_name = 'Ben' and p.last_name = 'Importtest'), true, 'Einwilligung zu Gesundheitsangaben ja');
+select is((select array_agg(distinct created_in) from public.ea_persons where last_name = 'Importtest'), array['script'],
+  'created_in = script');
+select is((select count(*) from public.gr_groups), (select n_groups from before), 'keine Gruppe angelegt (AK3)');
+select is((select count(*) from public.gr_training_times), (select n_times from before), 'keine Trainingszeit angelegt (AK3)');
+
+-- Wiederholung (AK9): alles übersprungen, nichts doppelt
+select pg_temp.as_service();
+insert into result values ('again', public.gr_import_participants(pg_temp.sheets(), null, false));
+select pg_temp.as_owner();
+select is((select value -> 'errors' from result where kind = 'again'), '[]'::jsonb, 'Wiederholung ohne Fehler');
+select is((select (value -> 'counts' ->> 'skipped')::int from result where kind = 'again'), 3, 'drei Zeilen übersprungen');
+select is((select (value -> 'counts' ->> 'memberships')::int from result where kind = 'again'), 0, 'keine neue Teilnahme');
+select ok('Murmeltiere:3 Das Kind ist schon Teilnehmer:in dieser Gruppe. Zeile übersprungen.'
+            = any(pg_temp.messages((select value from result where kind = 'again'), 'warnings')),
+  'übersprungene Zeile als Warnung');
+select is((select count(*) from public.ea_persons where last_name = 'Importtest'), 4::bigint,
+  'keine Person doppelt (Mia, Ben, Jana, Opa), auch nicht der Notfallkontakt der Geschwister');
+
+-- Dublettenverdacht: gleicher Name, anderes Geburtsdatum → neue Person mit Warnung
+select pg_temp.as_service();
+insert into result values ('similar', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Kletterexxen', 'group_name', 'Kletterexxen', 'rows', jsonb_build_array(
+    pg_temp.child_row(9, 'Ben', 'Importtest', '2017-02-03', 'IMP-TEST-0004')))), null, true));
+select pg_temp.as_owner();
+select ok('Kletterexxen:9 Dublettenverdacht: Eine Person mit ähnlichem Namen gibt es schon (anderes oder kein Geburtsdatum). Neue Person angelegt.'
+            = any(pg_temp.messages((select value from result where kind = 'similar'), 'warnings')),
+  'Dublettenverdacht bei ähnlichem Namen mit anderem Geburtsdatum');
+
+select * from finish();
+rollback;
