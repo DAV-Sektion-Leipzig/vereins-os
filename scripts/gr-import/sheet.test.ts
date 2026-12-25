@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { errorWorkbook, exampleWorkbook } from './beispiel-daten.ts'
 import {
-  cellAmount, cellDate, groupNumber, ibanMarkedWrong, parseWorkbook, phoneKind, photoConsent, shape, sixDigits, splitName, splitPostalCity,
+  cellAmount, cellDate, columnLetter, groupNumber, ibanMarkedWrong, parseWorkbook, phoneKind, photoConsent, shape, sixDigits, splitName, splitPostalCity,
 } from './sheet.ts'
 
 test('Name am letzten Leerzeichen teilen', () => {
@@ -64,7 +64,7 @@ test('Mitgliedsnummer und Mandatsreferenz 6-stellig', () => {
   assert.equal(sixDigits(null), null)
 })
 
-test('IBAN korrekt (Spalte AA)', () => {
+test('IBAN korrekt (Spalte Y)', () => {
   assert.equal(ibanMarkedWrong(false), true)
   assert.equal(ibanMarkedWrong('FALSCH'), true)
   assert.equal(ibanMarkedWrong(true), false)
@@ -92,7 +92,10 @@ test('Form eines Zellwerts ohne Inhalt', () => {
 test('Beispieldatei: Blätter „generiert“ und ohne Gruppennummer übersprungen, Gruppe über F1, Daten ab Zeile 4, bis „gekündigt“', () => {
   const { sheets, formatErrors, warnings } = parseWorkbook(exampleWorkbook())
   assert.deepEqual(formatErrors, [])
-  assert.deepEqual(warnings, [{ sheet: 'Alpingruppe', row: 0, message: 'Keine Gruppennummer in F1, Blatt nicht importiert' }])
+  assert.deepEqual(warnings, [
+    { sheet: 'Gruppe 3', row: 3, message: 'Spalten anders als üblich: Vertragsbeginn in X, Einschränkungen in Y, Fotoerlaubnis in Z, IBAN korrekt in AA' },
+    { sheet: 'Alpingruppe', row: 0, message: 'Keine Gruppennummer in F1, Blatt nicht importiert' },
+  ])
   assert.deepEqual(sheets.map((s) => [s.sheet, s.group_number, s.group_name, s.rows.map((r) => r.row)]), [
     ['Gruppe 2', '2', 'Murmeltiere', [4, 6, 8]],
     ['Gruppe 3', '3', 'Kletterexen', [4]],
@@ -152,12 +155,12 @@ test('Fehlerdatei: Formatfehler und Warnungen ohne Namen, betroffene Kinder gehe
     { sheet: 'Gruppe 2', row: 11, message: 'Name der erziehungsberechtigten Person (Spalte G) nicht teilbar in Vor- und Nachname' },
   ])
   assert.deepEqual(warnings, [
-    { sheet: 'Gruppe 2', row: 5, message: 'IBAN in Spalte AA als nicht korrekt markiert' },
+    { sheet: 'Gruppe 2', row: 5, message: 'IBAN in Spalte Y als nicht korrekt markiert' },
     { sheet: 'Gruppe 2', row: 6, message: 'Mandatsreferenz (Spalte R) ist nicht die Mitgliedsnummer (Spalte F)' },
-    { sheet: 'Gruppe 2', row: 7, message: 'Vertragsbeginn (Spalte X) leer, 01.07.2026 gesetzt' },
+    { sheet: 'Gruppe 2', row: 7, message: 'Vertragsbeginn (Spalte V) leer, 01.07.2026 gesetzt' },
     { sheet: 'Gruppe 2', row: 8, message: 'Notfallkontakt (Spalten L–M) nicht zuordenbar, wird nicht angelegt' },
     { sheet: 'Gruppe 2', row: 10, message: 'Notfallkontakt (Spalten N–O) nicht zuordenbar, wird nicht angelegt' },
-    { sheet: 'Gruppe 2', row: 12, message: 'Vertragsbeginn (Spalte X) nicht lesbar (Form „aa aaaaaa 99“), 01.07.2026 gesetzt' },
+    { sheet: 'Gruppe 2', row: 12, message: 'Vertragsbeginn (Spalte V) nicht lesbar (Form „aa aaaaaa 99“), 01.07.2026 gesetzt' },
   ])
   // Zeile 10 fällt mit der fehlerhaften zweiten Person in Zeile 11 weg
   assert.deepEqual(sheets[0].rows.map((r) => [r.row, r.contract.starts_on]), [
@@ -174,4 +177,25 @@ test('zweite Person mit unvollständiger Adresse übernimmt die Adresse der erst
   const { sheets, warnings } = parseWorkbook(wb)
   assert.equal(sheets[0].rows[0].guardians[1].street, 'Musterweg 1')
   assert.ok(warnings.some((w) => w.row === 5 && w.message.startsWith('Adresse der zweiten erziehungsberechtigten Person unvollständig')))
+})
+
+test('Spalten über die Kopfzeile: verschobenes Blatt und Kopf „Vertragsbegin“', () => {
+  const { sheets } = parseWorkbook(exampleWorkbook())
+  const row = sheets[1].rows[0]
+  assert.equal(row.contract.starts_on, '2025-09-01')
+  assert.equal(row.health_note, 'Heuschnupfen')
+  assert.equal(row.photo_consent, false)
+  assert.equal(sheets[0].rows[0].photo_consent, true)
+})
+
+test('fehlender Spaltenkopf: Blatt nicht importiert, Fehler nennt den Kopf', () => {
+  const wb = exampleWorkbook()
+  wb.getWorksheet('Gruppe 2')!.getCell('X3').value = 'Bemerkung'
+  const { sheets, formatErrors } = parseWorkbook(wb)
+  assert.deepEqual(formatErrors, [{ sheet: 'Gruppe 2', row: 3, message: 'Spaltenkopf fehlt: Fotoerlaubnis' }])
+  assert.deepEqual(sheets.map((x) => x.sheet), ['Gruppe 3'])
+})
+
+test('Spaltenbuchstaben', () => {
+  assert.deepEqual([1, 22, 26, 27, 28].map(columnLetter), ['A', 'V', 'Z', 'AA', 'AB'])
 })
