@@ -276,10 +276,12 @@ Ablage der Personenangaben [ANNAHME]: Vorname und Nachname in `ea_persons`; Gebu
 
 Quelle: Probelauf des Imports der Bestands-Excel gegen TEST am 25.12.2026 (Prüfbericht ohne Namen). Auftrag des Product Owners: Diese Fälle beim Erfassen neuer Teilnehmer:innen und beim Anlegen neuer Verträge mit betrachten (B, Ablauf „Vertrag zur Teilnahme anlegen“).
 
+H1 und H2 bleiben offen: Der Product Owner schaut sich den **Aufnahmeprozess für Gruppen** (Anmeldung bis Vertrag und Lastschriftmandat) noch gesondert an und entscheidet dabei, ob Verträge ohne Lastschriftmandat oder ohne Mandatsreferenz angelegt werden können (Product Owner, 25.12.2026). Für den Bestandsimport hat der Product Owner in den betroffenen Zeilen Platzhalter für IBAN und Mandatsreferenz eingetragen; die Geschäftsstelle prüft diese Fälle nach und korrigiert sie im Vereins OS.
+
 | Nr. | Fall aus dem Bestand | Folge für das Erfassen | Stand |
 |---|---|---|---|
-| H1 | Vertrag ohne IBAN und ohne Lastschriftmandat: Teilnahme ist vereinbart, das Mandat ist noch nicht erteilt. | Heute sind Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum und Betrag Pflicht; ohne sie kann die Teilnahme nicht angelegt werden. | [OFFEN] Vertrag ohne Mandat zulassen (z. B. Kennzeichen „Mandat fehlt“, Hinweis an der Teilnahme, nicht im Buchungslauf)? |
-| H2 | Teilnehmer:in ist noch kein Mitglied: keine Mitgliedsnummer, daher keine Mandatsreferenz (Mandatsreferenz = Mitgliedsnummer, Product Owner 25.12.2026). | Die Mandatsreferenz kann erst nach dem Beitritt vergeben werden. | [OFFEN] Vertrag ohne Mandatsreferenz zulassen und nachtragen, sobald die Mitgliedsnummer vergeben ist? Oder vorläufige Referenz? |
+| H1 | Vertrag ohne IBAN und ohne Lastschriftmandat: Teilnahme ist vereinbart, das Mandat ist noch nicht erteilt. | Heute sind Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum und Betrag Pflicht; ohne sie kann die Teilnahme nicht angelegt werden. | [OFFEN] Vertrag ohne Mandat zulassen (z. B. Kennzeichen „Mandat fehlt“, Hinweis an der Teilnahme, nicht im Buchungslauf)? Klärung mit dem Aufnahmeprozess für Gruppen. |
+| H2 | Teilnehmer:in ist noch kein Mitglied: keine Mitgliedsnummer, daher keine Mandatsreferenz (Mandatsreferenz = Mitgliedsnummer, Product Owner 25.12.2026). | Die Mandatsreferenz kann erst nach dem Beitritt vergeben werden. | [OFFEN] Vertrag ohne Mandatsreferenz zulassen und nachtragen, sobald die Mitgliedsnummer vergeben ist? Oder vorläufige Referenz? Klärung mit dem Aufnahmeprozess für Gruppen. |
 | H3 | Vertragsbeginn fehlt oft oder steht als Text statt Datum. | Vertragsbeginn als Pflichtfeld mit Datumsauswahl, kein Freitext. Im Import gilt ersatzweise 01.07.2026 mit Hinweis (Product Owner 25.12.2026). | in B und C schon so vorgesehen |
 | H4 | Kontoinhaber:in ist oft keine der erziehungsberechtigten Personen oder anders geschrieben. | Kontoinhaber:in bleibt eigenes Feld; Vertragsinhaber:in wird ausgewählt, nicht aus dem Namen abgeleitet. | in B und C schon so vorgesehen |
 | H5 | Erziehungsberechtigte ohne Namen; PLZ und Ort in einer Zelle ohne Leerzeichen oder nur als Zahl. | Name, Straße, PLZ und Ort als getrennte Pflichtfelder mit Prüfung (PLZ fünfstellig). | in C schon so vorgesehen |
@@ -297,5 +299,5 @@ Quelle: Probelauf des Imports der Bestands-Excel gegen TEST am 25.12.2026 (Prüf
 | Dublettenwarnung modulübergreifend ohne Datenpreisgabe | Claude (Spec) | spec.md |
 | Ablehnung auch beim nachträglichen Verlängern von „gültig bis“ (R19)? | Product Owner | vor Umsetzung (Migration Gruppen) |
 | Import: bei zwei Zeiten am selben Wochentag nur diesen Wochentag oder die ganze Gruppe ohne Trainingszeit (B9)? | Product Owner | vor Import (US-GR-16) |
-| H1: Vertrag ohne IBAN und Lastschriftmandat zulassen? | Product Owner mit Finanzen | vor der Erfassung neuer Verträge in der Oberfläche |
-| H2: Vertrag ohne Mandatsreferenz für Nicht-Mitglieder, nachtragen nach dem Beitritt? | Product Owner mit Finanzen | vor der Erfassung neuer Verträge in der Oberfläche |
+| H1: Vertrag ohne IBAN und Lastschriftmandat zulassen? | Product Owner mit Finanzen | mit dem Aufnahmeprozess für Gruppen, vor der Erfassung neuer Verträge in der Oberfläche |
+| H2: Vertrag ohne Mandatsreferenz für Nicht-Mitglieder, nachtragen nach dem Beitritt? | Product Owner mit Finanzen | mit dem Aufnahmeprozess für Gruppen, vor der Erfassung neuer Verträge in der Oberfläche |
