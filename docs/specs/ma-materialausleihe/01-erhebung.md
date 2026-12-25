@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 25.12.2026 · Version 0.12 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.7; Ausleihordnung (Vorstandsbeschluss 11.03.2025) und Preisliste Materialausleihe (Stand 01.01.2026), beide vom Product Owner am 25.12.2026 geliefert.
+Datum: 25.12.2026 · Version 0.13 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.8; Ausleihordnung (Vorstandsbeschluss 11.03.2025) und Preisliste Materialausleihe (Stand 01.01.2026), beide vom Product Owner am 25.12.2026 geliefert.
+Änderungen v0.13: Q-MA51 bis Q-MA53 entschieden; Umstellung auf die Ausleihgebühr vor Iteration 1b vorgezogen (Product Owner 25.12.2026).
 Änderungen v0.12: Ausleihordnung und Preisliste übernommen (Product Owner 25.12.2026): Ausleihgebühr für 3 Wochen statt je Tag und Woche (R5, R34), Überziehungsgebühr 5 € pro Teil und Tag (R38), Familienangehörige und Gruppen (R44, R45), Kaution reduzierbar (R39), Preisliste in H7. Q-MA20, Q-MA43, Q-MA44, Q-MA46, Q-MA48 bis Q-MA50 erledigt. Homepage zuerst ohne Zahlung (Iteration 2), Online-Zahlung über Stripe später (Iteration 3). Neue Fragen Q-MA51 bis Q-MA53.
 Änderungen v0.11: Antworten des Product Owners vom 25.12.2026 zu Iteration 1b und zur Homepage: Q-MA38, Q-MA39, Q-MA42, Q-MA45, Q-MA47 entschieden, Q-MA15 und Q-MA43 teilweise; Q-MA20 und Q-MA44 bleiben offen, weil das Gebührenmodell nicht zur Ausleihordnung zu passen scheint (neue Frage Q-MA48); neue Fragen Q-MA49, Q-MA50; Vorschläge zu Erinnerungen (H5) und Homepage (Abschnitt I).
 Änderungen v0.10: Iteration 1b aufgenommen (Auftrag Product Owner 23.12.2026): Abschnitt H mit Abläufen, Daten und Regeln R33 bis R42 als Entwurf; neue Fragen Q-MA42 bis Q-MA47.
@@ -70,7 +71,7 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 | Kategorie | Auswahl (pflegbar) | ja | Klettergurt | Product Owner |
 | Anzahl (je Größe) | Zahl | ja | Größe S: 3, Größe L: 5 | Product Owner 22.12.2026 |
 | Foto | Bild | nein | – | Product Owner |
-| Ausleihgebühr | Betrag, gilt für 3 Wochen | ja | 10,00 € | Preisliste 01.01.2026 (Product Owner 25.12.2026); ersetzt mit Iteration 1b „Gebühr je Tag“ und „Gebühr je Woche“ (so im MVP umgesetzt) |
+| Ausleihgebühr | Betrag, gilt für 3 Wochen | ja | 10,00 € | Preisliste 01.01.2026 (Product Owner 25.12.2026); ersetzt, vorgezogen vor Iteration 1b, „Gebühr je Tag“ und „Gebühr je Woche“ (so im MVP umgesetzt) |
 | Kaution | Betrag | nein | 100 € | Product Owner |
 | Beschreibung / Größe | Text | nein | „Größe M“ | [ANNAHME] |
 | Zusatzfeld (Definition) | Name + Art (Text, Datum, Zahl) | nein | „Seriennummer“, Text | Product Owner 22.12.2026; [ANNAHME] beim Material angelegt |
@@ -200,13 +201,13 @@ Die Kaution hat einen eigenen Stand, damit Aktive und Material ohne Kaution kein
 ### H4. Regeln
 
 - R33 – Tage einer Ausleihe: Rückgabedatum minus Ausgabedatum; Mittwoch bis Mittwoch = 7 Tage (Product Owner 25.12.2026, Q-MA42). Drei Wochen von Mittwoch bis Mittwoch sind damit 21 Tage. Die Auswertung zählt weiter beide Tage mit (R31: 8 Tage).
-- R34 – Ausleihgebühr je Stück (Product Owner 25.12.2026, Quelle Preisliste 01.01.2026): Die Gebühr gilt für 3 Wochen, auch bei kürzerer Ausleihe. Bei Verlängerung fällt sie ab der 4. Woche noch einmal an. [OFFEN] (Q-MA51) Für die dritte Gebühr nennt die Preisliste „ab 6. Wo.“; nach dem 3-Wochen-Rhythmus wäre es die 7. Woche. Vorschlag: eine Gebühr je angefangene 3 Wochen. Beispiel Kletterhelm 10 €: bis 21 Tage 10 €, 22 bis 42 Tage 20 €, ab 43 Tagen 30 €.
+- R34 – Ausleihgebühr je Stück (Product Owner 25.12.2026, Quelle Preisliste 01.01.2026): Die Gebühr gilt für 3 Wochen, auch bei kürzerer Ausleihe. Bei Verlängerung fällt sie ab der 4. Woche noch einmal an. Eine Gebühr je angefangene 3 Wochen (Product Owner 25.12.2026, Q-MA51; die Preisliste nennt für die dritte Gebühr „ab 6. Wo.“, es gilt die 7. Woche). Beispiel Kletterhelm 10 €: bis 21 Tage 10 €, 22 bis 42 Tage 20 €, ab 43 Tagen 30 €.
 - R35 – Aktive zahlen für sich selbst weder Gebühr noch Kaution (R1, Ausleihordnung Punkt 1). Das gilt nicht stellvertretend für andere; Mitnahme für andere Aktive nur mit deren schriftlicher Bestellung (Punkt 2). [ANNAHME] Dafür wird eine eigene Ausleihe auf die andere Person angelegt; die Bestellung prüfen die Bearbeitenden, sie wird nicht im Vereins OS abgelegt.
 - R44 – Familienangehörige von Aktiven zahlen die Gebühr, aber keine Kaution (Ausleihordnung Punkt 4). [ANNAHME] Erfasst wie ein Mitglied (Name, E-Mail) mit der Angabe „Familie einer/eines Aktiven“, ohne deren Namen.
-- R45 – Gruppen der Sektion leihen ohne Gebühr und Kaution, wenn das zuständige Referat zustimmt (Ausleihordnung Punkt 5). [OFFEN] (Q-MA53) Wie wird die Zustimmung festgehalten? Vorschlag: Die Bearbeitenden wählen die Gruppe und haken „vom Referat bestätigt“ an; eine Person ist als Ausleihende:r eingetragen.
+- R45 – Gruppen der Sektion leihen ohne Gebühr und Kaution, wenn das zuständige Referat zustimmt (Ausleihordnung Punkt 5). Die Bearbeitenden haken bei der Ausleihe „vom Referat bestätigt“ an (Product Owner 25.12.2026, Q-MA53). [ANNAHME] Sie wählen dazu die Gruppe; eine Person ist als Ausleihende:r eingetragen.
 - R36 – Gebühr und Kaution werden bei der Ausgabe festgehalten; spätere Preisänderungen am Material wirken nicht auf ausgegebene Ausleihen.
 - R37 – Abweichung: Gebühr und Überziehungsgebühr lassen sich mit Grund von Hand ändern (z. B. Erlass; bis zu den Paketen in 1c auch der Preis des Klettersteig Komplettsets) [ANNAHME].
-- R38 – Verspätete Rückgabe (Product Owner 25.12.2026, Quelle Ausleihordnung; Q-MA44): Überziehungsgebühr 5 € pro Teil und Tag ab dem Tag nach dem Rückgabedatum, ohne Höchstbetrag. Beispiel: 2 Stücke, 3 Tage zu spät = 30 €. Abgrenzung [ANNAHME]: Wer vor dem Rückgabedatum verlängert, zahlt die Gebühr nach R34; wer ohne Verlängerung zu spät zurückgibt, zahlt die Überziehungsgebühr, nicht beides. [ANNAHME] Der Satz von 5 € ist in den Einstellungen änderbar (MA verwalten). [OFFEN] (Q-MA52) Gilt das auch für Aktive und Gruppen? Die Ausleihordnung befreit sie nur von Gebühr und Kaution. Frühere Rückgabe: keine Erstattung, die Gebühr ist eine Pauschale [ANNAHME].
+- R38 – Verspätete Rückgabe (Product Owner 25.12.2026, Quelle Ausleihordnung; Q-MA44): Überziehungsgebühr 5 € pro Teil und Tag ab dem Tag nach dem Rückgabedatum, ohne Höchstbetrag. Beispiel: 2 Stücke, 3 Tage zu spät = 30 €. Abgrenzung [ANNAHME]: Wer vor dem Rückgabedatum verlängert, zahlt die Gebühr nach R34; wer ohne Verlängerung zu spät zurückgibt, zahlt die Überziehungsgebühr, nicht beides. [ANNAHME] Der Satz von 5 € ist in den Einstellungen änderbar (MA verwalten). Auch Aktive und Gruppen zahlen die Überziehungsgebühr; sie lässt sich mit Grund erlassen (R37) (Product Owner 25.12.2026, Q-MA52). Frühere Rückgabe: keine Erstattung, die Gebühr ist eine Pauschale [ANNAHME].
 - R39 – Kaution: Summe der Kautionen aller Stücke (Product Owner 25.12.2026, Q-MA45). In Absprache lässt sie sich beschränken (Ausleihordnung): MA bearbeiten kann den Betrag mit Grund verringern [ANNAHME]. Eine feste Obergrenze wird später geprüft.
 - R43 – Rückgabe nur vollständig: Alle Stücke einer Ausleihe kommen gemeinsam zurück; einzelne Rückgabe ist nicht im Scope (Product Owner 25.12.2026, Q-MA47).
 - R40 – Schaden und Verlust: Zu ersetzen ist der Schaden, der Wiederbeschaffungswert oder der Zeitwert; die Kaution wird verrechnet, die Pflicht gilt auch ohne Kaution (Ausleihordnung). Einbehalt höchstens in Höhe der Kaution, mit Grund; weitergehender Ersatz läuft außerhalb des Vereins OS [ANNAHME]. [ANNAHME] Auch eine offene Überziehungsgebühr kann mit der Kaution verrechnet werden.
@@ -293,8 +294,5 @@ Das Komplettset ist günstiger als die Einzelteile (25 € statt 35 €) und bra
 | Frage | Wer klärt | bis wann |
 |---|---|---|
 | Q-MA35 Aufbau eines Pakets | Product Owner | vor Iteration 1c |
-| Q-MA51 Dritte Ausleihgebühr ab der 6. Woche (Preisliste) oder ab der 7. (3-Wochen-Rhythmus)? (R34) | Product Owner | vor den Stories 1b |
-| Q-MA52 Zahlen Aktive und Gruppen die Überziehungsgebühr? (R38) | Product Owner | vor den Stories 1b |
-| Q-MA53 Wie wird die Zustimmung des Referats bei Gruppen festgehalten? (R45) | Product Owner | vor den Stories 1b |
 | Q-MA15 Homepage (Pimcore): Weg der Einbindung, Anfrage ohne Login (Abschnitt I) | Product Owner | vor Iteration 2 |
 | Q-MA6 bis Q-MA9 (später) | Product Owner | – |
