@@ -13,7 +13,8 @@
 # - der Job installiert keine Pakete (kein `npm ci`): Im Lauf mit dem Brevo-Key läuft nur Code aus diesem Repository.
 #
 # Secrets (Repository): BETRIEB_BREVO_API_KEY (eigener Key bei Brevo nur für diesen Zweck), BETRIEB_PROTOKOLL_EMPFAENGER
-# (Postfach der Geschäftsstelle; mehrere Adressen mit Komma). Fehlt eines, wird der Versand mit einem Hinweis
+# (Postfach der Geschäftsstelle; mehrere Adressen mit Komma), BETRIEB_ALARM_ABSENDER (in Brevo verifizierter Absender,
+# derselbe wie bei „Erreichbarkeit“). Fehlt eines, wird der Versand mit einem Hinweis
 # übersprungen. Greift auf keine Supabase-Umgebung zu.
 name: 'Betriebs-Check: Protokoll'
 
@@ -56,6 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BREVO_API_KEY: ${{ secrets.BETRIEB_BREVO_API_KEY }}
           EMPFAENGER: ${{ secrets.BETRIEB_PROTOKOLL_EMPFAENGER }}
+          ABSENDER: ${{ secrets.BETRIEB_ALARM_ABSENDER }}
         run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/betrieb/check/versenden.ts
 
       - name: Issue als verschickt kennzeichnen

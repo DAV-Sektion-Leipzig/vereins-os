@@ -15,7 +15,6 @@ import {
   mailEntwarnung,
   PROD_PROJECT_REF,
   setzeZustand,
-  STANDARD_ABSENDER,
   TEST_PROJECT_REF,
   zeitText,
   zustandsZeile,
@@ -74,7 +73,7 @@ test('Einstellungen: ohne Werte bekannte Adresse von PROD, eingeschränkte Prüf
   assert.equal(e.supabaseKey, null)
   assert.equal(e.fristMs, 30 * 60_000)
   assert.equal(e.intervallMs, 60_000)
-  assert.equal(e.absender, STANDARD_ABSENDER)
+  assert.equal(e.absender, null)
   assert.equal(mailEingerichtet(e), false)
   assert.equal(e.testalarm, false)
   assert.ok(e.hinweise.some((h) => h.includes('E-Mail-Versand ist nicht eingerichtet')))
@@ -86,6 +85,7 @@ test('Einstellungen: vollständige Werte ohne Hinweis', () => {
     PROD_SUPABASE_PUBLISHABLE_KEY: ' sb_publishable_abc-DEF_123 ',
     BETRIEB_BREVO_API_KEY: 'xkeysib-test',
     BETRIEB_ALARM_EMPFAENGER: 'po@example.test, gs@example.test;po@example.test',
+    BETRIEB_ALARM_ABSENDER: ' absender@example.test ',
     BETRIEB_ISSUE_ZUSTAENDIG: '@beispiel-login',
     ERREICHBARKEIT_TESTALARM: 'true',
   })
@@ -93,9 +93,17 @@ test('Einstellungen: vollständige Werte ohne Hinweis', () => {
   assert.equal(e.supabaseKey, 'sb_publishable_abc-DEF_123')
   assert.deepEqual(e.empfaenger, ['po@example.test', 'gs@example.test'])
   assert.deepEqual(e.zustaendig, ['beispiel-login'])
+  assert.equal(e.absender, 'absender@example.test')
   assert.equal(mailEingerichtet(e), true)
   assert.equal(e.testalarm, true)
   assert.deepEqual(e.hinweise, [])
+})
+
+test('Einstellungen: ohne Absender kein Versand und keine Ersatzadresse, aber ein Hinweis', () => {
+  const e = leseEinstellungen({ BETRIEB_BREVO_API_KEY: 'k', BETRIEB_ALARM_EMPFAENGER: 'gs@example.test' })
+  assert.equal(e.absender, null)
+  assert.equal(mailEingerichtet(e), false)
+  assert.ok(e.hinweise.some((h) => h.includes('BETRIEB_ALARM_ABSENDER')))
 })
 
 test('Einstellungen: TEST und fremde Adressen werden nie geprüft, ungültige Werte nicht verwendet', () => {
@@ -115,11 +123,11 @@ test('Einstellungen: TEST und fremde Adressen werden nie geprüft, ungültige We
   })
   assert.equal(e.supabaseKey, null)
   assert.deepEqual(e.empfaenger, ['gs@example.test'])
-  assert.equal(e.absender, STANDARD_ABSENDER)
+  assert.equal(e.absender, null)
   assert.deepEqual(e.zustaendig, ['ok'])
   assert.equal(e.fristMs, 30 * 60_000)
   assert.equal(e.intervallMs, 60_000)
-  assert.equal(e.hinweise.length, 4)
+  assert.equal(e.hinweise.length, 5)
   // Werte von Secrets stehen nie in einem Hinweis.
   assert.ok(e.hinweise.every((h) => !h.includes('kein-at-zeichen') && !h.includes('example.test')))
 })

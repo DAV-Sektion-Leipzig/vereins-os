@@ -78,7 +78,6 @@ export const OBERFLAECHE_URL = 'https://vereins-os-leipzig.de'
 export const PROD_PROJECT_REF = 'bihzvargwycqdpdxysvo'
 /** Project Ref von vereins-os-test: darf hier nie geprüft werden. */
 export const TEST_PROJECT_REF = 'zskpywhanbthaytmiqxe'
-export const STANDARD_ABSENDER = 'noreply@vereins-os-leipzig.de'
 
 export interface Einstellungen {
   oberflaecheUrl: string
@@ -89,7 +88,8 @@ export interface Einstellungen {
   intervallMs: number
   brevoKey: string | null
   empfaenger: string[]
-  absender: string
+  /** Nur aus dem Secret, ohne Ersatzwert: Eine Adresse im Code würde eine falsche Einrichtung verdecken. */
+  absender: string | null
   zustaendig: string[]
   testalarm: boolean
   /** Hinweise zur Einrichtung, ohne Werte von Secrets. */
@@ -131,16 +131,15 @@ export function leseEinstellungen(env: Record<string, string | undefined>): Eins
   if (empfaenger.length < new Set(roh).size) {
     hinweise.push('BETRIEB_ALARM_EMPFAENGER enthält einen Eintrag, der keine E-Mail-Adresse ist. Er wird übersprungen.')
   }
-  if (!brevoKey || empfaenger.length === 0) {
-    hinweise.push(
-      'E-Mail-Versand ist nicht eingerichtet (Secrets BETRIEB_BREVO_API_KEY und BETRIEB_ALARM_EMPFAENGER). Alarm und Entwarnung stehen nur im Issue.',
-    )
+  let absender: string | null = (env.BETRIEB_ALARM_ABSENDER ?? '').trim() || null
+  if (absender && !EMAIL.test(absender)) {
+    hinweise.push('BETRIEB_ALARM_ABSENDER ist keine E-Mail-Adresse. Einzutragen ist nur die Adresse, ohne Namen und spitze Klammern.')
+    absender = null
   }
-
-  let absender = (env.BETRIEB_ALARM_ABSENDER ?? '').trim() || STANDARD_ABSENDER
-  if (!EMAIL.test(absender)) {
-    hinweise.push('BETRIEB_ALARM_ABSENDER ist keine E-Mail-Adresse. Verwendet wird der Standard-Absender.')
-    absender = STANDARD_ABSENDER
+  if (!mailEingerichtet({ brevoKey, empfaenger, absender })) {
+    hinweise.push(
+      'E-Mail-Versand ist nicht eingerichtet (Secrets BETRIEB_BREVO_API_KEY, BETRIEB_ALARM_EMPFAENGER und BETRIEB_ALARM_ABSENDER). Alarm und Entwarnung stehen nur im Issue.',
+    )
   }
 
   const logins = (env.BETRIEB_ISSUE_ZUSTAENDIG ?? '').split(',').map((l) => l.trim().replace(/^@/, '')).filter(Boolean)
@@ -162,7 +161,8 @@ export function leseEinstellungen(env: Record<string, string | undefined>): Eins
   }
 }
 
-export const mailEingerichtet = (e: Pick<Einstellungen, 'brevoKey' | 'empfaenger'>) => Boolean(e.brevoKey) && e.empfaenger.length > 0
+export const mailEingerichtet = (e: Pick<Einstellungen, 'brevoKey' | 'empfaenger' | 'absender'>) =>
+  Boolean(e.brevoKey) && Boolean(e.absender) && e.empfaenger.length > 0
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Zustand im Issue: eine unsichtbare Zeile im Text. Daraus liest ein späterer Lauf Beginn und Lage.

@@ -42,11 +42,13 @@ try {
 }
 if (!hatSchreibrecht(recht)) ende('Kein Versand: Die schließende Person hat kein Schreibrecht im Repository.')
 
-if (!key || !process.env.EMPFAENGER) {
-  ende('Kein Versand: Die Secrets BETRIEB_BREVO_API_KEY und BETRIEB_PROTOKOLL_EMPFAENGER sind nicht gesetzt. Das Protokoll steht im Issue.')
+if (!key || !process.env.EMPFAENGER || !process.env.ABSENDER) {
+  ende('Kein Versand: Die Secrets BETRIEB_BREVO_API_KEY, BETRIEB_PROTOKOLL_EMPFAENGER und BETRIEB_ALARM_ABSENDER sind nicht alle gesetzt. Das Protokoll steht im Issue.')
 }
 const { adressen, ungueltig } = leseEmpfaenger(process.env.EMPFAENGER!)
 if (!adressen.length || ungueltig) ende('BETRIEB_PROTOKOLL_EMPFAENGER enthält keine oder eine ungültige E-Mail-Adresse.', true)
+const absender = leseEmpfaenger(process.env.ABSENDER!)
+if (absender.adressen.length !== 1 || absender.ungueltig) ende('BETRIEB_ALARM_ABSENDER muss genau eine E-Mail-Adresse sein, ohne Namen und spitze Klammern.', true)
 
 // Aktuellen Stand des Issues holen (das Ereignis kann älter sein als der letzte Haken).
 let issue: { title: string; body: string | null; html_url: string }
@@ -57,7 +59,7 @@ try {
 }
 
 const mail = baueMail({ title: issue.title, body: issue.body ?? '', html_url: issue.html_url }, monatUndDatum(new Date()).datum)
-const versand = await sendeBrevo(fetch, key, adressen, mail)
+const versand = await sendeBrevo(fetch, key, absender.adressen[0], adressen, mail)
 if (!versand.ok) ende(`Versand über Brevo fehlgeschlagen: ${versand.meldung}`, true)
 
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'versendet=true\n')

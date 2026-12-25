@@ -4,8 +4,8 @@
 import { AUTOR, LABEL, LABEL_VERSENDET, TITEL_MUSTER, leseIssueText } from './bericht.ts'
 
 export const BREVO_URL = 'https://api.brevo.com/v3/smtp/email'
-/** Absender laut docs/tech-stack.md (Domain in Brevo eingerichtet). Keine Adresse einer Person. */
-export const ABSENDER = { email: 'noreply@vereins-os-leipzig.de', name: 'Vereins OS' }
+/** Name des Absenders. Die Adresse kommt nur aus dem Secret BETRIEB_ALARM_ABSENDER, im Code steht keine Ersatzadresse. */
+export const ABSENDER_NAME = 'Vereins OS'
 
 export type IssueEreignis = {
   action?: string
@@ -112,13 +112,13 @@ export function bereinige(meldung: string, key: string): string {
 
 export type Versand = { ok: true } | { ok: false; meldung: string }
 
-export async function sendeBrevo(fetchFn: typeof fetch, key: string, empfaenger: string[], mail: Mail): Promise<Versand> {
+export async function sendeBrevo(fetchFn: typeof fetch, key: string, absender: string, empfaenger: string[], mail: Mail): Promise<Versand> {
   let res: Response
   try {
     res = await fetchFn(BREVO_URL, {
       method: 'POST',
       headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: ABSENDER, to: empfaenger.map((email) => ({ email })), subject: mail.betreff, textContent: mail.text }),
+      body: JSON.stringify({ sender: { email: absender, name: ABSENDER_NAME }, to: empfaenger.map((email) => ({ email })), subject: mail.betreff, textContent: mail.text }),
       signal: AbortSignal.timeout(15_000),
     })
   } catch {

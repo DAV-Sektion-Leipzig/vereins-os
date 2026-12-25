@@ -70,10 +70,11 @@ jobs:
           PROD_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PROD_SUPABASE_PUBLISHABLE_KEY }}
           # Optional: GitHub-Namen, denen das Störungs-Issue zugewiesen wird (kommagetrennt).
           BETRIEB_ISSUE_ZUSTAENDIG: ${{ vars.BETRIEB_ISSUE_ZUSTAENDIG }}
-          # E-Mail über Brevo (optional). Empfänger sind Personendaten und stehen deshalb in einem Secret.
+          # E-Mail über Brevo (optional): alle drei Secrets sind nötig. Der Absender kommt nur aus dem Secret, im Code
+          # steht keine Ersatzadresse.
           BETRIEB_BREVO_API_KEY: ${{ secrets.BETRIEB_BREVO_API_KEY }}
           BETRIEB_ALARM_EMPFAENGER: ${{ secrets.BETRIEB_ALARM_EMPFAENGER }}
-          BETRIEB_ALARM_ABSENDER: ${{ vars.BETRIEB_ALARM_ABSENDER }}
+          BETRIEB_ALARM_ABSENDER: ${{ secrets.BETRIEB_ALARM_ABSENDER }}
           ERREICHBARKEIT_TESTALARM: ${{ inputs.testalarm }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node --experimental-strip-types scripts/betrieb/erreichbarkeit/index.ts

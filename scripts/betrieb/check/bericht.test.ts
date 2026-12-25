@@ -151,11 +151,11 @@ test('Protokoll: Aufruf der Brevo-API, Fehler ohne Key und ohne Text der Antwort
     return new Response(JSON.stringify({ messageId: '<1@example.org>' }), { status: 201 })
   }) as unknown as typeof fetch
   const mail = { betreff: 'Betreff', text: 'Text' }
-  assert.deepEqual(await sendeBrevo(ok, 'geheim', ['gs@example.org', 'po@example.org'], mail), { ok: true })
+  assert.deepEqual(await sendeBrevo(ok, 'geheim', 'absender@example.org', ['gs@example.org', 'po@example.org'], mail), { ok: true })
   assert.equal(aufrufe[0].url, 'https://api.brevo.com/v3/smtp/email')
   assert.equal((aufrufe[0].init.headers as Record<string, string>)['api-key'], 'geheim')
   assert.deepEqual(JSON.parse(aufrufe[0].init.body as string), {
-    sender: { email: 'noreply@vereins-os-leipzig.de', name: 'Vereins OS' },
+    sender: { email: 'absender@example.org', name: 'Vereins OS' },
     to: [{ email: 'gs@example.org' }, { email: 'po@example.org' }],
     subject: 'Betreff',
     textContent: 'Text',
@@ -163,11 +163,11 @@ test('Protokoll: Aufruf der Brevo-API, Fehler ohne Key und ohne Text der Antwort
 
   const abgelehnt = (async () =>
     new Response(JSON.stringify({ code: 'unauthorized', message: 'Key geheim not found for gs@example.org' }), { status: 401 })) as unknown as typeof fetch
-  assert.deepEqual(await sendeBrevo(abgelehnt, 'geheim', ['gs@example.org'], mail), { ok: false, meldung: 'HTTP 401 unauthorized' })
+  assert.deepEqual(await sendeBrevo(abgelehnt, 'geheim', 'absender@example.org', ['gs@example.org'], mail), { ok: false, meldung: 'HTTP 401 unauthorized' })
 
   const gestoert = (async () => {
     throw new Error('offline')
   }) as unknown as typeof fetch
-  assert.deepEqual(await sendeBrevo(gestoert, 'geheim', ['gs@example.org'], mail), { ok: false, meldung: 'Brevo nicht erreichbar' })
+  assert.deepEqual(await sendeBrevo(gestoert, 'geheim', 'absender@example.org', ['gs@example.org'], mail), { ok: false, meldung: 'Brevo nicht erreichbar' })
   assert.equal(bereinige('Fehler  mit geheim\nund Umbruch', 'geheim'), 'Fehler mit *** und Umbruch')
 })
