@@ -201,4 +201,4 @@ Auftrag im Chat: Nummern der Stücke beim Anlegen selbst bestimmen (Kürzel wie 
 | P35 | Ein Betrag von Hand merkt sich, wogegen er gesetzt wurde (`…_manual_base`), und verfällt, wenn sich der berechnete Betrag ändert | A38, A51 |
 | P36 | `ma_loan_pieces.ends_on` wird bei früherer Rückgabe gekürzt, bei späterer nicht verlängert; „überfällig“ rechnet `ma_taken_detail` bis heute dazu | Folgereservierungen bleiben bestehen (R41), die Ausschlussbedingung greift nicht rückwirkend |
 | P37 | Einnahmen je Stück auf den Cent genau über laufende Summen verteilt | Summe je Ausleihe stimmt immer |
-| P38 | Migrationsnummern ab `20270104000300` | nach den Migrationen auf `main` (Abzüge, #180) |
+| P38 | Migrationsnummern ab `20270104000400` | nach den Migrationen auf `main` (#180, #199) |
