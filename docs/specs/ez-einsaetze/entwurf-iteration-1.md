@@ -1,6 +1,7 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.2 · Status: **Entwurf zur Abstimmung** · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.2.1 · Status: **Entwurf zur Abstimmung** · Stand: 25.12.2026 · Product Owner: Toni Werner
+Änderungen v0.2.1: B-3 beantwortet: Die Einwilligung zu Gesundheitsangaben steht im Anmeldebogen; die Alpingruppe wird nicht importiert (Product Owner, 25.12.2026).
 Änderungen v0.2: Antworten des Product Owners (25.12.2026): Gruppen und Aktive sind in PROD angelegt, Teilnehmer:innen noch nicht (Q2); alle Gruppenleitungen und Trainer:innen haben eine Adresse @dav-leipzig.de (Q1). Schwerpunkt dieses Streams ist jetzt der Import der Teilnehmer:innen (Teil B), damit es Daten für das Dashboard gibt; US-GR-16 und spec.md GR Abschnitt 7 sind dafür angepasst (02-stories.md GR v0.10, spec.md GR v0.7). B-1 entfällt, B2 übernommen.
 Auftrag: Product Owner 25.12.2026 (Stream 2). Zuerst nur die Anforderungen beschreiben, noch nichts umsetzen.
 Grundlage: spec.md EZ v0.7, 00-steckbrief.md EZ v0.9, 02-stories.md EZ v0.7, rollen.md v1.5, spec.md AD v0.12 (Abschnitt 11: Reichweite „Gruppe“ vorgemerkt), spec.md GR v0.3.1 (Abschnitt 7 Importskript), 02-stories.md GR v0.9 (US-GR-16), tasks.md GR (T046–T049), spec.md FI v0.1.2 (R17 Sperre), spec.md DS v0.2 und sichten.md v0.8 (Abschnitte 4.1, 5.5), glossar.md.
@@ -299,7 +300,7 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | R-4 | Wettkampfbetreuung: fremde Gruppen hinzufügen? | ja, wie bisher | nein |
 | B-1 | ~~Gruppen-Import: zwei Zeiten am selben Wochentag~~ | **entfällt** | – |
 | B-2 | Funktionen Gruppenleitung/Trainer:in in den Gruppen | Geschäftsstelle trägt ein (oder schon erledigt?) | ja |
-| B-3 | Ist die Einwilligung zu Gesundheitsangaben im Anmeldebogen enthalten? (spec.md GR Abschnitt 11, vor dem Lauf gegen PROD) | – | für den Import |
+| B-3 | ~~Ist die Einwilligung zu Gesundheitsangaben im Anmeldebogen enthalten?~~ | **entschieden:** ja (25.12.2026) | – |
 | C-1 | Erfassende Person aus Forms übernehmen? | nein | nein |
 | C-2 | Kinder, die es im Vereins OS nicht gibt | nur als Anzahl | nein |
 | C-3 | Trainer:innen, die es nicht gibt | Fehler, vorher nacharbeiten | nein |
