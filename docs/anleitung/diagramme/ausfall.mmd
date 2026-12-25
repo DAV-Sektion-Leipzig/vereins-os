@@ -1,0 +1,12 @@
+%% Ausfall: Was tue ich? (Teil „Betrieb und Notfall“)
+flowchart TD
+  A["Das Vereins OS geht nicht<br/><small>Zeitpunkt notieren, Product Owner<br/>und Geschäftsstelle informieren</small>"] --> B{"Meldet ein Anbieter<br/>eine Störung?<br/><small>Statusseiten prüfen</small>"}
+  B -- "ja" --> C["Abwarten<br/><small>Nutzer:innen per E-Mail informieren,<br/>Notbetrieb nach den Zeiten je Modul</small>"]
+  B -- "nein" --> D{"Was geht nicht?"}
+  D -- "Seite lädt nicht<br/>oder ist fehlerhaft" --> E{"Gab es gerade eine<br/>Übergabe nach Produktiv?"}
+  E -- "ja" --> F["Oberfläche zurückrollen<br/><small>Cloudflare</small>"]
+  E -- "nein" --> G["Product Owner<br/><small>Nichts ändern</small>"]
+  D -- "Anmeldung geht nicht<br/>oder Seiten ohne Daten" --> H["Supabase prüfen<br/><small>Projekt pausiert? Zahlung offen?<br/>Nichts wiederherstellen</small>"]
+  D -- "Daten falsch<br/>oder gelöscht" --> I{"Großer Schaden,<br/>Ursache bekannt,<br/>höchstens 7 Tage her?"}
+  I -- "ja" --> J["Sicherung wiederherstellen<br/><small>nur nach der Liste im Abschnitt<br/>„Daten wiederherstellen“</small>"]
+  I -- "nein" --> K["Von Hand korrigieren<br/>oder Product Owner"]

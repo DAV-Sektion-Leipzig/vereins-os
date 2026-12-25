@@ -297,7 +297,7 @@ function ConnectionDialog({
   const storage = kind === 'storage_r2'
   const [accountId, setAccountId] = useState(connection?.storage?.account_id ?? '')
   const [bucket, setBucket] = useState(connection?.storage?.bucket ?? '')
-  const [senderEmail, setSenderEmail] = useState(connection?.sender_email ?? 'noreply@vereinsos.dav-leipzig.de')
+  const [senderEmail, setSenderEmail] = useState(connection?.sender_email ?? 'noreply@vereins-os-leipzig.de')
   const [senderName, setSenderName] = useState(connection?.sender_name ?? 'Vereins OS')
   const [expires, setExpires] = useState(connection?.key_expires_on ?? '')
   const [hourly, setHourly] = useState(String(connection?.hourly_limit ?? 100))

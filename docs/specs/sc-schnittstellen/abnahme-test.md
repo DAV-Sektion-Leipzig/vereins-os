@@ -32,7 +32,7 @@ Legende: **erledigt** = von Claude Code geprüft · **offen (PO)** = mit Testzug
 | 2 | Geschäftsstelle | `/schnittstellen` | Anbindung „E-Mail Test“ (abgeschaltet), keine Schaltflächen; Vorlagen ohne Text; Postausgang ohne „Inhalt“ | offen (PO) |
 | 3 | Admin | Anbindung „E-Mail Test“ → „Key hinterlegen“ mit dem TEST-Key von Brevo | „hinterlegt: …“ mit 4 Zeichen; Key nicht mehr sichtbar | offen (PO) |
 | 4 | Admin | „aktivieren“ vor dem Test | „Bitte zuerst einen erfolgreichen Test durchführen.“ (R3) | offen (PO) |
-| 5 | Admin | „Test-E-Mail senden“ | „Test erfolgreich“; E-Mail im Posteingang von `test.admin@` (nicht Junk); Absender `noreply@vereinsos.dav-leipzig.de` | offen (PO) |
+| 5 | Admin | „Test-E-Mail senden“ | „Test erfolgreich“; E-Mail im Posteingang von `test.admin@` (nicht Junk); Absender `noreply@vereins-os-leipzig.de` | offen (PO) |
 | 6 | Admin | „aktivieren“ | Zustand „aktiv“ | offen (PO) |
 | 7 | Admin | Vorlage „Anmeldung des Notfall-Admins“: `{vorname}` einfügen, speichern | „Der Platzhalter {vorname} ist für diesen Anlass nicht erlaubt.“ (R8) | offen (PO) |
 | 8 | Notfall-Admin | anmelden | nach höchstens 10 Minuten E-Mail „Anmeldung des Notfall-Admins“ bei `test.admin@` (ohne Namen); Postausgang „versendet“ | offen (PO) |

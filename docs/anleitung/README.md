@@ -1,7 +1,11 @@
 # Anleitung Vereins OS
 
-Stand: 25.12.2026 · Version 5.11
-Änderungen v5.11: Schnittstellen: wöchentliche Abzüge einrichten (Speicher Cloudflare R2, Zugangsdaten, Test, „Abzug jetzt erstellen“, Abschnitt „Abzüge“) für den Admin; Hinweis zur E-Mail „Abzug liegt bereit“ für die Geschäftsstelle. Bilder folgen.
+Stand: 25.12.2026 · Version 6.4
+Änderungen v6.4: Schnittstellen: wöchentliche Abzüge einrichten (Speicher Cloudflare R2, Zugangsdaten, Test, „Abzug jetzt erstellen“, Abschnitt „Abzüge“) für den Admin; Hinweis zur E-Mail „Abzug liegt bereit“ für die Geschäftsstelle. Bilder folgen.
+Änderungen v6.3: Materialausleihe: eine Ausleihgebühr für 3 Wochen statt Gebühr je Tag und je Woche; Bilder der Materialausleihe erneuert.
+Änderungen v6.2: Ablaufbilder neu gezeichnet (neues Zeichenprogramm), Inhalt unverändert.
+Änderungen v6.1: Schnittstellen: neue Absenderadresse `noreply@vereins-os-leipzig.de` (Admin).
+Änderungen v6.0: neuer Teil „Betrieb und Notfall“ für den Admin und die Vertretung aus der Geschäftsstelle: Störung melden, Verdacht auf unbefugten Zugriff, erste Schritte bei einem Ausfall, Oberfläche zurückrollen, Daten aus der Sicherung wiederherstellen, Übergabe nach Produktiv, Zugänge, Notbetrieb, Prüfliste zum Ausdrucken; Ablaufbild Ausfall, neue Wörter.
 Änderungen v5.10: Erste Schritte: „Breiter anzeigen“ macht nur noch die Tabelle breiter, der Rest der Seite bleibt stehen.
 Änderungen v5.9: Materialausleihe: Belegungsplan mit 1, 4 oder 8 Wochen am Stück über den Monatswechsel, Beginn 3 Tage vor heute, Monate über den Tagen, Balken mit Datum, „Breiter anzeigen“; Bild Belegungsplan erneuert.
 Änderungen v5.8: Materialausleihe: Nummern der Stücke selbst eingeben (zum Beispiel KG-01) und mit dem Stift ändern, jede Nummer nur einmal im Bestand; Bilder Material anlegen, ansehen und bearbeiten erneuert.
@@ -38,7 +42,8 @@ Diese Anleitung ist in einfacher Sprache geschrieben. Die Bilder zeigen nur **er
 | **neu im Vereins OS** (alle) | [Erste Schritte](01-erste-schritte.md) |
 | **Referent:in oder Hüttenwart:in** | [Erste Schritte](01-erste-schritte.md) und [Anleitung für Referent:innen](02-referentinnen.md) |
 | **Mitarbeiter:in der Geschäftsstelle** | [Erste Schritte](01-erste-schritte.md) und [Anleitung für die Geschäftsstelle](03-geschaeftsstelle.md) |
-| **Admin** | alle Teile, vor allem die [Anleitung für den Admin](04-admin.md) |
+| **Admin** | alle Teile, vor allem die [Anleitung für den Admin](04-admin.md) und [Betrieb und Notfall](07-betrieb-und-notfall.md) |
+| **Vertretung des Product Owners im Betrieb** (Geschäftsstelle) | zusätzlich [Betrieb und Notfall](07-betrieb-und-notfall.md) |
 | **Vorstand** | [Erste Schritte](01-erste-schritte.md) und den Abschnitt [Dashboard](02-referentinnen.md#dashboard-budget-meines-referats) |
 | **Budgetpflege** (1. Vorsitzende:r, Schatzmeister:in) | zusätzlich die [Anleitung für die Budgetpflege](05-budgetpflege.md) |
 | **Ehrenamtliche:r der Materialausleihe** | [Erste Schritte](01-erste-schritte.md) und die [Anleitung für die Materialausleihe](06-materialausleihe.md) |
@@ -67,6 +72,7 @@ Du siehst im Vereins OS nur die Module, für die du Rechte hast.
 
 - Du kommst nicht weiter? Schreib der Geschäftsstelle.
 - Du brauchst mehr Rechte oder einen Zugang? Das macht der Admin.
+- Das Vereins OS geht gar nicht oder etwas läuft falsch? Melde es der Geschäftsstelle. Was in die Meldung gehört, steht in [Betrieb und Notfall](07-betrieb-und-notfall.md#eine-störung-erkennen-und-melden).
 - Wichtige Wörter erklärt die [Wörterliste](01-erste-schritte.md#wichtige-wörter).
 
 ---

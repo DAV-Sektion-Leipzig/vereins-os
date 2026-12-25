@@ -52,7 +52,7 @@ Die Mailvorlagen enthalten nur einen kurzen Hinweistext und den Link, keine Pers
 
 Einmal je Umgebung, nachdem die Migrationen `20261109000100`–`…0400` angekommen sind. Werte nie ins Repository.
 
-1. **Edge Function `sc-send` bereitstellen** ohne JWT-Prüfung des Gateways (der Versand-Job ruft ohne JWT auf; die Funktion prüft das Geheimnis bzw. das JWT selbst), in PROD über den Workflow „Produktiv ausrollen“ (`verify_jwt = false` aus `config.toml`), in TEST z. B. `supabase functions deploy sc-send --no-verify-jwt --project-ref <ref>`.
+1. **Edge Function `sc-send` bereitstellen** ohne JWT-Prüfung des Gateways (der Versand-Job ruft ohne JWT auf; die Funktion prüft das Geheimnis bzw. das JWT selbst), in PROD über den Workflow „Produktiv ausrollen“ (`verify_jwt = false` aus `config.toml`), in TEST z. B. `supabase functions deploy sc-send --no-verify-jwt --remote=<ref>`.
 2. **Drei Einträge im Vault** (SQL-Editor des Dashboards; je Umgebung eigene Werte):
 
    ```sql
@@ -62,7 +62,7 @@ Einmal je Umgebung, nachdem die Migrationen `20261109000100`–`…0400` angekom
    ```
 
    Ohne diese Einträge ruft der Job `sc-dispatch` die Edge Function nicht auf (es geht nichts verloren; E-Mails warten).
-3. **Brevo:** je Umgebung ein eigener API-Key im Brevo-Konto der Sektion (Erhebung E9); IP-Beschränkung für API-Keys in Brevo ausschalten (die Edge Functions haben wechselnde Adressen). Absender `noreply@vereinsos.dav-leipzig.de` (E8).
+3. **Brevo:** je Umgebung ein eigener API-Key im Brevo-Konto der Sektion (Erhebung E9); IP-Beschränkung für API-Keys in Brevo ausschalten (die Edge Functions haben wechselnde Adressen). Absender `noreply@vereins-os-leipzig.de` (E8).
 4. **In der Oberfläche „Schnittstellen“** (als Admin): Anbindung „E-Mail Sektion“ anlegen (Absender wie oben, Absendername „Vereins OS“, in TEST höchstens 50 E-Mails am Tag), Key hinterlegen, Module AD und SC freigeben, Test-E-Mail senden, aktivieren.
 5. **Zustellungstest:** Test-E-Mail an eine DAV-Adresse muss im Posteingang liegen (nicht Junk, nicht Quarantäne).
 
@@ -156,7 +156,7 @@ GitHub → Repository → Settings → Environments → „New environment“, N
 Ohne Secret `SITE_URL` verschickt die Edge Function `ad-invite` keine Einladung (Fehler `AD_UNEXPECTED`). In TEST setzt es der Workflow „TEST aktualisieren“; von Hand nur, falls es fehlt:
 
 ```sh
-npx supabase secrets set --project-ref <Project Ref von TEST> SITE_URL=https://vereins-os.sektion-leipzig.workers.dev
+npx supabase secrets set --remote=<Project Ref von TEST> SITE_URL=https://vereins-os.sektion-leipzig.workers.dev
 ```
 
 ### 4.5 Freigabe (jedes Mal)
