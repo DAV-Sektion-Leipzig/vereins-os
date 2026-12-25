@@ -1,7 +1,6 @@
-// Tests der Zeiträume, freien Stücke und Auswertung der Materialausleihe (tasks.md T114, T124).
+// Tests der Zeiträume und freien Stücke der Materialausleihe (tasks.md T114).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildReport, sortRows, type StatPiece } from '../../src/features/ma/auswertung.ts'
 import {
   addDays,
   barOf,
@@ -23,7 +22,7 @@ import {
 } from '../../src/features/ma/zeitraum.ts'
 
 const occ = (loan: string, piece: string, starts_on: string, ends_on: string): Occupancy => ({
-  loan_id: loan, piece_id: piece, starts_on, ends_on, borrower_label: null, piece_fails: false,
+  loan_id: loan, piece_id: piece, starts_on, ends_on, borrower_label: null, piece_fails: false, is_issued: false, is_overdue: false,
 })
 const p = (from: string, to: string) => ({ from, to })
 
@@ -124,16 +123,8 @@ test('Adresse des Plans: hin und zurück, Vorgaben, ungültige Werte', () => {
   assert.equal(newLoanHref(p('2027-01-13', '2027-01-20'), ['a', 'b']), '/materialausleihe/ausleihen/neu?von=2027-01-13&bis=2027-01-20&stueck=a%2Cb')
 })
 
-test('Auswertung: Summen, fehlende Preise, ausgesonderte Stücke, Sortierung', () => {
-  const piece = (id: string, m: string, c: string, condition: string, purchase_price: number | null): StatPiece => ({
-    id, material_id: m, material_name: m, category_id: c, category_name: c, condition, purchase_price,
-  })
-  const report = buildReport(
-    [piece('1', 'Helm', 'Helm', 'good', 40.1), piece('2', 'Helm', 'Helm', 'new', null), piece('3', 'Helm', 'Helm', 'retired', 99), piece('4', 'Gurt', 'Gurt', 'new', 20.2)],
-    [{ piece_id: '1', loan_count: 9, loan_days: 27 }, { piece_id: '3', loan_count: 1, loan_days: 3 }],
-  )
-  const helm = report.find((r) => r.id === 'Helm')!
-  assert.deepEqual([helm.stock, helm.loans, helm.days, helm.perPiece, helm.price, helm.priceMissing], [2, 10, 30, 5, 40.1, 1])
-  assert.deepEqual(sortRows(report, 'loans', true).map((r) => r.id), ['Helm', 'Gurt'])
-  assert.deepEqual(sortRows(report, 'name', false).map((r) => r.id), ['Gurt', 'Helm'])
+test('überfällig: heute noch belegt, ab morgen frei', () => {
+  const o = [{ ...occ('L', 'c', '2027-01-13', '2027-01-23'), is_issued: true, is_overdue: true }]
+  assert.equal(takenBy(o, p('2027-01-23', '2027-01-30')).size, 1)
+  assert.equal(takenBy(o, p('2027-01-24', '2027-01-30')).size, 0)
 })

@@ -1,10 +1,13 @@
-%% Materialausleihe: von der Anfrage zur Ausleihe
+%% Materialausleihe: von der Reservierung bis zur Rückzahlung
 flowchart LR
-  A["Anfrage<br/><small>per E-Mail</small>"] --> B["Zeitraum prüfen<br/><small>im Belegungsplan</small>"]
-  B --> C["freie Stücke<br/>auswählen"]
-  C --> D["Ausleihe anlegen<br/><small>für wen, wann, was</small>"]
-  D --> E["reserviert<br/><small>Stücke sind belegt</small>"]
-  E -. "Termin oder Stück ändert sich" .-> F["ändern"]
-  F -.-> E
-  E -- "wird nicht gebraucht" --> G["abgesagt<br/><small>Stücke sind wieder frei</small>"]
-  E -- "6 Monate nach der Rückgabe" --> H["Name und E-Mail<br/>werden unkenntlich"]
+  A["Ausleihe anlegen<br/><small>für wen, wann, was</small>"] --> B["reserviert<br/><small>Stücke sind belegt</small>"]
+  B --> C["Eingang bestätigen<br/><small>Gebühr und Kaution per Überweisung</small>"]
+  C --> D["ausgeben<br/><small>alle Stücke abhaken</small>"]
+  D --> E["zurücknehmen<br/><small>Zustand jedes Stücks prüfen</small>"]
+  E --> F["Kaution freigeben<br/><small>ganz oder mit Abzug</small>"]
+  F --> G["zurückgezahlt<br/><small>durch die Geschäftsstelle</small>"]
+  D -. "wird länger gebraucht" .-> H["verlängern"]
+  H -.-> E
+  B -. "nicht abgeholt" .-> I["verschieben"]
+  I -.-> B
+  B -- "wird nicht gebraucht" --> J["abgesagt<br/><small>Stücke sind wieder frei</small>"]

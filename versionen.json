@@ -137,8 +137,10 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.4.0",
+      "version": "2.6.0",
       "aenderungen": [
+        { "version": "2.6.0", "datum": "2026-12-25", "text": "Material ausgeben, verlängern und zurücknehmen, auch auf dem Handy. Das Vereins OS berechnet Gebühr, Kaution und Überziehungsgebühr, zeigt offene Beträge und Rückzahlungen und was heute ansteht. Nicht abgeholte Ausleihen lassen sich verschieben." },
+        { "version": "2.5.0", "datum": "2026-12-25", "text": "Vorbereitung für Ausgabe, Rücknahme und Bezahlung: Die Datenbank kann jetzt Gebühren, Kaution und Rückzahlung berechnen. Die Seiten dazu folgen mit der nächsten Version." },
         { "version": "2.4.0", "datum": "2026-12-25", "text": "Eine Ausleihgebühr für 3 Wochen ersetzt die Gebühr je Tag und je Woche. Bei vorhandenem Material steht „noch nicht eingetragen“, bis du den Betrag aus der Preisliste einträgst." },
         { "version": "2.3.8", "datum": "2026-12-24", "text": "Innen aufgeräumt: Der Programmcode ist nach Seiten in Ordner sortiert. Für dich ändert sich nichts." },
         { "version": "2.3.7", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },

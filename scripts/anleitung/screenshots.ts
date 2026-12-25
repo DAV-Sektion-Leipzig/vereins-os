@@ -189,7 +189,7 @@ const SHOTS: Shot[] = [
     },
     hoehe: 1400,
   },
-  // Iteration 1a: Ausleihen L1–L8 aus supabase/seed-ma.sql
+  // Iteration 1a: Ausleihen L1–L14 aus supabase/seed-ma.sql
   {
     name: 'ma-belegungsplan',
     zugang: 'ausleihe',
@@ -224,10 +224,39 @@ const SHOTS: Shot[] = [
     },
     hoehe: 1100,
   },
-  { name: 'ma-ausleihen', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen' },
+  { name: 'ma-ausleihen', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen', hoehe: 1100 },
   { name: 'ma-ausleihe-neu', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen/neu', hoehe: 1100 },
   { name: 'ma-ausleihe', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000005' },
+  { name: 'ma-kosten', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000003' },
+  {
+    name: 'ma-ausgeben-mobil',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000011/ausgeben',
+    mobil: true,
+    schritte: (p) => p.getByRole('checkbox').first().check(),
+  },
+  {
+    name: 'ma-zuruecknehmen-mobil',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000009/zuruecknehmen',
+    mobil: true,
+    schritte: (p) => klick(p, 'unverändert'),
+  },
+  { name: 'ma-rueckzahlungen', zugang: 'geschaeftsstelle', pfad: '/materialausleihe/rueckzahlungen' },
   { name: 'ma-auswertung', zugang: 'ausleihe', pfad: '/materialausleihe/auswertung' },
+
+  // Zuletzt, weil dafür die Ausleihe L10 zurückgenommen wird
+  {
+    name: 'ma-kaution',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000010/zuruecknehmen',
+    schritte: async (p) => {
+      await klick(p, 'unverändert')
+      await klick(p, 'Zurücknehmen')
+      await p.getByRole('dialog', { name: 'Kaution freigeben' }).waitFor()
+    },
+    dialog: true,
+  },
 
   // Ehrenamtsmanagement
   {
