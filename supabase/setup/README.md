@@ -76,6 +76,30 @@ Nach den Migrationen `20261224000100`–`…0300`. TEST nur mit dem Testmodus vo
 4. **In der Oberfläche „Schnittstellen“** (als Admin): Anbindung anlegen, Key hinterlegen, „Meldungen einrichten“ (Adresse und Ereignisse in Stripe als Webhook eintragen, Signaturschlüssel zurück ins Vereins OS), „Verbindung testen“, aktivieren, Module freigeben.
 5. **Testzahlung** nach `docs/specs/sc-schnittstellen/abnahme-test.md` Abschnitt 4.
 
+## 2c. Schnittstellen: Speicher für die wöchentlichen Abzüge (Cloudflare R2; nachtrag-abzuege.md, Betriebskonzept 5.3)
+
+Einmal je Umgebung, nachdem die Migrationen `20270104000100` und `…0200` und die Edge Function `sc-backup` angekommen sind.
+Zuerst in TEST proben, mit eigenem Bucket und eigenem Token (Product Owner 25.12.2026); TEST enthält nur erfundene Daten. Nie
+derselbe Bucket für TEST und PROD: Die Ordner heißen nur nach dem Tag, die Abzüge würden sich überschreiben.
+Werte nie ins Repository.
+
+1. **Voraussetzung:** Abschnitt 2a ist erledigt (Vault-Einträge `sc_dispatch_url`, `sc_dispatch_secret`, `sc_app_url`; aktive
+   E-Mail-Anbindung, für „Schnittstellen“ freigegeben). Die Adresse von `sc-backup` leitet die Datenbank aus `sc_dispatch_url` ab
+   (`…/functions/v1/sc-send` → `…/functions/v1/sc-backup`); ein neuer Vault-Eintrag ist nicht nötig.
+2. **Cloudflare, R2 → Bucket anlegen:** Name z. B. `vereins-os-abzuege`, unter „Location“ **„Specify jurisdiction“ → „European
+   Union (EU)“** wählen (lässt sich später nicht ändern; ein Bucket ohne Rechtsraum EU wird vom Vereins OS nicht gefunden).
+   Kein öffentlicher Zugriff, keine eigene Domain, `r2.dev`-Adresse aus.
+3. **Löschregel am Bucket:** Bucket → Settings → Object Lifecycle Rules → Add rule: alle Objekte (kein Präfix), löschen nach
+   **56 Tagen** (8 Wochen, BK-R4).
+4. **API-Token für R2:** R2 → „Manage API Tokens“ → Token anlegen mit **„Object Read & Write“, nur für diesen Bucket**.
+   „Access Key ID“ und „Secret Access Key“ werden nur einmal angezeigt: gleich in Bitwarden ablegen. Die Account-ID steht auf
+   der Übersichtsseite von R2.
+5. **In der Oberfläche „Schnittstellen“** (als Admin): „Anbindung anlegen“ → Art „Speicher (Cloudflare R2)“, Account-ID und
+   Bucket eintragen → „Key hinterlegen“ (Access Key ID und Secret Access Key) → „Verbindung testen“ (legt die Datei
+   `verbindungstest.txt` ohne Daten in den Bucket) → „aktivieren“ → „Abzug jetzt erstellen“.
+6. **Prüfen:** Im Bucket liegt der Ordner `JJJJ-MM-TT/` mit `inhalt.csv` und `tabellen/`; die E-Mail „Abzug liegt bereit“ kommt an.
+   Danach läuft der Abzug jede Nacht auf Montag von selbst.
+
 ## 3. GitHub-Secret für die Datenbanktests
 
 Die Action `.github/workflows/db-tests.yml` braucht das Repository-Secret `SEED_TEST_PASSWORD` (Passwort der fiktiven Testzugänge im lokalen Stack). Anlegen: GitHub → Repository → Settings → Secrets and variables → Actions → „New repository secret“, Name `SEED_TEST_PASSWORD`.

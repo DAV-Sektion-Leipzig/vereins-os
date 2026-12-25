@@ -47,7 +47,8 @@ select results_eq(
   'Startwerte SC: Admin verwalten, Geschäftsstelle lesen');
 select is((select name from public.ad_modules where code = 'SC'), 'Schnittstellen', 'Name in der Oberfläche (Q-SC1)');
 select results_eq($$ select code from public.sc_mail_occasions order by code $$,
-  $$ values ('ad_emergency_login'::text), ('sc_key_expiry'), ('sc_test') $$, 'Anlässe des MVP (E3)');
+  $$ values ('ad_emergency_login'::text), ('sc_backup_failed'), ('sc_backup_ready'), ('sc_key_expiry'), ('sc_test') $$,
+  'Anlässe des MVP (E3) und der Abzüge (nachtrag-abzuege.md)');
 
 -- Rechte: Referent:in und Geschäftsstelle (R17)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000009');
@@ -61,7 +62,7 @@ select throws_ok($$ select public.sc_save_connection(null, 'email_brevo', 'X', '
   'P0001', 'SC_FORBIDDEN', 'Geschäftsstelle legt keine Anbindung an');
 select throws_ok($$ select * from public.sc_occasion_texts() $$, 'P0001', 'SC_FORBIDDEN',
   'Geschäftsstelle liest keine Vorlagentexte');
-select is((select count(*)::int from public.sc_mail_occasions), 3, 'Geschäftsstelle sieht die Anlässe');
+select is((select count(*)::int from public.sc_mail_occasions), 5, 'Geschäftsstelle sieht die Anlässe');
 
 -- Anbindung anlegen (US-SC-02)
 select pg_temp.as_user('b0000000-0000-4000-8000-000000000001');

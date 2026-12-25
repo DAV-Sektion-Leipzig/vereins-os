@@ -39,6 +39,21 @@ Umsetzungsdatei zu [spec.md](spec.md) v0.2 (Ready, 27.10.2026); Tasks in [tasks.
 
 Constitution VII: Gebühren von Stripe je Zahlung sind zulässig (Product Owner 23.12.2026). Wer sie trägt, ist offen (Q-SC12, vor dem Livebetrieb).
 
+## Wöchentliche Abzüge, Teil 1 (Auftrag Product Owner 25.12.2026, [nachtrag-abzuege.md](nachtrag-abzuege.md))
+
+| # | Thema | Entscheidung | Grund |
+|---|---|---|---|
+| P19 | Migrationen | `20270104000100` Enum-Werte (eigene Datei wie P12) · `…0200` Anbindung der Art Speicher, CSV, Läufe, Anlässe, Jobs | je Thema eine Datei |
+| P20 | CSV erzeugen | in der Datenbank (`sc_backup_table_csv`, dynamisches SQL über `pg_attribute`, Ausgabe fest über `SET` an der Funktion: Datum ISO, Zeitzone UTC); die Edge Function setzt nur die BOM davor und lädt hoch | keine CSV-Bibliothek, eine Stelle für das Format, kaum Rechenzeit in der Edge Function (Grenze 2 s CPU) |
+| P21 | Ablauf | je Tabelle ein Aufruf der Datenbank und ein `PUT`; kein Zwischenspeichern der Inhalte in der Datenbank | Speicherbedarf bleibt bei einer Tabelle; keine zweite Kopie der Echtdaten |
+| P22 | Auslösen | Den Lauf legt immer die Datenbank an (`sc_backup_launch`), auch von Hand (`sc_backup_request` prüft SC verwalten); die Edge Function nimmt Abzüge nur mit dem Dispatch-Geheimnis und der id des Laufs an | Rechteprüfung in der Datenbank; ein nicht erreichbarer Aufruf fällt als hängender Lauf auf |
+| P23 | Hintergrund | `sc-backup` antwortet sofort mit 202 und arbeitet über `EdgeRuntime.waitUntil` weiter; Zeitbudget 120 s | pg_net wartet nicht auf lange Antworten; Zeitlimit 150 s (kostenfrei) bzw. 400 s (Pro) |
+| P24 | Adresse | `sc_backup_url()` leitet die Adresse aus dem Vault-Eintrag `sc_dispatch_url` ab | kein weiterer Handgriff im Vault |
+| P25 | Signatur | `aws4fetch` 1.0.20 nur in `deps.ts`; `r2.ts` bekommt die Signatur von außen | die Deno-Tests laufen in CI ohne `node_modules` und dürfen kein npm-Paket laden |
+| P26 | Teilergebnis | `inhalt.csv` zuerst leer, zuletzt gefüllt; kein Löschen im Speicher | „Object Read & Write“ genügt; ob es Löschen einschließt, nennt die Dokumentation von Cloudflare nicht |
+| P27 | Zugangsdaten | ein Vault-Eintrag `sc_connection_<id>` mit `<Access Key ID>:<Secret Access Key>`; `sc_set_storage_key` prüft die Form und ruft `sc_set_key` | keine vierte Fassung von `sc_set_key`; ein direkt gesetzter, falsch aufgebauter Key scheitert am Test |
+| P28 | Oberfläche | Art Speicher im Reiter „Anbindungen“, Läufe als Abschnitt darunter; Speicher und Läufe werden getrennt geladen | kein neuer Reiter; eine Vorschau ohne die Migration bleibt bedienbar |
+
 ## Offene Punkte für die Abnahme
 
 - Bereitstellung der Edge Function und der Migrationen nach TEST und PROD folgt O1 (supabase/setup/README.md Abschnitt 2).

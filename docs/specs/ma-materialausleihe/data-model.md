@@ -90,3 +90,17 @@ Spalten, Checks und Funktionen stehen in spec.md B2; hier nur die technischen Er
 - **Trigger `ma_loans_person_removed`** (vor Änderung): `person_id` wird leer und `anonymized_at` ist leer → Ausleihe unkenntlich (P18).
 - **Datum:** überall `ma_today()`, in pgTAP mit festem Wert.
 - **Kopierte Daten:** `ma_loan_pieces.starts_on/ends_on/is_active` schreibt nur `ma_save_loan` und `ma_cancel_loan`.
+
+# Teil C: Iteration 1b
+
+Tabellen, Spalten und Funktionen: spec.md MA C2 und [contracts/database-api.md](contracts/database-api.md) Teil C.
+
+| Zustand | Bedeutung | Übergänge |
+|---|---|---|
+| `reserved` | reserviert (auch „nicht abgeholt“, wenn `starts_on` vorbei ist) | `ma_issue_loan` → `issued`; `ma_cancel_loan` → `cancelled` |
+| `issued` | ausgegeben (überfällig, wenn `ends_on` vorbei ist) | `ma_return_loan` → `returned`; `ma_reset_issue` → `reserved` |
+| `returned` | zurückgegeben | `ma_reset_return` → `issued`, solange keine Rückzahlung bestätigt ist |
+| `cancelled` | abgesagt | – |
+
+- „Erledigt“ ist kein eigener Zustand, sondern wird berechnet (`ma_loan_money.is_settled`): nichts offen, Kaution freigegeben, Rückzahlung bestätigt.
+- `ma_loan_charges`: je Ausleihe und Stück Gebühr und Einnahme, ab der Ausgabe. `ma_loan_mails`: verschickte Erinnerungen (Pull Request 3). `ma_settings`: genau eine Zeile.
