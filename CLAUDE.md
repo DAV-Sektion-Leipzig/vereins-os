@@ -165,5 +165,5 @@ Antworte immer auf Deutsch.
 │   └── seed.sql                    nur fiktive Daten
 ├── src/                            Frontend (React + TypeScript + Vite, shadcn/ui)
 │   └── assets/brand/               DAV-Logos (unverändert)
-└── wrangler.jsonc                  Cloudflare-Konfiguration
+└── cloudflare.config.ts            Cloudflare-Konfiguration
 ```
