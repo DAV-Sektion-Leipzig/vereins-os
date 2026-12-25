@@ -175,7 +175,7 @@ select ok(not has_table_privilege('authenticated', 'public.' || t, 'INSERT, UPDA
 select ok(has_table_privilege('authenticated', 'public.' || t, 'SELECT'), 'lesbar über RLS: ' || t)
   from unnest(array['ma_loan_charges', 'ma_loan_mails', 'ma_settings']) t;
 create function pg_temp.api() returns text[] language sql as $$
-  select array['ma_loan_quote', 'ma_loan_finance', 'ma_extension_preview', 'ma_loan_todo', 'ma_failed_loans', 'ma_occupancy',
+  select array['ma_loan_mail_state', 'ma_loan_quote', 'ma_loan_finance', 'ma_extension_preview', 'ma_loan_todo', 'ma_failed_loans', 'ma_occupancy',
                'ma_loan_labels', 'ma_piece_stats', 'ma_save_loan', 'ma_cancel_loan', 'ma_set_loan_amounts', 'ma_confirm_receipt',
                'ma_undo_receipt', 'ma_issue_loan', 'ma_extend_loan', 'ma_return_loan', 'ma_release_deposit', 'ma_confirm_refund',
                'ma_reset_issue', 'ma_reset_return', 'ma_save_settings']

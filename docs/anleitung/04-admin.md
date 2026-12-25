@@ -199,7 +199,7 @@ Oben stehen fünf Reiter: **Anbindungen**, **Vorlagen**, **Postausgang**, **Zahl
 1. Im Brevo-Konto der Sektion einen **API-Key** erzeugen (für TEST und PROD je einen eigenen).
 2. **„Anbindung anlegen“**: Name, Absenderadresse und Absendername sind schon vorbelegt. Ein Ablaufdatum für den Key ist freiwillig.
 3. **„Key hinterlegen“**: den Key einfügen und speichern. Danach siehst du nur noch die letzten 4 Zeichen, zum Beispiel „…k3x9“.
-4. **„Module freigeben“**: Häkchen bei Administration und Schnittstellen setzen. Nur freigegebene Module dürfen E-Mails verschicken.
+4. **„Module freigeben“**: Häkchen bei Administration und Schnittstellen setzen, für die Erinnerungen an Ausleihende auch bei Materialausleihe. Nur freigegebene Module dürfen E-Mails verschicken.
 5. **„Test-E-Mail senden“**: Die E-Mail geht an deine Login-Adresse. Schau nach, ob sie im Posteingang liegt (nicht im Junk-Ordner).
 6. **„aktivieren“**: geht erst nach einer erfolgreichen Test-E-Mail.
 

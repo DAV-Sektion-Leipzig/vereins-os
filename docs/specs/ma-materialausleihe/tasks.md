@@ -305,8 +305,8 @@ Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenf
 
 ## Pull Request 3: E-Mails
 
-- [ ] T170 Schnittstellen-Connector: E-Mail an eine Adresse ohne Person (C-T11)
-- [ ] T171 Nachfrage und Erinnerungen, Hinweise an der Ausleihe, Anleitung (C-T12)
+- [x] T170 Schnittstellen-Connector: E-Mail an eine Adresse ohne Person (C-T11)
+- [x] T171 Nachfrage und Erinnerungen, Hinweise an der Ausleihe, Anleitung (C-T12)
 
 ## Abweichungen bei der Umsetzung (Teil C, Pull Request 2)
 
@@ -315,3 +315,10 @@ Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenf
 - Rücknahme: „unverändert“ steht zuerst, ist aber nicht vorgewählt; sonst könnte „Bitte prüfe alle Stücke.“ nie erscheinen (US-MA-28 AK6).
 - Auswertung: Material lässt sich bis zum einzelnen Stück aufklappen (US-MA-32 AK1, AK5).
 - `FormDialog` hat die Option `touch` für größere Schaltflächen am Handy.
+
+## Abweichungen bei der Umsetzung (Teil C, Pull Request 3)
+
+- Der Link einer E-Mail darf Platzhalter enthalten (`/materialausleihe/ausleihen/{ausleihe}`), nur im Pfad.
+- Lehnt der Schnittstellen-Connector eine E-Mail ab (z. B. Modul nicht freigegeben), versucht es der nächste Lauf erneut, solange der Schritt noch der letzte fällige ist.
+- Eine ungültige Adresse zählt wie keine Adresse.
+- Neue Leseabfrage `ma_loan_mail_state` für die Hinweise an der Ausleihe.

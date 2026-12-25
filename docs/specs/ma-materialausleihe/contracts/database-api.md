@@ -77,6 +77,10 @@ Lesen mit MA bearbeiten: `ma_loans` (neue Spalten siehe Migration `2027010400050
 | `ma_loan_labels(p_loans)` | edit | wie Teil B, zusätzlich `issued_by_name`, `returned_by_name`, `released_by_name`, `refunded_by_name` (null, wenn nicht geschehen) |
 | `ma_piece_stats(p_from, p_to)` | read | wie Teil B, zusätzlich `income` (Zeitraum), `income_total` (gesamt) |
 
+| `ma_loan_mail_state(p_loan uuid)` | edit | je E-Mail-Schritt eine Zeile, ältester zuerst: `step` (`not_collected`, `before_return`, `overdue_1`, `overdue_8`, `overdue_15`, `overdue_22`, `office_7`), `reference_on` (Ausgabe- bzw. Rückgabedatum), `happened_on` (versendet, sonst zuletzt eingestellt oder versucht am), `state` (`queued` wartet, `sent`, `failed` nicht zugestellt oder verworfen, `no_email`, `rejected` abgelehnt, `unknown` nach 90 Tagen im Postausgang gelöscht), `is_current bool` (Schritt gilt noch: Datum und Status passen, kein späterer Schritt). `skipped` fehlt |
+
+Intern, ohne Recht für `authenticated`: `ma_reminders()` (Cron `ma_reminders`, täglich 07:00 UTC, gibt die Anzahl eingestellter E-Mails zurück). Nur ein abgelehnter Schritt (`rejected`) wird am nächsten Tag erneut versucht, solange er der letzte fällige ist; `no_email` nicht.
+
 ### Schreibende Funktionen
 
 | Aufruf | Recht | Fehler (zusätzlich `MA_FORBIDDEN`, `MA_NOT_FOUND`, `MA_LOAN_LOCKED`, `MA_VALUE_INVALID`) |

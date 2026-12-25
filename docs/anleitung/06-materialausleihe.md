@@ -242,7 +242,7 @@ So läuft es ab:
 
 Die Stücke sind jetzt für diese Zeit **reserviert**. Niemand kann sie doppelt vergeben. Ist ein Stück inzwischen belegt, sagt dir das Vereins OS, von wann bis wann. Nimm dann ein anderes Stück oder einen anderen Zeitraum.
 
-Das Vereins OS schickt dem Mitglied **keine E-Mail**. Sag selbst Bescheid und nenne den Betrag für die Überweisung.
+Zur Reservierung schickt das Vereins OS **keine E-Mail**. Sag selbst Bescheid und nenne den Betrag für die Überweisung. Später erinnert es von allein, siehe [Erinnerungen per E-Mail](#erinnerungen-per-e-mail).
 
 ### Was kostet eine Ausleihe?
 
@@ -291,6 +291,32 @@ Hat die Person schon bezahlt und du sagst ab, steht der Betrag unter **Rückzahl
 Ist ein Stück einer laufenden oder künftigen Ausleihe defekt oder ausgesondert, steht dort **„Stück fällt aus“**. Du siehst den Hinweis im Plan, in der Liste, in der Ausleihe und auf der **Startseite**. Öffne die Ausleihe, klicke auf **Stück tauschen** und wähle ein anderes Stück. Dann verschwindet der Hinweis.
 
 ![Ausleihe mit ausgefallenem Stück](bilder/ma-ausleihe.png)
+
+### Erinnerungen per E-Mail
+
+Das Vereins OS erinnert von allein, jeden Morgen gegen 8 Uhr (im Sommer 9 Uhr). Du musst nichts tun.
+
+| Wann | Wer bekommt die E-Mail | Was steht darin |
+|---|---|---|
+| 1 Tag nach der geplanten Ausgabe, wenn das Material nicht abgeholt ist | ausleihende Person | Das Material liegt bereit. Brauchst du es noch? |
+| 2 Tage vor der Rückgabe | ausleihende Person | Tag der Rückgabe, Stücke und Übergabezeit |
+| 1, 8, 15 und 22 Tage zu spät | ausleihende Person | Bitte um Rückgabe und Hinweis auf die Überziehungsgebühr |
+| 7 Tage zu spät | Geschäftsstelle | Bitte nachfragen, mit Link zur Ausleihe |
+
+- Jede E-Mail kommt nur **einmal**. Bekommt die Ausleihe ein neues Datum, gelten die Erinnerungen für das neue Datum.
+- Ist das Material zurück, kommt keine E-Mail mehr.
+- Liegen Ausgabe und Rückgabe weniger als 2 Tage auseinander, entfällt die Erinnerung vor der Rückgabe.
+- In den E-Mails steht **kein Name**. Antworten gehen an die Geschäftsstelle.
+
+Öffne eine Ausleihe: Unter **E-Mails** siehst du, was wann verschickt wurde. Achte auf diese Hinweise:
+
+| Hinweis | Was du tust |
+|---|---|
+| **Keine E-Mail-Adresse, bitte selbst erinnern.** | Ruf die Person an oder sprich sie an. |
+| **nicht zugestellt** | Die E-Mail kam nicht an. Prüfe die Adresse und erinnere die Person selbst. |
+| **nicht verschickt** | Meist ist die Materialausleihe für E-Mails nicht freigegeben. Sag einem **Admin** Bescheid. |
+
+Die Texte ändert ein Admin unter **Schnittstellen**, **Vorlagen**.
 
 ### Was mit den Namen passiert
 

@@ -9,6 +9,7 @@ import { AbsagenDialog } from '@/features/ma/ausleihe/AbsagenDialog'
 import { AusleiheForm } from '@/features/ma/ausleihe/AusleiheForm'
 import { FreigabeDialog } from '@/features/ma/ausleihe/FreigabeDialog'
 import { KostenAbschnitt } from '@/features/ma/ausleihe/KostenAbschnitt'
+import { MailHinweise } from '@/features/ma/ausleihe/MailHinweise'
 import { RueckzahlungDialog } from '@/features/ma/ausleihe/RueckzahlungDialog'
 import { VerlaengernDialog } from '@/features/ma/ausleihe/VerlaengernDialog'
 import { VerschiebenDialog } from '@/features/ma/ausleihe/VerschiebenDialog'
@@ -152,6 +153,8 @@ function Ansicht({ loan }: { loan: Loan }) {
           </>
         )}
       </dl>
+
+      <MailHinweise loanId={loan.id} />
 
       <AbsagenDialog loanId={loan.id} open={dialog === 'cancel'} onClose={close} onDone={dialogProps.onDone} />
       <RueckzahlungDialog loanId={loan.id} amount={loan.finance.refund_amount} open={dialog === 'refund'} onClose={close} onDone={dialogProps.onDone} />
