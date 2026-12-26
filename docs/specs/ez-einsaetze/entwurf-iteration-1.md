@@ -1,6 +1,7 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.4 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Version: 0.4.1 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Änderungen v0.4.1: Q4b entschieden (Gruppe „Kader“ wird angelegt), C-8 entschieden (Platzhalter „(ehemalig)“ als Nachname) (Product Owner, 26.12.2026).
 Änderungen v0.4: Antworten zu Q4a–Q4f (Product Owner, 26.12.2026): Werte von Art und Dauer, Wettkampfbetreuung nur mit Kader (Gruppe fehlt noch, Q4b offen), Kinder nur mit Vornamen (Zuordnung über den Vornamen; C-2 angepasst, Nachname offen als C-8), Trainer:innen mit Vor- und Nachname, Rolle aus der Funktion, Bemerkungen nur Text, Organisator wie vorgeschlagen.
 Änderungen v0.3.3: Q3 beantwortet: Spaltenköpfe der Forms-Excel (Product Owner, 26.12.2026); C3 danach neu, offene Formatfragen Q4a–Q4f.
 Änderungen v0.3.2: C-1 und C-3 entschieden wie vorgeschlagen; C-4: Stichtag „außerhalb abgerechnet“ ist der 30.11.2026, weil die Abrechnungsperiode der Trainings am 30.11. endet und im Dezember abgerechnet wird; dazu Widerspruch zu spec.md FI R2 als C-7 (Product Owner, 26.12.2026).
@@ -164,7 +165,7 @@ Kopfzeile der Forms-Excel (eine Zeile, Daten darunter): `ID`, `E-Mail`, `Art`, `
 | ID | Zeilen-ID je Einsatz (Prüfbericht, Schutz vor doppeltem Import, C6) |
 | E-Mail | nicht übernommen (C-1) |
 | Art | Einsatzart: Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung, Trainingslager (Q4a); unbekannter Wert = Fehler |
-| Gruppe | genau eine Gruppe, über die Zuordnungstabelle (C4). Wettkampfbetreuung immer mit „Kader“ (Q4b); diese Gruppe gibt es im Vereins OS noch nicht, siehe **[OFFEN] Q4b** |
+| Gruppe | genau eine Gruppe, über die Zuordnungstabelle (C4). Wettkampfbetreuung immer mit „Kader“ (Q4b); die Gruppe wird vor dem Lauf angelegt (Q4b entschieden) |
 | Datum | `start_date` bei Training und eintägigen Einsätzen |
 | Startdatum, Enddatum | `start_date`, `end_date` bei mehrtägigen Einsätzen |
 | Beginn | Uhrzeit des Beginns (optional) |
@@ -185,7 +186,7 @@ Kopfzeile der Forms-Excel (eine Zeile, Daten darunter): `ID`, `E-Mail`, `Art`, `
 - **C-2 – Kinder, die es im Vereins OS nicht gibt** (Teilnahme 2026 beendet, deshalb nicht im Gruppen-Import) – **entschieden (Product Owner 26.12.2026): als Person nur mit Namen.**
   - Das Skript legt je Gruppe und Forms-Vorname, der zu keiner Teilnehmer:in passt, **eine Person nur mit Namen** an (v0.4: in Forms steht nur der Vorname; Nachname siehe C-8), sonst nichts: kein Geburtsdatum, keine Erziehungsberechtigten, keine Kontaktdaten, kein Vertrag, keine IBAN, keine Gesundheitsangaben, keine Fotoerlaubnis (Datensparsamkeit). `created_in = 'script'`. Warnung im Bericht.
   - Gleicher Vorname in mehreren Einsätzen derselben Gruppe = dieselbe Person. Gleicher Vorname in mehreren Gruppen: je Gruppe eine Person, zusammen nur über die Zuordnungstabelle.
-- **[OFFEN] C-8 – Nachname der Ehemaligen:** Forms liefert nur den Vornamen, eine Person braucht einen Nachnamen. **[VORSCHLAG]** (a) Platzhalter „(ehemalig)“ als Nachname; Name im Vereins OS dann z. B. „Anna (ehemalig)“, je Gruppe eindeutig. (b) Der Product Owner ergänzt die Nachnamen vor dem Lauf in der Zuordnungstabelle (Gruppe + Vorname → Nachname), z. B. aus dem Abschnitt „gekündigt“ der Teilnehmer-Excel; fehlt einer, gilt (a).
+- **C-8 – Nachname der Ehemaligen – entschieden (Product Owner 26.12.2026):** Forms liefert nur den Vornamen. Nachname ist der Platzhalter „(ehemalig)“; Name im Vereins OS z. B. „Anna (ehemalig)“, je Gruppe eine Person. Keine Nachnamen aus anderen Quellen.
   - Die Person bekommt Anwesenheiten mit Rolle Teilnehmer:in, Stand „anwesend“. Damit zählt sie in der Anwesenheitsquote und erscheint im Gruppendetail in „x von n“ mit ihrem letzten Training.
   - Zweck: richtige Quote 2026 und Auswertung von Kindern, die oft beim Training waren und dann aufgehört haben (Nachfragen bei der Gruppe, später Abbruch-Indikator, siehe D1).
   - Nicht Zweck: Kontakt zu den Familien; dafür gibt es keine Daten.
@@ -310,12 +311,12 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | Q2 | ~~Teilnehmer:innen in Produktiv?~~ | **beantwortet:** Gruppen und Aktive ja, Teilnehmer:innen nein | – |
 | Q3 | ~~Spaltenüberschriften der Forms-Excel~~ | **beantwortet** (26.12.2026) | – |
 | Q4a | ~~Werte in „Art“~~ | **entschieden:** wie die Einsatzarten (26.12.2026) | – |
-| Q4b | Gruppe „Kader“ für Wettkampfbetreuungen fehlt im Vereins OS: anlegen (Referat, Teilnehmer:innen?) oder Wettkampfbetreuungen 2026 auslassen? | Geschäftsstelle legt „Kader“ als Gruppe im Referat Leistungssport an, ohne Teilnahmen; Kinder werden über ihre eigene Gruppe zugeordnet | nein |
+| Q4b | ~~Gruppe „Kader“ fehlt~~ | **entschieden:** „Kader“ wird als Gruppe im Referat Leistungssport angelegt, ohne Teilnahmen; Kinder über ihre eigene Gruppe (26.12.2026) | – |
 | Q4c | ~~Werte in „Dauer“~~ | **beantwortet** (26.12.2026); Stunden bei Training nur in die Bemerkung, wenn abweichend | nein |
 | Q4d | ~~Namensform~~ | **beantwortet:** Liste mit Komma; Kinder nur Vorname, Trainer:innen Vor- und Nachname | – |
 | Q4e | ~~Rolle Trainer:in oder Helfer:in~~ | **entschieden:** aus der Funktion in der Gruppe | – |
 | Q4f | ~~Bemerkungen~~ | **entschieden:** nur Text | – |
-| C-8 | Nachname der Ehemaligen (Forms nur Vorname) | Platzhalter „(ehemalig)“, optional Nachnamen über die Zuordnungstabelle | nein |
+| C-8 | ~~Nachname der Ehemaligen~~ | **entschieden:** Platzhalter „(ehemalig)“ (26.12.2026) | – |
 | Z1 | Wie erfassen die übrigen Gruppen ab 01.01.2027 bis zu ihrem Start? | Forms weiter, Import mit normaler Abrechnung | ja |
 | Z2 | Ab wann Hauptversion 2 für EZ? | erst, wenn Iteration 1 vollständig ist | nein |
 | R-1 | Reichweite „Gruppe“ aus dem Modul Gruppen oder bei der Zuweisung? | aus dem Modul Gruppen | ja |
