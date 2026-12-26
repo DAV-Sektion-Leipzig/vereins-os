@@ -1,6 +1,7 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.3.3 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Version: 0.4 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Änderungen v0.4: Antworten zu Q4a–Q4f (Product Owner, 26.12.2026): Werte von Art und Dauer, Wettkampfbetreuung nur mit Kader (Gruppe fehlt noch, Q4b offen), Kinder nur mit Vornamen (Zuordnung über den Vornamen; C-2 angepasst, Nachname offen als C-8), Trainer:innen mit Vor- und Nachname, Rolle aus der Funktion, Bemerkungen nur Text, Organisator wie vorgeschlagen.
 Änderungen v0.3.3: Q3 beantwortet: Spaltenköpfe der Forms-Excel (Product Owner, 26.12.2026); C3 danach neu, offene Formatfragen Q4a–Q4f.
 Änderungen v0.3.2: C-1 und C-3 entschieden wie vorgeschlagen; C-4: Stichtag „außerhalb abgerechnet“ ist der 30.11.2026, weil die Abrechnungsperiode der Trainings am 30.11. endet und im Dezember abgerechnet wird; dazu Widerspruch zu spec.md FI R2 als C-7 (Product Owner, 26.12.2026).
 Änderungen v0.3.1: C-5 und C-6 entschieden wie vorgeschlagen (Product Owner, 26.12.2026).
@@ -162,28 +163,29 @@ Kopfzeile der Forms-Excel (eine Zeile, Daten darunter): `ID`, `E-Mail`, `Art`, `
 |---|---|
 | ID | Zeilen-ID je Einsatz (Prüfbericht, Schutz vor doppeltem Import, C6) |
 | E-Mail | nicht übernommen (C-1) |
-| Art | Einsatzart; Werte siehe **[OFFEN] Q4a**; unbekannter Wert = Fehler |
-| Gruppe | Gruppe über die Zuordnungstabelle (C4); **[OFFEN] Q4b** mehrere Gruppen in einer Zeile (Wettkampfbetreuung)? |
+| Art | Einsatzart: Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung, Trainingslager (Q4a); unbekannter Wert = Fehler |
+| Gruppe | genau eine Gruppe, über die Zuordnungstabelle (C4). Wettkampfbetreuung immer mit „Kader“ (Q4b); diese Gruppe gibt es im Vereins OS noch nicht, siehe **[OFFEN] Q4b** |
 | Datum | `start_date` bei Training und eintägigen Einsätzen |
 | Startdatum, Enddatum | `start_date`, `end_date` bei mehrtägigen Einsätzen |
 | Beginn | Uhrzeit des Beginns (optional) |
-| Dauer | unter 8 Stunden / mindestens 8 Stunden bei eintägigen Einsätzen außer Training; **[OFFEN] Q4c** Werte |
+| Dauer | Werte (Q4c): „Mindestens 8 Stunden“ / „Weniger als 8 Stunden“ → Dauer bei eintägigen Einsätzen außer Training; Zahl in Stunden mit Komma („1,5“, „2“, „2,00“, „2,50“) bei Training. Ein Training hat im Vereins OS keine eigene Dauer (Trainingszeit der Gruppe, spec.md EZ). **[VORSCHLAG]** Weicht die Zahl von der Trainingszeit der Gruppe am Wochentag ab, kommt „Dauer laut Forms: <Zahl> Stunden“ in die Bemerkung; sonst nicht übernommen |
 | Ort | Ort über die Zuordnungstabelle (C4) |
 | Bezeichnung | Titel (höchstens 90 Zeichen; länger = gekürzt mit Warnung) |
-| Organisator | organisierende Person, Zuordnung über den Namen zu allen Aktiven; nicht gefunden = Warnung, bleibt leer **[VORSCHLAG]** (der Einsatz ist ohnehin gesperrt) |
-| TN_Kinder | Anwesenheiten Rolle Teilnehmer:in, Stand „anwesend“; **[OFFEN] Q4d** Trennzeichen und Namensform |
-| TN_Trainer:innen | Anwesenheiten, Stand „anwesend“; Rolle **[VORSCHLAG] Q4e**: aus der Funktion in der Gruppe am Datum (Helfer:in → Helfer:in, sonst Trainer:in); ohne Funktion in der Gruppe = Trainer:in als Vertretung |
-| Bemerkungen | Bemerkung (Freitext, nicht ausgewertet); **[OFFEN] Q4f** stehen dort weitere Trainer:innen, die gezählt werden müssen? |
+| Organisator | organisierende Person, Zuordnung über den Namen zu allen Aktiven; nicht gefunden = Warnung, bleibt leer (entschieden 26.12.2026) |
+| TN_Kinder | Liste in eckigen Klammern, Namen in Anführungszeichen, mit Komma getrennt (z. B. `["Anna","Ben"]`), **nur Vornamen** (Q4d). Anwesenheiten Rolle Teilnehmer:in, Stand „anwesend“; Zuordnung siehe C4 |
+| TN_Trainer:innen | gleiche Liste, **Vor- und Nachname** (Q4d); Zuordnung über den Namen zu allen Aktiven (C4). Anwesenheiten, Stand „anwesend“; Rolle (Q4e entschieden): aus der Funktion in der Gruppe am Datum (Helfer:in → Helfer:in, sonst Trainer:in); ohne Funktion in der Gruppe = Trainer:in als Vertretung |
+| Bemerkungen | Bemerkung, nur Text, nicht ausgewertet (Q4f) |
 
 ### C4 Zuordnung von Gruppen, Orten und Personen
 
 - **Gruppen und Orte:** über eine lokale Zuordnungstabelle (CSV neben der Excel, nicht im Repository): Forms-Bezeichnung → Gruppe bzw. Ort im Vereins OS. Nicht zugeordnet = Fehler.
-- **Teilnehmer:innen:** Zuordnung über den Namen zu den Teilnehmer:innen der Gruppe am Datum des Einsatzes; Regel wie R3a (Nachname gleich, Vorname oder Rufname passt).
+- **Teilnehmer:innen (v0.4):** In Forms steht nur der Vorname. Zuordnung über den Vornamen oder Rufnamen (ohne Groß-/Kleinschreibung) zu den Teilnehmer:innen der Gruppe; dazu zählen auch die, deren Teilnahme laut Import erst später beginnt (C4 letzter Punkt). Passen zwei Personen = Fehler; Auflösung über die Zuordnungstabelle (Gruppe + Vorname → Person-ID). Bekannte Grenze: Hatte ein ausgeschiedenes Kind denselben Vornamen wie ein aktuelles der Gruppe, landen seine Anwesenheiten beim aktuellen Kind, wenn die Zuordnungstabelle es nicht trennt.
 - **Trainer:innen und Helfer:innen:** Zuordnung über den Namen zu allen Aktiven.
 - Mehrdeutig (zwei passende Personen) = Fehler; Auflösung über die Zuordnungstabelle (Forms-Name → Person-ID).
 - **C-2 – Kinder, die es im Vereins OS nicht gibt** (Teilnahme 2026 beendet, deshalb nicht im Gruppen-Import) – **entschieden (Product Owner 26.12.2026): als Person nur mit Namen.**
-  - Das Skript legt je Gruppe und Forms-Name, der zu keiner Teilnehmer:in passt, **eine Person mit Vor- und Nachname** an, sonst nichts: kein Geburtsdatum, keine Erziehungsberechtigten, keine Kontaktdaten, kein Vertrag, keine IBAN, keine Gesundheitsangaben, keine Fotoerlaubnis (Datensparsamkeit). `created_in = 'script'`. Warnung im Bericht.
-  - Gleicher Name in mehreren Einsätzen derselben Gruppe = dieselbe Person (Regel wie R3a). Gleicher Name in mehreren Gruppen: eine Person nur über die Zuordnungstabelle, sonst je Gruppe eine.
+  - Das Skript legt je Gruppe und Forms-Vorname, der zu keiner Teilnehmer:in passt, **eine Person nur mit Namen** an (v0.4: in Forms steht nur der Vorname; Nachname siehe C-8), sonst nichts: kein Geburtsdatum, keine Erziehungsberechtigten, keine Kontaktdaten, kein Vertrag, keine IBAN, keine Gesundheitsangaben, keine Fotoerlaubnis (Datensparsamkeit). `created_in = 'script'`. Warnung im Bericht.
+  - Gleicher Vorname in mehreren Einsätzen derselben Gruppe = dieselbe Person. Gleicher Vorname in mehreren Gruppen: je Gruppe eine Person, zusammen nur über die Zuordnungstabelle.
+- **[OFFEN] C-8 – Nachname der Ehemaligen:** Forms liefert nur den Vornamen, eine Person braucht einen Nachnamen. **[VORSCHLAG]** (a) Platzhalter „(ehemalig)“ als Nachname; Name im Vereins OS dann z. B. „Anna (ehemalig)“, je Gruppe eindeutig. (b) Der Product Owner ergänzt die Nachnamen vor dem Lauf in der Zuordnungstabelle (Gruppe + Vorname → Nachname), z. B. aus dem Abschnitt „gekündigt“ der Teilnehmer-Excel; fehlt einer, gilt (a).
   - Die Person bekommt Anwesenheiten mit Rolle Teilnehmer:in, Stand „anwesend“. Damit zählt sie in der Anwesenheitsquote und erscheint im Gruppendetail in „x von n“ mit ihrem letzten Training.
   - Zweck: richtige Quote 2026 und Auswertung von Kindern, die oft beim Training waren und dann aufgehört haben (Nachfragen bei der Gruppe, später Abbruch-Indikator, siehe D1).
   - Nicht Zweck: Kontakt zu den Familien; dafür gibt es keine Daten.
@@ -307,12 +309,13 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | Q1 | ~~Adressen `@dav-leipzig.de`?~~ | **entschieden:** alle haben eine | – |
 | Q2 | ~~Teilnehmer:innen in Produktiv?~~ | **beantwortet:** Gruppen und Aktive ja, Teilnehmer:innen nein | – |
 | Q3 | ~~Spaltenüberschriften der Forms-Excel~~ | **beantwortet** (26.12.2026) | – |
-| Q4a | Welche Werte stehen in „Art“? | wie die Einsatzarten (Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung, Trainingslager) | nein |
-| Q4b | Kann „Gruppe“ mehrere Gruppen enthalten? | – | nein |
-| Q4c | Welche Werte stehen in „Dauer“? | „unter 8 Stunden“ / „mindestens 8 Stunden“ | nein |
-| Q4d | Trennzeichen und Namensform in TN_Kinder und TN_Trainer:innen | „;“, „Vorname Nachname“ | nein |
-| Q4e | Rolle Trainer:in oder Helfer:in | aus der Funktion in der Gruppe | nein |
-| Q4f | Weitere Trainer:innen in „Bemerkungen“? | nicht auswerten | nein |
+| Q4a | ~~Werte in „Art“~~ | **entschieden:** wie die Einsatzarten (26.12.2026) | – |
+| Q4b | Gruppe „Kader“ für Wettkampfbetreuungen fehlt im Vereins OS: anlegen (Referat, Teilnehmer:innen?) oder Wettkampfbetreuungen 2026 auslassen? | Geschäftsstelle legt „Kader“ als Gruppe im Referat Leistungssport an, ohne Teilnahmen; Kinder werden über ihre eigene Gruppe zugeordnet | nein |
+| Q4c | ~~Werte in „Dauer“~~ | **beantwortet** (26.12.2026); Stunden bei Training nur in die Bemerkung, wenn abweichend | nein |
+| Q4d | ~~Namensform~~ | **beantwortet:** Liste mit Komma; Kinder nur Vorname, Trainer:innen Vor- und Nachname | – |
+| Q4e | ~~Rolle Trainer:in oder Helfer:in~~ | **entschieden:** aus der Funktion in der Gruppe | – |
+| Q4f | ~~Bemerkungen~~ | **entschieden:** nur Text | – |
+| C-8 | Nachname der Ehemaligen (Forms nur Vorname) | Platzhalter „(ehemalig)“, optional Nachnamen über die Zuordnungstabelle | nein |
 | Z1 | Wie erfassen die übrigen Gruppen ab 01.01.2027 bis zu ihrem Start? | Forms weiter, Import mit normaler Abrechnung | ja |
 | Z2 | Ab wann Hauptversion 2 für EZ? | erst, wenn Iteration 1 vollständig ist | nein |
 | R-1 | Reichweite „Gruppe“ aus dem Modul Gruppen oder bei der Zuweisung? | aus dem Modul Gruppen | ja |
