@@ -124,6 +124,8 @@ Klicke in der Teilnehmerliste auf einen Namen. Hier kannst du:
 
 Das Datum einer Änderung an Fotoerlaubnis oder Einwilligung darf nicht vor dem letzten Eintrag liegen. Für den gleichen Tag geht es.
 
+**Vertrag mit „Prüfen“:** Beim Übernehmen der alten Excel-Listen kann ein Vertrag eine ungültige IBAN oder eine doppelte Mandatsreferenz haben. Dann steht beim Vertrag in Rot **„Prüfen“** mit dem Grund. Solche Verträge kommen nicht in den Einzug. Klicke beim Vertrag auf **„Ändern“**, trage die richtige IBAN oder Mandatsreferenz ein und speichere. Dann verschwindet „Prüfen“, und der Vertrag ist beim nächsten Einzug dabei.
+
 > **Gut zu wissen:** Gesundheitsangaben nur eintragen, wenn eine schriftliche Einwilligung der Erziehungsberechtigten vorliegt. Nur das, was für Training und Fahrten nötig ist.
 
 ---
