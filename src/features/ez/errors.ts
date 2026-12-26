@@ -30,6 +30,7 @@ export const EZ_MESSAGES = {
   personNotInactive: 'Diese Person ist bereits aktiv.',
   settled: 'Dieser Einsatz ist abgerechnet. Änderungen nur nach Rücknahme des Abschlusses in Finanzen.',
   remunerationInactive: 'Diese Abrechnungsart ist nicht mehr aktiv. Bitte eine andere wählen.',
+  imported: 'Dieser Einsatz wurde aus Microsoft Forms übernommen und außerhalb des Vereins OS abgerechnet. Er lässt sich nicht ändern.',
   // Nur Frontend (spec.md 5, „Weitere Meldungen“)
   network: 'Die Eingabe wurde nicht gesendet. Bitte bei Verbindung erneut speichern.',
   sessionExpired: 'Bitte erneut anmelden.',
@@ -58,6 +59,7 @@ const CODES: Record<string, string> = {
   EZ_EVENT_CANCELLED: EZ_MESSAGES.eventCancelled,
   EZ_CANCEL_REASON: EZ_MESSAGES.cancelReason,
   EZ_CANCEL_NOT_ALLOWED: EZ_MESSAGES.cancelNotAllowed,
+  EZ_IMPORTED: EZ_MESSAGES.imported,
   EZ_TK_MANAGED: EZ_MESSAGES.tkManaged,
   EZ_EVENT_LOCKED: EZ_MESSAGES.eventLocked,
   EZ_PRIVACY_NOT_CONFIRMED: EZ_MESSAGES.privacyNotConfirmed,

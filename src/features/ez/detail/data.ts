@@ -35,6 +35,9 @@ export type EzEvent = {
   remuneration_kind_id: string | null
   remuneration_kind_name: string | null
   is_settled: boolean
+  /** v0.8 (spec.md 7a, R35): Zeilen-ID aus Forms und Kennzeichen „außerhalb abgerechnet“. */
+  forms_id: string | null
+  settled_outside: boolean
 }
 
 export type Attendance = {
