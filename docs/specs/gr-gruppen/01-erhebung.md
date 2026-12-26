@@ -1,6 +1,7 @@
 # Erhebung: Gruppen
 
-Datum: 25.12.2026 · Version 0.9 · Beteiligte: Toni Werner (Product Owner), Claude (Requirements Engineering)
+Datum: 26.12.2026 · Version 0.9.1 · Beteiligte: Toni Werner (Product Owner), Claude (Requirements Engineering)
+Änderungen v0.9.1: H8 Kontoinhaber:in und Vertragsinhaber:in, offene Frage H3; H1 und H2 offen bis zum Aufnahmeprozess für Gruppen (Product Owner, 26.12.2026).
 Änderungen v0.9: Abschnitt H – Erkenntnisse aus dem Probelauf des Bestandsimports für das Erfassen neuer Teilnehmer:innen und Verträge; offene Fragen H1, H2 (Product Owner, 25.12.2026).
 Änderungen v0.8.1: Wortlaut der Ablehnung in R19 festgelegt (Product Owner, 24.10.2026).
 Änderungen v0.8: Übergabe aus der Anwesenheitserfassung (uebergabe-gruppen.md v1.0, G6–G9) eingearbeitet: höchstens eine Trainingszeit je Gruppe und Wochentag (Product Owner, 24.10.2026); Verstoß wird abgelehnt statt Hinweis (B10, R19); Import bei zwei Zeiten am selben Wochentag (B9); `gr_group_roster` mit höchstens einer Trainingszeit (B11, C).
@@ -276,14 +277,17 @@ Ablage der Personenangaben [ANNAHME]: Vorname und Nachname in `ea_persons`; Gebu
 
 Quelle: Probelauf des Imports der Bestands-Excel gegen TEST am 25.12.2026 (Prüfbericht ohne Namen). Auftrag des Product Owners: Diese Fälle beim Erfassen neuer Teilnehmer:innen und beim Anlegen neuer Verträge mit betrachten (B, Ablauf „Vertrag zur Teilnahme anlegen“).
 
+H1 und H2 bleiben offen: Der Product Owner schaut sich den **Aufnahmeprozess für Gruppen** (Anmeldung bis Vertrag und Lastschriftmandat) noch gesondert an und entscheidet dabei, ob Verträge ohne Lastschriftmandat oder ohne Mandatsreferenz angelegt werden können (Product Owner, 25.12.2026). Für den Bestandsimport hat der Product Owner in den betroffenen Zeilen Platzhalter für IBAN und Mandatsreferenz eingetragen; die Geschäftsstelle prüft diese Fälle nach und korrigiert sie im Vereins OS.
+
 | Nr. | Fall aus dem Bestand | Folge für das Erfassen | Stand |
 |---|---|---|---|
-| H1 | Vertrag ohne IBAN und ohne Lastschriftmandat: Teilnahme ist vereinbart, das Mandat ist noch nicht erteilt. | Heute sind Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum und Betrag Pflicht; ohne sie kann die Teilnahme nicht angelegt werden. | [OFFEN] Vertrag ohne Mandat zulassen (z. B. Kennzeichen „Mandat fehlt“, Hinweis an der Teilnahme, nicht im Buchungslauf)? |
-| H2 | Teilnehmer:in ist noch kein Mitglied: keine Mitgliedsnummer, daher keine Mandatsreferenz (Mandatsreferenz = Mitgliedsnummer, Product Owner 25.12.2026). | Die Mandatsreferenz kann erst nach dem Beitritt vergeben werden. | [OFFEN] Vertrag ohne Mandatsreferenz zulassen und nachtragen, sobald die Mitgliedsnummer vergeben ist? Oder vorläufige Referenz? |
+| H1 | Vertrag ohne IBAN und ohne Lastschriftmandat: Teilnahme ist vereinbart, das Mandat ist noch nicht erteilt. | Heute sind Kontoinhaber:in, IBAN, Mandatsreferenz, Unterschriftsdatum und Betrag Pflicht; ohne sie kann die Teilnahme nicht angelegt werden. | [OFFEN] Vertrag ohne Mandat zulassen (z. B. Kennzeichen „Mandat fehlt“, Hinweis an der Teilnahme, nicht im Buchungslauf)? Klärung mit dem Aufnahmeprozess für Gruppen. |
+| H2 | Teilnehmer:in ist noch kein Mitglied: keine Mitgliedsnummer, daher keine Mandatsreferenz (Mandatsreferenz = Mitgliedsnummer, Product Owner 25.12.2026). | Die Mandatsreferenz kann erst nach dem Beitritt vergeben werden. | [OFFEN] Vertrag ohne Mandatsreferenz zulassen und nachtragen, sobald die Mitgliedsnummer vergeben ist? Oder vorläufige Referenz? Klärung mit dem Aufnahmeprozess für Gruppen. |
 | H3 | Vertragsbeginn fehlt oft oder steht als Text statt Datum. | Vertragsbeginn als Pflichtfeld mit Datumsauswahl, kein Freitext. Im Import gilt ersatzweise 01.07.2026 mit Hinweis (Product Owner 25.12.2026). | in B und C schon so vorgesehen |
 | H4 | Kontoinhaber:in ist oft keine der erziehungsberechtigten Personen oder anders geschrieben. | Kontoinhaber:in bleibt eigenes Feld; Vertragsinhaber:in wird ausgewählt, nicht aus dem Namen abgeleitet. | in B und C schon so vorgesehen |
 | H5 | Erziehungsberechtigte ohne Namen; PLZ und Ort in einer Zelle ohne Leerzeichen oder nur als Zahl. | Name, Straße, PLZ und Ort als getrennte Pflichtfelder mit Prüfung (PLZ fünfstellig). | in C schon so vorgesehen |
 | H6 | Dubletten: Personen mit ähnlichem Namen gibt es schon (Kinder und Erziehungsberechtigte, auch über Gruppen hinweg). | Dublettenwarnung beim Erfassen (R3a der Administration) vor dem Anlegen zeigen. | in B schon so vorgesehen |
+| H8 | Kontoinhaber:in ist oft keine einzelne erziehungsberechtigte Person: Gemeinschaftskonto zweier Personen (z. B. „Vorname und Vorname Nachname“), andere Schreibweise, Titel wie „Prof. Dr.“. Der Import sucht die Vertragsinhaber:in über den Namen der Kontoinhaber:in und nimmt sonst die erste erziehungsberechtigte Person (Warnung). | Kontoinhaber:in ist schon heute Freitext und keine Person; nur die Vertragsinhaber:in ist eine Person (R4). Ob sich die Vertragsinhaber:in aus der Kontoinhaber:in ergeben soll und wie beide beim Erfassen zusammenhängen, ist zu klären. | [OFFEN] H3 |
 | H7 | Mitgliedsnummer ohne führende 0. | Mitgliedsnummer immer sechsstellig speichern und anzeigen. | Import ergänzt die 0; für das Erfassen bei der Mitgliedsnummer der Administration prüfen |
 
 ## Offene Fragen
@@ -297,5 +301,6 @@ Quelle: Probelauf des Imports der Bestands-Excel gegen TEST am 25.12.2026 (Prüf
 | Dublettenwarnung modulübergreifend ohne Datenpreisgabe | Claude (Spec) | spec.md |
 | Ablehnung auch beim nachträglichen Verlängern von „gültig bis“ (R19)? | Product Owner | vor Umsetzung (Migration Gruppen) |
 | Import: bei zwei Zeiten am selben Wochentag nur diesen Wochentag oder die ganze Gruppe ohne Trainingszeit (B9)? | Product Owner | vor Import (US-GR-16) |
-| H1: Vertrag ohne IBAN und Lastschriftmandat zulassen? | Product Owner mit Finanzen | vor der Erfassung neuer Verträge in der Oberfläche |
-| H2: Vertrag ohne Mandatsreferenz für Nicht-Mitglieder, nachtragen nach dem Beitritt? | Product Owner mit Finanzen | vor der Erfassung neuer Verträge in der Oberfläche |
+| H1: Vertrag ohne IBAN und Lastschriftmandat zulassen? | Product Owner mit Finanzen | mit dem Aufnahmeprozess für Gruppen, vor der Erfassung neuer Verträge in der Oberfläche |
+| H2: Vertrag ohne Mandatsreferenz für Nicht-Mitglieder, nachtragen nach dem Beitritt? | Product Owner mit Finanzen | mit dem Aufnahmeprozess für Gruppen, vor der Erfassung neuer Verträge in der Oberfläche |
+| H3: Muss sich die Vertragsinhaber:in aus der Kontoinhaber:in ergeben? Wie erfassen wir Gemeinschaftskonten (zwei Personen, eine Kontoinhaber:in als Text)? | Product Owner | mit dem Aufnahmeprozess für Gruppen |

@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 25.12.2026 · Version 5.63
+Stand: 26.12.2026 · Version 5.64
+Änderungen v5.64: Gruppen – Aufnahmeprozess für Gruppen gesondert ansehen (H1, H2); neue Frage H3 zu Kontoinhaber:in und Vertragsinhaber:in (01-erhebung.md GR v0.9.1, Product Owner 26.12.2026).
 Änderungen v5.63: Gruppen – Erkenntnisse aus dem Probelauf des Bestandsimports für das Erfassen neuer Teilnehmer:innen und Verträge (01-erhebung.md GR v0.9 Abschnitt H); neue Fragen H1 und H2 (Product Owner 25.12.2026).
 Änderungen v5.62: Materialausleihe – Spec Teil C (Iteration 1b) freigegeben, Annahmen A48 bis A57 bestätigt (Product Owner 25.12.2026).
 Änderungen v5.61: Materialausleihe – Annahmen A34 bis A47 bestätigt, Gruppen nicht im Scope von 1b, nicht abgeholte Ausleihen verschieben; Spec Teil C (Iteration 1b) als Entwurf mit Annahmen A48 bis A57 (Product Owner 25.12.2026).
@@ -163,8 +164,10 @@ Steckbrief: docs/specs/ea-ehrenamt/00-steckbrief.md (Version 0.6, 21.10.2026) ·
   - [ANNAHME] A12: Auflösen einer Gruppe beendet ihre offenen Trainingszeiten zum Auflösungsdatum.
   - [ANNAHME] Fehler „Gruppe nicht gefunden.“ bei unbekannter oder am Datum aufgelöster Gruppe (US-GR-19).
 - **Übergabe aus der Anwesenheitserfassung (eingearbeitet, v1.0, 24.10.2026):** specs/ez-einsaetze/uebergabe-gruppen.md – höchstens eine Trainingszeit je Gruppe und Wochentag (Product Owner 24.10.2026); eingearbeitet in 01-erhebung.md v0.8, 02-stories.md v0.9, spec.md GR v0.3 (R19, US-GR-16, -18, -19); Umsetzung: spec.md T20. Wortlaut der Ablehnung festgelegt (spec.md GR v0.3.1). Noch [OFFEN] (spec.md GR Abschnitt 11): Ablehnung auch beim Verlängern von „gültig bis“. Erledigt 25.12.2026: Der Import legt keine Trainingszeiten mehr an (US-GR-16 v0.10), die Frage zu zwei Zeiten am selben Wochentag im Import entfällt.
+- [OFFEN] **Aufnahmeprozess für Gruppen** (Anmeldung bis Vertrag und Lastschriftmandat) gesondert ansehen; dabei H1 und H2 entscheiden (Product Owner 25.12.2026). Im Bestandsimport stehen in den betroffenen Zeilen Platzhalter für IBAN und Mandatsreferenz; die Geschäftsstelle prüft sie nach.
 - [OFFEN] H1 Vertrag ohne IBAN und Lastschriftmandat zulassen (Teilnahme vereinbart, Mandat noch nicht erteilt)? Vor der Erfassung neuer Verträge in der Oberfläche; mit Finanzen klären (01-erhebung.md GR Abschnitt H).
 - [OFFEN] H2 Vertrag ohne Mandatsreferenz für Teilnehmer:innen, die noch kein Mitglied sind (Mandatsreferenz = Mitgliedsnummer), nachtragen nach dem Beitritt? Mit Finanzen klären (01-erhebung.md GR Abschnitt H).
+- [OFFEN] H3 Kontoinhaber:in und Vertragsinhaber:in: Gemeinschaftskonten (zwei Personen), andere Schreibweisen und Titel passen zu keiner einzelnen erziehungsberechtigten Person. Muss sich die Vertragsinhaber:in aus der Kontoinhaber:in ergeben? Mit dem Aufnahmeprozess für Gruppen klären (01-erhebung.md GR H8).
 - [OFFEN] **Übergabe aus dem Dashboard (v1.0, offen):** Lesefunktionen für Gruppen-Kennzahlen und Gruppendetail (Namen und Hinweise) mit Recht auf das Dashboard, Reichweite „Referat“; Alter nur intern für den Betreuungsschlüssel (specs/ds-dashboard/uebergabe-gruppen.md).
 
 ## EZ – Anwesenheitserfassung (Priorität 2b – nach Gruppen, vor Finanzen)
