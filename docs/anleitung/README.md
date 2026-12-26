@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 26.12.2026 · Version 6.7
+Stand: 26.12.2026 · Version 6.8
+Änderungen v6.8: Anwesenheitserfassung: Einsätze „aus Forms übernommen“ (Anwesenheiten 2026), Sperre bis 30.11.2026, ehemalige Kinder mit „(ehemalig)“, Gruppe „Kader“ vor der Übernahme anlegen.
 Änderungen v6.7: Gruppen: Hinweis „Prüfen“ am Vertrag (ungültige IBAN oder doppelte Mandatsreferenz aus dem Import, nicht im Einzug) und wie man ihn entfernt.
 Änderungen v6.6: Materialausleihe: Erinnerungen per E-Mail (Nachfrage bei nicht abgeholtem Material, vor der Rückgabe, bei Überziehung), Hinweise an der Ausleihe; Modul Materialausleihe für E-Mails freigeben (Admin).
 Änderungen v6.5: Materialausleihe: Material ausgeben, verlängern und zurücknehmen, Kosten und Eingänge, Überziehungsgebühr, Kaution freigeben, neuer Reiter „Rückzahlungen“, Einstellungen der Ausleihe, Einnahmen und Überschuss in der Auswertung; Ablaufbild Ausleihe und Bilder der Materialausleihe erneuert, neue Wörter.

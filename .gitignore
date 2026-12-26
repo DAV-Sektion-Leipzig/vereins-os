@@ -71,6 +71,10 @@ scripts/ea-migrate/*.csv
 scripts/gr-import/*.xlsx
 !scripts/gr-import/beispiel.xlsx
 !scripts/gr-import/beispiel-fehler.xlsx
+# Import der Anwesenheiten 2026 (spec.md EZ 7a): Forms-Excel und Zuordnungstabelle nie im Repository
+scripts/ez-import/*.xlsx
+!scripts/ez-import/beispiel.xlsx
+scripts/ez-import/*.csv
 *.pruefbericht.md
 *.abschlussbericht.md
 
