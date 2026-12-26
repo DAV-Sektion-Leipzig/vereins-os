@@ -1,6 +1,7 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.3.2 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Version: 0.3.3 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Änderungen v0.3.3: Q3 beantwortet: Spaltenköpfe der Forms-Excel (Product Owner, 26.12.2026); C3 danach neu, offene Formatfragen Q4a–Q4f.
 Änderungen v0.3.2: C-1 und C-3 entschieden wie vorgeschlagen; C-4: Stichtag „außerhalb abgerechnet“ ist der 30.11.2026, weil die Abrechnungsperiode der Trainings am 30.11. endet und im Dezember abgerechnet wird; dazu Widerspruch zu spec.md FI R2 als C-7 (Product Owner, 26.12.2026).
 Änderungen v0.3.1: C-5 und C-6 entschieden wie vorgeschlagen (Product Owner, 26.12.2026).
 Änderungen v0.3: C-2 entschieden: Kinder aus der Forms-Excel, die es im Vereins OS nicht gibt, werden nur mit Vor- und Nachname als Person angelegt, ohne Geburtsdatum, Erziehungsberechtigte, Vertrag und Kontaktdaten (Datensparsamkeit); Zweck richtige Anwesenheitsquote und Auswertung von Kindern, die oft da waren und aufgehört haben. Neue offene Punkte C-5 (Löschfrist) und C-6 (Gruppenbezug); Idee Abbruch-Indikator für Teil D (Product Owner, 26.12.2026).
@@ -153,24 +154,26 @@ Wie das Importskript der Gruppen (spec.md GR Abschnitt 7), damit Bedienung und S
 - **Probelauf und Prüfbericht** vor jedem Lauf. Der Bericht liegt lokal neben der Datei (`<datei>.pruefbericht.md`), nie im Repository, nie im Chat.
 - TEST nur mit einer fiktiven Beispieldatei `scripts/ez-import/beispiel.xlsx` (mit Erzeugungsskript, alle Fälle). **Gegen PROD führt den Lauf nur der Product Owner aus.** Claude Code führt keinen Lauf aus, auch nicht gegen TEST mit echten Daten.
 
-### C3 Spalten der Forms-Excel **[OFFEN] Q3**
+### C3 Spalten der Forms-Excel (Q3 beantwortet, Product Owner 26.12.2026)
 
-Die Spaltenüberschriften sind noch nicht bekannt. Bitte **nur die Kopfzeile** (Spaltenüberschriften) liefern, ohne Datenzeilen; Gruppennamen in den Überschriften dürfen bleiben, Namen von Kindern oder Trainer:innen nicht. Erwartet nach 01-erhebung.md EZ (Ist-Ablauf Forms):
+Kopfzeile der Forms-Excel (eine Zeile, Daten darunter): `ID`, `E-Mail`, `Art`, `Gruppe`, `Datum`, `Ort`, `Dauer`, `Beginn`, `Startdatum`, `Enddatum`, `Bezeichnung`, `Organisator`, `TN_Kinder`, `TN_Trainer:innen`, `Bemerkungen`. Anders als erwartet gibt es **je eine Spalte** für Kinder und Trainer:innen (nicht je Gruppe) und keine Trennung Trainer:in/Helfer:in. Das Skript findet die Spalten über die Kopfzeile (wie der Gruppen-Import); fehlt ein Kopf, bricht es ab.
 
-| Forms (erwartet) | Ziel im Vereins OS |
+| Forms | Ziel im Vereins OS |
 |---|---|
-| ID, Startzeit, Fertigstellungszeit | nur für den Prüfbericht (Zeile wiederfinden) |
-| E-Mail, Name (erfassende Person) | **C-1 entschieden (26.12.2026):** nicht übernehmen (Datensparsamkeit; „erfasst von“ = Import) |
-| Art | Einsatzart (Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung) |
-| Gruppe | Gruppe (Zuordnungstabelle, C4) |
-| Datum / Startdatum, Enddatum | `start_date`, `end_date` |
-| Ort | Ort (`ad_locations`, Zuordnungstabelle) |
-| Titel | Titel |
-| Wer hat die Ausfahrt organisiert? | organisierende Person |
-| Dauer | Dauer (unter 8 Stunden / mindestens 8 Stunden) |
-| Kinder Gruppe X (je Gruppe eine Spalte, Namen mit „;“ getrennt) | Anwesenheit Rolle Teilnehmer:in, Stand „anwesend“ |
-| Trainer*innen Gruppe X | Anwesenheit Rolle Trainer:in bzw. Helfer:in, Stand „anwesend“ |
-| weitere Trainer*innen und/oder Bemerkung | Bemerkung (Freitext, nicht ausgewertet) |
+| ID | Zeilen-ID je Einsatz (Prüfbericht, Schutz vor doppeltem Import, C6) |
+| E-Mail | nicht übernommen (C-1) |
+| Art | Einsatzart; Werte siehe **[OFFEN] Q4a**; unbekannter Wert = Fehler |
+| Gruppe | Gruppe über die Zuordnungstabelle (C4); **[OFFEN] Q4b** mehrere Gruppen in einer Zeile (Wettkampfbetreuung)? |
+| Datum | `start_date` bei Training und eintägigen Einsätzen |
+| Startdatum, Enddatum | `start_date`, `end_date` bei mehrtägigen Einsätzen |
+| Beginn | Uhrzeit des Beginns (optional) |
+| Dauer | unter 8 Stunden / mindestens 8 Stunden bei eintägigen Einsätzen außer Training; **[OFFEN] Q4c** Werte |
+| Ort | Ort über die Zuordnungstabelle (C4) |
+| Bezeichnung | Titel (höchstens 90 Zeichen; länger = gekürzt mit Warnung) |
+| Organisator | organisierende Person, Zuordnung über den Namen zu allen Aktiven; nicht gefunden = Warnung, bleibt leer **[VORSCHLAG]** (der Einsatz ist ohnehin gesperrt) |
+| TN_Kinder | Anwesenheiten Rolle Teilnehmer:in, Stand „anwesend“; **[OFFEN] Q4d** Trennzeichen und Namensform |
+| TN_Trainer:innen | Anwesenheiten, Stand „anwesend“; Rolle **[VORSCHLAG] Q4e**: aus der Funktion in der Gruppe am Datum (Helfer:in → Helfer:in, sonst Trainer:in); ohne Funktion in der Gruppe = Trainer:in als Vertretung |
+| Bemerkungen | Bemerkung (Freitext, nicht ausgewertet); **[OFFEN] Q4f** stehen dort weitere Trainer:innen, die gezählt werden müssen? |
 
 ### C4 Zuordnung von Gruppen, Orten und Personen
 
@@ -303,7 +306,13 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 |---|---|---|---|
 | Q1 | ~~Adressen `@dav-leipzig.de`?~~ | **entschieden:** alle haben eine | – |
 | Q2 | ~~Teilnehmer:innen in Produktiv?~~ | **beantwortet:** Gruppen und Aktive ja, Teilnehmer:innen nein | – |
-| Q3 | Spaltenüberschriften der Forms-Excel (nur Kopfzeile) | – | nein |
+| Q3 | ~~Spaltenüberschriften der Forms-Excel~~ | **beantwortet** (26.12.2026) | – |
+| Q4a | Welche Werte stehen in „Art“? | wie die Einsatzarten (Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung, Trainingslager) | nein |
+| Q4b | Kann „Gruppe“ mehrere Gruppen enthalten? | – | nein |
+| Q4c | Welche Werte stehen in „Dauer“? | „unter 8 Stunden“ / „mindestens 8 Stunden“ | nein |
+| Q4d | Trennzeichen und Namensform in TN_Kinder und TN_Trainer:innen | „;“, „Vorname Nachname“ | nein |
+| Q4e | Rolle Trainer:in oder Helfer:in | aus der Funktion in der Gruppe | nein |
+| Q4f | Weitere Trainer:innen in „Bemerkungen“? | nicht auswerten | nein |
 | Z1 | Wie erfassen die übrigen Gruppen ab 01.01.2027 bis zu ihrem Start? | Forms weiter, Import mit normaler Abrechnung | ja |
 | Z2 | Ab wann Hauptversion 2 für EZ? | erst, wenn Iteration 1 vollständig ist | nein |
 | R-1 | Reichweite „Gruppe“ aus dem Modul Gruppen oder bei der Zuweisung? | aus dem Modul Gruppen | ja |
