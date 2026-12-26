@@ -1,6 +1,12 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.2.1 · Status: **Entwurf zur Abstimmung** · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.4.1 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Änderungen v0.4.1: Q4b entschieden (Gruppe „Kader“ wird angelegt), C-8 entschieden (Platzhalter „(ehemalig)“ als Nachname) (Product Owner, 26.12.2026).
+Änderungen v0.4: Antworten zu Q4a–Q4f (Product Owner, 26.12.2026): Werte von Art und Dauer, Wettkampfbetreuung nur mit Kader (Gruppe fehlt noch, Q4b offen), Kinder nur mit Vornamen (Zuordnung über den Vornamen; C-2 angepasst, Nachname offen als C-8), Trainer:innen mit Vor- und Nachname, Rolle aus der Funktion, Bemerkungen nur Text, Organisator wie vorgeschlagen.
+Änderungen v0.3.3: Q3 beantwortet: Spaltenköpfe der Forms-Excel (Product Owner, 26.12.2026); C3 danach neu, offene Formatfragen Q4a–Q4f.
+Änderungen v0.3.2: C-1 und C-3 entschieden wie vorgeschlagen; C-4: Stichtag „außerhalb abgerechnet“ ist der 30.11.2026, weil die Abrechnungsperiode der Trainings am 30.11. endet und im Dezember abgerechnet wird; dazu Widerspruch zu spec.md FI R2 als C-7 (Product Owner, 26.12.2026).
+Änderungen v0.3.1: C-5 und C-6 entschieden wie vorgeschlagen (Product Owner, 26.12.2026).
+Änderungen v0.3: C-2 entschieden: Kinder aus der Forms-Excel, die es im Vereins OS nicht gibt, werden nur mit Vor- und Nachname als Person angelegt, ohne Geburtsdatum, Erziehungsberechtigte, Vertrag und Kontaktdaten (Datensparsamkeit); Zweck richtige Anwesenheitsquote und Auswertung von Kindern, die oft da waren und aufgehört haben. Neue offene Punkte C-5 (Löschfrist) und C-6 (Gruppenbezug); Idee Abbruch-Indikator für Teil D (Product Owner, 26.12.2026).
 Änderungen v0.2.1: B-3 beantwortet: Die Einwilligung zu Gesundheitsangaben steht im Anmeldebogen; die Alpingruppe wird nicht importiert (Product Owner, 25.12.2026).
 Änderungen v0.2: Antworten des Product Owners (25.12.2026): Gruppen und Aktive sind in PROD angelegt, Teilnehmer:innen noch nicht (Q2); alle Gruppenleitungen und Trainer:innen haben eine Adresse @dav-leipzig.de (Q1). Schwerpunkt dieses Streams ist jetzt der Import der Teilnehmer:innen (Teil B), damit es Daten für das Dashboard gibt; US-GR-16 und spec.md GR Abschnitt 7 sind dafür angepasst (02-stories.md GR v0.10, spec.md GR v0.7). B-1 entfällt, B2 übernommen.
 Auftrag: Product Owner 25.12.2026 (Stream 2). Zuerst nur die Anforderungen beschreiben, noch nichts umsetzen.
@@ -17,7 +23,7 @@ Kennzeichen: **[VORSCHLAG]** = Vorschlag von Claude Code, bitte bestätigen oder
 
 **Ziel:** Das Microsoft-Forms-Formular „Anwesenheitserfassung – Jugend“ wird abgelöst. Gruppenleitungen und Trainer:innen erfassen ab 2027 Trainings und Fahrten ihrer Gruppe selbst im Vereins OS. Die Anwesenheiten 2026 kommen per Import dazu, damit Auswertungen und Vorjahresvergleich im Dashboard von Anfang an Daten haben.
 
-**Schnitt zum 01.01.2027:** Einsätze bis 31.12.2026 kommen aus der Forms-Excel, Einsätze ab 01.01.2027 entstehen im Vereins OS.
+**Schnitt zum 01.01.2027:** Einsätze bis 31.12.2026 kommen aus der Forms-Excel, Einsätze ab 01.01.2027 entstehen im Vereins OS. Als „außerhalb abgerechnet“ gelten nur die bis 30.11.2026 (C-4).
 
 | Termin | Was | Voraussetzung |
 |---|---|---|
@@ -150,47 +156,57 @@ Wie das Importskript der Gruppen (spec.md GR Abschnitt 7), damit Bedienung und S
 - **Probelauf und Prüfbericht** vor jedem Lauf. Der Bericht liegt lokal neben der Datei (`<datei>.pruefbericht.md`), nie im Repository, nie im Chat.
 - TEST nur mit einer fiktiven Beispieldatei `scripts/ez-import/beispiel.xlsx` (mit Erzeugungsskript, alle Fälle). **Gegen PROD führt den Lauf nur der Product Owner aus.** Claude Code führt keinen Lauf aus, auch nicht gegen TEST mit echten Daten.
 
-### C3 Spalten der Forms-Excel **[OFFEN] Q3**
+### C3 Spalten der Forms-Excel (Q3 beantwortet, Product Owner 26.12.2026)
 
-Die Spaltenüberschriften sind noch nicht bekannt. Bitte **nur die Kopfzeile** (Spaltenüberschriften) liefern, ohne Datenzeilen; Gruppennamen in den Überschriften dürfen bleiben, Namen von Kindern oder Trainer:innen nicht. Erwartet nach 01-erhebung.md EZ (Ist-Ablauf Forms):
+Kopfzeile der Forms-Excel (eine Zeile, Daten darunter): `ID`, `E-Mail`, `Art`, `Gruppe`, `Datum`, `Ort`, `Dauer`, `Beginn`, `Startdatum`, `Enddatum`, `Bezeichnung`, `Organisator`, `TN_Kinder`, `TN_Trainer:innen`, `Bemerkungen`. Anders als erwartet gibt es **je eine Spalte** für Kinder und Trainer:innen (nicht je Gruppe) und keine Trennung Trainer:in/Helfer:in. Das Skript findet die Spalten über die Kopfzeile (wie der Gruppen-Import); fehlt ein Kopf, bricht es ab.
 
-| Forms (erwartet) | Ziel im Vereins OS |
+| Forms | Ziel im Vereins OS |
 |---|---|
-| ID, Startzeit, Fertigstellungszeit | nur für den Prüfbericht (Zeile wiederfinden) |
-| E-Mail, Name (erfassende Person) | **[OFFEN] C-1:** nicht übernehmen **[VORSCHLAG]** (Datensparsamkeit; „erfasst von“ = Import) oder als „erfasst von“ zuordnen |
-| Art | Einsatzart (Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung) |
-| Gruppe | Gruppe (Zuordnungstabelle, C4) |
-| Datum / Startdatum, Enddatum | `start_date`, `end_date` |
-| Ort | Ort (`ad_locations`, Zuordnungstabelle) |
-| Titel | Titel |
-| Wer hat die Ausfahrt organisiert? | organisierende Person |
-| Dauer | Dauer (unter 8 Stunden / mindestens 8 Stunden) |
-| Kinder Gruppe X (je Gruppe eine Spalte, Namen mit „;“ getrennt) | Anwesenheit Rolle Teilnehmer:in, Stand „anwesend“ |
-| Trainer*innen Gruppe X | Anwesenheit Rolle Trainer:in bzw. Helfer:in, Stand „anwesend“ |
-| weitere Trainer*innen und/oder Bemerkung | Bemerkung (Freitext, nicht ausgewertet) |
+| ID | Zeilen-ID je Einsatz (Prüfbericht, Schutz vor doppeltem Import, C6) |
+| E-Mail | nicht übernommen (C-1) |
+| Art | Einsatzart: Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung, Trainingslager (Q4a); unbekannter Wert = Fehler |
+| Gruppe | genau eine Gruppe, über die Zuordnungstabelle (C4). Wettkampfbetreuung immer mit „Kader“ (Q4b); die Gruppe wird vor dem Lauf angelegt (Q4b entschieden) |
+| Datum | `start_date` bei Training und eintägigen Einsätzen |
+| Startdatum, Enddatum | `start_date`, `end_date` bei mehrtägigen Einsätzen |
+| Beginn | Uhrzeit des Beginns (optional) |
+| Dauer | Werte (Q4c): „Mindestens 8 Stunden“ / „Weniger als 8 Stunden“ → Dauer bei eintägigen Einsätzen außer Training; Zahl in Stunden mit Komma („1,5“, „2“, „2,00“, „2,50“) bei Training. Ein Training hat im Vereins OS keine eigene Dauer (Trainingszeit der Gruppe, spec.md EZ). **[VORSCHLAG]** Weicht die Zahl von der Trainingszeit der Gruppe am Wochentag ab, kommt „Dauer laut Forms: <Zahl> Stunden“ in die Bemerkung; sonst nicht übernommen |
+| Ort | Ort über die Zuordnungstabelle (C4) |
+| Bezeichnung | Titel (höchstens 90 Zeichen; länger = gekürzt mit Warnung) |
+| Organisator | organisierende Person, Zuordnung über den Namen zu allen Aktiven; nicht gefunden = Warnung, bleibt leer (entschieden 26.12.2026) |
+| TN_Kinder | Liste in eckigen Klammern, Namen in Anführungszeichen, mit Komma getrennt (z. B. `["Anna","Ben"]`), **nur Vornamen** (Q4d). Anwesenheiten Rolle Teilnehmer:in, Stand „anwesend“; Zuordnung siehe C4 |
+| TN_Trainer:innen | gleiche Liste, **Vor- und Nachname** (Q4d); Zuordnung über den Namen zu allen Aktiven (C4). Anwesenheiten, Stand „anwesend“; Rolle (Q4e entschieden): aus der Funktion in der Gruppe am Datum (Helfer:in → Helfer:in, sonst Trainer:in); ohne Funktion in der Gruppe = Trainer:in als Vertretung |
+| Bemerkungen | Bemerkung, nur Text, nicht ausgewertet (Q4f) |
 
 ### C4 Zuordnung von Gruppen, Orten und Personen
 
 - **Gruppen und Orte:** über eine lokale Zuordnungstabelle (CSV neben der Excel, nicht im Repository): Forms-Bezeichnung → Gruppe bzw. Ort im Vereins OS. Nicht zugeordnet = Fehler.
-- **Teilnehmer:innen:** Zuordnung über den Namen zu den Teilnehmer:innen der Gruppe am Datum des Einsatzes; Regel wie R3a (Nachname gleich, Vorname oder Rufname passt).
+- **Teilnehmer:innen (v0.4):** In Forms steht nur der Vorname. Zuordnung über den Vornamen oder Rufnamen (ohne Groß-/Kleinschreibung) zu den Teilnehmer:innen der Gruppe; dazu zählen auch die, deren Teilnahme laut Import erst später beginnt (C4 letzter Punkt). Passen zwei Personen = Fehler; Auflösung über die Zuordnungstabelle (Gruppe + Vorname → Person-ID). Bekannte Grenze: Hatte ein ausgeschiedenes Kind denselben Vornamen wie ein aktuelles der Gruppe, landen seine Anwesenheiten beim aktuellen Kind, wenn die Zuordnungstabelle es nicht trennt.
 - **Trainer:innen und Helfer:innen:** Zuordnung über den Namen zu allen Aktiven.
 - Mehrdeutig (zwei passende Personen) = Fehler; Auflösung über die Zuordnungstabelle (Forms-Name → Person-ID).
-- **[OFFEN] C-2 – Kinder, die es im Vereins OS nicht gibt** (Teilnahme 2026 beendet, deshalb nicht im Gruppen-Import):
-  - (a) Sie werden nicht als Person angelegt; der Einsatz bekommt eine **Anzahl „nicht zugeordnete Teilnehmer:innen“**, die in der Anwesenheitsquote mitzählt. Warnung im Bericht. **[VORSCHLAG]** (keine Personendaten von ausgeschiedenen Kindern neu anlegen)
-  - (b) Sie werden als Person mit beendeter Teilnahme angelegt (mehr Personendaten, Löschfrist läuft).
-  - (c) Sie werden weggelassen (Anwesenheitsquote 2026 zu niedrig).
-- **[OFFEN] C-3 – Trainer:innen, die es nicht gibt:** Fehler **[VORSCHLAG]**, weil Trainer:innen für den Nachweis zählen; Nacharbeit über die Zuordnungstabelle oder Anlegen im Ehrenamtsmanagement vor dem Lauf.
+- **C-2 – Kinder, die es im Vereins OS nicht gibt** (Teilnahme 2026 beendet, deshalb nicht im Gruppen-Import) – **entschieden (Product Owner 26.12.2026): als Person nur mit Namen.**
+  - Das Skript legt je Gruppe und Forms-Vorname, der zu keiner Teilnehmer:in passt, **eine Person nur mit Namen** an (v0.4: in Forms steht nur der Vorname; Nachname siehe C-8), sonst nichts: kein Geburtsdatum, keine Erziehungsberechtigten, keine Kontaktdaten, kein Vertrag, keine IBAN, keine Gesundheitsangaben, keine Fotoerlaubnis (Datensparsamkeit). `created_in = 'script'`. Warnung im Bericht.
+  - Gleicher Vorname in mehreren Einsätzen derselben Gruppe = dieselbe Person. Gleicher Vorname in mehreren Gruppen: je Gruppe eine Person, zusammen nur über die Zuordnungstabelle.
+- **C-8 – Nachname der Ehemaligen – entschieden (Product Owner 26.12.2026):** Forms liefert nur den Vornamen. Nachname ist der Platzhalter „(ehemalig)“; Name im Vereins OS z. B. „Anna (ehemalig)“, je Gruppe eine Person. Keine Nachnamen aus anderen Quellen.
+  - Die Person bekommt Anwesenheiten mit Rolle Teilnehmer:in, Stand „anwesend“. Damit zählt sie in der Anwesenheitsquote und erscheint im Gruppendetail in „x von n“ mit ihrem letzten Training.
+  - Zweck: richtige Quote 2026 und Auswertung von Kindern, die oft beim Training waren und dann aufgehört haben (Nachfragen bei der Gruppe, später Abbruch-Indikator, siehe D1).
+  - Nicht Zweck: Kontakt zu den Familien; dafür gibt es keine Daten.
+  - Folge für die Prüfungen: Die Import-Einsätze sind von `EZ_PARTICIPANT_NOT_IN_GROUP` ausgenommen (wie C4: Warnung statt Fehler); Erfassen in der Oberfläche bleibt unverändert.
+- **C-5 – Löschfrist dieser Personen – entschieden (Product Owner 26.12.2026):** Sie haben keine Eigenschaft mit „gültig bis“. Löschen 5 Jahre nach ihrer letzten Anwesenheit, zusammen mit den Einsätzen (Löschfrist 5 Jahre, C7); in rollen.md bzw. AD ergänzen.
+- **C-6 – Gruppenbezug – entschieden (Product Owner 26.12.2026):** Eine Teilnahme (`gr_memberships`) gibt es im Modul Gruppen nur mit Vertrag (R16). Keine Teilnahme anlegen; der Bezug zur Gruppe ergibt sich aus den Anwesenheiten; das Dashboard zählt für 2026 als „n“ alle Kinder mit Anwesenheit in der Gruppe.
+- Sichtbarkeit: Diese Personen sehen nur Admin, Geschäftsstelle und das Dashboard (Anzahlen, Namen im Gruppendetail); Gruppenleitungen sehen sie in den gesperrten Einsätzen 2026 ihrer Gruppe mit Namen (wie heute in Forms).
+- **C-3 – Trainer:innen, die es nicht gibt – entschieden (26.12.2026):** Fehler, weil Trainer:innen für den Nachweis zählen; Nacharbeit über die Zuordnungstabelle oder Anlegen im Ehrenamtsmanagement vor dem Lauf.
 - Personen erscheinen in der Anwesenheit eines importierten Einsatzes auch dann, wenn sie am Datum keine gültige Teilnahme bzw. Funktion hatten (z. B. Eintrittsdatum im Gruppen-Import = Vertragsbeginn liegt später) – Warnung, kein Fehler.
 
 ### C5 Keine zweite Abrechnung in Finanzen
 
 Importierte Einsätze aus Zeiträumen, die außerhalb des Vereins OS abgerechnet sind, dürfen in Finanzen nicht noch einmal abgerechnet werden. **[VORSCHLAG]**:
 - Neues Kennzeichen am Einsatz **„außerhalb abgerechnet“** (Spalte z. B. `ez_events.settled_outside boolean`, dazu `import_run_id`).
-- Der Import setzt es für alle Einsätze in einem Abrechnungshalbjahr, das außerhalb abgerechnet wurde. Standard: alles bis 31.12.2026. Einsätze aus 2027 (Übergang Z1 (a)) bekommen es **nicht**.
+- Der Import setzt es für alle Einsätze in einem Abrechnungshalbjahr, das außerhalb abgerechnet wurde. Stichtag: alles bis **30.11.2026** (C-4). Einsätze aus 2027 (Übergang Z1 (a)) bekommen es **nicht**.
 - `ez_settlement_basis` liefert Einsätze mit diesem Kennzeichen nicht (Ergänzung zu R33). Finanzen kann sie also nicht in eine Abrechnung übernehmen.
 - Die Einsätze sind gesperrt wie abgerechnete (R34): Kopf und Anwesenheit nicht änderbar, nicht absagbar. Meldung: „Dieser Einsatz wurde aus Microsoft Forms übernommen und außerhalb des Vereins OS abgerechnet. Er lässt sich nicht ändern.“ Löschen nur die Geschäftsstelle.
 - Im Detail und in der Liste ein Hinweis „aus Forms übernommen“.
-- **[OFFEN] C-4:** Ist das 2. Halbjahr 2026 vollständig außerhalb abgerechnet, auch Trainings nach der Abgabefrist 15.12.2026? Wenn nicht, muss die Grenze ein anderes Datum sein (Parameter `--abgerechnet-bis`).
+- **C-4 – entschieden (Product Owner 26.12.2026):** Stichtag ist der **30.11.2026** (Parameter `--abgerechnet-bis`, Standard 30.11.2026). Die Abrechnungsperiode der Trainings ist halbjährlich, endet aber am 30.11., damit im Dezember abgerechnet werden kann. Einsätze aus der Forms-Excel vom 01.12. bis 31.12.2026 werden importiert, aber **nicht** als „außerhalb abgerechnet“ gekennzeichnet; sie gehören in die nächste Abrechnung im Vereins OS.
+- **[OFFEN] C-7 – Widerspruch zur Abrechnungsperiode in Finanzen:** spec.md FI R2 legt die Halbjahre auf 01.01.–30.06. und 01.07.–31.12. fest (`fi_calculate_half` liest `start_date` danach); glossar.md „Abrechnungshalbjahr“ nennt nur die Abgabefristen 31.07. und 15.12. Nach Aussage des Product Owners endet die Periode der Trainings am 30.11. Zu klären mit Finanzen: Wo beginnt und endet das 1. Halbjahr (z. B. 01.12.–31.05.)? Gilt das auch für Fahrten und Leistungssport? Wohin gehören die Dezember-Trainings 2026? Bis zur Klärung ordnet FI Dezember-Einsätze dem 2. Halbjahr des Kalenderjahres zu. Änderung in spec.md FI, glossar.md und ggf. `fi_calculate_half` nur auf Auftrag.
 
 ### C6 Doppelte Einsätze
 
@@ -232,7 +248,9 @@ Das Dashboard zeigt bisher nur die Budget-Sicht. Neu: der **Baustein „Gruppen�
 
 Rechte: wie DS-Spec – Recht „Dashboard lesen“ mit Reichweite „Referat“ (Q-DS12); Admin, Vorstand, Geschäftsstelle sehen alle Referate. Teil D gibt keine neuen Rechte an Gruppenleitungen.
 
-Die importierten Einsätze 2026 zählen in allen Kennzahlen mit (Vorjahresvergleich, 4 Halbjahre). Nicht zugeordnete Teilnehmer:innen (C-2 (a)) zählen in der Anwesenheitsquote, erscheinen aber nicht in „x von n“.
+Die importierten Einsätze 2026 zählen in allen Kennzahlen mit (Vorjahresvergleich, 4 Halbjahre). Ehemalige, die nur mit Namen angelegt sind (C-2), zählen in der Anwesenheitsquote und erscheinen in „x von n“.
+
+**[IDEE] Abbruch-Indikator (später, nicht in dieser Iteration; Product Owner 26.12.2026):** Kinder, die oft beim Training waren und dann nicht mehr kommen, je Gruppe sichtbar machen (z. B. „hat seit 6 Wochen gefehlt, vorher 80 % da“), und je Gruppe eine Abbruchquote bei häufig anwesenden Kindern. Hinweis auf Nachsteuerung in der Gruppe. Grundlage sind die Anwesenheiten 2026 inklusive Ehemalige (C-2).
 
 Datenquelle: je eine Lesefunktion in EZ und GR mit Recht auf DS, die nur Anzahlen, Summen und Quoten liefert (sichten.md 7); Namen nur im Gruppendetail (Teilnehmer:innen, Betreuung). Dafür sind Übergaben DS → EZ (neu) und DS → GR (v1.0, offen) nötig; sie entstehen mit der Spec.
 
@@ -291,7 +309,14 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 |---|---|---|---|
 | Q1 | ~~Adressen `@dav-leipzig.de`?~~ | **entschieden:** alle haben eine | – |
 | Q2 | ~~Teilnehmer:innen in Produktiv?~~ | **beantwortet:** Gruppen und Aktive ja, Teilnehmer:innen nein | – |
-| Q3 | Spaltenüberschriften der Forms-Excel (nur Kopfzeile) | – | nein |
+| Q3 | ~~Spaltenüberschriften der Forms-Excel~~ | **beantwortet** (26.12.2026) | – |
+| Q4a | ~~Werte in „Art“~~ | **entschieden:** wie die Einsatzarten (26.12.2026) | – |
+| Q4b | ~~Gruppe „Kader“ fehlt~~ | **entschieden:** „Kader“ wird als Gruppe im Referat Leistungssport angelegt, ohne Teilnahmen; Kinder über ihre eigene Gruppe (26.12.2026) | – |
+| Q4c | ~~Werte in „Dauer“~~ | **beantwortet** (26.12.2026); Stunden bei Training nur in die Bemerkung, wenn abweichend | nein |
+| Q4d | ~~Namensform~~ | **beantwortet:** Liste mit Komma; Kinder nur Vorname, Trainer:innen Vor- und Nachname | – |
+| Q4e | ~~Rolle Trainer:in oder Helfer:in~~ | **entschieden:** aus der Funktion in der Gruppe | – |
+| Q4f | ~~Bemerkungen~~ | **entschieden:** nur Text | – |
+| C-8 | ~~Nachname der Ehemaligen~~ | **entschieden:** Platzhalter „(ehemalig)“ (26.12.2026) | – |
 | Z1 | Wie erfassen die übrigen Gruppen ab 01.01.2027 bis zu ihrem Start? | Forms weiter, Import mit normaler Abrechnung | ja |
 | Z2 | Ab wann Hauptversion 2 für EZ? | erst, wenn Iteration 1 vollständig ist | nein |
 | R-1 | Reichweite „Gruppe“ aus dem Modul Gruppen oder bei der Zuweisung? | aus dem Modul Gruppen | ja |
@@ -301,10 +326,13 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | B-1 | ~~Gruppen-Import: zwei Zeiten am selben Wochentag~~ | **entfällt** | – |
 | B-2 | Funktionen Gruppenleitung/Trainer:in in den Gruppen | Geschäftsstelle trägt ein (oder schon erledigt?) | ja |
 | B-3 | ~~Ist die Einwilligung zu Gesundheitsangaben im Anmeldebogen enthalten?~~ | **entschieden:** ja (25.12.2026) | – |
-| C-1 | Erfassende Person aus Forms übernehmen? | nein | nein |
-| C-2 | Kinder, die es im Vereins OS nicht gibt | nur als Anzahl | nein |
-| C-3 | Trainer:innen, die es nicht gibt | Fehler, vorher nacharbeiten | nein |
-| C-4 | Grenze „außerhalb abgerechnet“ = 31.12.2026? | ja, als Parameter | nein |
+| C-1 | ~~Erfassende Person aus Forms übernehmen?~~ | **entschieden:** nein (26.12.2026) | – |
+| C-2 | ~~Kinder, die es im Vereins OS nicht gibt~~ | **entschieden:** Person nur mit Vor- und Nachname (26.12.2026) | – |
+| C-5 | ~~Löschfrist der nur mit Namen angelegten Personen~~ | **entschieden:** 5 Jahre nach letzter Anwesenheit (26.12.2026) | – |
+| C-6 | ~~Gruppenbezug ohne Teilnahme (R16)~~ | **entschieden:** aus den Anwesenheiten, keine Teilnahme (26.12.2026) | – |
+| C-3 | ~~Trainer:innen, die es nicht gibt~~ | **entschieden:** Fehler, vorher nacharbeiten (26.12.2026) | – |
+| C-4 | ~~Grenze „außerhalb abgerechnet“~~ | **entschieden:** 30.11.2026, als Parameter (26.12.2026) | – |
+| C-7 | Abrechnungsperiode endet am 30.11. – Widerspruch zu spec.md FI R2 (Kalenderhalbjahre) | mit Finanzen klären | nein, aber vor der ersten Abrechnung 2027 |
 | D-1 | Betreuungsschlüssel und Betreuung gleich mit? | zweiter Schritt | nein |
 | D-2 | Sicht für Gruppenleitungen jetzt? | nein, nach dem Pilot | nein |
 | D-3 | Massendaten auch in TEST? | nein | nein |
