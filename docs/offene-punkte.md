@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 25.12.2026 · Version 5.63
+Stand: 26.12.2026 · Version 5.64
+Änderungen v5.64: Gruppen – Aufnahmeprozess für Gruppen gesondert ansehen (H1, H2); neue Frage H3 zu Kontoinhaber:in und Vertragsinhaber:in (01-erhebung.md GR v0.9.1, Product Owner 26.12.2026).
 Änderungen v5.63: Gruppen – Erkenntnisse aus dem Probelauf des Bestandsimports für das Erfassen neuer Teilnehmer:innen und Verträge (01-erhebung.md GR v0.9 Abschnitt H); neue Fragen H1 und H2 (Product Owner 25.12.2026).
 Änderungen v5.62: Materialausleihe – Spec Teil C (Iteration 1b) freigegeben, Annahmen A48 bis A57 bestätigt (Product Owner 25.12.2026).
 Änderungen v5.61: Materialausleihe – Annahmen A34 bis A47 bestätigt, Gruppen nicht im Scope von 1b, nicht abgeholte Ausleihen verschieben; Spec Teil C (Iteration 1b) als Entwurf mit Annahmen A48 bis A57 (Product Owner 25.12.2026).
@@ -166,6 +167,7 @@ Steckbrief: docs/specs/ea-ehrenamt/00-steckbrief.md (Version 0.6, 21.10.2026) ·
 - [OFFEN] **Aufnahmeprozess für Gruppen** (Anmeldung bis Vertrag und Lastschriftmandat) gesondert ansehen; dabei H1 und H2 entscheiden (Product Owner 25.12.2026). Im Bestandsimport stehen in den betroffenen Zeilen Platzhalter für IBAN und Mandatsreferenz; die Geschäftsstelle prüft sie nach.
 - [OFFEN] H1 Vertrag ohne IBAN und Lastschriftmandat zulassen (Teilnahme vereinbart, Mandat noch nicht erteilt)? Vor der Erfassung neuer Verträge in der Oberfläche; mit Finanzen klären (01-erhebung.md GR Abschnitt H).
 - [OFFEN] H2 Vertrag ohne Mandatsreferenz für Teilnehmer:innen, die noch kein Mitglied sind (Mandatsreferenz = Mitgliedsnummer), nachtragen nach dem Beitritt? Mit Finanzen klären (01-erhebung.md GR Abschnitt H).
+- [OFFEN] H3 Kontoinhaber:in und Vertragsinhaber:in: Gemeinschaftskonten (zwei Personen), andere Schreibweisen und Titel passen zu keiner einzelnen erziehungsberechtigten Person. Muss sich die Vertragsinhaber:in aus der Kontoinhaber:in ergeben? Mit dem Aufnahmeprozess für Gruppen klären (01-erhebung.md GR H8).
 - [OFFEN] **Übergabe aus dem Dashboard (v1.0, offen):** Lesefunktionen für Gruppen-Kennzahlen und Gruppendetail (Namen und Hinweise) mit Recht auf das Dashboard, Reichweite „Referat“; Alter nur intern für den Betreuungsschlüssel (specs/ds-dashboard/uebergabe-gruppen.md).
 
 ## EZ – Anwesenheitserfassung (Priorität 2b – nach Gruppen, vor Finanzen)
