@@ -1,6 +1,6 @@
 # Erreichbarkeitsprüfung (Betriebskonzept Abschnitt 8.1, Auftrag B7)
 
-Der Workflow „Erreichbarkeit“ (`.github/workflows/erreichbarkeit.yml`) prüft alle 15 Minuten von außen, ob das Vereins OS in
+Der Workflow „Erreichbarkeit“ (`.github/workflows/erreichbarkeit.yml`) prüft von außen, ob das Vereins OS in
 Produktiv erreichbar ist. Ist es länger als 30 Minuten nicht erreichbar, legt er ein Issue mit dem Label `betrieb` an und
 sendet, wenn eingerichtet, eine E-Mail an Product Owner und Geschäftsstelle. GitHub ist nur der Melder; beim Einordnen
 hilft der Claude-Agent (Betriebskonzept Abschnitt 8.2a).
@@ -25,8 +25,11 @@ GitHub-Umgebung „produktiv“.
    E-Mail. Ändert sich, was betroffen ist (Oberfläche, Supabase), kommt ein Kommentar.
 5. Gelingen zwei Prüfungen im Abstand von 30 Sekunden: **Entwarnung.** Kommentar mit Dauer, Issue zu, E-Mail.
 
-Der Alarm kommt 30 bis etwa 50 Minuten nach Beginn des Ausfalls: bis zu 15 Minuten bis zum nächsten Lauf (GitHub startet
-zeitgesteuerte Läufe ungenau), dann 30 Minuten Beobachtung. Der Zustand (Beginn, Betroffene, Stand der E-Mail) steht in
+Gestartet wird der Workflow alle 10 Minuten von einem Cronjob bei Hetzner (Abschnitt „Anstoß über Hetzner“). Der Zeitplan in
+GitHub (alle 15 Minuten) ist nur Reserve: GitHub lässt die meisten dieser Läufe aus.
+
+Der Alarm kommt 30 bis etwa 45 Minuten nach Beginn des Ausfalls: bis zu 10 Minuten bis zum nächsten Lauf, dann 30 Minuten
+Beobachtung. Ohne den Anstoß über Hetzner kann es Stunden dauern. Der Zustand (Beginn, Betroffene, Stand der E-Mail) steht in
 einer unsichtbaren Zeile im Text des Issues. Das Issue deshalb nicht von Hand schließen, solange die Störung anhält: Sonst
 meldet der Workflow sie nach 30 Minuten neu.
 
@@ -52,6 +55,29 @@ GitHub → Repository → Settings → Secrets and variables → Actions. Alles 
   `BETRIEB_ISSUE_ZUSTAENDIG` setzen.
 - Die Empfänger sehen einander im Feld „An“.
 
+## Anstoß über Hetzner (Product Owner)
+
+Webhosting der Sektion bei Hetzner (Tarif S, auch für die Infoseite des Vereinszentrums). Der Webspace gibt nur den Startschuss;
+er sieht keine Daten des Vereins OS.
+
+1. **Token in GitHub:** Settings des eigenen Kontos → Developer settings → Personal access tokens → Fine-grained tokens →
+   Generate new token. Resource owner `DAV-Sektion-Leipzig`, „Only select repositories“ → `vereins-os`, Repository permissions
+   nur **„Actions: Read and write“**. Ablaufdatum setzen und die Erneuerung im Kalender eintragen. Token in Bitwarden ablegen.
+2. **Ordner anlegen:** per FTP **neben** `public_html`, nicht darin, zum Beispiel `/usr/home/<ftplogin>/betrieb/`.
+3. **Zwei Dateien hineinlegen:** `anstoss.php` aus diesem Ordner und `github-token.txt`, die nur den Token enthält. Rechte:
+   `anstoss.php` 700, `github-token.txt` 600.
+4. **Cronjob in der konsoleH:** alle 10 Minuten (`*/10`), Befehl mit absolutem Pfad, PHP ab Version 8.1:
+   `/usr/bin/php81 /usr/home/<ftplogin>/betrieb/anstoss.php` (Programm nach der dort angebotenen PHP-Version).
+5. **Prüfen:** GitHub → Actions → „Erreichbarkeit“. Alle 10 Minuten erscheint ein Lauf mit dem Auslöser `workflow_dispatch`
+   („Manually run by …“).
+
+- Der Token kann Workflows in diesem Repository starten und abbrechen, aber keinen Code und keine Daten ändern. Das Ausrollen
+  nach Produktiv braucht weiterhin die Bestätigung des Product Owners.
+- Bei Verdacht, dass jemand Fremdes auf dem Webspace war: Token in GitHub sofort löschen und neu anlegen.
+- Bei einem Fehler schreibt das Skript eine Zeile mit dem Grund, bei Erfolg nichts.
+- **Läuft der Token ab, hört der Anstoß auf, ohne dass GitHub etwas meldet.** Im monatlichen Betriebs-Check (Punkt 16)
+  nachsehen, ob die Läufe alle 10 Minuten kommen.
+
 ## Prüfen, ob es läuft
 
 - GitHub → Actions → „Erreichbarkeit“ → Run workflow. Die Zusammenfassung des Laufs zeigt das Ergebnis und Hinweise zur
@@ -68,4 +94,5 @@ GitHub → Repository → Settings → Secrets and variables → Actions. Alles 
 | `lauf.ts` | Ablauf eines Laufs mit der 30-Minuten-Regel |
 | `anbindung.ts` | Abrufe, GitHub-Issues, E-Mail über Brevo |
 | `index.ts` | Einstieg für den Workflow; läuft mit Node 22 ohne `npm ci` |
+| `anstoss.php` | Anstoß von außen: startet den Workflow, läuft als Cronjob bei Hetzner |
 | `*.test.ts` | Tests, laufen mit `npm test` |
