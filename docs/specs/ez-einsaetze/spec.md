@@ -1,8 +1,9 @@
 # Spec: Anwesenheitserfassung (EZ)
 
-Version: 0.7 · Status: v0.5 Ready (freigegeben am 24.10.2026) · Nachtrag v0.6 (Finanzen) Ready (freigegeben am 26.10.2026; Annahmen werden bei der Abnahme bestätigt) · Nachtrag v0.7 (Planungshilfe, Abrechnungsart) Ready (26.10.2026) · Stand: 26.10.2026 · Product Owner: Toni Werner
+Version: 0.8 · Status: v0.5 Ready (freigegeben am 24.10.2026) · Nachtrag v0.6 (Finanzen) Ready (freigegeben am 26.10.2026; Annahmen werden bei der Abnahme bestätigt) · Nachtrag v0.7 (Planungshilfe, Abrechnungsart) Ready (26.10.2026) · Nachtrag v0.8 (Import der Anwesenheiten 2026) Ready (26.12.2026) · Stand: 26.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ez-einsaetze/02-stories.md (US-EZ-01 bis US-EZ-23, v0.6)
 Grundlage: 00-steckbrief.md v0.8, 01-erhebung.md v0.4 (R1–R12), 02-stories.md v0.4 (R13–R18, R22–R27), glossar.md v1.6, rollen.md v1.0, tech-stack.md v0.6, spec.md Administration v0.9.5 mit Nachtrag v0.8.2 (R30, R43–R45, R45a, `ea_person_names`, `ea_search_active_persons`, `ez_person_visible`, `ea_create_volunteer`, `ad_locations`), Gruppen spec.md v0.3.1 (R19, `GR_TRAINING_TIME_WEEKDAY_EXISTS`) und 02-stories.md v0.7 (US-GR-19 `gr_group_roster`, US-GR-20 `gr_my_groups`, US-GR-19 AK8 `gr_groups_for_attendance`), Übergaben an Finanzen v1.6, Ehrenamtsmanagement v1.2 und Gruppen v1.0, Übergabe aus dem Ehrenamtsmanagement v1.0 (`ea-ehrenamt/uebergabe-anwesenheitserfassung.md`), Übergabe aus der Planungshilfe Touren und Kurse v1.2 (`tk-touren-kurse/uebergabe-anwesenheitserfassung.md`; Gegenstück spec.md TK v0.2 R9, R15, T13)
+Änderungen v0.8 (26.12.2026, **Nachtrag Import der Anwesenheiten 2026**; Entscheidungen des Product Owners vom 25./26.12.2026 im Entwurf `entwurf-iteration-1.md` Teil C, C-1 bis C-8, Q3, Q4a–Q4f): Die Anwesenheiten 2026 aus der Forms-Excel werden per Skript übernommen (bisher „keine Übernahme“). Neu: Spalten `ez_events.forms_id` und `settled_outside` (Kennzeichen „außerhalb abgerechnet“, Stichtag 30.11.2026), Sperre R35, `ez_settlement_basis` ohne diese Einsätze (R33), ehemalige Teilnehmer:innen nur mit Vorname und Platzhalter „(ehemalig)“ (Tabelle `ez_import_former_persons`), Importfunktion `ez_import_events` und Skript `scripts/ez-import/` (Abschnitt 7a); Tasks T29–T34.
 Änderungen v0.7 (26.10.2026, **Nachtrag Planungshilfe**, Übergabe specs/tk-touren-kurse/uebergabe-anwesenheitserfassung.md v1.3 Punkt 10; Entscheidung Product Owner 26.10.2026): `ez_upsert_planned_event` erhält `p_remuneration_kind_code`; die Planungshilfe übergibt bei Gemeinschaftstouren die Abrechnungsart „Gemeinschaftstour“, weil die Vorbelegung der Einsatzart Tour („Mehrtageskurse, Führungstouren, Trainingslager“) dafür nicht passt (R26a).
 Änderungen v0.6 (26.10.2026, **Nachtrag Finanzen**, Übergabe specs/fi-finanzen/uebergabe-anwesenheitserfassung.md v1.3, Z1–Z5; auf Auftrag des Product Owners im Chat Finanzen eingearbeitet): **Abrechnungsart am Einsatz** (`ez_events.remuneration_kind_id`, vorbelegt aus der Einsatzart über `ad_remuneration_default_at`, wählbar von allen, die den Einsatz anlegen bzw. ändern dürfen, „keine Vergütung“ möglich; R32); **Lesefunktion für Finanzen** `ez_settlement_basis` und `ez_climbing_points_report` auch mit FI-Rechten (R33); **Sperre abgerechneter Einsätze** über die Platzhalter `fi_attendance_locked` und `fi_event_locked` (R34, `EZ_SETTLED`); entschieden: Löschfrist 5 Jahre auch für abgerechnete Einsätze (Q4), Beginn und Ende mehrtägiger Einsätze bleiben optional, Lehreinheiten erfasst Finanzen (Iteration 1); Stories US-EZ-24, US-EZ-25; Tasks T22–T28. Voraussetzung: Administration Nachtrag v0.10 (T68–T72).
 Änderungen v0.5: Status Ready (Product Owner 24.10.2026). Voraussetzungen erfüllt: Administration Nachtrag v0.8.2 umgesetzt (Migrationen `…26000100` bis `…26000400`, A9 als R45a), Gruppen v0.3.1 umgesetzt (höchstens eine Trainingszeit je Gruppe und Wochentag, Migration `…27000100`). Angeglichen an die Administration: Reaktivieren auch für Personen ohne Ehrenamtsstatus (R31, R45a AD); `created_in = 'EA'` statt `'EZ'`, wenn der Nutzer passende Rechte im Ehrenamtsmanagement hat (AD v0.8.2); fremdes Referat meldet `EA_RELATION_FOREIGN_REFERAT`. Übergaben an Administration und Gruppen erledigt.
@@ -36,7 +37,7 @@ Grundlage: 00-steckbrief.md v0.8, 01-erhebung.md v0.4 (R1–R12), 02-stories.md 
 - Berechnung von Vergütung, Abrechnungsdokumente, Sperre nach Abgabe des Halbjahres (Finanzen).
 - Planung und Kalkulation von Kursen und Touren (Planungshilfe Touren und Kurse); Anmeldung von Fahrten (eigene Spezifikation, Product Owner 24.10.2026).
 - Auswertungen auf Gruppenebene, Betreuungsschlüssel (Iteration 2); Einsatzhistorie je Person (Ehrenamtsmanagement, Iteration 2).
-- Erwachsenenfahrten; Ausfallzeiten (Ferien); Altdaten aus der Forms-Excel; Abschalttermin des Forms-Formulars.
+- Erwachsenenfahrten; Ausfallzeiten (Ferien); Abschalttermin des Forms-Formulars. (v0.8: Die Anwesenheiten 2026 aus der Forms-Excel werden übernommen, Abschnitt 7a.)
 - QR-Code-Check-in; Offline-Erfassung; Export; Löschlauf nach Frist.
 
 ## 2. Datenmodell
@@ -73,7 +74,9 @@ Typen:
 | remuneration_kind_id | uuid | nein | null | **neu v0.6 (Z1):** Abrechnungsart, FK ad_remuneration_kinds(id) on delete restrict; null = „keine Vergütung“. Beim Anlegen vorbelegt mit `ad_remuneration_default_at(kind, span, start_date)`, wählbar; nur aktive Abrechnungsarten neu wählbar (R32). Bestehende Einsätze erhalten per Migration die Vorbelegung ihrer Einsatzart (T22) |
 | cancelled_at / cancelled_by / cancelled_by_person_id | timestamptz / uuid / uuid | nein | null | abgesagt am / von; gesetzt von `ez_cancel_event` bzw. `ez_cancel_planned_event`, geleert von `ez_restore_event` (R22) |
 | cancel_reason | text | nein | null | Grund der Absage, getrimmt, 1–500 Zeichen; Pflicht genau dann, wenn `cancelled_at` gesetzt ist (Check) |
-| created_at / created_by | timestamptz / uuid | ja / ja | now() / auth.uid() | erfasst am / von (R9) |
+| forms_id | text | nein | null | **neu v0.8:** Zeilen-ID aus der Forms-Excel bei importierten Einsätzen (Abschnitt 7a); unique, wenn gesetzt; 1–50 Zeichen; nur `ez_import_events` setzt sie |
+| settled_outside | boolean | ja | false | **neu v0.8:** „außerhalb abgerechnet“ (Import, Datum ≤ Stichtag); Sperre R35; nicht in `ez_settlement_basis` (R33) |
+| created_at / created_by | timestamptz / uuid | ja / ja | now() / auth.uid() | erfasst am / von (R9); beim Import `00000000-0000-0000-0000-000000000000` (kein Nutzer) |
 | created_by_person_id | uuid | nein | – | FK ea_persons(id); vom Trigger über `ad_accesses.auth_user_id` gesetzt; für die Anzeige „erfasst von“ |
 | updated_at / updated_by / updated_by_person_id | timestamptz / uuid / uuid | nein | – | geändert am / von; vom Trigger gesetzt |
 
@@ -90,6 +93,8 @@ Check `ez_events_shape` (R1–R3, je Einsatzart; „leer“ = null):
 | training_camp | multi | Pflicht | Pflicht | Pflicht | optional | Pflicht, > start_date | leer | leer |
 | course | single oder multi | leer | Pflicht | Pflicht | wie day_trip bzw. multi_day_trip | | | leer |
 | tour | single oder multi | leer | Pflicht | Pflicht | wie day_trip bzw. multi_day_trip | | | leer |
+
+v0.8: Bei importierten Einsätzen (`forms_id` gesetzt) darf `organizer_person_id` auch dort leer sein, wo sie sonst Pflicht ist (Organisator in Forms nicht zuordenbar, C4).
 
 Indizes: `(start_date desc)`, `(referat_id, start_date desc)`, `(group_id, start_date desc)`, `(location_id, start_date) where kind = 'training'`, unique `(client_request_id)`, unique `(tk_plan_id) where tk_plan_id is not null`.
 
@@ -141,6 +146,17 @@ Probetrainings nur beim Training (bestätigt 24.10.2026).
 | confirmed_at / confirmed_by / confirmed_by_person_id | timestamptz / uuid / uuid | ja / ja / nein | now() / auth.uid() / – | bestätigt am / von; vom System gesetzt |
 
 Nur `ez_create_helper` schreibt (keine Grants für Insert/Update/Delete). Lesen per RLS nur mit „EZ verwalten“ (`ez_can_delete()`). Gelöscht wird die Bestätigung mit der Person (Löschfrist der Person, rollen.md).
+
+### ez_import_former_persons (ehemalige Teilnehmer:innen aus dem Import, neu v0.8)
+
+| Spalte | Typ | Pflicht | Default | Beschreibung |
+|---|---|---|---|---|
+| person_id | uuid | ja | – | PK, FK ea_persons(id) on delete cascade; Person nur mit Vorname und Nachname „(ehemalig)“ |
+| group_id | uuid | ja | – | FK gr_groups(id) on delete restrict; Gruppe aus Forms |
+| name_key | text | ja | – | Vorname aus Forms, klein geschrieben, getrimmt |
+| created_at | timestamptz | ja | now() | |
+
+Unique `(group_id, name_key)`. Nur `ez_import_events` schreibt. Lesen per RLS nur mit „EZ verwalten“. Zweck: Wiederfinden der Person bei einem weiteren Lauf und Löschfrist (5 Jahre nach der letzten Anwesenheit, C-5; das Löschen kommt mit der allgemeinen Löschung der Einsätze, Abschnitt 11).
 
 ### Views (security_invoker = true)
 
@@ -290,10 +306,13 @@ R1–R12 aus 01-erhebung.md, R13–R18 und R22–R27 aus 02-stories.md, hier mit
 - R30: Eine Wettkampfbetreuung kann mehrere Gruppen umfassen (z. B. Starter:innen aus zwei Gruppen); die Anwesenheitsliste zeigt die Personen aller gewählten Gruppen zum Stichtag, je Person einmal (Product Owner 24.10.2026). Alle Gruppen gehören zum selben Referat.
 - R31: Findet die Dublettenprüfung beim Arbeitseinsatz eine ruhende oder ausgeschiedene Person oder eine Person ohne Ehrenamtsstatus (z. B. Erziehungsberechtigte:r), kann sie direkt als aktiv eingetragen werden, nach Rückfrage „Diese Person ist ruhend (bzw. ausgeschieden seit TT.MM.JJJJ). Wieder als aktiv eintragen?“ bzw. bei Personen ohne Ehrenamtsstatus „Diese Person ist noch nicht als Aktive:r geführt. Als aktiv eintragen?“; sie erhält Ehrenamtsstatus „aktiv“ und die Funktion Helfer:in im Referat des Einsatzes (Product Owner 24.10.2026).
 - R32 (neu v0.6, Abrechnungsart am Einsatz): Jeder Einsatz hat eine Abrechnungsart oder „keine Vergütung“. Beim Anlegen ist sie aus der Einsatzart vorbelegt (Stammdaten der Administration, R52 AD), wählbar ist jede aktive Abrechnungsart oder „keine Vergütung“ (Product Owner 25.10.2026, z. B. Arbeitseinsatz Bergfilmfestival). Wählen und ändern darf, wer den Einsatz anlegen bzw. ändern darf (R13; Product Owner 26.10.2026). Inaktive Abrechnungsart: „Diese Abrechnungsart ist nicht mehr aktiv. Bitte eine andere wählen.“ (`EZ_REMUNERATION_INACTIVE`). Wechselt die Erfassung zwischen eintägig und mehrtägig, bleibt die gewählte Abrechnungsart; das Formular zeigt die neue Vorbelegung als Hinweis [ANNAHME].
-- R33 (neu v0.6, Lesen für Finanzen): Finanzen liest Einsätze und Anwesenheiten nur über `ez_settlement_basis` (FI-Reichweite „alle“) und die Kontrollliste der Kletterhalle; keine Teilnehmer:innen außer Anzahlen, keine Namen.
+- R33 (neu v0.6, Lesen für Finanzen; v0.8: ohne Einsätze mit `settled_outside`): Finanzen liest Einsätze und Anwesenheiten nur über `ez_settlement_basis` (FI-Reichweite „alle“) und die Kontrollliste der Kletterhalle; keine Teilnehmer:innen außer Anzahlen, keine Namen.
+- R35 (neu v0.8, Sperre „außerhalb abgerechnet“): Ein Einsatz mit `settled_outside` ist für alle Rechtevorlagen gesperrt: Kopf, Anwesenheiten und Probetrainings nicht änderbar, nicht absagbar, keine Absage zurücknehmen. Meldung „Dieser Einsatz wurde aus Microsoft Forms übernommen und außerhalb des Vereins OS abgerechnet. Er lässt sich nicht ändern.“ (`EZ_IMPORTED`). Löschen bleibt mit „EZ verwalten“ möglich (R15). Geprüft per Trigger auf `ez_events` und `ez_attendances`/`ez_trial_participants`; nur `ez_import_events` schreibt in solche Einsätze. Importierte Einsätze nach dem Stichtag (Dezember 2026) sind normale Einsätze.
 - R34 (neu v0.6, Sperre abgerechneter Einsätze): Steckt eine Anwesenheit in einer abgeschlossenen Abrechnung (Finanzen), kann sie nicht entfernt und ihre Rolle oder ihr Stand nicht geändert werden; Datum, Zeiten, Dauer, eintägig/mehrtägig, Abrechnungsart und organisierende Person des Einsatzes sind gesperrt; der Einsatz kann nicht abgesagt oder gelöscht werden – für alle Rechtevorlagen. Meldung „Dieser Einsatz ist abgerechnet. Änderungen nur nach Rücknahme des Abschlusses in Finanzen.“ (`EZ_SETTLED`). Bemerkung, Ort und Anwesenheiten anderer, nicht abgerechneter Personen bleiben änderbar (Product Owner 24.10.2026).
 - Längen: Titel 1–90 Zeichen, sonst „Bitte einen Titel mit höchstens 90 Zeichen eingeben.“ (`EZ_TITLE_LENGTH`).
 - Weitere Meldungen: Netzfehler „Die Eingabe wurde nicht gesendet. Bitte bei Verbindung erneut speichern.“; Sitzung abgelaufen „Bitte erneut anmelden.“; Löschen fehlgeschlagen „Der Einsatz konnte nicht gelöscht werden. Bitte erneut versuchen.“; Suche ohne Treffer „Keine aktive Person gefunden.“; unerwartet „Etwas ist schiefgelaufen. Bitte versuche es erneut.“
+
+Fehlercodes neu v0.8: `EZ_IMPORTED`.
 
 Fehlercodes neu v0.6: `EZ_SETTLED`, `EZ_REMUNERATION_INACTIVE`.
 
@@ -352,7 +371,46 @@ Navigation EZ: Einsätze · Kontrolle Kletterhalle (nur mit `ad_has_any_level('E
 | Finanzen | FI → EZ | **v0.6:** ersetzt `fi_attendance_locked`, `fi_event_locked` (R34) |
 | Administration | AD → EZ | **v0.6:** `ad_remuneration_kinds` (aktive für die Auswahl), `ad_remuneration_default_at` (Vorbelegung), Nachtrag v0.10 der Administration |
 | Planungshilfe Touren und Kurse | TK → EZ | `ez_upsert_planned_event` (bei Status „in Yolawo angelegt“ und bei jedem Speichern danach; v0.7 mit Abrechnungsart `COMMUNITY_TOUR` bei Gemeinschaftstouren), `ez_cancel_planned_event` (bei Absage), `ez_planned_event_state` (Stand „durchgeführt“); Inhalt nach spec.md TK R15; Rechte über `tk_can_write` / `tk_can_read` der Planungshilfe. Umsetzung mit TK T13 (Übergabe TK v1.2) |
-| Microsoft Forms | – | keine Übernahme; läuft bis Iteration 1 parallel |
+| Microsoft Forms | Forms → EZ | **v0.8:** einmaliger Import der Anwesenheiten 2026 über `scripts/ez-import/` und `ez_import_events` (Abschnitt 7a); Forms läuft bis Iteration 1 parallel |
+
+## 7a. Import der Anwesenheiten 2026 aus der Forms-Excel (neu v0.8)
+
+Entscheidungen: Product Owner 25./26.12.2026 (entwurf-iteration-1.md EZ Teil C). Zweck: Nachweis, Auswertung, Vorjahresvergleich und Abbruch-Auswertung im Dashboard; **nicht** Abrechnung bis zum Stichtag.
+
+**Skript** `scripts/ez-import/` (TypeScript mit `tsx`, `exceljs`, `@supabase/supabase-js`), Bedienung und Schutz wie das Importskript der Gruppen (spec.md GR Abschnitt 7):
+- Aufruf `npm run ez:import -- --file <pfad> --dry-run|--run [--zuordnung <csv>] [--abgerechnet-bis TT.MM.JJJJ]` (Standard 30.11.2026, C-4).
+- Projekt-URL und Secret Key werden beim Start abgefragt, der Schlüssel verdeckt; keine `.env`-Datei. Datei im Repository-Verzeichnis = Abbruch (außer der fiktiven Beispieldatei). `--run` verlangt die Projekt-Ref und macht vorher einen Probelauf; Fehler im Probelauf = Abbruch. Läufe führt nur der Admin aus, nicht Claude Code.
+- Prüfbericht `<datei>.pruefbericht.md` bzw. `.abschlussbericht.md` neben der Datei; Namen nur, wo eine Zuordnung fehlt, mehrdeutig ist oder eine ehemalige Teilnehmer:in neu angelegt wird; keine E-Mail-Adressen. `.gitignore`: `scripts/ez-import/*.xlsx` außer `beispiel.xlsx`, `*.csv`, Berichte.
+
+**Excel:** erstes Tabellenblatt, Kopfzeile in Zeile 1, Spalten über die Überschriften (Vergleich ohne Groß-/Kleinschreibung): `ID`, `E-Mail` (nicht übernommen, C-1), `Art`, `Gruppe`, `Datum`, `Ort`, `Dauer`, `Beginn`, `Startdatum`, `Enddatum`, `Bezeichnung`, `Organisator`, `TN_Kinder`, `TN_Trainer:innen`, `Bemerkungen`. Fehlt eine Überschrift (außer `E-Mail`): Abbruch.
+
+| Forms | Einsatz im Vereins OS |
+|---|---|
+| ID | `forms_id`; schon importiert = Zeile übersprungen |
+| Art | Training → `training`, Tagesausflug → `day_trip`, Mehrtagesfahrt → `multi_day_trip`, Ausbildungsfahrt → `training_trip`, Wettkampfbetreuung (oder „Wettkampf…“) → `competition`, Trainingslager → `training_camp`; anderer Wert = Fehler |
+| Gruppe | Gruppe: Zuordnungstabelle, sonst Gruppennummer („Gruppe 5a“ oder „5a“), sonst Name der Gruppe (ohne Groß-/Kleinschreibung); nicht aufgelöst am Datum; nicht gefunden oder mehrdeutig = Fehler. Wettkampfbetreuungen laufen über die Gruppe „Kader“ (Referat Leistungssport, ohne Teilnahmen), die die Geschäftsstelle vorher anlegt |
+| Datum, Startdatum, Enddatum | Ist ein Enddatum gesetzt und liegt es nach dem Beginn (Startdatum, sonst Datum): mehrtägig (`multi`), sonst eintägig mit Datum (sonst Startdatum). Training immer eintägig. Kein Datum = Fehler; Mehrtagesfahrt und Trainingslager ohne Enddatum nach dem Beginn = Fehler |
+| Beginn | `start_time` nur bei mehrtägigen Einsätzen |
+| Dauer | „Mindestens 8 Stunden“ → `at_least_8h`, „Weniger als 8 Stunden“ → `under_8h` (eintägig außer Training; fehlt = Fehler). Zahl in Stunden bei Training: weicht sie von der Trainingszeit der Gruppe am Wochentag ab, kommt „Dauer laut Forms: <Zahl> Stunden“ in die Bemerkung |
+| Ort | nur Training: Ort über die Zuordnungstabelle, sonst gleicher Name in `ad_locations`; fehlt oder nicht gefunden = Fehler |
+| Bezeichnung | Titel (außer Training); leer = Bezeichnung der Einsatzart; länger als 90 Zeichen = gekürzt mit Warnung |
+| Organisator | organisierende Person bei Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Trainingslager; Zuordnung wie Trainer:innen; nicht gefunden oder mehrdeutig = Warnung, bleibt leer |
+| TN_Kinder | Liste (`["Anna","Ben"]`, sonst mit Komma getrennt), nur Vornamen; Anwesenheit Rolle Teilnehmer:in, Stand „anwesend“ |
+| TN_Trainer:innen | Liste mit Vor- und Nachnamen; Anwesenheit Stand „anwesend“; Rolle aus der Funktion in der Gruppe am Datum: Helfer:in → `helper`, sonst `trainer`; ohne Funktion → `trainer` mit `is_substitute` |
+| Bemerkungen | Bemerkung (nur Text); länger als 500 Zeichen = gekürzt mit Warnung |
+
+**Zuordnung der Personen:**
+- **Kinder** (nur Vorname): Zuordnungstabelle (Gruppe + Vorname → Person-ID), sonst Teilnehmer:innen der Gruppe, deren Teilnahme am Datum nicht beendet ist (auch künftige, C4), bei Wettkampfbetreuung aller Gruppen; Vergleich mit Vorname, erstem Teil des Vornamens oder Rufname, ohne Groß-/Kleinschreibung. Zwei Treffer = Fehler. Kein Treffer: ehemalige Teilnehmer:in (C-2, C-8) – je Gruppe und Vorname **eine** Person mit Vorname und Nachname „(ehemalig)“, `created_in = 'script'`, sonst nichts (kein Geburtsdatum, keine Kontaktdaten, keine Erziehungsberechtigten, kein Vertrag, keine Teilnahme, C-6); vermerkt in `ez_import_former_persons`, bei einem weiteren Lauf wiederverwendet; Warnung mit Vorname und Gruppe.
+- **Trainer:innen und Organisator** (Vor- und Nachname): Zuordnungstabelle (Name → Person-ID), sonst Aktive (Ehrenamtsstatus gesetzt oder Funktion in einer Gruppe) mit gleichem Vor- bzw. Rufnamen und Nachnamen, ohne Groß-/Kleinschreibung. Trainer:in nicht gefunden oder mehrdeutig = Fehler (C-3); vor dem Lauf im Ehrenamtsmanagement anlegen oder in der Zuordnungstabelle eintragen.
+- Dieselbe Person zweimal in einer Zeile: einmal übernommen, Warnung. Personen ohne gültige Teilnahme bzw. Funktion am Datum: erlaubt (keine Prüfung `EZ_PARTICIPANT_NOT_IN_GROUP`). Ohne anwesende Trainer:in oder Teilnehmer:in (R5): Warnung.
+
+**Zuordnungstabelle** (optional, CSV mit `;`, UTF-8, Kopfzeile `Art;Gruppe;Forms;Vereins OS`): `Gruppe;;<Forms-Wert>;<Gruppennummer oder Name>`, `Ort;;<Forms-Wert>;<Name des Orts>`, `Kind;<Forms-Gruppe>;<Vorname>;<Person-ID>`, `Person;;<Vor- und Nachname>;<Person-ID>`. Unbekannte Art oder ungültige Person-ID = Fehler.
+
+**Einsatz:** `settled_outside` = Datum ≤ Stichtag; Abrechnungsart aus der Vorbelegung der Einsatzart am Datum (R32); Referat aus der Gruppe; „erfasst von“ leer. Doppelte Einsätze (C6): Gibt es einen nicht importierten, nicht abgesagten Einsatz mit gleicher Gruppe, gleichem Datum und gleicher Einsatzart, wird die Zeile übersprungen (Warnung). Gibt es schon einen importierten, werden die Personen dort ergänzt (Warnung). Wiederholter Lauf mit derselben Datei schreibt nichts doppelt.
+
+**Datenbankfunktion** `ez_import_events(p_rows jsonb, p_mapping jsonb, p_settled_until date, p_dry_run boolean) returns jsonb` – security definer, Grant nur an `service_role`; alles oder nichts je Lauf (jede Zeile in einer eigenen Untertransaktion, Fehler sammeln, bei Fehlern oder Probelauf alles zurückrollen); Rückgabe `{errors, warnings, counts, written}` wie `gr_import_participants`. Zähler: Zeilen, Einsätze neu, davon „außerhalb abgerechnet“, zusammengeführt, übersprungen (schon importiert / schon erfasst), Anwesenheiten, Ehemalige neu.
+
+**Oberfläche:** Im Detail Kennzeichen „aus Forms übernommen“; bei `settled_outside` der Hinweis aus R35, keine Knöpfe zum Bearbeiten, Absagen und Ändern der Anwesenheit (Löschen bleibt für „EZ verwalten“). In der Liste vorerst kein eigenes Kennzeichen.
 
 ## 8. Nicht-funktionale Anforderungen
 
@@ -432,6 +490,14 @@ Nachtrag v0.6 (Finanzen; Voraussetzung: Administration Nachtrag v0.10, T68–T72
 - [ ] T27: Frontend Feld „Vergütung“ in allen Formularen, Anzeige im Detail, Kennzeichen „abgerechnet“ und gesperrte Aktionen (US-EZ-24, US-EZ-25)
 - [ ] T28: Abnahme der Ergänzung in TEST (mit T17 oder danach)
 
+Nachtrag v0.8 (Import der Anwesenheiten 2026):
+- [ ] T29: Migration Spalten `forms_id`, `settled_outside`, Anpassung `ez_events_shape` (Organisator bei Import optional), Tabelle `ez_import_former_persons` (RLS, Grants), Sperre R35 per Trigger, `ez_settlement_basis` ohne `settled_outside`
+- [ ] T30: Migration `ez_import_events` (Grant nur `service_role`)
+- [ ] T31: pgTAP: Import (Zuordnung, Ehemalige, Zusammenführen, Überspringen, Fehler, Probelauf), Sperre R35, Löschen, Abrechnungsgrundlage
+- [ ] T32: Skript `scripts/ez-import/` mit Tests und fiktiver Beispieldatei
+- [ ] T33: Frontend Kennzeichen „aus Forms übernommen“, Hinweis und gesperrte Knöpfe bei `settled_outside`, Meldung `EZ_IMPORTED`; Anleitung
+- [ ] T34: Probelauf und Lauf durch den Admin (erst TEST, dann PROD)
+
 ## 11. Annahmen und offene Punkte
 
 Bestätigt vom Product Owner (21./22.10.2026): Modulname und Kürzel; Einsatzarten und Bezeichnungen wie im Forms-Formular; Erfassung je Gruppe; Kinder mit Vor- bzw. Rufname und Nachname; organisierende Person aus allen Aktiven; Zeiten eintägig über Dauer-Kategorie, mehrtägig mit Start und Ende (ab Startort); Orte als Stammdaten, nur Admin pflegt, Startliste bei der Umsetzung; Kontrolle Punktekonto nur Kinder; Löschen nur Geschäftsstelle; Einsatzart und Gruppe nicht änderbar; Standardrolle Helfer:in beim Arbeitseinsatz; keine organisierende Person bei der Wettkampfbetreuung; Stichtag (mehrtägig: Startdatum); Feldlängen; Vorschlag der eigenen Gruppe ohne Rechte; kein Offline-Betrieb.
@@ -465,3 +531,7 @@ Annahmen v0.6 (bei Abnahme bestätigen):
 - [ANNAHME] Abrechnungsart bleibt beim Wechsel eintägig/mehrtägig; Hinweis auf die neue Vorbelegung.
 - [ANNAHME] Bei Einsätzen aus der Planungshilfe ist die Abrechnungsart in der Anwesenheitserfassung änderbar (Einzelfälle; v0.7: die Gemeinschaftstour übergibt die Planungshilfe selbst, R26a). Speichert die Planungshilfe danach erneut mit gesetztem Code, gilt wieder ihr Wert.
 - [ANNAHME] Ort bleibt bei abgerechneten Einsätzen änderbar (nicht abrechnungsrelevant).
+
+Entschieden vom Product Owner (25./26.12.2026, Nachtrag v0.8, entwurf-iteration-1.md EZ Teil C): Anwesenheiten 2026 per Skript übernehmen; erfassende Person nicht übernehmen (C-1); ehemalige Teilnehmer:innen nur mit Vorname und Platzhalter „(ehemalig)“, ohne weitere Daten (C-2, C-8); fehlende Trainer:in = Fehler (C-3); Stichtag „außerhalb abgerechnet“ 30.11.2026 (C-4); Löschfrist der Ehemaligen 5 Jahre nach der letzten Anwesenheit (C-5); keine Teilnahme für Ehemalige, Gruppenbezug aus den Anwesenheiten (C-6); Spalten und Formate der Forms-Excel (Q3, Q4a–Q4f); Gruppe „Kader“ für Wettkampfbetreuungen (Q4b).
+
+Annahmen v0.8: [ANNAHME] Die Ehemaligen werden mit der allgemeinen Löschung der Einsätze nach 5 Jahren gelöscht; bis dahin gibt es keinen eigenen Löschlauf (erste Löschung 2031). [ANNAHME] Kein Zurücknehmen eines ganzen Laufs per Skript (Vorschlag C6 aus dem Entwurf); einzelne Einsätze löscht die Geschäftsstelle. Offen: Abrechnungsperiode der Trainings bis 30.11. (C-7, Finanzen).
