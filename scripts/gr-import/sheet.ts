@@ -41,6 +41,8 @@ export type ImportRow = {
     purpose: string | null
     monthly_amount: number | null
     starts_on: string | null
+    /** „IBAN korrekt“ in der Datei = FALSCH: Vertrag mit Kennzeichen „prüfen“ */
+    iban_marked_wrong?: boolean
   }
   health_note: string | null
   photo_consent: boolean
@@ -356,7 +358,8 @@ function parseRow(ws: Worksheet, n: number, ctx: Ctx): ImportRow {
   const photo = photoConsent(get(ctx.col.photo))
   if (photo === undefined) warn(`Fotoerlaubnis (Spalte ${ctx.col.photo}) nicht lesbar, gilt als „nein“`)
 
-  if (ibanMarkedWrong(get(ctx.col.ibanOk))) warn(`IBAN in Spalte ${ctx.col.ibanOk} als nicht korrekt markiert`)
+  const ibanWrong = ibanMarkedWrong(get(ctx.col.ibanOk))
+  if (ibanWrong) warn(`IBAN in Spalte ${ctx.col.ibanOk} als nicht korrekt markiert`)
 
   const member = sixDigits(text(ctx.col.member))
   const mandate = sixDigits(text(ctx.col.mandate))
@@ -383,6 +386,7 @@ function parseRow(ws: Worksheet, n: number, ctx: Ctx): ImportRow {
       mandate_signed_on: date(ctx.col.signed, 'Unterschriftsdatum'),
       purpose,
       monthly_amount: amount ?? null,
+      ...(ibanWrong ? { iban_marked_wrong: true } : {}),
       starts_on: startsOn,
     },
     health_note: text(ctx.col.health),

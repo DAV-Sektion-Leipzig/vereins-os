@@ -55,8 +55,9 @@
     },
     "GR": {
       "name": "Gruppen",
-      "version": "1.3.4",
+      "version": "1.4.0",
       "aenderungen": [
+        { "version": "1.4.0", "datum": "2026-12-26", "text": "Verträge mit dem Hinweis „Prüfen“: Der Import übernimmt auch Verträge mit ungültiger IBAN oder doppelter Mandatsreferenz und markiert sie. Sie kommen nicht in den Einzug, bis jemand den Vertrag mit gültigen Angaben speichert." },
         { "version": "1.3.4", "datum": "2026-12-26", "text": "Importskript: Volljährige Teilnehmer:innen (Jugendgruppen bis 27) können ohne erziehungsberechtigte Person importiert werden. Steht keine Person oder der eigene Name in der Zeile, ist die Teilnehmer:in selbst Vertragsinhaber:in." },
         { "version": "1.3.3", "datum": "2026-12-25", "text": "Importskript: Die Spalten werden je Tabellenblatt über die Überschriften in Zeile 3 gefunden. Vertragsbeginn, Einschränkungen und Fotoerlaubnis werden dadurch richtig gelesen, auch wenn sie in einem Blatt an anderer Stelle stehen." },
         { "version": "1.3.2", "datum": "2026-12-25", "text": "Importskript: Die Gruppe kommt jetzt aus der Gruppennummer in F1, abweichende Gruppennamen in der Datei stören nicht mehr. Blätter ohne Gruppennummer (Alpingruppe) werden nicht importiert. Fehlt der Vertragsbeginn oder ist er nicht lesbar, gilt der 01.07.2026 mit Hinweis im Prüfbericht. Der Bericht zeigt bei nicht lesbaren Zellen die Form (z. B. „99.99.99“), nie den Inhalt." },

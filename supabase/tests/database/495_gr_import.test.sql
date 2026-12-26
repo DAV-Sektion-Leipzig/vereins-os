@@ -102,13 +102,16 @@ insert into result values ('errors', public.gr_import_participants(jsonb_build_a
 select pg_temp.as_owner();
 select is((select (value ->> 'written')::boolean from result where kind = 'errors'), false, 'Lauf mit Fehlern schreibt nicht');
 select is(pg_temp.messages((select value from result where kind = 'errors'), 'errors'), array[
-  'Murmeltiere:4 IBAN ungültig.',
-  'Murmeltiere:5 Mandatsreferenz kommt schon vor (in der Datei oder im Vereins OS).',
   'Murmeltiere:6 Pflichtfeld fehlt: Vertrag account_holder, Vertrag iban, Vertrag mandate_reference, Vertrag mandate_signed_on, Vertrag purpose, Vertrag monthly_amount, Vertrag starts_on',
   'Murmeltiere:7 Mandatsreferenz ungültig (höchstens 35 Zeichen, nur Buchstaben, Ziffern und + ? / : ( ) . , '' -).',
   'Murmeltiere:8 Datum nicht lesbar: Geburtsdatum, Vertragsbeginn oder Unterschriftsdatum',
   'Unbekannt:0 Gruppe „Gibt es nicht“ gibt es nicht (oder sie ist aufgelöst).'],
-  'Fehler je Blatt und Zeile: unbekannte Gruppe, IBAN, doppelte Mandatsreferenz, ohne Vertrag, Format, Datum');
+  'Fehler je Blatt und Zeile: unbekannte Gruppe, ohne Vertrag, Format, Datum');
+select ok('Murmeltiere:4 Vertrag mit Kennzeichen „prüfen“ angelegt (IBAN ungültig), nicht im Einzug.'
+            = any(pg_temp.messages((select value from result where kind = 'errors'), 'warnings'))
+          and 'Murmeltiere:5 Vertrag mit Kennzeichen „prüfen“ angelegt (Mandatsreferenz kommt schon vor), nicht im Einzug.'
+            = any(pg_temp.messages((select value from result where kind = 'errors'), 'warnings')),
+  'v0.14: ungültige IBAN und doppelte Mandatsreferenz sind Warnungen mit Kennzeichen „prüfen“');
 select is((select count(*) from public.ea_persons where last_name = 'Fehlertest'), 0::bigint,
   'auch die fehlerfreie Zeile wurde nicht geschrieben (alles oder nichts)');
 
@@ -120,7 +123,7 @@ select is((select value -> 'errors' from result where kind = 'run'), '[]'::jsonb
 select is((select (value ->> 'written')::boolean from result where kind = 'run'), true, 'Lauf schreibt');
 select is((select value -> 'counts' from result where kind = 'run'),
   '{"sheets": 2, "rows": 3, "children_new": 2, "children_existing": 1, "guardians_new": 1, "guardians_existing": 2,
-    "emergency_contacts": 4, "memberships": 3, "contracts": 3, "skipped": 0, "photo_consents": 2, "health_notes": 1}'::jsonb,
+    "emergency_contacts": 4, "memberships": 3, "contracts": 3, "contracts_review": 0, "skipped": 0, "photo_consents": 2, "health_notes": 1}'::jsonb,
   'Zähler des Laufs');
 
 select is((select count(*) from public.ea_persons where last_name = 'Importtest' and first_name = 'Mia'), 1::bigint,
@@ -292,6 +295,55 @@ select ok('Gruppe 3:4 Volljährig am Vertragsbeginn: ohne erziehungsberechtigte 
 select ok(exists (select 1 from jsonb_array_elements((select value -> 'errors' from result where kind = 'minor')) e
                   where e ->> 'row' = '8' and e ->> 'message' like '%Erziehungsberechtigte:r first_name%'),
   'minderjährig ohne erziehungsberechtigte Person bleibt ein Fehler');
+
+-- v0.14: Kennzeichen „prüfen“ statt Fehler bei ungültiger IBAN, doppelter Mandatsreferenz, IBAN in der Datei als falsch markiert
+select pg_temp.as_service();
+insert into result values ('review', public.gr_import_participants(jsonb_build_array(
+  jsonb_build_object('sheet', 'Gruppe 3', 'group_number', '3', 'rows', jsonb_build_array(
+    pg_temp.child_row(4, 'Ina', 'Prueftest', '2016-06-06', 'IMP-TEST-0040')
+      || jsonb_build_object('contract', pg_temp.child_row(4, 'Ina', 'Prueftest', '2016-06-06', 'IMP-TEST-0040') -> 'contract'
+                                        || '{"iban": "DE00 1234 5678"}'::jsonb),
+    pg_temp.child_row(6, 'Ole', 'Prueftest', '2016-07-07', 'IMP-TEST-0001'),
+    pg_temp.child_row(8, 'Pia', 'Prueftest', '2016-08-08', 'IMP-TEST-0042')
+      || jsonb_build_object('contract', pg_temp.child_row(8, 'Pia', 'Prueftest', '2016-08-08', 'IMP-TEST-0042') -> 'contract'
+                                        || '{"iban_marked_wrong": true}'::jsonb)))),
+  null, false));
+select pg_temp.as_owner();
+select is((select value -> 'errors' from result where kind = 'review'), '[]'::jsonb, 'Kennzeichen „prüfen“ blockiert den Lauf nicht');
+select is((select (value -> 'counts' ->> 'contracts_review')::int from result where kind = 'review'), 3, 'drei Verträge mit Kennzeichen');
+select is((select array_agg(k.review_note order by c.first_name) from public.gr_contracts k
+             join public.gr_memberships m on m.id = k.membership_id join public.ea_persons c on c.id = m.person_id
+            where c.last_name = 'Prueftest' and k.needs_review),
+  array['IBAN ungültig', 'Mandatsreferenz kommt schon vor', 'IBAN in der Datei als nicht korrekt markiert'],
+  'Grund am Vertrag, ohne IBAN');
+select is((select k.iban from public.gr_contracts k join public.gr_memberships m on m.id = k.membership_id
+             join public.ea_persons c on c.id = m.person_id where c.first_name = 'Ina' and c.last_name = 'Prueftest'),
+  'DE0012345678', 'ungültige IBAN wird normalisiert übernommen');
+select throws_ok($$ insert into public.gr_contracts (membership_id, holder_person_id, starts_on, account_holder, iban,
+                      mandate_reference, mandate_signed_on, purpose, monthly_amount)
+                    select k.membership_id, k.holder_person_id, k.starts_on, k.account_holder, 'DE0012345678', 'IMP-TEST-0099',
+                           k.mandate_signed_on, k.purpose, k.monthly_amount from public.gr_contracts k limit 1 $$,
+  '23514', null, 'ohne Kennzeichen bleibt die IBAN-Prüfung in der Tabelle');
+
+select pg_temp.as_user('b0000000-0000-4000-8000-000000000002');
+select is((select count(*)::int from public.gr_contracts_for_collection('2025-10-01') g
+             join public.ea_persons c on c.id = g.participant_person_id where c.last_name = 'Prueftest'), 0,
+  'Verträge mit Kennzeichen „prüfen“ kommen nicht in den Einzug');
+select lives_ok($$ select public.gr_update_contract(
+    (select k.id from public.gr_contracts k join public.gr_memberships m on m.id = k.membership_id
+       join public.ea_persons c on c.id = m.person_id where c.first_name = 'Ina' and c.last_name = 'Prueftest'),
+    '{"iban": "DE89 3704 0044 0532 0130 00"}') $$, 'Vertrag mit gültiger IBAN speichern');
+select is((select count(*)::int from public.gr_contracts_for_collection('2025-10-01') g
+             join public.ea_persons c on c.id = g.participant_person_id where c.last_name = 'Prueftest'), 1,
+  'nach dem Speichern mit gültigen Angaben wieder im Einzug');
+select throws_ok($$ select public.gr_update_contract(
+    (select k.id from public.gr_contracts k join public.gr_memberships m on m.id = k.membership_id
+       join public.ea_persons c on c.id = m.person_id where c.first_name = 'Ole' and c.last_name = 'Prueftest'),
+    '{"purpose": "Neuer Zweck"}') $$, 'P0001', 'GR_MANDATE_TAKEN', 'in der Oberfläche gilt R6 weiter, auch für Verträge mit Kennzeichen');
+select pg_temp.as_owner();
+select is((select count(*)::int from public.gr_contracts k join public.gr_memberships m on m.id = k.membership_id
+             join public.ea_persons c on c.id = m.person_id where c.last_name = 'Prueftest' and k.needs_review), 2,
+  'Kennzeichen nur am gespeicherten Vertrag entfernt');
 
 select * from finish();
 rollback;

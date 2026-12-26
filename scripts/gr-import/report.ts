@@ -27,6 +27,7 @@ const COUNT_LABELS: [string, string][] = [
   ['sheets', 'Tabellenblätter'],
   ['rows', 'Zeilen an die Datenbank'],
   ['memberships', 'Teilnahmen neu (je mit Vertrag)'],
+  ['contracts_review', 'davon Verträge mit Kennzeichen „prüfen“ (nicht im Einzug)'],
   ['skipped', 'Zeilen übersprungen (schon Teilnehmer:in)'],
   ['children_new', 'Kinder neu angelegt'],
   ['children_existing', 'Kinder schon vorhanden'],
