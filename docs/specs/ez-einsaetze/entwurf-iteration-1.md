@@ -1,6 +1,7 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.2.1 · Status: **Entwurf zur Abstimmung** · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.3 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Änderungen v0.3: C-2 entschieden: Kinder aus der Forms-Excel, die es im Vereins OS nicht gibt, werden nur mit Vor- und Nachname als Person angelegt, ohne Geburtsdatum, Erziehungsberechtigte, Vertrag und Kontaktdaten (Datensparsamkeit); Zweck richtige Anwesenheitsquote und Auswertung von Kindern, die oft da waren und aufgehört haben. Neue offene Punkte C-5 (Löschfrist) und C-6 (Gruppenbezug); Idee Abbruch-Indikator für Teil D (Product Owner, 26.12.2026).
 Änderungen v0.2.1: B-3 beantwortet: Die Einwilligung zu Gesundheitsangaben steht im Anmeldebogen; die Alpingruppe wird nicht importiert (Product Owner, 25.12.2026).
 Änderungen v0.2: Antworten des Product Owners (25.12.2026): Gruppen und Aktive sind in PROD angelegt, Teilnehmer:innen noch nicht (Q2); alle Gruppenleitungen und Trainer:innen haben eine Adresse @dav-leipzig.de (Q1). Schwerpunkt dieses Streams ist jetzt der Import der Teilnehmer:innen (Teil B), damit es Daten für das Dashboard gibt; US-GR-16 und spec.md GR Abschnitt 7 sind dafür angepasst (02-stories.md GR v0.10, spec.md GR v0.7). B-1 entfällt, B2 übernommen.
 Auftrag: Product Owner 25.12.2026 (Stream 2). Zuerst nur die Anforderungen beschreiben, noch nichts umsetzen.
@@ -175,10 +176,16 @@ Die Spaltenüberschriften sind noch nicht bekannt. Bitte **nur die Kopfzeile** (
 - **Teilnehmer:innen:** Zuordnung über den Namen zu den Teilnehmer:innen der Gruppe am Datum des Einsatzes; Regel wie R3a (Nachname gleich, Vorname oder Rufname passt).
 - **Trainer:innen und Helfer:innen:** Zuordnung über den Namen zu allen Aktiven.
 - Mehrdeutig (zwei passende Personen) = Fehler; Auflösung über die Zuordnungstabelle (Forms-Name → Person-ID).
-- **[OFFEN] C-2 – Kinder, die es im Vereins OS nicht gibt** (Teilnahme 2026 beendet, deshalb nicht im Gruppen-Import):
-  - (a) Sie werden nicht als Person angelegt; der Einsatz bekommt eine **Anzahl „nicht zugeordnete Teilnehmer:innen“**, die in der Anwesenheitsquote mitzählt. Warnung im Bericht. **[VORSCHLAG]** (keine Personendaten von ausgeschiedenen Kindern neu anlegen)
-  - (b) Sie werden als Person mit beendeter Teilnahme angelegt (mehr Personendaten, Löschfrist läuft).
-  - (c) Sie werden weggelassen (Anwesenheitsquote 2026 zu niedrig).
+- **C-2 – Kinder, die es im Vereins OS nicht gibt** (Teilnahme 2026 beendet, deshalb nicht im Gruppen-Import) – **entschieden (Product Owner 26.12.2026): als Person nur mit Namen.**
+  - Das Skript legt je Gruppe und Forms-Name, der zu keiner Teilnehmer:in passt, **eine Person mit Vor- und Nachname** an, sonst nichts: kein Geburtsdatum, keine Erziehungsberechtigten, keine Kontaktdaten, kein Vertrag, keine IBAN, keine Gesundheitsangaben, keine Fotoerlaubnis (Datensparsamkeit). `created_in = 'script'`. Warnung im Bericht.
+  - Gleicher Name in mehreren Einsätzen derselben Gruppe = dieselbe Person (Regel wie R3a). Gleicher Name in mehreren Gruppen: eine Person nur über die Zuordnungstabelle, sonst je Gruppe eine.
+  - Die Person bekommt Anwesenheiten mit Rolle Teilnehmer:in, Stand „anwesend“. Damit zählt sie in der Anwesenheitsquote und erscheint im Gruppendetail in „x von n“ mit ihrem letzten Training.
+  - Zweck: richtige Quote 2026 und Auswertung von Kindern, die oft beim Training waren und dann aufgehört haben (Nachfragen bei der Gruppe, später Abbruch-Indikator, siehe D1).
+  - Nicht Zweck: Kontakt zu den Familien; dafür gibt es keine Daten.
+  - Folge für die Prüfungen: Die Import-Einsätze sind von `EZ_PARTICIPANT_NOT_IN_GROUP` ausgenommen (wie C4: Warnung statt Fehler); Erfassen in der Oberfläche bleibt unverändert.
+- **[OFFEN] C-5 – Löschfrist dieser Personen:** Sie haben keine Eigenschaft mit „gültig bis“. **[VORSCHLAG]** Löschen 5 Jahre nach ihrer letzten Anwesenheit, zusammen mit den Einsätzen (Löschfrist 5 Jahre, C7); in rollen.md bzw. AD ergänzen.
+- **[OFFEN] C-6 – Gruppenbezug:** Eine Teilnahme (`gr_memberships`) gibt es im Modul Gruppen nur mit Vertrag (R16). **[VORSCHLAG]** keine Teilnahme anlegen; der Bezug zur Gruppe ergibt sich aus den Anwesenheiten; das Dashboard zählt für 2026 als „n“ alle Kinder mit Anwesenheit in der Gruppe. Alternative: Teilnahme ohne Vertrag nur für importierte Ehemalige (Ausnahme von R16, Änderung in GR).
+- Sichtbarkeit: Diese Personen sehen nur Admin, Geschäftsstelle und das Dashboard (Anzahlen, Namen im Gruppendetail); Gruppenleitungen sehen sie in den gesperrten Einsätzen 2026 ihrer Gruppe mit Namen (wie heute in Forms).
 - **[OFFEN] C-3 – Trainer:innen, die es nicht gibt:** Fehler **[VORSCHLAG]**, weil Trainer:innen für den Nachweis zählen; Nacharbeit über die Zuordnungstabelle oder Anlegen im Ehrenamtsmanagement vor dem Lauf.
 - Personen erscheinen in der Anwesenheit eines importierten Einsatzes auch dann, wenn sie am Datum keine gültige Teilnahme bzw. Funktion hatten (z. B. Eintrittsdatum im Gruppen-Import = Vertragsbeginn liegt später) – Warnung, kein Fehler.
 
@@ -232,7 +239,9 @@ Das Dashboard zeigt bisher nur die Budget-Sicht. Neu: der **Baustein „Gruppen�
 
 Rechte: wie DS-Spec – Recht „Dashboard lesen“ mit Reichweite „Referat“ (Q-DS12); Admin, Vorstand, Geschäftsstelle sehen alle Referate. Teil D gibt keine neuen Rechte an Gruppenleitungen.
 
-Die importierten Einsätze 2026 zählen in allen Kennzahlen mit (Vorjahresvergleich, 4 Halbjahre). Nicht zugeordnete Teilnehmer:innen (C-2 (a)) zählen in der Anwesenheitsquote, erscheinen aber nicht in „x von n“.
+Die importierten Einsätze 2026 zählen in allen Kennzahlen mit (Vorjahresvergleich, 4 Halbjahre). Ehemalige, die nur mit Namen angelegt sind (C-2), zählen in der Anwesenheitsquote und erscheinen in „x von n“.
+
+**[IDEE] Abbruch-Indikator (später, nicht in dieser Iteration; Product Owner 26.12.2026):** Kinder, die oft beim Training waren und dann nicht mehr kommen, je Gruppe sichtbar machen (z. B. „hat seit 6 Wochen gefehlt, vorher 80 % da“), und je Gruppe eine Abbruchquote bei häufig anwesenden Kindern. Hinweis auf Nachsteuerung in der Gruppe. Grundlage sind die Anwesenheiten 2026 inklusive Ehemalige (C-2).
 
 Datenquelle: je eine Lesefunktion in EZ und GR mit Recht auf DS, die nur Anzahlen, Summen und Quoten liefert (sichten.md 7); Namen nur im Gruppendetail (Teilnehmer:innen, Betreuung). Dafür sind Übergaben DS → EZ (neu) und DS → GR (v1.0, offen) nötig; sie entstehen mit der Spec.
 
@@ -302,7 +311,9 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | B-2 | Funktionen Gruppenleitung/Trainer:in in den Gruppen | Geschäftsstelle trägt ein (oder schon erledigt?) | ja |
 | B-3 | ~~Ist die Einwilligung zu Gesundheitsangaben im Anmeldebogen enthalten?~~ | **entschieden:** ja (25.12.2026) | – |
 | C-1 | Erfassende Person aus Forms übernehmen? | nein | nein |
-| C-2 | Kinder, die es im Vereins OS nicht gibt | nur als Anzahl | nein |
+| C-2 | ~~Kinder, die es im Vereins OS nicht gibt~~ | **entschieden:** Person nur mit Vor- und Nachname (26.12.2026) | – |
+| C-5 | Löschfrist der nur mit Namen angelegten Personen | 5 Jahre nach letzter Anwesenheit | nein |
+| C-6 | Gruppenbezug ohne Teilnahme (R16) | aus den Anwesenheiten, keine Teilnahme | nein |
 | C-3 | Trainer:innen, die es nicht gibt | Fehler, vorher nacharbeiten | nein |
 | C-4 | Grenze „außerhalb abgerechnet“ = 31.12.2026? | ja, als Parameter | nein |
 | D-1 | Betreuungsschlüssel und Betreuung gleich mit? | zweiter Schritt | nein |
