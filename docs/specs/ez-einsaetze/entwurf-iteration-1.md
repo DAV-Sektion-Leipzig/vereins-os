@@ -1,6 +1,7 @@
 # Entwurf: Anwesenheitserfassung Iteration 1 und Teilnehmer:innen
 
-Version: 0.3.1 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Version: 0.3.2 · Status: **Entwurf zur Abstimmung** · Stand: 26.12.2026 · Product Owner: Toni Werner
+Änderungen v0.3.2: C-1 und C-3 entschieden wie vorgeschlagen; C-4: Stichtag „außerhalb abgerechnet“ ist der 30.11.2026, weil die Abrechnungsperiode der Trainings am 30.11. endet und im Dezember abgerechnet wird; dazu Widerspruch zu spec.md FI R2 als C-7 (Product Owner, 26.12.2026).
 Änderungen v0.3.1: C-5 und C-6 entschieden wie vorgeschlagen (Product Owner, 26.12.2026).
 Änderungen v0.3: C-2 entschieden: Kinder aus der Forms-Excel, die es im Vereins OS nicht gibt, werden nur mit Vor- und Nachname als Person angelegt, ohne Geburtsdatum, Erziehungsberechtigte, Vertrag und Kontaktdaten (Datensparsamkeit); Zweck richtige Anwesenheitsquote und Auswertung von Kindern, die oft da waren und aufgehört haben. Neue offene Punkte C-5 (Löschfrist) und C-6 (Gruppenbezug); Idee Abbruch-Indikator für Teil D (Product Owner, 26.12.2026).
 Änderungen v0.2.1: B-3 beantwortet: Die Einwilligung zu Gesundheitsangaben steht im Anmeldebogen; die Alpingruppe wird nicht importiert (Product Owner, 25.12.2026).
@@ -19,7 +20,7 @@ Kennzeichen: **[VORSCHLAG]** = Vorschlag von Claude Code, bitte bestätigen oder
 
 **Ziel:** Das Microsoft-Forms-Formular „Anwesenheitserfassung – Jugend“ wird abgelöst. Gruppenleitungen und Trainer:innen erfassen ab 2027 Trainings und Fahrten ihrer Gruppe selbst im Vereins OS. Die Anwesenheiten 2026 kommen per Import dazu, damit Auswertungen und Vorjahresvergleich im Dashboard von Anfang an Daten haben.
 
-**Schnitt zum 01.01.2027:** Einsätze bis 31.12.2026 kommen aus der Forms-Excel, Einsätze ab 01.01.2027 entstehen im Vereins OS.
+**Schnitt zum 01.01.2027:** Einsätze bis 31.12.2026 kommen aus der Forms-Excel, Einsätze ab 01.01.2027 entstehen im Vereins OS. Als „außerhalb abgerechnet“ gelten nur die bis 30.11.2026 (C-4).
 
 | Termin | Was | Voraussetzung |
 |---|---|---|
@@ -159,7 +160,7 @@ Die Spaltenüberschriften sind noch nicht bekannt. Bitte **nur die Kopfzeile** (
 | Forms (erwartet) | Ziel im Vereins OS |
 |---|---|
 | ID, Startzeit, Fertigstellungszeit | nur für den Prüfbericht (Zeile wiederfinden) |
-| E-Mail, Name (erfassende Person) | **[OFFEN] C-1:** nicht übernehmen **[VORSCHLAG]** (Datensparsamkeit; „erfasst von“ = Import) oder als „erfasst von“ zuordnen |
+| E-Mail, Name (erfassende Person) | **C-1 entschieden (26.12.2026):** nicht übernehmen (Datensparsamkeit; „erfasst von“ = Import) |
 | Art | Einsatzart (Training, Tagesausflug, Mehrtagesfahrt, Ausbildungsfahrt, Wettkampfbetreuung) |
 | Gruppe | Gruppe (Zuordnungstabelle, C4) |
 | Datum / Startdatum, Enddatum | `start_date`, `end_date` |
@@ -187,18 +188,19 @@ Die Spaltenüberschriften sind noch nicht bekannt. Bitte **nur die Kopfzeile** (
 - **C-5 – Löschfrist dieser Personen – entschieden (Product Owner 26.12.2026):** Sie haben keine Eigenschaft mit „gültig bis“. Löschen 5 Jahre nach ihrer letzten Anwesenheit, zusammen mit den Einsätzen (Löschfrist 5 Jahre, C7); in rollen.md bzw. AD ergänzen.
 - **C-6 – Gruppenbezug – entschieden (Product Owner 26.12.2026):** Eine Teilnahme (`gr_memberships`) gibt es im Modul Gruppen nur mit Vertrag (R16). Keine Teilnahme anlegen; der Bezug zur Gruppe ergibt sich aus den Anwesenheiten; das Dashboard zählt für 2026 als „n“ alle Kinder mit Anwesenheit in der Gruppe.
 - Sichtbarkeit: Diese Personen sehen nur Admin, Geschäftsstelle und das Dashboard (Anzahlen, Namen im Gruppendetail); Gruppenleitungen sehen sie in den gesperrten Einsätzen 2026 ihrer Gruppe mit Namen (wie heute in Forms).
-- **[OFFEN] C-3 – Trainer:innen, die es nicht gibt:** Fehler **[VORSCHLAG]**, weil Trainer:innen für den Nachweis zählen; Nacharbeit über die Zuordnungstabelle oder Anlegen im Ehrenamtsmanagement vor dem Lauf.
+- **C-3 – Trainer:innen, die es nicht gibt – entschieden (26.12.2026):** Fehler, weil Trainer:innen für den Nachweis zählen; Nacharbeit über die Zuordnungstabelle oder Anlegen im Ehrenamtsmanagement vor dem Lauf.
 - Personen erscheinen in der Anwesenheit eines importierten Einsatzes auch dann, wenn sie am Datum keine gültige Teilnahme bzw. Funktion hatten (z. B. Eintrittsdatum im Gruppen-Import = Vertragsbeginn liegt später) – Warnung, kein Fehler.
 
 ### C5 Keine zweite Abrechnung in Finanzen
 
 Importierte Einsätze aus Zeiträumen, die außerhalb des Vereins OS abgerechnet sind, dürfen in Finanzen nicht noch einmal abgerechnet werden. **[VORSCHLAG]**:
 - Neues Kennzeichen am Einsatz **„außerhalb abgerechnet“** (Spalte z. B. `ez_events.settled_outside boolean`, dazu `import_run_id`).
-- Der Import setzt es für alle Einsätze in einem Abrechnungshalbjahr, das außerhalb abgerechnet wurde. Standard: alles bis 31.12.2026. Einsätze aus 2027 (Übergang Z1 (a)) bekommen es **nicht**.
+- Der Import setzt es für alle Einsätze in einem Abrechnungshalbjahr, das außerhalb abgerechnet wurde. Stichtag: alles bis **30.11.2026** (C-4). Einsätze aus 2027 (Übergang Z1 (a)) bekommen es **nicht**.
 - `ez_settlement_basis` liefert Einsätze mit diesem Kennzeichen nicht (Ergänzung zu R33). Finanzen kann sie also nicht in eine Abrechnung übernehmen.
 - Die Einsätze sind gesperrt wie abgerechnete (R34): Kopf und Anwesenheit nicht änderbar, nicht absagbar. Meldung: „Dieser Einsatz wurde aus Microsoft Forms übernommen und außerhalb des Vereins OS abgerechnet. Er lässt sich nicht ändern.“ Löschen nur die Geschäftsstelle.
 - Im Detail und in der Liste ein Hinweis „aus Forms übernommen“.
-- **[OFFEN] C-4:** Ist das 2. Halbjahr 2026 vollständig außerhalb abgerechnet, auch Trainings nach der Abgabefrist 15.12.2026? Wenn nicht, muss die Grenze ein anderes Datum sein (Parameter `--abgerechnet-bis`).
+- **C-4 – entschieden (Product Owner 26.12.2026):** Stichtag ist der **30.11.2026** (Parameter `--abgerechnet-bis`, Standard 30.11.2026). Die Abrechnungsperiode der Trainings ist halbjährlich, endet aber am 30.11., damit im Dezember abgerechnet werden kann. Einsätze aus der Forms-Excel vom 01.12. bis 31.12.2026 werden importiert, aber **nicht** als „außerhalb abgerechnet“ gekennzeichnet; sie gehören in die nächste Abrechnung im Vereins OS.
+- **[OFFEN] C-7 – Widerspruch zur Abrechnungsperiode in Finanzen:** spec.md FI R2 legt die Halbjahre auf 01.01.–30.06. und 01.07.–31.12. fest (`fi_calculate_half` liest `start_date` danach); glossar.md „Abrechnungshalbjahr“ nennt nur die Abgabefristen 31.07. und 15.12. Nach Aussage des Product Owners endet die Periode der Trainings am 30.11. Zu klären mit Finanzen: Wo beginnt und endet das 1. Halbjahr (z. B. 01.12.–31.05.)? Gilt das auch für Fahrten und Leistungssport? Wohin gehören die Dezember-Trainings 2026? Bis zur Klärung ordnet FI Dezember-Einsätze dem 2. Halbjahr des Kalenderjahres zu. Änderung in spec.md FI, glossar.md und ggf. `fi_calculate_half` nur auf Auftrag.
 
 ### C6 Doppelte Einsätze
 
@@ -311,12 +313,13 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | B-1 | ~~Gruppen-Import: zwei Zeiten am selben Wochentag~~ | **entfällt** | – |
 | B-2 | Funktionen Gruppenleitung/Trainer:in in den Gruppen | Geschäftsstelle trägt ein (oder schon erledigt?) | ja |
 | B-3 | ~~Ist die Einwilligung zu Gesundheitsangaben im Anmeldebogen enthalten?~~ | **entschieden:** ja (25.12.2026) | – |
-| C-1 | Erfassende Person aus Forms übernehmen? | nein | nein |
+| C-1 | ~~Erfassende Person aus Forms übernehmen?~~ | **entschieden:** nein (26.12.2026) | – |
 | C-2 | ~~Kinder, die es im Vereins OS nicht gibt~~ | **entschieden:** Person nur mit Vor- und Nachname (26.12.2026) | – |
 | C-5 | ~~Löschfrist der nur mit Namen angelegten Personen~~ | **entschieden:** 5 Jahre nach letzter Anwesenheit (26.12.2026) | – |
 | C-6 | ~~Gruppenbezug ohne Teilnahme (R16)~~ | **entschieden:** aus den Anwesenheiten, keine Teilnahme (26.12.2026) | – |
-| C-3 | Trainer:innen, die es nicht gibt | Fehler, vorher nacharbeiten | nein |
-| C-4 | Grenze „außerhalb abgerechnet“ = 31.12.2026? | ja, als Parameter | nein |
+| C-3 | ~~Trainer:innen, die es nicht gibt~~ | **entschieden:** Fehler, vorher nacharbeiten (26.12.2026) | – |
+| C-4 | ~~Grenze „außerhalb abgerechnet“~~ | **entschieden:** 30.11.2026, als Parameter (26.12.2026) | – |
+| C-7 | Abrechnungsperiode endet am 30.11. – Widerspruch zu spec.md FI R2 (Kalenderhalbjahre) | mit Finanzen klären | nein, aber vor der ersten Abrechnung 2027 |
 | D-1 | Betreuungsschlüssel und Betreuung gleich mit? | zweiter Schritt | nein |
 | D-2 | Sicht für Gruppenleitungen jetzt? | nein, nach dem Pilot | nein |
 | D-3 | Massendaten auch in TEST? | nein | nein |
