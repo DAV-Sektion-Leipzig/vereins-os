@@ -21,8 +21,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "aenderungen": [
+        { "version": "1.7.0", "datum": "2026-12-31", "text": "Änderungen aus den Listen für den Notbetrieb lassen sich zurückspielen: Der Admin prüft sie mit einem Skript, sieht im Bericht, was sich ändert, und spielt sie dann ein. Was inzwischen im Vereins OS geändert wurde, bleibt erhalten." },
         { "version": "1.6.0", "datum": "2026-12-31", "text": "Listen für den Notbetrieb: Mit jedem Abzug liegen jetzt auch fünf Excel-Dateien im Speicher (Aktive, Gruppen, Teilnehmer:innen, Anwesenheiten, Materialausleihe). Damit kannst du bei einem Ausfall weiterarbeiten. Fehlt eine Liste, bekommt der Admin eine E-Mail." },
         { "version": "1.5.0", "datum": "2026-12-31", "text": "Drei neue Vorlagen für Reservierungen auf der Homepage: Reservierung bestätigen, bestätigt und abgesagt. E-Mails gehen dafür erst raus, wenn das Reservieren auf der Homepage eingeschaltet ist." },
         { "version": "1.4.0", "datum": "2026-12-25", "text": "Nur im Testsystem: Alle E-Mails aus den Schnittstellen gehen an eine einzige Adresse, die der Admin festlegt. Oben in der E-Mail steht, an wen sie eigentlich gegangen wäre. In Produktiv ändert sich nichts." },

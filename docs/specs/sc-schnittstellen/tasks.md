@@ -54,7 +54,8 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - [x] ST32 (T30) Einrichtung bei Cloudflare und erster echter Abzug in Produktiv durch den Product Owner (erfolgreich 25.12.2026)
 - [x] ST33 (T31–T33) Listen für den Notbetrieb ([nachtrag-listen.md](nachtrag-listen.md) Teil A): `20270107000100_sc_lists.sql`, pgTAP `961_sc_lists.test.sql`, `sc-backup` mit `listen.ts` und `xlsx.ts`, Deno-Tests
 - [ ] ST34 (T34) Anleitung v6.13 und Einrichtung ergänzt, Abnahme im Testsystem erfolgreich (31.12.2026); offen: Produktiv ([abnahme-test.md](abnahme-test.md) Abschnitt 6)
-- [ ] ST35 (T35–T37) Rückimport der Listen (Teil B, US-SC-29 und US-SC-30), noch nicht beauftragt
+- [x] ST35 (T35, T36) Rückimport der Listen (Teil B, US-SC-29 und US-SC-30): `20270107000200_sc_list_import.sql`, pgTAP `962_sc_list_import.test.sql`, Skript `scripts/sc-listen/` (`npm run sc:listen`) mit Tests, Anleitung v6.17
+- [ ] ST37 (T37) Probe im Testsystem ([abnahme-test.md](abnahme-test.md) Abschnitt 7); nach einem Neuaufbau aus `tabellen/` erst mit dem Skript aus ST36 möglich
 - [ ] ST36 Hinweis auf der Startseite (BK-R5), Skript zum Wiedereinspielen der Tabellen (B6), Fotos (B5)
 
 ## Abweichungen und Präzisierungen gegenüber spec.md (zur Kenntnis des Product Owners)
@@ -67,3 +68,12 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - `ad_modules.is_available` für SC kommt mit der Oberfläche (ST13), nicht mit T2, damit die Navigation nicht auf eine leere Seite zeigt.
 - Zusätzliche Lesefunktion `sc_actor_names(uuid[])` für die Spalte „Von“ im Protokoll (nur mit SC lesen, nur Namen).
 - Route `/schnittstellen` statt Modulkürzel (wie `/dashboard`).
+
+### Rückimport der Listen (nachtrag-listen.md Teil B)
+
+- Ein Lauf umfasst alle geänderten Dateien in einer Transaktion, nicht jede Datei für sich (T36): Vorläufige Kennungen gelten über alle Dateien (R52), und bei Fehlern ist nichts geschrieben.
+- [ANNAHME] Der Lauf handelt im Namen eines Zugangs, der die betroffenen Module verwalten darf (Rechte der Geschäftsstelle); das Skript fragt nach der Login-Adresse. Die Vorlage „Admin“ reicht nicht, weil sie Gruppen und Anwesenheiten nur liest. So gelten alle Prüfungen der Speicherfunktionen (R55), und der Verlauf nennt eine Person.
+- [ANNAHME] `sc_list_imports` merkt sich eingespielte neue Zeilen (Datei und Stand, vorläufige Kennung oder Prüfsumme, angelegter Eintrag), ohne Inhalte, höchstens ein Jahr (US-SC-30 AK2).
+- [ANNAHME] Ein Konflikt gilt je Angabe: Die übrigen Angaben der Zeile werden übernommen. Ein gesperrter Einsatz bleibt als Ganzes unverändert.
+- [ANNAHME] Mit vorhandenen Zeilen von „Trainingszeiten“ und „Trainer und Helfer“ lässt sich nur das Ende ändern, wie in der Oberfläche. Pflichtangaben und Enddaten lassen sich nicht leeren.
+- [OFFEN] `nachtrag-listen.md` Abschnitt 4 nennt im Blatt „Trainer und Helfer“ die Spalte „Trainingseinheiten pro Woche“ als bearbeitbar. Das Vereins OS kennt diese Angabe bei Funktionen in einer Gruppe nicht. Der Rückimport übernimmt sie nicht und nennt sie als Hinweis. Vorschlag: Spalte in diesem Blatt entfernen.

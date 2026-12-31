@@ -256,6 +256,30 @@ Unter den Anbindungen steht der Abschnitt **Abzüge** mit den letzten Läufen: Z
 
 **Abzug fehlgeschlagen – was tun?** Grund lesen. Steht dort, dass **Listen für den Notbetrieb fehlen**, sind die Tabellen trotzdem gesichert: „Abzug jetzt erstellen“ versucht es noch einmal. Meist sind die Zugangsdaten abgelaufen oder der Bucket heißt anders: „Zugangsdaten wechseln“ oder „bearbeiten“, dann „Verbindung testen“ und „Abzug jetzt erstellen“.
 
+### Änderungen aus den Listen zurückspielen
+
+Hat die Geschäftsstelle bei einem Ausfall in den **Listen für den Notbetrieb** gearbeitet, holst du ihre Änderungen mit einem Skript ins Vereins OS. Das Skript zeigt zuerst nur, was sich ändern würde. Es schreibt erst, wenn du das bestätigst.
+
+**Du brauchst:** das Projekt auf deinem Rechner (wie bei den Importen der Altdaten), die **Projekt-URL** und den **Secret Key** aus Supabase, und die **Login-Adresse eines Zugangs mit den Rechten der Geschäftsstelle**. In seinem Namen werden die Änderungen gespeichert, damit alle Prüfungen gelten.
+
+1. Lege zwei Ordner an, beide außerhalb des Projekts: einen mit den **unveränderten Dateien** aus dem Abzug und einen mit den **bearbeiteten Kopien**. Die Dateinamen sind in beiden gleich, zum Beispiel `teilnehmer.xlsx`. Lege alle bearbeiteten Dateien zusammen hinein, denn sie verweisen aufeinander.
+2. Starte den **Probelauf**. Er schreibt nichts:
+
+   ```bash
+   npm run sc:listen -- --abzug <Ordner aus dem Abzug> --kopie <Ordner mit den Kopien> --dry-run
+   ```
+
+3. Lies den Bericht `listen.pruefbericht.md` im Ordner mit den Kopien:
+   - **Fehler:** Damit wird nichts geschrieben. Korrigiere die genannte Stelle in der Kopie und starte den Probelauf neu.
+   - **Nicht übernommen:** Der Wert wurde inzwischen auch im Vereins OS geändert, oder der Einsatz ist schon abgerechnet. Das Vereins OS behält seinen Wert. Die Geschäftsstelle entscheidet, ob sie ihn von Hand ändert.
+   - **Hinweise:** zum Beispiel fehlende Zeilen. Es wird nie etwas gelöscht. Steht dort, dass es eine Person mit diesem Namen schon gibt, kläre das **vor** dem Einspielen.
+4. Starte den **Lauf** mit `--run` statt `--dry-run`. Das Skript prüft noch einmal und fragt dann nach der **Projekt-Ref** als Bestätigung.
+5. Gib der Geschäftsstelle den Bericht `listen.abschlussbericht.md`. Lösche danach die Kopien: Sie enthalten Bankverbindungen und Angaben zur Gesundheit.
+
+Entweder kommt alles an oder nichts. Du kannst dieselben Dateien noch einmal einspielen: Was schon da ist, wird nicht doppelt angelegt. Ändere aber eine **neue** Zeile nach dem Einspielen nicht mehr in der Kopie, sondern im Vereins OS. Sonst kann der Eintrag doppelt entstehen. Die Materialausleihe wird nicht zurückgespielt, sie trägst du von Hand nach.
+
+**Ist das ganze Projekt verloren**, müssen zuerst die Tabellen aus dem Abzug wiederhergestellt sein. Erst danach passen die Kennungen in den Listen.
+
 ### Zahlungen
 
 ![Zahlungen mit Zweck, Betrag, Zustand und Aktionen](bilder/sc-zahlungen.png)
