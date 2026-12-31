@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { AUSNAHMEN } from './ausnahmen.ts'
-import { doppelteHelfer, eigenerEdgeZugang, importe, importrichtung, MUSTER, ungenutzteDateien, verboteneMuster, type Dateien, type Fund } from './regeln.ts'
+import { doppelteHelfer, eigenerEdgeZugang, importe, importrichtung, MUSTER, oeffentlicheSeite, ungenutzteDateien, verboteneMuster, type Dateien, type Fund } from './regeln.ts'
 import { geltendeOhneWhere, heuteInUtc, ohneWhere } from './sql.ts'
 
 function lies(ordner: string, endung: RegExp): Dateien {
@@ -43,6 +43,8 @@ test('Architektur: Module holen nichts aus anderen Modulen, lib und components k
 })
 
 test('Architektur: keine ungenutzten Dateien in src', () => pruefe('ungenutzt', ungenutzteDateien(src)))
+
+test('Architektur: öffentliche Seite ohne Code der Anmeldung', () => pruefe('oeffentlich', oeffentlicheSeite(src)))
 
 test('Architektur: keine zweite Fassung gemeinsamer Helfer und Bausteine', () => pruefe('doppelt', doppelteHelfer(src)))
 
@@ -161,6 +163,14 @@ test('Prüfungen „ungenutzt“ und „doppelt“ erkennen Verstöße', () => {
   ])
   assert.deepEqual(ungenutzteDateien(dateien).map((f) => f.ort), ['src/features/xy/Alt.tsx', 'src/features/xy/intern.ts'])
   assert.deepEqual(doppelteHelfer(dateien).map((f) => f.ort), ['src/features/xy/Alt.tsx: todayIso'])
+})
+
+test('Prüfung „oeffentlich“ erkennt Code der Anmeldung, auch über Umwege', () => {
+  const orte = (inhalt: string) =>
+    oeffentlicheSeite(new Map([['src/ausleihe.tsx', `import { a } from '@/features/ma/a'`], ['src/features/ma/a.ts', inhalt], ['src/features/ma/b.ts', `import { supabase } from '@/lib/supabase'`]])).map((f) => f.ort)
+  assert.deepEqual(orte(`import { b } from '@/features/ma/b'`), ['src/features/ma/b.ts'])
+  assert.deepEqual(orte(`import { Link } from 'react-router-dom'`), ['src/features/ma/a.ts'])
+  assert.deepEqual(orte(`import type { B } from '@/features/ma/b'\nimport { c } from '@/lib/format'`), [])
 })
 
 const rumpf = (name: string, sql: string) => `create or replace function public.${name}() returns void language plpgsql as $$\nbegin\n  ${sql}\nend $$;\n`

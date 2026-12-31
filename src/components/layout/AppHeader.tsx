@@ -6,7 +6,8 @@ import { personName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Me, ModuleCode } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
-import { BUILD, modulversion, umgebung } from '@/lib/version'
+import { modulversion } from '@/lib/modulversionen'
+import { BUILD, umgebung } from '@/lib/version'
 
 export type RouteHandle = {
   moduleName?: string

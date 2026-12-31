@@ -145,7 +145,7 @@ Auf dem Handy tippst du auf ein Stück, um die Angaben aufzuklappen.
 
 ### Material auf der Homepage zeigen
 
-Mitglieder sollen Material selbst über die Homepage reservieren können. **Die Seite dafür kommt mit der nächsten Version.** Du kannst jetzt schon auswählen, was dort stehen soll: Setze beim Material den Haken **auf der Homepage zeigen**. Er wird sofort gespeichert. In der Übersicht steht dann das Kennzeichen **Homepage**.
+Mitglieder können Material selbst über die Homepage reservieren. Du wählst aus, was dort steht: Setze beim Material den Haken **auf der Homepage zeigen**. Er wird sofort gespeichert. In der Übersicht steht dann das Kennzeichen **Homepage**.
 
 Fehlt die Ausleihgebühr, steht dort „Erst nach Eintragen der Ausleihgebühr sichtbar“. Trage sie dann mit **Bearbeiten** ein.
 
@@ -295,6 +295,27 @@ Klicke auf den Zeitraum, um eine Ausleihe zu öffnen.
 
 Hat die Person schon bezahlt und du sagst ab, steht der Betrag unter **Rückzahlungen**. Nach der Ausgabe kannst du Person, Zeitraum und Stücke nicht mehr ändern; du kannst die Ausleihe dann nur noch verlängern.
 
+### So reserviert ein Mitglied über die Homepage
+
+Mitglieder brauchen dafür keinen Zugang zum Vereins OS.
+
+1. Das Mitglied wählt **Ausgabe** und **Rückgabe**. Beides geht nur mittwochs. Dann sieht es, wie viele Stücke frei sind.
+2. Es wählt mit **+** und **−** die Anzahl, höchstens 10 Stücke, und klickt auf **weiter**.
+
+![Seite für Mitglieder: Zeitraum und Material wählen](bilder/ma-homepage-seite.png)
+
+3. Es sieht Gebühr und Kaution, trägt Name, E-Mail-Adresse und Mitgliedsnummer ein und bestätigt die Ausleihordnung. Dann klickt es auf **Kostenpflichtig reservieren**.
+
+![Seite für Mitglieder: Angaben und Kosten](bilder/ma-homepage-angaben.png)
+
+4. Es bekommt eine E-Mail mit einem Link. Erst mit **Reservierung bestätigen** gilt die Reservierung. Dafür hat es 24 Stunden Zeit. In dieser Zeit ist das Material schon blockiert.
+
+![Seite für Mitglieder: Reservierung bestätigen](bilder/ma-homepage-bestaetigen.png)
+
+5. Danach kommt eine zweite E-Mail mit Betrag, Bankverbindung und Verwendungszweck.
+
+Bestätigt das Mitglied nicht, wird das Material wieder frei, und seine Angaben werden gelöscht. Ändern und absagen kann ein Mitglied nicht selbst, das macht ihr. Für Aktive und ihre Familien legst du die Ausleihe wie bisher an.
+
 ### Reservierungen von der Homepage
 
 Diese Reservierungen haben das Kennzeichen **Homepage**. In der Ausleihe stehen zusätzlich die **Mitgliedsnummer** und der **Verwendungszweck**, zum Beispiel „MA-7K3P9X“. Den Verwendungszweck findest du in der Überweisung wieder.
@@ -408,7 +429,7 @@ Unter **Rückzahlungen** steht, wer noch Geld zurückbekommt, mit Rechenweg. Die
 
 Nur für die Geschäftsstelle: Klicke unter **Ausleihen** auf **Einstellungen**. Dort stehen die Überziehungsgebühr pro Teil und Tag, die Übergabezeit und die E-Mail-Adresse der Geschäftsstelle.
 
-Darunter steht der Abschnitt **Homepage**. Die Seite für Mitglieder kommt mit der nächsten Version; du kannst alles schon eintragen.
+Darunter steht der Abschnitt **Homepage**.
 
 ![Einstellungen für die Homepage](bilder/ma-homepage-einstellungen.png)
 
@@ -418,9 +439,18 @@ Darunter steht der Abschnitt **Homepage**. Die Seite für Mitglieder kommt mit d
 - **Vorlauf in Tagen:** So viele Tage vor der Ausgabe muss ein Mitglied spätestens reservieren.
 - **Längste Dauer in Wochen:** So lange kann ein Mitglied höchstens reservieren.
 - **Mittwoche ohne Übergabe:** Tage, an denen niemand da ist, zum Beispiel Feiertage. Wähle das Datum und klicke auf **Hinzufügen**.
-- **Code zum Einbetten:** Damit kommt die Ausleihe später auf die Homepage.
+- **Code zum Einbetten:** Damit kommt die Ausleihe auf die Homepage.
 
 Klicke zum Schluss auf **Speichern**.
+
+### Die Ausleihe auf die Homepage bringen
+
+1. Kopiere im **Vereins OS für den echten Betrieb** (nicht im Testsystem) unter **Einstellungen** den Code mit **Code kopieren**.
+2. Lege im Redaktionssystem der Homepage eine Seite „Materialausleihe“ an.
+3. Füge ein Textfeld ein, öffne dort die **Quellcode-Ansicht** und füge den Code ein.
+4. Veröffentliche die Seite und prüfe sie auf dav-leipzig.de, auch auf dem Handy. In der Vorschau des Redaktionssystems kann das Fenster leer bleiben.
+
+Unter dem Fenster steht ein Link. Er öffnet die Ausleihe in einem eigenen Fenster, falls das eingebettete Fenster leer bleibt. Einbetten geht nur auf dav-leipzig.de, nicht auf anderen Seiten.
 
 ---
 

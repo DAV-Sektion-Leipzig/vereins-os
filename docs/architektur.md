@@ -18,6 +18,7 @@ Aussehen und Seitenbreite: [DESIGN.md](../DESIGN.md). Rechte, Namen, Umgebungen,
 | `src/components` (`ui/` = einfache Bauteile) | Bausteine ohne Fachwissen | `lib` |
 | `src/features/shared` | was mehrere Module fachlich teilen, z. B. Person anlegen | `components`, `lib` |
 | `src/features/<modul>` | ein Modul | `shared`, `components`, `lib` |
+| `src/ausleihe.tsx` | zweiter Einstieg: öffentliche Seite `/ausleihe` ohne Anmeldung (`ma/oeffentlich/`); lädt weder Anmelde-Client noch Router **[geprüft]** | `ma`, `components`, `lib` |
 | `src/features/start`, `src/App.tsx` | Startseite und Routen, setzen die Module zusammen | alles |
 
 **Aufbau eines Moduls [lesen]:** Oben liegen die Dateien, die das ganze Modul braucht (z. B. `<Modul>Layout.tsx`, `routes.tsx`, `access.ts`,
@@ -90,7 +91,7 @@ könnte Enter in einem späteren Schritt speichern). Beispiel: `ea/aktive/Status
 | Name einer Person | `personName` (`format`) | [lesen] |
 | Fehlertexte | `errorText`, `toMessage`, `MESSAGES` (`errors`) | [lesen] |
 | Datenbankfunktion mit Meldungen des Moduls | `callRpc` (`rpc`), je Modul umhüllt, z. B. `grRpc` | [lesen] |
-| Edge Function aufrufen | `callFunction` (`functions`) | [lesen] |
+| Edge Function aufrufen | `callFunction` (`functions`); die öffentliche Seite nutzt `ma/oeffentlich/api.ts` | [lesen] |
 | Verbindung zur Datenbank | `supabase` (`supabase`) | [geprüft] |
 | Filter und Seite in der Adresse | `hrefWith`, `pageParam` (`url`), `redirectBeyondLastPage` (`lastPage`) | [lesen] |
 | Referate | `loadReferate`, `loadActiveReferate` (`referate`) | [lesen] |

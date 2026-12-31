@@ -1,20 +1,13 @@
 import type { ReactNode } from 'react'
-import { CircleAlertIcon, RotateCwIcon, TriangleAlertIcon } from 'lucide-react'
+import { RotateCwIcon, TriangleAlertIcon } from 'lucide-react'
 import { useRevalidator } from 'react-router-dom'
+import { FormError } from '@/components/FormError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { MESSAGES } from '@/lib/errors'
 
-/** Fehlermeldung in Formularen, Dialogen und Seiten; ohne Text nichts. */
-export function FormError({ text }: { text: string | null | undefined }) {
-  if (!text) return null
-  return (
-    <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      {text}
-    </p>
-  )
-}
+// Eigene Datei, damit die Seite ohne Anmeldung (src/ausleihe.tsx) FormError ohne den Router nutzen kann
+export { FormError }
 
 /** Ladefehler mit „Erneut laden“; mit title, wenn die Seite sonst keine Überschrift hätte. */
 export function LoadFailed({ text = MESSAGES.unexpected, title }: { text?: string; title?: string }) {

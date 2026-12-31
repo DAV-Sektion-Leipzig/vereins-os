@@ -251,6 +251,20 @@ const SHOTS: Shot[] = [
     schritte: (p) => klick(p, 'Absagen'),
     dialog: true,
   },
+  // Öffentliche Seite für Mitglieder, ohne Anmeldung
+  { name: 'ma-homepage-seite', zugang: null, pfad: '/ausleihe', mobil: true, schritte: (p) => klick(p, 'Lawinenschaufel Test: eins mehr') },
+  {
+    name: 'ma-homepage-angaben',
+    zugang: null,
+    pfad: '/ausleihe',
+    mobil: true,
+    schritte: async (p) => {
+      await klick(p, 'Lawinenschaufel Test: eins mehr')
+      await klick(p, 'weiter')
+    },
+  },
+  // Fester Schlüssel der Reservierung L15 aus supabase/seed-ma.sql
+  { name: 'ma-homepage-bestaetigen', zugang: null, pfad: `/ausleihe#bestaetigen=${'15'.padStart(64, '0')}`, mobil: true },
   {
     name: 'ma-homepage-einstellungen',
     zugang: 'geschaeftsstelle',

@@ -348,9 +348,9 @@ Grundlage: spec.md v0.9 Teil D (Ready). Drei Pull Requests (A74).
 
 ## Pull Request 3: Öffentliche Seite
 
-- [ ] T195 Zweiter Einstieg, Security-Header, Auslieferung in der Vorschau prüfen (D-T10)
-- [ ] T196 Seite nach D7.1 mit Browser-Tests (D-T11)
-- [ ] T197 Anleitung, Modulversion 3.0.0, `abnahme-test.md` (D-T12)
+- [x] T195 Zweiter Einstieg, Security-Header, Auslieferung in der Vorschau prüfen (D-T10)
+- [x] T196 Seite nach D7.1 mit Browser-Tests (D-T11)
+- [x] T197 Anleitung, Modulversion 3.0.0, `abnahme-test.md` (D-T12)
 
 ## Abweichungen und Ergänzungen bei der Umsetzung (Teil D, Pull Request 1)
 
@@ -364,3 +364,13 @@ Grundlage: spec.md v0.9 Teil D (Ready). Drei Pull Requests (A74).
 
 - Der Code zum Einbetten nennt die Adresse, unter der das Vereins OS gerade läuft; in Produktiv ist das `https://vereins-os-leipzig.de`. So lässt er sich auch im Testsystem ausprobieren.
 - In den Einstellungen steht, dass die Seite für Mitglieder noch folgt. Der Hinweis entfällt mit Pull Request 3.
+
+## Abweichungen und Ergänzungen bei der Umsetzung (Teil D, Pull Request 3)
+
+- Die Seite ruft `ma-public` mit `fetch` auf statt mit `callFunction`, wie in spec.md D2 vorgesehen. `npm test` prüft, dass sie weder Anmelde-Client noch Router lädt (Regel „oeffentlich“).
+- `FormError` und die Modulversionen haben eigene Dateien, damit die Seite den Router und die Liste der Änderungen nicht mitlädt.
+- Der Code zum Einbetten enthält zusätzlich `style="border:0"`, sonst zeichnet der Browser einen grauen Rand (Probe in Pimcore 31.12.2026).
+- Das Logo erscheint nur im eigenen Fenster (Link aus der E-Mail), nicht eingebettet.
+- „Zurück“ im Browser geht einen Schritt zurück, statt die Homepage zu verlassen; Auswahl und Angaben bleiben erhalten.
+- Die Kategorie steht auf der Karte statt als Zwischenüberschrift; geordnet ist weiter nach Kategorie.
+- Der Aufruf `/ausleihe.html` wird von Cloudflare auf `/ausleihe` umgeleitet.
