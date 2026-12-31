@@ -29,7 +29,13 @@ export function overdueText(endsOn: string, today: string): string {
 
 /** Gehört in die Liste „laufend, künftig und offen“: nicht erledigt oder eine künftige Absage. */
 export const isCurrent = (l: AmountLoan, today: string): boolean =>
-  l.status === 'reserved' || l.status === 'issued' || !l.finance.is_settled || (l.status === 'cancelled' && l.ends_on >= today)
+  l.status === 'requested' || l.status === 'reserved' || l.status === 'issued' || !l.finance.is_settled || (l.status === 'cancelled' && l.ends_on >= today)
+
+/** Suche der Liste: Name, Mitgliedsnummer oder Verwendungszweck (US-MA-41, D7.2). */
+export function matchesSearch(l: Pick<Loan, 'label' | 'member_number' | 'reference'>, search: string): boolean {
+  const needle = search.trim().toLocaleLowerCase('de-DE')
+  return [l.label, l.member_number, l.reference].some((t) => t?.toLocaleLowerCase('de-DE').includes(needle))
+}
 
 /** Was an einer Ausleihe noch zu zahlen oder zurückzuzahlen ist, als kurze Texte; ohne offene Beträge leer. */
 export function amountTexts({ status, finance: f }: {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CalendarClockIcon, CircleAlertIcon, CircleDashedIcon, PackageIcon, TriangleAlertIcon } from 'lucide-react'
+import { CalendarClockIcon, CircleAlertIcon, CircleDashedIcon, GlobeIcon, PackageIcon, TriangleAlertIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { CONDITION_LABELS, HINT_LABELS, PIECE_FAILS, type Condition, type InspectionHint } from '@/features/ma/labels'
 import { cn } from '@/lib/utils'
@@ -98,6 +98,16 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
       <input type="checkbox" className={checkboxClassName} checked={checked} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>
+  )
+}
+
+/** Material auf der Homepage bzw. Reservierung von dort (spec.md MA D7.2). */
+export function HomepageBadge() {
+  return (
+    <Badge variant="outline">
+      <GlobeIcon data-icon="inline-start" aria-hidden="true" />
+      Homepage
+    </Badge>
   )
 }
 

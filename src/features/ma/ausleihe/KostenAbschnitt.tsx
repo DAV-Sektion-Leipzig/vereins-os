@@ -12,12 +12,14 @@ export function KostenAbschnitt({ loan, busy, onChanged }: { loan: Loan; busy: b
   const [editing, setEditing] = useState(false)
   const { finance: f } = loan
   const cancelled = loan.status === 'cancelled'
+  // Angefragt: noch nichts fällig und nichts änderbar (spec.md MA D4.2)
+  const requested = loan.status === 'requested'
   const received = loan.fee_paid + loan.deposit_paid > 0
   if (cancelled && !received) return null
 
   const lateFee = loan.late_fee ?? 0
   const lateFeeCalc = loan.late_fee_calc ?? 0
-  const editable = !cancelled && !loan.refunded_on && !(loan.status === 'returned' && f.is_settled)
+  const editable = !cancelled && !requested && !loan.refunded_on && !(loan.status === 'returned' && f.is_settled)
   const lapsed = loan.status === 'reserved' && ((loan.fee_reason && !f.fee_is_manual) || (loan.deposit_reason && !f.deposit_is_manual))
 
   return (
@@ -43,8 +45,9 @@ export function KostenAbschnitt({ loan, busy, onChanged }: { loan: Loan; busy: b
         )}
         <Zeile label="Kaution">
           <span>
-            {!cancelled && f.deposit_due > 0 && `${formatEuro(f.deposit_due)}, `}
-            {DEPOSIT_STATE_LABELS[f.deposit_state]}
+            {!cancelled && f.deposit_due > 0 && formatEuro(f.deposit_due)}
+            {!cancelled && !requested && f.deposit_due > 0 && ', '}
+            {(!requested || f.deposit_due === 0) && DEPOSIT_STATE_LABELS[f.deposit_state]}
           </span>
           {!cancelled && f.deposit_is_manual && <Geaendert calculated={f.deposit_calc} reason={loan.deposit_reason} />}
         </Zeile>
@@ -53,7 +56,7 @@ export function KostenAbschnitt({ loan, busy, onChanged }: { loan: Loan; busy: b
             <EingangZeile loan={loan} kind="deposit" busy={busy} onChanged={onChanged} />
           </Zeile>
         )}
-        {!cancelled && (
+        {!cancelled && !requested && (
           <Zeile label="Offener Betrag">
             <span className="font-medium">{f.fee_due === null ? FEE_MISSING : formatEuro(f.open_amount)}</span>
             {f.open_deposit > 0 && <span>dazu {formatEuro(f.open_deposit)} Kaution</span>}

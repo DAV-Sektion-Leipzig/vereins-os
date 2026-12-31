@@ -343,8 +343,8 @@ Grundlage: spec.md v0.9 Teil D (Ready). Drei Pull Requests (A74).
 
 ## Pull Request 2: Vereins OS
 
-- [ ] T190 Material, Ausleihen, Belegungsplan, Absagen, Einstellungen (D-T8)
-- [ ] T191 Anleitung, Modulversion (D-T9)
+- [x] T190 Material, Ausleihen, Belegungsplan, Absagen, Einstellungen (D-T8)
+- [x] T191 Anleitung, Modulversion (D-T9)
 
 ## Pull Request 3: Öffentliche Seite
 
@@ -359,3 +359,8 @@ Grundlage: spec.md v0.9 Teil D (Ready). Drei Pull Requests (A74).
 - Der nächste freie Mittwoch liegt möglichst nach dem gewählten Tag; gibt es danach keinen, wird ein früherer genannt.
 - Das unsichtbare Feld führt zu `MA_PUBLIC_BUSY` statt zu einer vorgetäuschten Bestätigung, falls es ein Browser doch einmal ausfüllt.
 - Der Platzhalter für das Material ohne Nummern heißt `{material}` (`{stuecke}` enthält Nummern).
+
+## Abweichungen und Ergänzungen bei der Umsetzung (Teil D, Pull Request 2)
+
+- Der Code zum Einbetten nennt die Adresse, unter der das Vereins OS gerade läuft; in Produktiv ist das `https://vereins-os-leipzig.de`. So lässt er sich auch im Testsystem ausprobieren.
+- In den Einstellungen steht, dass die Seite für Mitglieder noch folgt. Der Hinweis entfällt mit Pull Request 3.

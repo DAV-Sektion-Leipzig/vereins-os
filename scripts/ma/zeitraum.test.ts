@@ -22,7 +22,7 @@ import {
 } from '../../src/features/ma/zeitraum.ts'
 
 const occ = (loan: string, piece: string, starts_on: string, ends_on: string): Occupancy => ({
-  loan_id: loan, piece_id: piece, starts_on, ends_on, borrower_label: null, piece_fails: false, is_issued: false, is_overdue: false,
+  loan_id: loan, piece_id: piece, starts_on, ends_on, borrower_label: null, piece_fails: false, is_issued: false, is_overdue: false, is_requested: false, confirm_by: null,
 })
 const p = (from: string, to: string) => ({ from, to })
 

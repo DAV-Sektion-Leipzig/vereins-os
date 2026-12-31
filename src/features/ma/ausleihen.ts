@@ -107,6 +107,12 @@ export type Loan = {
   cancel_reason: string | null
   cancelled_at: string | null
   anonymized_at: string | null
+  source: 'office' | 'homepage'
+  /** Nur bei Reservierungen von der Homepage (A67, A68). */
+  member_number: string | null
+  reference: string | null
+  /** Ende der Frist, solange angefragt. */
+  confirm_by: string | null
   created_at: string
   updated_at: string | null
   label: string
@@ -139,7 +145,7 @@ export type Loan = {
 
 export const LOAN_COLUMNS =
   'id, borrower_kind, person_id, borrower_name, borrower_email, starts_on, ends_on, status, note, cancel_reason, cancelled_at, ' +
-  'anonymized_at, created_at, updated_at, issued_on, returned_on, fee, deposit, fee_reason, deposit_reason, fee_paid, fee_paid_on, ' +
+  'anonymized_at, source, member_number, reference, confirm_by, created_at, updated_at, issued_on, returned_on, fee, deposit, fee_reason, deposit_reason, fee_paid, fee_paid_on, ' +
   'deposit_paid, deposit_paid_on, late_fee_calc, late_fee, late_fee_reason, retained, retained_reason, released_at, refunded_on, ' +
   'ma_loan_pieces(piece_id)'
 

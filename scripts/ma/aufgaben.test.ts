@@ -1,9 +1,9 @@
 // Tests zu Fälligem, offenen Ausleihen und Rückzahlungen (spec.md MA C4, C5.2, C6.1, C6.7).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { amountTexts, isCurrent, overdueText, refundSteps, taskGroups } from '../../src/features/ma/aufgaben.ts'
+import { amountTexts, isCurrent, matchesSearch, overdueText, refundSteps, taskGroups } from '../../src/features/ma/aufgaben.ts'
 
-type Status = 'reserved' | 'issued' | 'returned' | 'cancelled'
+type Status = 'requested' | 'reserved' | 'issued' | 'returned' | 'cancelled'
 const TODAY = '2027-01-20'
 const loan = (id: string, status: Status, starts_on: string, ends_on: string, is_settled = false) => ({ id, status, starts_on, ends_on, finance: { is_settled } })
 
@@ -15,6 +15,7 @@ test('US-MA-29 AK1, AK5: Abschnitte, leere entfallen, nicht abgeholt auch nach d
     loan('ausgeben', 'reserved', TODAY, '2027-01-27'),
     loan('liegt', 'reserved', '2027-01-06', '2027-01-13'),
     loan('künftig', 'reserved', '2027-01-27', '2027-02-03'),
+    loan('angefragt', 'requested', TODAY, '2027-01-27'),
     loan('fertig', 'returned', '2027-01-06', '2027-01-17'),
     loan('abgesagt', 'cancelled', TODAY, '2027-01-27'),
   ]
@@ -30,8 +31,16 @@ test('Tage überfällig', () => {
   assert.equal(overdueText('2027-01-20', '2027-01-21'), '1 Tag überfällig')
 })
 
+test('US-MA-41 AK1: Suche nach Name, Mitgliedsnummer und Verwendungszweck', () => {
+  const l = { label: 'Paula Müller', member_number: '318/00/000001', reference: 'MA-7K3P9X' }
+  for (const text of ['', '  ', 'müller', '00/000001', ' ma-7k3 ']) assert.equal(matchesSearch(l, text), true, text)
+  assert.equal(matchesSearch(l, 'Hans'), false)
+  assert.equal(matchesSearch({ label: 'Hans', member_number: null, reference: null }, 'null'), false)
+})
+
 test('nicht erledigte Ausleihen bleiben in der Liste, erledigte nicht', () => {
   assert.equal(isCurrent(loan('a', 'reserved', '2027-01-06', '2027-01-13'), TODAY), true)
+  assert.equal(isCurrent(loan('angefragt', 'requested', '2027-01-06', '2027-01-13'), TODAY), true)
   assert.equal(isCurrent(loan('b', 'returned', '2027-01-06', '2027-01-13'), TODAY), true)
   assert.equal(isCurrent(loan('c', 'returned', '2027-01-06', '2027-01-27', true), TODAY), false)
   assert.equal(isCurrent(loan('d', 'cancelled', '2027-01-06', '2027-01-13'), TODAY), true)

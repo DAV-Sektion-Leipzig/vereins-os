@@ -16,11 +16,11 @@ import { VerschiebenDialog } from '@/features/ma/ausleihe/VerschiebenDialog'
 import { ZuruecksetzenDialog } from '@/features/ma/ausleihe/ZuruecksetzenDialog'
 import { isNotCollected, isOpen, isOverdue, loanHref, pieceFails, type Loan, type LoanData } from '@/features/ma/ausleihen'
 import { BORROWER_LABELS, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
-import { ConditionBadge, FailsBadge } from '@/features/ma/shared/ui'
+import { ConditionBadge, FailsBadge, HomepageBadge } from '@/features/ma/shared/ui'
 import { formatDate, formatDateTime, formatEuro, todayIso } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-// US-MA-16 bis -19, -25 bis -30, -34, -36 (spec.md MA B6.3, B6.4, C6.3): anlegen, ansehen und mit ?bearbeiten=1 ändern,
+// US-MA-16 bis -19, -25 bis -30, -34, -36 (spec.md MA B6.3, B6.4, C6.3), US-MA-41 (D7.2): anlegen, ansehen und mit ?bearbeiten=1 ändern,
 // solange reserviert; danach Ausgabe, Rücknahme, Kaution und Rückzahlung.
 export function AusleihePage() {
   const data = useLoaderData() as LoanData
@@ -70,10 +70,16 @@ function Ansicht({ loan }: { loan: Loan }) {
           <p className="flex flex-wrap items-center gap-2 text-sm">
             {formatPeriod(loan.starts_on, loan.ends_on)}
             <Badge variant={loan.status === 'cancelled' ? 'secondary' : 'outline'}>{LOAN_STATUS_LABELS[loan.status]}</Badge>
+            {loan.source === 'homepage' && <HomepageBadge />}
             {isNotCollected(loan) && <Badge className="border-transparent bg-status-locked-bg text-status-locked">nicht abgeholt</Badge>}
             {isOverdue(loan) && <Badge className="border-transparent bg-destructive/10 text-destructive">überfällig</Badge>}
           </p>
         </div>
+        {loan.status === 'requested' && loan.confirm_by && (
+          <p className="text-sm">
+            Das Mitglied muss die Reservierung bis {formatDateTime(loan.confirm_by)} Uhr bestätigen, sonst verfällt sie. Bis dahin ist das Material blockiert. Ausgeben oder ändern kannst du sie erst danach.
+          </p>
+        )}
         <Aktionen loan={loan} canRelease={canRelease} canManage={canManage} busy={busy} onOpen={setDialog} />
       </div>
 
@@ -121,6 +127,18 @@ function Ansicht({ loan }: { loan: Loan }) {
             </dd>
           </>
         )}
+        {loan.member_number && (
+          <>
+            <dt className="text-muted-foreground">Mitgliedsnummer</dt>
+            <dd className="tabular-nums">{loan.member_number}</dd>
+          </>
+        )}
+        {loan.reference && (
+          <>
+            <dt className="text-muted-foreground">Verwendungszweck</dt>
+            <dd>{loan.reference}</dd>
+          </>
+        )}
         {loan.note && (
           <>
             <dt className="text-muted-foreground">Bemerkung</dt>
@@ -142,7 +160,7 @@ function Ansicht({ loan }: { loan: Loan }) {
         )}
         <dt className="text-muted-foreground">Angelegt</dt>
         <dd>
-          am {formatDateTime(loan.created_at)} von {loan.created_by_name}
+          am {formatDateTime(loan.created_at)} {loan.source === 'homepage' ? 'über die Homepage' : `von ${loan.created_by_name}`}
         </dd>
         {loan.updated_at && (
           <>
@@ -154,9 +172,10 @@ function Ansicht({ loan }: { loan: Loan }) {
         )}
       </dl>
 
-      <MailHinweise loanId={loan.id} />
+      {/* Nach einer Absage neu laden, damit die E-Mail dazu erscheint */}
+      <MailHinweise key={loan.status} loanId={loan.id} />
 
-      <AbsagenDialog loanId={loan.id} open={dialog === 'cancel'} onClose={close} onDone={dialogProps.onDone} />
+      {dialog === 'cancel' && <AbsagenDialog {...dialogProps} />}
       <RueckzahlungDialog loanId={loan.id} amount={loan.finance.refund_amount} open={dialog === 'refund'} onClose={close} onDone={dialogProps.onDone} />
       {dialog === 'move' && <VerschiebenDialog {...dialogProps} />}
       {dialog === 'extend' && <VerlaengernDialog {...dialogProps} />}
@@ -178,6 +197,8 @@ function Aktionen({ loan, canRelease, canManage, busy, onOpen }: AktionenProps) 
   )
   const { refund_ready: refundReady, refund_amount: refund } = loan.finance
 
+  // Angefragt: Alles andere geht erst nach der Bestätigung (D4.2)
+  if (loan.status === 'requested') return <div>{action('cancel', 'Absagen', 'outline')}</div>
   if (loan.status === 'reserved') {
     const expired = loan.ends_on < todayIso()
     const issue = (

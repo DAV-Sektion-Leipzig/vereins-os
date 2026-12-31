@@ -10,7 +10,7 @@ import { useMaAccess } from '@/features/ma/access'
 import { useSearchDraft } from '@/features/ma/shared/adresse'
 import { checkProblem, type PlanData, type StockPiece } from '@/features/ma/ausleihen'
 import { formatDayMonth, MA_MESSAGES } from '@/features/ma/errors'
-import { formatPeriod, PIECE_FAILS, pieceLabel } from '@/features/ma/labels'
+import { confirmText, formatPeriod, PIECE_FAILS, pieceLabel } from '@/features/ma/labels'
 import { CategoryChips, checkboxClassName, ConditionBadge, Toggle } from '@/features/ma/shared/ui'
 import {
   barOf,
@@ -567,6 +567,9 @@ function Legend({ canEdit }: { canEdit: boolean }) {
       {canEdit && (
         <>
           <span>
+            <i className={cn(swatch, 'border border-dashed border-primary bg-background')} /> angefragt
+          </span>
+          <span>
             <i className={cn(swatch, 'bg-primary')} /> reserviert
           </span>
           <span>
@@ -647,11 +650,12 @@ function barDates(o: Occupancy, cutStart: boolean, cutEnd: boolean): string {
   return o.starts_on === o.ends_on ? formatDayMonth(o.starts_on) : `${formatDayMonth(o.starts_on)}–${formatDayMonth(o.ends_on)}`
 }
 
-/** Aussehen und Text nach Zustand (C6.8); ohne MA bearbeiten sind is_issued und is_overdue leer. */
+/** Aussehen und Text nach Zustand (C6.8, D7.2); ohne MA bearbeiten sind is_issued, is_overdue und is_requested leer. */
 function barState(o: Occupancy) {
   if (o.is_overdue) return { text: 'überfällig', Icon: CircleAlertIcon, className: 'bg-destructive text-white' }
   if (o.piece_fails) return { text: PIECE_FAILS, Icon: TriangleAlertIcon, className: 'border border-destructive bg-background text-destructive' }
   if (o.is_issued) return { text: null, Icon: PackageOpenIcon, className: 'bg-foreground text-background' }
+  if (o.is_requested) return { text: 'angefragt', Icon: null, className: 'border-2 border-dashed border-primary bg-background text-foreground' }
   return { text: null, Icon: null, className: 'bg-primary text-primary-foreground' }
 }
 
@@ -660,7 +664,7 @@ function OccupancyBar({ o, own, visible, compact, canEdit }: { o: Occupancy; own
   const who = o.borrower_label ?? 'belegt'
   const { text: hint, Icon, className: stateClassName } = barState(o)
   const text = hint ? `${hint} · ${who}` : who
-  const label = [who, o.is_overdue ? `ausgegeben seit ${formatDate(o.starts_on)}` : formatPeriod(o.starts_on, o.ends_on), hint ?? (o.is_issued && 'ausgegeben')]
+  const label = [who, o.is_overdue ? `ausgegeben seit ${formatDate(o.starts_on)}` : formatPeriod(o.starts_on, o.ends_on), hint ?? (o.is_issued && 'ausgegeben'), o.is_requested && o.confirm_by && confirmText(o.confirm_by)]
     .filter(Boolean)
     .join(', ')
   const className = cn(

@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { DetailData, FieldValue, Piece } from '@/features/ma/data'
+import { HomepageSchalter } from '@/features/ma/detail/HomepageSchalter'
 import { DatumDialog, type DateKind } from '@/features/ma/detail/DatumDialog'
 import { NummerDialog } from '@/features/ma/detail/NummerDialog'
 import { PreisDialog } from '@/features/ma/detail/PreisDialog'
@@ -138,6 +139,7 @@ export function DetailPage() {
             <Fact label="Verfügbar" value={String(m.pieces_available)} />
           </dl>
           <HintBadges overdue={m.pieces_overdue} dueSoon={m.pieces_due_soon} notInspected={m.pieces_not_inspected} />
+          <HomepageSchalter material={m} canEdit={canEdit} />
         </div>
       </section>
 

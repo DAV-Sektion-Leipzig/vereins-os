@@ -249,7 +249,7 @@ export function AusleiheForm({ data, onDone }: { data: LoanData; onDone: (id: st
       </div>
 
       {period && <StueckDialog open={addOpen} onClose={() => setAddOpen(false)} stock={stock} taken={taken} period={period} chosen={pieceIds} onToggle={togglePiece} />}
-      {loan && <AbsagenDialog loanId={loan.id} open={cancelOpen} onClose={() => setCancelOpen(false)} onDone={() => onDone(loan.id)} />}
+      {loan && cancelOpen && <AbsagenDialog loan={loan} onClose={() => setCancelOpen(false)} onDone={() => onDone(loan.id)} />}
     </form>
   )
 }
