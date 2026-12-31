@@ -1,6 +1,7 @@
 # Sichten des Dashboards
 
-Stand: 31.12.2026 · Version 0.9 · Status: Baustein Gruppen (4.1) bestätigt, übrige Sichten Entwurf
+Stand: 31.12.2026 · Version 0.10 · Status: Baustein Gruppen (4.1) bestätigt, übrige Sichten Entwurf
+Änderungen v0.10: Blöcke auf Überblick, Budget, Gruppen und Verein verteilt (Product Owner 31.12.2026; Abschnitt 2).
 Änderungen v0.9: Baustein Gruppen mit Grenzwerten bestätigt, Betreuungsschlüssel gleich mit, Sonderregel für Werte bis Ende 2026 (Product Owner 31.12.2026). Genaue Berechnung: spec.md Abschnitt 12, sie gilt bei Abweichungen.
 Änderungen v0.8: Gruppendetail abgenommen (Product Owner 26.10.2026): Anwesenheit je Teilnehmer:in bleibt; Verlauf der Gruppen über 4 Halbjahre (Ausnahme zu Q-DS19). Skizze: zweite Seite „Gruppendetail“.
 Änderungen v0.7: B8 bleibt als Vorschau mit klarer Sichtbarkeit (Product Owner 26.10.2026).
@@ -33,6 +34,8 @@ Daraus folgt die Reihenfolge jeder Sicht.
 **Eine Quelle für Geld** (Product Owner 26.10.2026): Plan, verbraucht, erreicht und frei kommen **nur** aus dem Finanzplan und dem DATEV-Import. Zahlen aus Buchungsläufen (Verträge), Abrechnungen oder Planungen werden nie zu diesen Beträgen addiert und nie als zweiter Ist-Wert gezeigt; sonst gäbe es zwei Datenbestände für dasselbe Geld. Einnahmen aus Verträgen erscheinen deshalb nur über den Budgetposten, auf den die Finanzbuchhaltung sie bucht. Einzige Ausnahme ist die klar gekennzeichnete **Vorschau** der abgerechneten, noch nicht gebuchten Vergütung (B8), die nie in die Beträge eingeht.
 
 ## 2. Aufbau jeder Sicht [FESTLEGUNG]
+
+**Anordnung seit 31.12.2026** (Product Owner): Die Blöcke stehen nicht mehr auf einer Seite. ① und eine Kurzfassung der übrigen Blöcke bilden den „Überblick“; ② steht auf der Seite „Budget“, ③ auf „Gruppen“, ④ auf „Verein“ (spec.md Abschnitt 6). Inhalte und Regeln der Tabelle gelten weiter; ④ ist nicht mehr als Ganzes zugeklappt, nur die einzelnen Gesamtbudgets.
 
 | Block | Inhalt | Regel |
 |---|---|---|
