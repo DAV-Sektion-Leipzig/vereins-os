@@ -66,15 +66,17 @@ er sieht keine Daten des Vereins OS.
 2. **Ordner anlegen:** per FTP **neben** `public_html`, nicht darin, zum Beispiel `/usr/home/<ftplogin>/betrieb/`.
 3. **Zwei Dateien hineinlegen:** `anstoss.php` aus diesem Ordner und `github-token.txt`, die nur den Token enthält. Rechte:
    `anstoss.php` 700, `github-token.txt` 600.
-4. **Cronjob in der konsoleH:** alle 10 Minuten (`*/10`), Befehl mit absolutem Pfad, PHP ab Version 8.1:
-   `/usr/bin/php81 /usr/home/<ftplogin>/betrieb/anstoss.php` (Programm nach der dort angebotenen PHP-Version).
+4. **Cronjob in der konsoleH:** „Hinzufügen“, Interpreter **PHP 8.1** oder neuer. Bei „Skript“ nur den Pfad eintragen, das
+   Programm ergänzt Hetzner selbst: `/usr/home/<ftplogin>/betrieb/anstoss.php`. Ausführungszeiten „Freitext“: `*/10 * * * *`,
+   „Exklusive Ausführung“ an. In der „Zusammenfassung“ darf `/usr/bin/php81` nur einmal stehen.
 5. **Prüfen:** GitHub → Actions → „Erreichbarkeit“. Alle 10 Minuten erscheint ein Lauf mit dem Auslöser `workflow_dispatch`
    („Manually run by …“).
 
 - Der Token kann Workflows in diesem Repository starten und abbrechen, aber keinen Code und keine Daten ändern. Das Ausrollen
   nach Produktiv braucht weiterhin die Bestätigung des Product Owners.
 - Bei Verdacht, dass jemand Fremdes auf dem Webspace war: Token in GitHub sofort löschen und neu anlegen.
-- Bei einem Fehler schreibt das Skript eine Zeile mit dem Grund, bei Erfolg nichts.
+- Bei einem Fehler schreibt das Skript eine Zeile mit dem Grund, bei Erfolg nichts. Nachsehen: konsoleH → Cronjobs →
+  „Logdatei anzeigen“.
 - **Läuft der Token ab, hört der Anstoß auf, ohne dass GitHub etwas meldet.** Im monatlichen Betriebs-Check (Punkt 16)
   nachsehen, ob die Läufe alle 10 Minuten kommen.
 
