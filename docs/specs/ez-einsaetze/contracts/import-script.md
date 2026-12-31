@@ -1,6 +1,6 @@
 # Vertrag: Import der Anwesenheiten 2026 (`scripts/ez-import/`)
 
-Grundlage: spec.md EZ v0.8 Abschnitt 7a. Läufe führt nur der Admin aus (erst TEST, dann PROD), nicht Claude Code.
+Grundlage: spec.md EZ v0.8 Abschnitt 7a. Läufe führt nur der Admin aus, nicht Claude Code. Gegen TEST nur die fiktive `scripts/ez-import/beispiel.xlsx`; die echte Datei (Probelauf und Lauf) nur gegen PROD, weil Echtdaten nie nach TEST gehören.
 
 ## Aufruf
 
@@ -11,6 +11,7 @@ npm run ez:import -- --file ~/Downloads/forms.xlsx --run [--zuordnung …]
 
 - Fragt Projekt-URL und Secret Key (verdeckt); `--run` verlangt die Projekt-Ref und macht vorher einen Probelauf.
 - Excel und Zuordnungstabelle dürfen nicht im Repository liegen (außer `scripts/ez-import/beispiel.xlsx`).
+- Kommt eine ID in der Datei zweimal vor, ist die zweite Zeile ein Fehler (sonst würde sie als „schon importiert“ übersprungen).
 - Exitcodes: 0 ohne Fehler bzw. geschrieben, 1 Befunde oder Abbruch, 2 falscher Aufruf.
 - Bericht `<datei>.pruefbericht.md` bzw. `.abschlussbericht.md` neben der Excel.
 

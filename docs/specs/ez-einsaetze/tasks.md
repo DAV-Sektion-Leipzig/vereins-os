@@ -177,7 +177,7 @@ Voraussetzung: Administration Nachtrag v0.10 (PR #51, `20261029000300` Abrechnun
 - [x] T047 (spec T31) `supabase/tests/database/570_ez_import.test.sql`: Rechte, Probelauf, Fehler blockieren, Zuordnung (Gruppe, Ort, Trainer:innen, Kinder über Vorname, ersten Vornamen, Rufname, Zuordnungstabelle), Ehemalige, Zusammenführen, Wiederholung, schon erfasster Einsatz, Sperre R35, Abrechnungsgrundlage, Löschen
 - [x] T048 (spec T32) `scripts/ez-import/` (`sheet.ts`, `zuordnung.ts`, `report.ts`, `run.ts`, `index.ts`, Tests, `beispiel.xlsx` aus `beispiel-daten.ts`); `contracts/import-script.md`
 - [x] T049 (spec T33) Oberfläche: Kennzeichen „aus Forms übernommen“, Hinweis und keine Knöpfe „Bearbeiten“, „Absagen“ bei `settled_outside`, Meldung `EZ_IMPORTED`; Anleitung v6.8
-- [ ] T050 (spec T34) Probelauf und Lauf durch den Admin, erst TEST, dann PROD (vorher Gruppe „Kader“ anlegen, Teilnehmer:innen importiert)
+- [ ] T050 (spec T34) Probelauf und Lauf durch den Admin: in TEST nur mit `beispiel.xlsx`, mit der echten Datei nur gegen PROD (vorher Orte und Gruppe „Kader“ anlegen, Aktivenliste und Teilnehmer:innen importiert)
 
 ## Zurückgestellt (mit TK T13)
 
