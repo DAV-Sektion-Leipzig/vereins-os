@@ -64,7 +64,8 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
   // Bis der Einsatz neu geladen ist, bleibt er gesperrt: Sonst überschreibt die nächste Änderung die vorige
   const pending = saving || revalidator.state !== 'idle'
 
-  const writable = detail.can_write && !e.is_cancelled
+  // Außerhalb abgerechnet (R35): nichts änderbar, nur Löschen
+  const writable = detail.can_write && !e.is_cancelled && !e.settled_outside
   const statusMode = usesStatus(e.kind)
   const title = e.kind === 'training' ? detail.groups.map((g) => g.name).join(' + ') : e.title
 
@@ -120,6 +121,7 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
             {e.is_cancelled && <Badge variant="outline">abgesagt</Badge>}
             {e.from_planning && <Badge variant="outline">aus der Planungshilfe</Badge>}
             {e.is_settled && <SettledBadge />}
+            {e.forms_id && <Badge variant="outline">aus Forms übernommen</Badge>}
           </div>
         </div>
 
@@ -137,6 +139,12 @@ function Detail({ detail, names }: { detail: EventDetail; names: PersonNames }) 
           <p className="flex gap-2 rounded-lg border bg-muted/50 p-3 text-sm">
             <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {EZ_MESSAGES.settled}
+          </p>
+        )}
+        {e.settled_outside && (
+          <p className="flex gap-2 rounded-lg border bg-muted/50 p-3 text-sm">
+            <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {EZ_MESSAGES.imported}
           </p>
         )}
 
@@ -268,7 +276,7 @@ function Actions({
 }) {
   const { event: e } = detail
   const buttons: ReactNode[] = []
-  if (detail.can_write && !e.is_cancelled) {
+  if (detail.can_write && !e.is_cancelled && !e.settled_outside) {
     buttons.push(
       <Button key="edit" asChild>
         <Link to={`/ez/${e.id}/bearbeiten`}>
@@ -279,7 +287,7 @@ function Actions({
     )
   }
   // Einsätze aus der Planungshilfe: kein Absagen, kein Löschen (R25)
-  if (detail.can_write && !e.from_planning && !e.is_cancelled) {
+  if (detail.can_write && !e.from_planning && !e.is_cancelled && !e.settled_outside) {
     buttons.push(
       <Button key="cancel" variant="outline" onClick={onCancel} disabled={e.is_settled}>
         <BanIcon data-icon="inline-start" aria-hidden="true" />

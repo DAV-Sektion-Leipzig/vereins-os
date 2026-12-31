@@ -56,3 +56,20 @@ Voraussetzungen: `supabase/setup/README.md` Abschnitt 2b, Stripe-Konto im Testmo
 | 17 | Admin | Testzahlung in Stripe teilweise, dann ganz erstatten | „teilweise erstattet“, dann „erstattet“ | offen (PO) |
 | 18 | Admin | weitere Testzahlung „stornieren“, alten Link öffnen | Link ungültig | offen (PO) |
 | 19 | Geschäftsstelle | `/schnittstellen/zahlungen` | Liste ohne Schaltflächen | offen (PO) |
+
+## 5. Wöchentliche Abzüge (Cloudflare R2)
+
+Grundlage: [nachtrag-abzuege.md](nachtrag-abzuege.md) (US-SC-21 bis US-SC-25). Einrichtung: `supabase/setup/README.md` Abschnitt 2c. Probe mit dem echten Cloudflare R2 am 25.12.2026; „erledigt (PO)“ = vom Product Owner ausgeführt und gemeldet. Claude Code sieht Produktiv nicht ein.
+
+| # | Umgebung | Schritt | Erwartet | Ergebnis |
+|---|---|---|---|---|
+| 20 | Testsystem | Anbindung „Speicher (Cloudflare R2)“ mit eigenem Bucket anlegen, Zugangsdaten hinterlegen, „Verbindung testen“, „aktivieren“ | „Test erfolgreich“, Zustand „aktiv“ | erledigt (PO, 25.12.2026) |
+| 21 | Testsystem | „Abzug jetzt erstellen“ | unter „Abzüge“: von Hand, „erfolgreich“, alle Tabellen außer der Ausschlussliste | erledigt (PO, 25.12.2026, 21:47 Uhr): 92 Tabellen, 1.364 Zeilen; 95 Tabellen laut Migrationen, 3 ausgeschlossen |
+| 22 | Produktiv | Vault-Einträge nach Abschnitt 2a, Anbindung mit eigenem Bucket, „Abzug jetzt erstellen“ | „erfolgreich“ | erledigt (PO, 25.12.2026). Erster Versuch ohne Vault-Einträge: verständliche Meldung, kein Lauf |
+| 23 | beide | Bucket öffnen: Ordner mit Datum | `tabellen/` mit einer Datei je Tabelle, `inhalt.csv` gefüllt, Zeilen passen zur Anzeige | offen (PO) |
+| 24 | beide | E-Mail nach dem Abzug | „Abzug liegt bereit“ mit Link, ohne Daten | offen (PO); im Testsystem war die E-Mail-Anbindung beim Abzug abgeschaltet |
+| 25 | beide | Löschregel am Bucket | 56 Tage | offen (PO) |
+| 26 | beide | erster zeitgesteuerter Lauf in der Nacht auf Montag, 28.12.2026 | Auslöser „zeitgesteuert“, „erfolgreich“ | offen (PO) |
+| 27 | Testsystem | falsche Zugangsdaten hinterlegen, „Verbindung testen“; danach die richtigen | „Test fehlgeschlagen“ mit Grund, ohne Zugangsdaten; danach „Test erfolgreich“ | offen (PO) |
+
+Zeitlimit je Tabelle (Nachtrag A28): Mit den heutigen Daten lief der Abzug in beiden Umgebungen ohne Zeitüberschreitung durch.

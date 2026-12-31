@@ -1,6 +1,7 @@
 # Steckbrief: Gruppen
 
-Stand: 22.10.2026 · Version 0.7 · Kürzel: GR · Priorität: 2 · Ablage: docs/specs/gr-gruppen/
+Stand: 25.12.2026 · Version 0.7.1 · Kürzel: GR · Priorität: 2 · Ablage: docs/specs/gr-gruppen/
+Änderungen v0.7.1: Einwilligung zu Gesundheitsangaben ist im Anmeldebogen enthalten (Product Owner, 25.12.2026).
 Änderungen v0.7: Übergabe aus der Anwesenheitserfassung (uebergabe-trainingszeiten.md v1.2) eingearbeitet: Trainingszeiten strukturiert (Wochentag, Beginn, Ende, gültig von/bis) mit Historie statt Textfeld; Lesefunktion für die Anwesenheitserfassung zu einem Stichtag (nur Namen); Modul Einsätze heißt Anwesenheitserfassung; Reihenfolge Gruppen vor Anwesenheitserfassung.
 Änderungen v0.6: Admin sieht in der Administration alle Personen, auch Teilnehmer:innen, Erziehungsberechtigte und Notfallkontakte, und pflegt ihre Personendaten (Name, Rufname, Geburtsdatum, Kontaktdaten, Mitgliedsnummer) zentral; Änderungen gelten in allen Modulen (Product Owner, 21.10.2026). Ersetzt die Entscheidung vom selben Tag, Personen nur mit Gruppenbezug in der Administration auszublenden.
 Änderungen v0.5: Teilnahme nur mit aktivem Vertrag; nach Vertragsende sichtbarer Hinweis „Teilnahme klären“.
@@ -85,7 +86,7 @@ Gruppen, Teilnehmer:innen, Erziehungsberechtigte, Notfallkontakte und Beitragsda
 - **Kosten:** keine zusätzlichen; Free-Plan (500 MB) [ANNAHME] ausreichend.
 
 **Offene Fragen:**
-- [OFFEN] Ist die ausdrückliche Einwilligung zur Verarbeitung der Gesundheitsangaben im bestehenden Vertrag bzw. Anmeldebogen enthalten?
+- ~~[OFFEN] Ist die ausdrückliche Einwilligung zur Verarbeitung der Gesundheitsangaben im bestehenden Vertrag bzw. Anmeldebogen enthalten?~~ – entschieden (Product Owner, 25.12.2026): ja, im Anmeldebogen.
 - [OFFEN] Bankdaten für Gruppenleitung und Trainer:innen nach MVP sichtbar? (Datenminimierung: eher nein)
 - [OFFEN] Rechtsgrundlage für Notfallkontakte, die keine Erziehungsberechtigten sind.
 - [OFFEN] Beginn der 5-Jahres-Frist und Verhältnis zu gesetzlichen Aufbewahrungsfristen (gemeinsam mit Finanzen); frühere Löschung der Gesundheitsangaben nach Ausscheiden?

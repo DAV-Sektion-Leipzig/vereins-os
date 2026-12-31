@@ -38,6 +38,9 @@ export type ContractRow = {
   mandate_signed_on: string
   purpose: string
   monthly_amount: number
+  /** Kennzeichen „prüfen“ aus dem Import; fehlt, solange die Migration nicht eingespielt ist */
+  needs_review?: boolean
+  review_note?: string | null
 }
 
 export type ConsentRow = { id: number; granted: boolean; effective_on: string; created_at: string; created_by: string | null }
