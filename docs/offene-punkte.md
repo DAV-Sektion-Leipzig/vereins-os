@@ -1,6 +1,9 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 25.12.2026 · Version 5.62
+Stand: 26.12.2026 · Version 5.65
+Änderungen v5.65: Finanzen – Abrechnungsperiode der Trainings endet am 30.11. (Product Owner 26.12.2026), Widerspruch zu spec.md FI R2 (entwurf-iteration-1.md EZ C-7).
+Änderungen v5.64: Gruppen – Aufnahmeprozess für Gruppen gesondert ansehen (H1, H2); neue Frage H3 zu Kontoinhaber:in und Vertragsinhaber:in (01-erhebung.md GR v0.9.1, Product Owner 26.12.2026).
+Änderungen v5.63: Gruppen – Erkenntnisse aus dem Probelauf des Bestandsimports für das Erfassen neuer Teilnehmer:innen und Verträge (01-erhebung.md GR v0.9 Abschnitt H); neue Fragen H1 und H2 (Product Owner 25.12.2026).
 Änderungen v5.62: Materialausleihe – Spec Teil C (Iteration 1b) freigegeben, Annahmen A48 bis A57 bestätigt (Product Owner 25.12.2026).
 Änderungen v5.61: Materialausleihe – Annahmen A34 bis A47 bestätigt, Gruppen nicht im Scope von 1b, nicht abgeholte Ausleihen verschieben; Spec Teil C (Iteration 1b) als Entwurf mit Annahmen A48 bis A57 (Product Owner 25.12.2026).
 Änderungen v5.60: Materialausleihe – Stories Iteration 1b als Entwurf (US-MA-24 bis US-MA-35), Annahmen A34 bis A47 zu bestätigen (Auftrag Product Owner 25.12.2026).
@@ -162,6 +165,10 @@ Steckbrief: docs/specs/ea-ehrenamt/00-steckbrief.md (Version 0.6, 21.10.2026) ·
   - [ANNAHME] A12: Auflösen einer Gruppe beendet ihre offenen Trainingszeiten zum Auflösungsdatum.
   - [ANNAHME] Fehler „Gruppe nicht gefunden.“ bei unbekannter oder am Datum aufgelöster Gruppe (US-GR-19).
 - **Übergabe aus der Anwesenheitserfassung (eingearbeitet, v1.0, 24.10.2026):** specs/ez-einsaetze/uebergabe-gruppen.md – höchstens eine Trainingszeit je Gruppe und Wochentag (Product Owner 24.10.2026); eingearbeitet in 01-erhebung.md v0.8, 02-stories.md v0.9, spec.md GR v0.3 (R19, US-GR-16, -18, -19); Umsetzung: spec.md T20. Wortlaut der Ablehnung festgelegt (spec.md GR v0.3.1). Noch [OFFEN] (spec.md GR Abschnitt 11): Ablehnung auch beim Verlängern von „gültig bis“. Erledigt 25.12.2026: Der Import legt keine Trainingszeiten mehr an (US-GR-16 v0.10), die Frage zu zwei Zeiten am selben Wochentag im Import entfällt.
+- [OFFEN] **Aufnahmeprozess für Gruppen** (Anmeldung bis Vertrag und Lastschriftmandat) gesondert ansehen; dabei H1 und H2 entscheiden (Product Owner 25.12.2026). Im Bestandsimport stehen in den betroffenen Zeilen Platzhalter für IBAN und Mandatsreferenz; die Geschäftsstelle prüft sie nach.
+- [OFFEN] H1 Vertrag ohne IBAN und Lastschriftmandat zulassen (Teilnahme vereinbart, Mandat noch nicht erteilt)? Vor der Erfassung neuer Verträge in der Oberfläche; mit Finanzen klären (01-erhebung.md GR Abschnitt H).
+- [OFFEN] H2 Vertrag ohne Mandatsreferenz für Teilnehmer:innen, die noch kein Mitglied sind (Mandatsreferenz = Mitgliedsnummer), nachtragen nach dem Beitritt? Mit Finanzen klären (01-erhebung.md GR Abschnitt H).
+- [OFFEN] H3 Kontoinhaber:in und Vertragsinhaber:in: Gemeinschaftskonten (zwei Personen), andere Schreibweisen und Titel passen zu keiner einzelnen erziehungsberechtigten Person. Muss sich die Vertragsinhaber:in aus der Kontoinhaber:in ergeben? Mit dem Aufnahmeprozess für Gruppen klären (01-erhebung.md GR H8).
 - [OFFEN] **Übergabe aus dem Dashboard (v1.0, offen):** Lesefunktionen für Gruppen-Kennzahlen und Gruppendetail (Namen und Hinweise) mit Recht auf das Dashboard, Reichweite „Referat“; Alter nur intern für den Betreuungsschlüssel (specs/ds-dashboard/uebergabe-gruppen.md).
 
 ## EZ – Anwesenheitserfassung (Priorität 2b – nach Gruppen, vor Finanzen)
@@ -224,6 +231,7 @@ Entschieden 22.10.2026 (Product Owner, fünfter Block): PDF-Übernahme nicht im 
 ## FI – Finanzen (Priorität 3 – nach der Anwesenheitserfassung)
 
 Steckbrief: docs/specs/fi-finanzen/00-steckbrief.md (Version 0.5, abgeschlossen 26.10.2026) · Erhebung: 01-erhebung.md (Version 0.6) · Stories: 02-stories.md (Version 0.1, US-FI-01 bis US-FI-17) · Spec: spec.md (Version 0.2, **Ready** 26.10.2026; Umsetzung nach den Nachträgen AD v0.10 und EZ v0.6) · Übergaben: uebergabe-administration.md (v1.3, eingearbeitet in spec.md AD v0.10.0), uebergabe-anwesenheitserfassung.md (v1.3, eingearbeitet in spec.md EZ v0.6), uebergabe-planungshilfe.md (v1.0, offen; Planungshilfe eingefroren)
+- [OFFEN] **Abrechnungsperiode:** Laut Product Owner (26.12.2026) endet die halbjährliche Periode der Trainings am 30.11., damit im Dezember abgerechnet wird. spec.md FI R2 rechnet mit Kalenderhalbjahren (01.01.–30.06., 01.07.–31.12.). Grenzen beider Halbjahre, Geltung für Fahrten und Leistungssport und Umgang mit Dezember-Einsätzen klären (entwurf-iteration-1.md EZ C-7).
 - **Übergabe aus dem Dashboard (v1.8): in Stories eingearbeitet** (02-stories.md v0.3, US-FI-22 bis US-FI-29); Steckbrief und Spec folgen. Bereich Budget in Finanzen (Finanzplan, Zuordnung Konto → Budgetposten, DATEV-Import, Berechnung Plan/Ist, Einzelbuchungen je Referat), vorgezogen vor die Abrechnung (specs/ds-dashboard/uebergabe-finanzen.md v1.7).
 
 - Entschieden 24.10.2026 (Product Owner, Chat Finanzen):

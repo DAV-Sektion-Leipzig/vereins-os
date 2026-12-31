@@ -13,6 +13,9 @@
     "gr:import": "tsx scripts/gr-import/index.ts",
     "gr:import:beispiel": "tsx scripts/gr-import/beispiel.ts",
     "gr:import:test": "tsx --test \"scripts/gr-import/*.test.ts\"",
+    "ez:import": "tsx scripts/ez-import/index.ts",
+    "ez:import:beispiel": "tsx scripts/ez-import/beispiel.ts",
+    "ez:import:test": "tsx --test \"scripts/ez-import/*.test.ts\"",
     "anleitung:screenshots": "tsx scripts/anleitung/screenshots.ts",
     "anleitung:diagramme": "tsx scripts/anleitung/diagramme.ts",
     "anleitung:pdf": "tsx scripts/anleitung/pdf.ts"

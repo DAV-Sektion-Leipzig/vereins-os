@@ -304,6 +304,12 @@ function ContractItem({
           {c.account_holder} · {c.iban} · Mandat {c.mandate_reference} vom {formatDate(c.mandate_signed_on)}
         </span>
         <span className="text-muted-foreground">{c.purpose}</span>
+        {c.needs_review && (
+          <span className="text-destructive">
+            Prüfen: {c.review_note ?? 'IBAN oder Mandatsreferenz'}. Nicht im Einzug, bis der Vertrag mit gültigen Angaben gespeichert
+            ist.
+          </span>
+        )}
         {c.cancelled_on && <span className="text-muted-foreground">Kündigung eingegangen am {formatDate(c.cancelled_on)}</span>}
       </span>
       <span className="flex flex-wrap gap-2">

@@ -171,6 +171,14 @@ Voraussetzung: Administration Nachtrag v0.10 (PR #51, `20261029000300` Abrechnun
 - [x] T044 [US-EZ-24] [US-EZ-25] (spec T27) Oberfläche: Feld „Vergütung“ in allen Formularen (`erfassen/EinsatzFormular.tsx`, Vorbelegung client- und serverseitig gleich), Anzeige im Detail und in der Liste, Kennzeichen „abgerechnet“ (`shared/SettledBadge.tsx`), gesperrte Felder, Personen und Aktionen – Branch `us-ez-24-verguetung`
 - [x] T045 (spec T28) Abnahme der Ergänzung in TEST (mit der Abnahme Finanzen, Product Owner 26.10.2026; fi-finanzen/abnahme-test.md Schritt 10)
 
+## Phase 12: Nachtrag v0.8 Import der Anwesenheiten 2026 (Branch `ez-import-anwesenheiten`, spec v0.8 Abschnitt 7a)
+
+- [x] T046 (spec T29, T30) `supabase/migrations/20270104001500_ez_import.sql`: Spalten `forms_id`, `settled_outside`, `ez_events_shape` (Organisator bei Import optional), Tabelle `ez_import_former_persons`, Sperre R35 per Trigger (Kennzeichen `ez.import` in der Transaktion), `ez_settlement_basis` ohne `settled_outside`, `ez_import_find_active`, `ez_import_events` (Grant nur `service_role`)
+- [x] T047 (spec T31) `supabase/tests/database/570_ez_import.test.sql`: Rechte, Probelauf, Fehler blockieren, Zuordnung (Gruppe, Ort, Trainer:innen, Kinder über Vorname, ersten Vornamen, Rufname, Zuordnungstabelle), Ehemalige, Zusammenführen, Wiederholung, schon erfasster Einsatz, Sperre R35, Abrechnungsgrundlage, Löschen
+- [x] T048 (spec T32) `scripts/ez-import/` (`sheet.ts`, `zuordnung.ts`, `report.ts`, `run.ts`, `index.ts`, Tests, `beispiel.xlsx` aus `beispiel-daten.ts`); `contracts/import-script.md`
+- [x] T049 (spec T33) Oberfläche: Kennzeichen „aus Forms übernommen“, Hinweis und keine Knöpfe „Bearbeiten“, „Absagen“ bei `settled_outside`, Meldung `EZ_IMPORTED`; Anleitung v6.8
+- [ ] T050 (spec T34) Probelauf und Lauf durch den Admin, erst TEST, dann PROD (vorher Gruppe „Kader“ anlegen, Teilnehmer:innen importiert)
+
 ## Zurückgestellt (mit TK T13)
 
 - [x] T036 [US-EZ-23] (`20261106000100_ez_planned_event.sql`, mit TK T015) (spec T19) Migration `ez_upsert_planned_event`, `ez_cancel_planned_event`, `ez_planned_event_state`; Grants an `authenticated` (R26, R27); zusätzlich Parameter `p_remuneration_kind_code` nach Übergabe TK → EZ v1.3 Punkt 10 (nach Einarbeitung in spec.md EZ). Umsetzung mit TK T015 auf Branch `tk-ez-anbindung` (tk-touren-kurse/plan.md Stufe 3).

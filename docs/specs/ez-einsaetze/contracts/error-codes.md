@@ -38,6 +38,7 @@ Diese Liste ist normativ für die Anwesenheitserfassung (Spec T7). Die Meldungst
 | `EZ_EVENT_LOCKED` | Der Einsatz ist schon erfasst und wurde nicht geändert. | R26, R27 | `ez_upsert_planned_event`, `ez_cancel_planned_event` | zurückgestellt (T19) |
 | `EZ_PRIVACY_NOT_CONFIRMED` | Bitte bestätige, dass die Person informiert wurde. | R29 | `ez_create_helper` | umgesetzt |
 | `EZ_PERSON_NOT_INACTIVE` | Diese Person ist bereits aktiv. | R31 | `ez_reactivate_helper` | umgesetzt |
+| `EZ_IMPORTED` | Dieser Einsatz wurde aus Microsoft Forms übernommen und außerhalb des Vereins OS abgerechnet. Er lässt sich nicht ändern. | R35 (v0.8) | Trigger auf `ez_events`, `ez_attendances`, `ez_trial_participants` | umgesetzt |
 
 `EZ_DUPLICATE_EVENT` bricht das Speichern ab und liefert in `details` die `existing_id` nur, wenn der vorhandene Einsatz lesbar ist. „Trotzdem speichern“ ruft `ez_save_event` erneut mit `p_confirm_duplicate = true` auf (R8).
 
