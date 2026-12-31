@@ -326,3 +326,36 @@ Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenf
 ## Fehlerbehebung nach Iteration 1b
 
 - [x] T172 [US-MA-26] Ausgabe vor dem geplanten Beginn nachtragen, wenn dadurch die Gebühr steigt: `ma_set_issue_day` setzt den Beginn schon vor der Ausgabe (R47), danach lässt sich der offene Betrag bestätigen. Migration `20270104001900_ma_issue_day.sql`, `AusgebenPage`.
+
+# Tasks: Teil D – Iteration 2 (Homepage)
+
+Grundlage: spec.md v0.9 Teil D (Ready). Drei Pull Requests (A74).
+
+## Pull Request 1: Datenbank und Schnittstelle
+
+- [x] T180 Zustand `requested`, Migration `20270106000100` (D-T1)
+- [x] T181 Tabellen, Spalten, Einstellungen, RLS, Migration `20270106000200` (D-T2)
+- [x] T182 Öffentliche Funktionen, Migration `20270106000400` (D-T3)
+- [x] T183 Bearbeitung im Vereins OS, Ablauf, Löschung, Migration `20270106000500` (D-T4)
+- [x] T184 SC: `sc_mail_forget`, `sc_mail_ready`, Beispielwerte, Migration `20270106000300`; drei Anlässe (D-T5)
+- [x] T185 Edge Function `ma-public` mit Tests (D-T6)
+- [x] T186 pgTAP `970_ma_public`, Testdaten L15 bis L17 (D-T7)
+
+## Pull Request 2: Vereins OS
+
+- [ ] T190 Material, Ausleihen, Belegungsplan, Absagen, Einstellungen (D-T8)
+- [ ] T191 Anleitung, Modulversion (D-T9)
+
+## Pull Request 3: Öffentliche Seite
+
+- [ ] T195 Zweiter Einstieg, Security-Header, Auslieferung in der Vorschau prüfen (D-T10)
+- [ ] T196 Seite nach D7.1 mit Browser-Tests (D-T11)
+- [ ] T197 Anleitung, Modulversion 3.0.0, `abnahme-test.md` (D-T12)
+
+## Abweichungen und Ergänzungen bei der Umsetzung (Teil D, Pull Request 1)
+
+- Reservieren geht nur, wenn die E-Mail-Anbindung aktiv und für die Materialausleihe freigegeben ist (`sc_mail_ready`). Sonst zeigt die Seite von Anfang an die Adresse der Geschäftsstelle, statt erst nach dem Absenden abzulehnen.
+- Zwei zusätzliche Fehlercodes für die Einstellungen: `MA_IBAN_INVALID`, `MA_URL_INVALID`.
+- Der nächste freie Mittwoch liegt möglichst nach dem gewählten Tag; gibt es danach keinen, wird ein früherer genannt.
+- Das unsichtbare Feld führt zu `MA_PUBLIC_BUSY` statt zu einer vorgetäuschten Bestätigung, falls es ein Browser doch einmal ausfüllt.
+- Der Platzhalter für das Material ohne Nummern heißt `{material}` (`{stuecke}` enthält Nummern).

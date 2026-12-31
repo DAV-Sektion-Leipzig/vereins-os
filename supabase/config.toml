@@ -416,6 +416,10 @@ verify_jwt = false
 [functions.sc-backup]
 verify_jwt = false
 
+# Öffentliche Seite /ausleihe ohne Anmeldung; geprüft wird in den Datenbankfunktionen (spec.md MA Teil D, D2)
+[functions.ma-public]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

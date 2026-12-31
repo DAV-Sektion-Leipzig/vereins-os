@@ -286,3 +286,57 @@ begin
   raise notice 'Materialausleihe: Ausleihen L1 bis L14 angelegt.';
 end;
 $$;
+
+-- Iteration 2 (spec.md MA Teil D, D10, D-T7): Material auf der Homepage, Einstellungen, Reservierungen L15–L17 -----------
+
+-- Nur beim ersten Mal, damit in TEST geänderte Einstellungen bleiben
+do $$
+declare
+  v_first date := (select min(d) from public.ma_public_starts() d);
+  v_mia uuid := 'b0000000-0000-4000-8000-000000000801';
+  v_loan record;
+  v_piece uuid;
+begin
+  if exists (select 1 from public.ma_loan_requests) or exists (select 1 from public.ma_loans where source = 'homepage') then
+    raise notice 'Materialausleihe: Reservierungen von der Homepage bestehen schon, nichts geändert.';
+    return;
+  end if;
+
+  update public.ma_materials set is_public = true
+   where name in ('LVS-Gerät Test', 'Lawinenschaufel Test', 'Lawinensonde Test') and loan_fee is not null;
+  update public.ma_settings
+     set public_enabled = true, bank_recipient = 'Sektion Test', bank_iban = 'DE89370400440532013000',
+         rules_url = 'https://www.example.org/ausleihordnung', privacy_url = 'https://www.example.org/datenschutz'
+   where bank_iban is null;
+
+  for v_loan in
+    select ('f8000000-0000-4000-8000-0000000000' || x.n)::uuid as id, x.*
+      from (values
+        (15, 'Hanna Homepage', 'hanna.homepage@example.test', 'requested', 'MA-HANNA2', 'LS-02'),
+        (16, 'Hannes Homepage', 'hannes.homepage@example.test', 'reserved', 'MA-HANNE2', 'LS-03'),
+        (17, 'Heidi Homepage', 'heidi.homepage@example.test', 'cancelled', 'MA-HEYDY2', 'LS-04')
+      ) x(n, name, email, status, reference, piece)
+  loop
+    select p.id into v_piece from public.ma_pieces p where p.number = v_loan.piece;
+    if v_piece is null or public.ma_taken_detail(array[v_piece], v_first, v_first + 7, null) is not null then
+      raise notice 'Materialausleihe: Stück % fehlt oder ist belegt, L% ausgelassen.', v_loan.piece, v_loan.n;
+      continue;
+    end if;
+    insert into public.ma_loans (id, borrower_kind, borrower_name, borrower_email, member_number, starts_on, ends_on, status,
+                                 source, reference, confirm_by, terms_accepted_at, cancel_reason, cancelled_at, cancelled_by)
+    values (v_loan.id, 'member', v_loan.name, v_loan.email, '318/00/0000' || v_loan.n, v_first, v_first + 7,
+            v_loan.status::public.ma_loan_status, 'homepage', v_loan.reference, now() + interval '20 hours',
+            now() - interval '4 hours', case when v_loan.status = 'cancelled' then 'Mitgliedschaft nicht gefunden' end,
+            case when v_loan.status = 'cancelled' then now() end, case when v_loan.status = 'cancelled' then v_mia end);
+    insert into public.ma_loan_pieces (loan_id, piece_id, starts_on, ends_on, is_active)
+    values (v_loan.id, v_piece, v_first, v_first + 7, v_loan.status <> 'cancelled');
+    -- Fester Schlüssel je Reservierung, nur für Testdaten: 60 Nullen und die Nummer, z. B. …0015
+    insert into public.ma_loan_requests (token_hash, loan_id, state)
+    values (extensions.digest(lpad(v_loan.n::text, 64, '0'), 'sha256'), v_loan.id,
+            case when v_loan.status = 'requested' then 'open' else 'confirmed' end);
+  end loop;
+  insert into public.ma_loan_requests (token_hash, state) values (extensions.digest(lpad('99', 64, '0'), 'sha256'), 'expired');
+
+  raise notice 'Materialausleihe: Reservierungen von der Homepage angelegt (L15 bis L17).';
+end;
+$$;

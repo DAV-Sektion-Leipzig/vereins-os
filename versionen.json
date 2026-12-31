@@ -20,8 +20,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "aenderungen": [
+        { "version": "1.5.0", "datum": "2026-12-31", "text": "Drei neue Vorlagen für Reservierungen auf der Homepage: Reservierung bestätigen, bestätigt und abgesagt. E-Mails gehen dafür erst raus, wenn das Reservieren auf der Homepage eingeschaltet ist." },
         { "version": "1.4.0", "datum": "2026-12-25", "text": "Nur im Testsystem: Alle E-Mails aus den Schnittstellen gehen an eine einzige Adresse, die der Admin festlegt. Oben in der E-Mail steht, an wen sie eigentlich gegangen wäre. In Produktiv ändert sich nichts." },
         { "version": "1.3.0", "datum": "2026-12-25", "text": "E-Mails gehen jetzt auch an Menschen, die nicht als Person im Vereins OS stehen, zum Beispiel an Mitglieder, die Material ausleihen. Im Postausgang siehst du dann nur die Adresse. Neue Vorlagen: vier Erinnerungen der Materialausleihe. Damit sie verschickt werden, muss die Materialausleihe bei der E-Mail-Anbindung freigegeben sein." },
         { "version": "1.2.0", "datum": "2026-12-25", "text": "Wöchentliche Abzüge: Jede Nacht auf Montag legt Vereins OS alle Tabellen als CSV im Speicher bei Cloudflare ab. Neu: Anbindung „Speicher (Cloudflare R2)“, „Abzug jetzt erstellen“, Abschnitt „Abzüge“ mit Ergebnis, E-Mails „Abzug liegt bereit“ und „Abzug fehlgeschlagen“." },
@@ -148,8 +149,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.7.1",
+      "version": "2.8.0",
       "aenderungen": [
+        { "version": "2.8.0", "datum": "2026-12-31", "text": "Vorbereitung für das Reservieren auf der Homepage: Die Datenbank kann jetzt freie Zeiträume berechnen, Reservierungen annehmen und per E-Mail bestätigen lassen. Es ist noch ausgeschaltet, die Seiten dazu folgen mit den nächsten Versionen." },
         { "version": "2.7.1", "datum": "2026-12-31", "text": "Ausgabe nachtragen: Wurde Material früher abgeholt als geplant und kostet dadurch mehr, setzt du auf der Seite „Ausgeben“ den Beginn auf dieses Datum und bestätigst dann den Eingang. Bisher ließ sich eine solche Ausleihe nicht ausgeben." },
         { "version": "2.7.0", "datum": "2026-12-25", "text": "Erinnerungen per E-Mail: Nachfrage, wenn Material nicht abgeholt wurde, Erinnerung vor der Rückgabe und bei Überziehung, Hinweis an die Geschäftsstelle nach 7 Tagen. An der Ausleihe siehst du, was verschickt wurde." },
         { "version": "2.6.0", "datum": "2026-12-25", "text": "Material ausgeben, verlängern und zurücknehmen, auch auf dem Handy. Das Vereins OS berechnet Gebühr, Kaution und Überziehungsgebühr, zeigt offene Beträge und Rückzahlungen und was heute ansteht. Nicht abgeholte Ausleihen lassen sich verschieben." },

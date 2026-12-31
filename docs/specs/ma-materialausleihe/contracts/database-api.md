@@ -100,3 +100,19 @@ Intern, ohne Recht für `authenticated`: `ma_reminders()` (Cron `ma_reminders`, 
 | `ma_save_settings(p_rate, p_handover, p_office_email)` | manage | `MA_EMAIL_INVALID` |
 
 Verschieben ist `ma_save_loan` mit neuem Zeitraum. Meldungen zu den Fehlercodes: spec.md C2.4.
+
+# Teil D: Homepage
+
+**Edge Function `ma-public`** (ohne JWT):
+
+| Aufruf | Antwort |
+|---|---|
+| `GET ?aktion=material` | `{ enabled, office_email, handover, rules_url, privacy_url, lead_days, max_weeks, starts[], ends[], materials[{ id, name, category, fee, deposit, photo_url, sizes[{ id, name }] }] }` |
+| `GET ?aktion=frei&von&bis` | `[{ material_id, size_id, free, next_starts_on }]` |
+| `POST { aktion: 'kosten', von, bis, material[{ material_id, size_id, count }] }` | `{ items[{ material_id, size_id, count, fee, deposit }], fee, deposit, total }` |
+| `POST { aktion: 'reservieren', name, email, mitgliedsnummer, von, bis, material, ausleihordnung, website }` | `{ confirm_by }`; `website` ist das unsichtbare Feld |
+| `POST { aktion: 'status' \| 'bestaetigen', schluessel }` | `{ state, starts_on, ends_on, confirm_by, items[{ name, size, count }] }`; ohne Angaben außer bei `open` und `confirmed` |
+
+Fehler: `{ code, detail }`. `detail` bei `MA_PUBLIC_TAKEN` `{ material, free }`, bei `MA_PUBLIC_DATE` `{ lead_days, max_weeks }`.
+
+**Für `authenticated`:** `ma_set_material_public(p_id, p_public)`, `ma_save_public_settings(p_enabled, p_lead_days, p_max_weeks, p_closed_days, p_bank_recipient, p_bank_iban, p_rules_url, p_privacy_url)`, `ma_cancel_loan(p_id, p_reason, p_notify)`, `ma_occupancy` mit `is_requested` und `confirm_by`, `ma_materials_v` mit `is_public`.
