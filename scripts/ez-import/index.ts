@@ -38,10 +38,10 @@ async function askHidden(question: string): Promise<string> {
 }
 
 const io: Io = {
-  async parse(path) {
+  async parse(path, settledUntil) {
     const wb = new ExcelJS.Workbook()
     await wb.xlsx.readFile(path)
-    return parseWorkbook(wb)
+    return parseWorkbook(wb, settledUntil)
   },
   readText: (path) => readFile(path, 'utf8'),
   writeFile: (path, content) => writeFile(path, content, 'utf8'),

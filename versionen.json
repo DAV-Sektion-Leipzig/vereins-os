@@ -77,8 +77,9 @@
     },
     "EZ": {
       "name": "Anwesenheitserfassung",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "aenderungen": [
+        { "version": "1.2.0", "datum": "2026-12-31", "text": "Aus der Forms-Excel lassen sich auch die Anwesenheiten 2025 übernehmen, für den Vergleich mit dem Vorjahr. Bei Fahrten „Ohne feste Gruppe“ und beim Kader sucht die Übernahme die Kinder in allen Gruppen. Der Prüfbericht nennt je Zeile fehlende Orte und Personen zusammen." },
         { "version": "1.1.0", "datum": "2026-12-26", "text": "Die Anwesenheiten 2026 lassen sich aus der Forms-Excel übernehmen (Skript für den Admin). Übernommene Einsätze tragen das Kennzeichen „aus Forms übernommen“. Einsätze bis 30.11.2026 sind außerhalb abgerechnet: gesperrt und nicht in der Abrechnung. Kinder, die 2026 aufgehört haben, stehen nur mit Vornamen und „(ehemalig)“ da." },
         { "version": "1.0.10", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft die Vorbelegung der Abrechnungsart." },
         { "version": "1.0.9", "datum": "2026-12-24", "text": "Das Modul wird erst beim Öffnen geladen, dadurch startet Vereins OS schneller." },

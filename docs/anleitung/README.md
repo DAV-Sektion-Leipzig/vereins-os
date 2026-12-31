@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 26.12.2026 · Version 6.8
+Stand: 31.12.2026 · Version 6.9
+Änderungen v6.9: Anwesenheitserfassung: Aus Forms kommen auch die Anwesenheiten 2025; Gruppe „Ohne feste Gruppe“ für Fahrten mit Kindern aus mehreren Gruppen.
 Änderungen v6.8: Anwesenheitserfassung: Einsätze „aus Forms übernommen“ (Anwesenheiten 2026), Sperre bis 30.11.2026, ehemalige Kinder mit „(ehemalig)“, Gruppe „Kader“ vor der Übernahme anlegen.
 Änderungen v6.7: Gruppen: Hinweis „Prüfen“ am Vertrag (ungültige IBAN oder doppelte Mandatsreferenz aus dem Import, nicht im Einzug) und wie man ihn entfernt.
 Änderungen v6.6: Materialausleihe: Erinnerungen per E-Mail (Nachfrage bei nicht abgeholtem Material, vor der Rückgabe, bei Überziehung), Hinweise an der Ausleihe; Modul Materialausleihe für E-Mails freigeben (Admin).

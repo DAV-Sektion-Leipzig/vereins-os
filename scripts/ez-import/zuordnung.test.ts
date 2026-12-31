@@ -15,6 +15,7 @@ test('Zuordnungstabelle: Gruppe, Ort, Kind, Person', () => {
     locations: { 'halle nord': 'Kletterhalle Nord' },
     children: { 'spiderkids|anna': ID },
     persons: { 'max muster': ID },
+    open_groups: ['kader', 'ohne feste gruppe'],
   })
 })
 

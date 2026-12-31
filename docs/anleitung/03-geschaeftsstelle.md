@@ -137,9 +137,9 @@ Einsätze erfassen und korrigieren funktioniert wie bei den Referent:innen: [Anw
 - Du siehst die Einsätze **aller Referate**.
 - Nur du kannst einen Einsatz **löschen** (Knopf „Löschen“ im Einsatz). Löschen nur bei Fehlern, zum Beispiel bei einem doppelt erfassten Einsatz. Fand ein Einsatz nicht statt, besser **„Absagen“**.
 - **Vergütung:** Jeder Einsatz hat eine Vergütung, vorbelegt aus der Einsatzart. Ändere sie nur, wenn für diesen Einsatz eine andere Vergütung gilt.
-- **Einsätze aus Forms:** Die Anwesenheiten 2026 kommen einmalig aus der Forms-Excel (Kennzeichen „aus Forms übernommen“). Einsätze bis 30.11.2026 sind außerhalb abgerechnet: Sie sind gesperrt und kommen nicht in die Abrechnung. Ist einer falsch, kannst du ihn nur löschen. Einsätze aus Forms ab dem 01.12.2026 sind normale Einsätze und werden im Vereins OS abgerechnet.
-- **Ehemalige:** Kinder, die 2026 aufgehört haben, legt die Übernahme nur mit Vornamen und dem Nachnamen „(ehemalig)“ an, ohne weitere Daten. So stimmt die Anwesenheit der Gruppe.
-- **Vor der Übernahme:** Die Gruppe **„Kader“** (Referat Leistungssport) muss es geben, weil Wettkampfbetreuungen in Forms dort erfasst sind. Lege sie im Modul Gruppen an, ohne Teilnehmer:innen.
+- **Einsätze aus Forms:** Die Anwesenheiten 2025 und 2026 kommen einmalig aus der Forms-Excel (Kennzeichen „aus Forms übernommen“). Einsätze bis 30.11.2026 sind außerhalb abgerechnet: Sie sind gesperrt und kommen nicht in die Abrechnung. Ist einer falsch, kannst du ihn nur löschen. Einsätze aus Forms ab dem 01.12.2026 sind normale Einsätze und werden im Vereins OS abgerechnet.
+- **Ehemalige:** Kinder, die inzwischen aufgehört haben, legt die Übernahme nur mit Vornamen und dem Nachnamen „(ehemalig)“ an, ohne weitere Daten. So stimmt die Anwesenheit der Gruppe.
+- **Vor der Übernahme:** Zwei Gruppen muss es im Modul Gruppen geben, beide ohne Teilnehmer:innen: **„Kader“** (Referat Leistungssport) und **„Ohne feste Gruppe“** für Fahrten mit Kindern aus mehreren Gruppen. Die Übernahme sucht die Kinder dann in allen Gruppen.
 
 ### Kontrolle Kletterhalle
 
