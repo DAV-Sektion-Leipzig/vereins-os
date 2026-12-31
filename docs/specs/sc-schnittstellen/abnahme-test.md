@@ -84,3 +84,15 @@ Zeitlimit je Tabelle (Nachtrag A28): Mit den heutigen Daten lief der Abzug in be
 | 31 | Produktiv | Abzug nach dem Ausrollen | wie im Testsystem; Stichprobe: Namen, führende Nullen, Verträge | offen (PO) |
 
 Zeitlimit je Datei: Mit den Testdaten lief jede Liste bei Supabase ohne Überschreitung durch. Mit den Daten in Produktiv zeigt es der erste Abzug dort; lokal brauchten 30.000 Zeilen 0,3 Sekunden (Grenze 2 Sekunden).
+
+## 7. Listen zurückspielen (nachtrag-listen.md Teil B)
+
+Anleitung: [04-admin.md](../../anleitung/04-admin.md#änderungen-aus-den-listen-zurückspielen). Lokal mit erfundenen Daten geprobt (Claude Code, 31.12.2026): 12 Blätter mit neuen und geänderten Zeilen, zweiter Lauf, Konflikt, Fehler ohne Schreiben, gesperrter Einsatz.
+
+| Nr. | Umgebung | Schritt | Erwartet | Ergebnis |
+|---|---|---|---|---|
+| 32 | Testsystem | Abzug erstellen, Dateien kopieren, Kopien in Excel ändern, Probelauf | Bericht nennt je Blatt neue und geänderte Zeilen, im Vereins OS ist nichts geändert | offen (PO) |
+| 33 | Testsystem | einen der geänderten Werte auch im Vereins OS ändern, Probelauf | Stelle steht unter „Nicht übernommen“ | offen (PO) |
+| 34 | Testsystem | Lauf mit `--run` | Änderungen im Vereins OS, Abschlussbericht liegt bei den Kopien | offen (PO) |
+| 35 | Testsystem | Lauf wiederholen | alles unter „schon im Vereins OS“, nichts doppelt | offen (PO) |
+| 36 | Testsystem | nach Neuaufbau aus `tabellen/` einspielen (US-SC-30 AK5) | Kennungen passen, Änderungen kommen an | offen, braucht das Skript zum Wiedereinspielen der Tabellen (B6) |

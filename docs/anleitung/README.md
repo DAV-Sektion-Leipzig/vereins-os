@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 31.12.2026 · Version 6.15
+Stand: 31.12.2026 · Version 6.16
+Änderungen v6.16: Schnittstellen: Änderungen aus den Listen für den Notbetrieb zurückspielen (Admin), Hinweise für die Geschäftsstelle dazu; „Betrieb und Notfall“ nennt jetzt die wöchentlichen Abzüge und Listen.
 Änderungen v6.15: Dashboard: eigene Seiten Überblick, Budget, Gruppen und Verein statt einer langen Seite; Bilder des Dashboards erneuert.
 Änderungen v6.14: Materialausleihe: Reservierungen von der Homepage erkennen und absagen, Material für die Homepage auswählen, Einstellungen der Homepage (die Seite für Mitglieder folgt).
 Änderungen v6.13: Schnittstellen: Listen für den Notbetrieb (Excel) in jedem wöchentlichen Abzug, was darin steht und wie du damit arbeitest (Geschäftsstelle, Admin).

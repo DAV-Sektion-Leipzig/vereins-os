@@ -357,7 +357,7 @@ Die Zugangsdaten für die Konten der Anbieter liegen in **Bitwarden**. Dort lieg
 
 Der Notbetrieb beginnt, wenn das Vereins OS länger nicht nutzbar ist als unten je Modul steht. Der Product Owner kann ihn auch früher ausrufen, zum Beispiel vor einer Frist.
 
-> **Wichtig:** Es gibt heute noch **keine regelmäßigen Abzüge** der Daten für den Notbetrieb. Bei einem Ausfall hast du nur, was vorher jemand heruntergeladen oder ausgedruckt hat.
+> **Wichtig:** Jede Nacht auf Montag entsteht ein **Abzug** mit Excel-Listen im Cloudflare-Konto der Sektion. Er ist höchstens eine Woche alt. Welche Listen es gibt und wie du damit arbeitest, steht in der [Anleitung für die Geschäftsstelle](03-geschaeftsstelle.md#schnittstellen).
 
 ### Ab wann und wie?
 
@@ -366,7 +366,7 @@ Der Notbetrieb beginnt, wenn das Vereins OS länger nicht nutzbar ist als unten 
 | Materialausleihe | 1 Werktag | Ausgabe und Rücknahme auf Übergabezetteln festhalten: wer, welche Stücke (Nummer), von wann bis wann, Zustand. Gebühr und Kaution bar oder per Überweisung. Später alles im Vereins OS nachtragen. |
 | Anwesenheitserfassung | 3 Werktage | Trainer:innen **notieren** Training und Anwesenheit selbst, zum Beispiel als Notiz. Sie erfassen den Einsatz nach, sobald das Vereins OS wieder läuft. Das gilt schon ab dem ersten Tag. Die Geschäftsstelle informiert die Trainer:innen per E-Mail. |
 | Finanzen | 3 Werktage | Keine neuen Abrechnungen und Auszahlungsrunden. Schon heruntergeladene Überweisungsdateien wie gewohnt bei der Bank einreichen. Auszahlungen verschieben. |
-| Ehrenamtsmanagement, Gruppen | 3 Werktage | Änderungen in einer eigenen Liste sammeln, zum Beispiel neue Teilnehmer:innen, Austritte und neue Qualifikationen. Später nachtragen. |
+| Ehrenamtsmanagement, Gruppen | 3 Werktage | In einer Kopie der Listen aus dem letzten Abzug weiterarbeiten, zum Beispiel neue Teilnehmer:innen, Austritte und neue Qualifikationen. Der Admin spielt die Änderungen später ein. |
 | Planungshilfe Touren und Kurse, Dashboard, Administration, Schnittstellen | 1 Woche und länger | Warten. Dringende Planungen in der bisherigen Form. |
 
 Alle Module hängen an denselben zwei Anbietern. Fällt Supabase aus, fallen alle Module aus. Die Zeiten sagen nur, **ab wann** die Geschäftsstelle je Modul ohne Vereins OS weiterarbeitet.
@@ -383,13 +383,14 @@ Diese Dateien gibt es heute schon in den Modulen. Sie helfen nur, wenn sie **vor
 
 > **Tipp:** Speichere die Dateien einer Auszahlungsrunde gleich nach dem Erzeugen in der gemeinsamen Ablage der Geschäftsstelle, nicht nur im Download-Ordner. Dann sind sie auch bei einem Ausfall kurz vor einer Frist da.
 
-Für die Listen der Aktiven, der Gruppen und der Teilnehmer:innen und für den Bestand der Materialausleihe gibt es heute keinen Export.
+Die Listen der Aktiven, der Gruppen, der Teilnehmer:innen, der Anwesenheiten und der Materialausleihe liegen in jedem wöchentlichen Abzug.
 
 ### Zurück in den Normalbetrieb
 
 1. Der Product Owner gibt das Vereins OS wieder frei und nennt den **Datenstand**.
-2. Die Geschäftsstelle erfasst alles nach, was seit dem Datenstand auf Zetteln und in Listen entstanden ist. Sie hakt jeden Vorgang ab.
-3. Zettel und Listen mit Personendaten werden nach der Nacherfassung vernichtet oder gelöscht.
+2. Der Admin [spielt die bearbeiteten Listen ein](04-admin.md#änderungen-aus-den-listen-zurückspielen) und gibt der Geschäftsstelle den Bericht.
+3. Die Geschäftsstelle erfasst alles Übrige nach, was seit dem Datenstand auf Zetteln und in Listen entstanden ist. Sie hakt jeden Vorgang ab.
+4. Zettel und Listen mit Personendaten werden nach der Nacherfassung vernichtet oder gelöscht.
 
 ---
 
@@ -397,7 +398,7 @@ Für die Listen der Aktiven, der Gruppen und der Teilnehmer:innen und für den B
 
 Diese Dinge sind geplant, aber **noch nicht gebaut**. Verlass dich im Notfall nicht darauf:
 
-- **Wöchentliche Abzüge** aller Daten als Tabellen außerhalb von Supabase, für den Notbetrieb und für den Fall, dass das Projekt verloren ist.
+- Ein **Skript zum Wiederherstellen** der Tabellen aus einem Abzug, für den Fall, dass das Projekt verloren ist.
 - **Automatische Prüfung**, ob das Vereins OS erreichbar ist, mit Alarm per E-Mail.
 - **Monatlicher Betriebs-Check** und ein täglicher Betriebs-Agent, der auf Auffälligkeiten achtet.
 - Eine **Sicherung der Fotos** der Materialausleihe.

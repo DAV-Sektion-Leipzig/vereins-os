@@ -261,7 +261,13 @@ Die Planungshilfe funktioniert für dich wie für die Referent:innen: [Anleitung
 2. Spalten mit **grünem Kopf** darfst du ändern. **Graue** Spalten sind nur zum Lesen.
 3. **Lösche keine Zeilen.** Wer aufhört, bekommt ein Datum in „bis“ oder „Austritt“. Neue Zeilen fügst du unten an.
 
-Alle Regeln stehen im Blatt „Hinweise“ jeder Datei. Die Listen enthalten Bankverbindungen und Angaben zur Gesundheit: Verschicke sie nicht per E-Mail und lösche Kopien, wenn du sie nicht mehr brauchst. Das Zurückspielen deiner Änderungen ins Vereins OS gibt es noch nicht, es folgt.
+Alle Regeln stehen im Blatt „Hinweise“ jeder Datei. Die Listen enthalten Bankverbindungen und Angaben zur Gesundheit: Verschicke sie nicht per E-Mail und lösche Kopien, wenn du sie nicht mehr brauchst.
+
+**Deine Änderungen zurück ins Vereins OS:** Läuft das Vereins OS wieder, gib dem Admin beides: die unveränderten Dateien aus dem Abzug und deine Kopien, mit denselben Dateinamen. Der Admin [spielt die Änderungen ein](04-admin.md#änderungen-aus-den-listen-zurückspielen) und gibt dir den Bericht. Darin steht, was du noch von Hand klären musst. Drei Dinge helfen dabei:
+
+- Ändere denselben Eintrag nicht gleichzeitig in der Kopie und im Vereins OS. Sonst bleibt der Wert aus dem Vereins OS.
+- Bei Trainingszeiten und bei Trainer:innen einer Gruppe kannst du in vorhandenen Zeilen nur das Ende eintragen. Für eine Änderung beendest du die alte Zeile und fügst eine neue an.
+- Eine neue Teilnehmer:in braucht Zeilen in „Teilnehmer“, „Teilnahmen“, „Kontakte“ und „Verträge“. Gib ihr überall dieselbe vorläufige Kennung, zum Beispiel `NEU-1`.
 
 Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, siehst du einen **roten Hinweis auf der Startseite**. Sag dann dem Admin Bescheid. Wie der Admin den Fehler behebt, steht in der [Anleitung für den Admin](04-admin.md#schnittstellen).
 

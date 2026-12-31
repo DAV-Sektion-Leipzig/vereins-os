@@ -221,6 +221,11 @@ export type ListName = keyof typeof LISTS
 export const LIST_NAMES = Object.keys(LISTS) as ListName[]
 export const isListName = (value: unknown): value is ListName => typeof value === 'string' && Object.hasOwn(LISTS, value)
 
+/** Für den Rückimport (scripts/sc-listen): bearbeitbare Dateien mit ihren Blättern und Spalten, feste Auswahllisten. */
+export const IMPORTED_LISTS = LIST_NAMES.filter((name) => LISTS[name].imported)
+export const listSheets = (list: ListName): { name: string; columns: Column[] }[] => LISTS[list].sheets
+export const fixedChoices = (choice: string): string[] | undefined => CHOICES[choice]
+
 const RULES = [
   'So arbeitest du mit dieser Datei',
   '1. Lege eine Kopie an und arbeite nur in der Kopie. Lass die unveränderte Datei daneben liegen: Das Zurückspielen braucht beide.',
