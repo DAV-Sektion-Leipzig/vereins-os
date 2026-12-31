@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 25.12.2026 · Version 0.9 · Kürzel: MA · Status: MVP und Iteration 1a abgestimmt und umgesetzt; Iteration 1b abgestimmt (Annahmen A34–A47 bestätigt 25.12.2026)
-Quellen: 00-steckbrief.md (v1.8), 01-erhebung.md (v0.14, Regeln R1–R7, R19–R26, R33–R45), rollen.md (v1.4), glossar.md (v1.20, Abschnitt „Materialausleihe“), tech-stack.md.
-Umfang: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (US-MA-24 bis US-MA-36). Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Stand: 31.12.2026 · Version 0.10 · Kürzel: MA · Status: MVP und Iteration 1a abgestimmt und umgesetzt; Iteration 1b abgestimmt (Annahmen A34–A47 bestätigt 25.12.2026) und umgesetzt; Iteration 2 im Entwurf (Annahmen A58–A66 zu bestätigen)
+Quellen: 00-steckbrief.md (v1.10), 01-erhebung.md (v0.15, Regeln R1–R7, R19–R26, R33–R45), rollen.md (v1.4), glossar.md (v1.20, Abschnitt „Materialausleihe“), tech-stack.md.
+Umfang: Iteration 2 – Verfügbarkeit und Reservierung auf der Homepage (US-MA-37 bis US-MA-44). Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (US-MA-24 bis US-MA-36). Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.10: Stories Iteration 2 als Entwurf (US-MA-37 bis US-MA-44, Regeln R52–R57, Annahmen A58–A66; Product Owner 31.12.2026).
 Änderungen v0.9: Gruppen nicht im Scope von 1b (A37 entfällt); nicht abgeholte Ausleihen: Nachfrage per E-Mail und Verschieben ohne neue Zahlung (neu US-MA-36, R51; A42); Ausgabe und Rücknahme setzt auch die Rechtevorlage Materialausleihe zurück (A47); übrige Annahmen bestätigt (Product Owner 25.12.2026). Eingang vorab bestätigen, Rückzahlung bei Absage und automatische Verrechnung ergänzt (Spec Teil C).
 Änderungen v0.8: Stories Iteration 1b (US-MA-24 bis US-MA-35, Regeln R46–R50, Annahmen A34–A47; Auftrag Product Owner 25.12.2026). R8, US-MA-01, US-MA-03 und US-MA-04: eine Ausleihgebühr für 3 Wochen statt Gebühr je Tag und je Woche (Product Owner 25.12.2026; umgesetzt mit Pull Request #198).
 Änderungen v0.7: US-MA-14: Belegungsplan zeigt einen fortlaufenden Zeitraum von 1, 4 (Standard) oder 8 Wochen, der 3 Tage vor heute bzw. dem gewählten Tag beginnt; „vor“/„zurück“ blättern um eine Woche; Monate stehen über den Tagen, Ausleihen laufen über den Monatswechsel durch (Product Owner 23.12.2026, ersetzt Woche ab Montag und Kalendermonat).
@@ -668,6 +669,182 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 **Nicht Teil dieser Story:** automatisches Verschieben oder Absagen, Antwort über einen Link in der E-Mail.
 
 ---
+
+## Iteration 2 – Verfügbarkeit und Reservierung auf der Homepage (Entwurf v0.10)
+
+Grundlage: 01-erhebung.md v0.15 Abschnitt I, Entscheidungen des Product Owners vom 31.12.2026. Bezahlt wird weiter per Überweisung (Online-Zahlung in Iteration 3).
+
+Durchgehendes Beispiel: Paula Probe (Mitglied, Mitgliedsnummer 318/00/000001, fiktiv) reserviert auf der Homepage ein LVS-Gerät Test (25 €, Kaution 240 €) und eine Lawinenschaufel Test (10 €, Kaution 60 €) von Mi 13.01. bis Mi 20.01.2027. Ausleihgebühr 35 €, Kaution 300 €.
+
+### Zusätzliche Regeln
+
+- **R52 – Öffentlich sichtbar** sind nur Material (Name, Kategorie, Größe, Foto), Ausleihgebühr, Kaution und freie Zeiträume. Nie sichtbar: Namen, Nummern der Stücke, Bemerkungen, Zustand, Anschaffungspreis und wer etwas reserviert hat (Product Owner 31.12.2026).
+- **R53 – Sofort reserviert** (Product Owner 31.12.2026): Niemand muss die Reservierung freigeben. Mit dem Absenden ist das Material blockiert, mit dem Klick auf den Link in der E-Mail ist die Ausleihe „reserviert“. Dazwischen heißt sie „angefragt“.
+- **R54 – Unbestätigt:** Wird die E-Mail-Adresse nicht innerhalb von 24 Stunden bestätigt, verfällt die Anfrage, das Material ist wieder frei und die Personendaten werden gelöscht (A58).
+- **R55 – Angaben:** Name, E-Mail-Adresse und Mitgliedsnummer, ohne Login (Product Owner 31.12.2026). Das Vereins OS prüft die Mitgliedschaft nicht; das machen die Bearbeitenden bei Bedarf.
+- **R56 – Stück zuordnen:** Mitglieder wählen Material, Größe und Anzahl. Das Vereins OS ordnet freie Stücke zu; die Bearbeitenden können sie später tauschen.
+- **R57 – Eingebettet:** Die Seite läuft im Vereins OS und erscheint innerhalb der Homepage dav-leipzig.de, ohne dass Besucher:innen sie verlassen. Zugriff nur serverseitig, keine Rechte für `anon`.
+
+### Übersicht
+
+| ID | Titel | Priorität | Rechtevorlage | Regeln |
+|---|---|---|---|---|
+| US-MA-37 | Material auf der Homepage ansehen | Must | – (öffentlich) | R52 |
+| US-MA-38 | Freie Zeiträume sehen | Must | – (öffentlich) | R21, R52 |
+| US-MA-39 | Material reservieren | Must | – (öffentlich) | R33, R34, R53, R55, R56 |
+| US-MA-40 | E-Mail-Adresse bestätigen | Must | – (öffentlich) | R53, R54 |
+| US-MA-41 | Reservierungen von der Homepage bearbeiten | Must | Materialausleihe, Geschäftsstelle | R53, R55 |
+| US-MA-42 | Seite in die Homepage einbinden | Must | – | R57 |
+| US-MA-43 | Material für die Homepage auswählen, Einstellungen | Must | Materialausleihe; Geschäftsstelle (Einstellungen) | R52 |
+| US-MA-44 | Schutz vor Missbrauch, Löschung, Testdaten | Must | – | R54, R57 |
+
+---
+
+### US-MA-37: Material auf der Homepage ansehen
+**Als** Mitglied
+**möchte ich** auf dav-leipzig.de sehen, was ich ausleihen kann und was es kostet,
+**damit** ich nicht per E-Mail nachfragen muss.
+**Priorität:** Must · **Regeln:** R52 · **Abhängig von:** US-MA-43
+
+**Akzeptanzkriterien**
+- AK1: Gegeben die Seite, dann sehe ich je Material Foto, Name, Größen, Ausleihgebühr („10,00 € für 3 Wochen“) und Kaution, geordnet nach Kategorie.
+- AK2: Gegeben ich suche „Helm“ oder wähle eine Kategorie, dann bleiben nur passende Materialien.
+- AK3: Gegeben kein Treffer, dann „Kein Material gefunden.“ (leer).
+- AK4: Gegeben die Daten lassen sich nicht laden, dann „Das Material konnte nicht geladen werden. Bitte versuche es später noch einmal.“, nie eine leere Liste (Fehlerfall).
+- AK5: Gegeben ein Material ohne Ausleihgebühr oder nicht für die Homepage ausgewählt, dann erscheint es nicht.
+- AK6: Gegeben ich sehe mir die Antworten des Servers an, dann enthalten sie keine Daten, die R52 ausschließt (Rechte-Fall).
+
+**Nicht Teil dieser Story:** Pakete (Iteration 1c), Bibliothek.
+
+---
+
+### US-MA-38: Freie Zeiträume sehen
+**Als** Mitglied
+**möchte ich** sehen, wann ein Material frei ist,
+**damit** ich einen passenden Zeitraum finde.
+**Priorität:** Must · **Regeln:** R21, R52 · **Abhängig von:** US-MA-37
+
+**Akzeptanzkriterien**
+- AK1: Gegeben ich wähle 13.01. bis 20.01., dann steht je Material und Größe, wie viele frei sind, z. B. „3 frei“.
+- AK2: Gegeben alle LVS-Geräte sind in dieser Zeit vergeben, dann „In diesem Zeitraum nicht frei“ und der nächste Mittwoch, ab dem dieselbe Dauer möglich ist.
+- AK3: Gegeben ein Stück ist defekt, ausgesondert, überfällig oder seine Prüfung fällig, dann zählt es nicht als frei (A64).
+- AK4: Gegeben eine noch nicht bestätigte Anfrage, dann sind ihre Stücke nicht frei (R53).
+- AK5: Gegeben belegte Tage, dann steht nirgends, wer das Material hat oder wie viele Personen es reserviert haben.
+
+---
+
+### US-MA-39: Material reservieren
+**Als** Mitglied
+**möchte ich** Material für einen Zeitraum reservieren,
+**damit** es für mich bereitliegt.
+**Priorität:** Must · **Regeln:** R33, R34, R53, R55, R56 · **Abhängig von:** US-MA-38
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Paula wählt 1 LVS-Gerät und 1 Schaufel vom 13.01. bis 20.01., dann sieht sie vor dem Absenden 35,00 € Ausleihgebühr und 300,00 € Kaution.
+- AK2: Gegeben sie trägt Name, E-Mail-Adresse und Mitgliedsnummer ein, bestätigt die Ausleihordnung und sendet ab, dann sind die Stücke sofort blockiert und die Seite sagt: „Fast geschafft: Bitte bestätige deine E-Mail-Adresse innerhalb von 24 Stunden.“
+- AK3: Gegeben eine Angabe fehlt oder die E-Mail-Adresse ist ungültig, dann steht die Meldung am Feld (Fehlerfall).
+- AK4: Gegeben jemand war schneller, dann „Das LVS-Gerät ist in diesem Zeitraum nicht mehr frei.“; die übrige Auswahl bleibt erhalten (Fehlerfall).
+- AK5: Gegeben zwei Mitglieder senden gleichzeitig für das letzte Stück, dann bekommt es genau eines.
+- AK6: Gegeben ein Datum, das nicht wählbar ist, dann nennt die Seite die Regel: Ausgabe und Rückgabe mittwochs, Ausgabe frühestens in 3 Tagen, höchstens 6 Monate im Voraus, höchstens 6 Wochen lang (A59, A60).
+- AK7: Gegeben 375 px Breite oder Bedienung nur mit der Tastatur, dann ist der ganze Ablauf bedienbar.
+- AK8: Gegeben Paula ist Aktive oder Familie einer/eines Aktiven, dann sagt ein Hinweis: „Du bist ehrenamtlich aktiv? Dann melde dich bei der Geschäftsstelle.“ (A61)
+
+**Nicht Teil dieser Story:** Login, Prüfung der Mitgliedschaft, Bezahlung auf der Seite, Reservierung durch Externe.
+
+---
+
+### US-MA-40: E-Mail-Adresse bestätigen
+**Als** Mitglied
+**möchte ich** meine Reservierung über einen Link bestätigen,
+**damit** sie gilt und ich weiß, was ich überweisen muss.
+**Priorität:** Must · **Regeln:** R53, R54 · **Abhängig von:** US-MA-39
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Paula hat abgesendet, dann bekommt sie eine E-Mail mit Zeitraum, Material und dem Link zum Bestätigen.
+- AK2: Gegeben sie öffnet den Link und klickt auf „Reservierung bestätigen“, dann ist die Ausleihe „reserviert“. Das bloße Öffnen genügt nicht, weil Mailprogramme Links selbst aufrufen.
+- AK3: Gegeben die Reservierung ist bestätigt, dann bekommt sie eine zweite E-Mail mit Zeitraum, Material, 35,00 € Ausleihgebühr, 300,00 € Kaution, Bankverbindung der Sektion, Verwendungszweck, Übergabezeit und dem Weg zum Absagen.
+- AK4: Gegeben 24 Stunden sind vorbei, dann ist das Material wieder frei und der Link zeigt „Die Anfrage ist abgelaufen. Bitte reserviere noch einmal.“ (Fehlerfall).
+- AK5: Gegeben sie klickt zweimal, dann „Deine Reservierung ist schon bestätigt.“, ohne zweite E-Mail.
+- AK6: Gegeben ein erfundener oder veränderter Link, dann „Der Link ist ungültig.“, ohne Angaben zu einer Ausleihe (Rechte-Fall).
+
+**Nicht Teil dieser Story:** selbst ändern oder absagen über einen Link; das läuft über die Geschäftsstelle (A62).
+
+---
+
+### US-MA-41: Reservierungen von der Homepage bearbeiten
+**Als** Ehrenamtliche:r der Materialausleihe
+**möchte ich** Reservierungen von der Homepage erkennen,
+**damit** ich das Material bereitlege und bei Bedarf die Mitgliedschaft prüfe.
+**Priorität:** Must · **Regeln:** R53, R55 · **Abhängig von:** US-MA-40
+
+**Akzeptanzkriterien**
+- AK1: Gegeben Paulas bestätigte Reservierung, dann steht sie bei „Ausleihen“ mit dem Kennzeichen „Homepage“ und ihrer Mitgliedsnummer; ein Filter zeigt nur diese.
+- AK2: Gegeben sie ist reserviert, dann gelten alle Abläufe wie bisher: ändern, Stück tauschen, Eingang bestätigen, ausgeben, verschieben, absagen.
+- AK3: Gegeben Mia sagt ab, weil die Mitgliedschaft fehlt, dann ist das Material frei; auf Wunsch geht eine E-Mail mit dem eingetragenen Grund an Paula.
+- AK4: Gegeben eine noch nicht bestätigte Anfrage, dann zeigt der Belegungsplan sie als „angefragt“ mit Ablaufzeit; Mia kann sie absagen.
+- AK5: Gegeben Rita (nur lesen), dann sieht sie nur „belegt“, ohne Namen und Mitgliedsnummer (Rechte-Fall).
+
+---
+
+### US-MA-42: Seite in die Homepage einbinden
+**Als** Mitglied
+**möchte ich** beim Reservieren auf dav-leipzig.de bleiben,
+**damit** ich weiß, dass ich bei meiner Sektion bin.
+**Priorität:** Must · **Regeln:** R57 · **Abhängig von:** US-MA-37
+
+**Akzeptanzkriterien**
+- AK1: Gegeben die Seite „Materialausleihe“ auf dav-leipzig.de, dann stehen Kopf, Menü und Fuß der Homepage um die Ausleihe herum; die Adresse im Browser bleibt dav-leipzig.de.
+- AK2: Gegeben 375 px Breite, dann passt sich die Ausleihe an, ohne waagerechtes Scrollen.
+- AK3: Gegeben Farben und Schrift, dann folgen sie dem DAV-Design; Kopf und Navigation des Vereins OS erscheinen nicht.
+- AK4: Gegeben die Einbettung wird nicht geladen (z. B. Einwilligung abgelehnt), dann führt ein Link zur selben Seite in einem eigenen Fenster.
+- AK5: Gegeben eine andere Website versucht die Seite einzubetten, dann verhindert das der Browser. Alle übrigen Seiten des Vereins OS lassen sich weiter nirgends einbetten (Rechte-Fall).
+- AK6: Gegeben die Einbettung, dann setzt die Seite keine Cookies und lädt nichts von Dritten.
+
+---
+
+### US-MA-43: Material für die Homepage auswählen, Einstellungen
+**Als** Ehrenamtliche:r der Materialausleihe
+**möchte ich** festlegen, welches Material auf der Homepage steht,
+**damit** nur Passendes reserviert wird.
+**Priorität:** Must · **Regeln:** R52 · **Abhängig von:** US-MA-04
+
+**Akzeptanzkriterien**
+- AK1: Gegeben ein Material, dann gibt es „auf der Homepage zeigen“; beim Start ist es überall aus (A63).
+- AK2: Gegeben die Ausleihgebühr fehlt, dann steht dort „Erst nach Eintragen der Ausleihgebühr sichtbar“.
+- AK3: Gegeben Gerd öffnet die Einstellungen, dann pflegt er Bankverbindung der Sektion, Vorlauf, längste Dauer und den Link zur Ausleihordnung.
+- AK4: Gegeben Gerd schaltet „Reservieren über die Homepage“ aus, dann zeigt die Seite das Material weiter, aber statt des Formulars die Adresse der Geschäftsstelle.
+- AK5: Gegeben die Bankverbindung fehlt, dann lässt sich das Reservieren nicht einschalten (Fehlerfall).
+
+---
+
+### US-MA-44: Schutz vor Missbrauch, Löschung, Testdaten
+**Als** Geschäftsstelle
+**möchte ich**, dass niemand das Material mit falschen Anfragen blockiert,
+**damit** Mitglieder verlässlich reservieren können.
+**Priorität:** Must · **Regeln:** R54, R57 · **Abhängig von:** US-MA-39
+
+**Akzeptanzkriterien**
+- AK1: Gegeben eine E-Mail-Adresse hat schon eine unbestätigte Anfrage, dann „Bitte bestätige zuerst deine letzte Anfrage.“ (Fehlerfall).
+- AK2: Gegeben sehr viele Anfragen in kurzer Zeit, dann nimmt der Server vorübergehend keine weiteren an und blockiert kein Material.
+- AK3: Gegeben eine Anfrage umfasst mehr als 10 Stücke, dann „Für größere Mengen melde dich bei der Geschäftsstelle.“ (A65)
+- AK4: Gegeben eine verfallene Anfrage, dann sind Name, E-Mail-Adresse und Mitgliedsnummer am selben Tag gelöscht. Für bestätigte Ausleihen gilt die bisherige Frist von 6 Monaten, auch für die Mitgliedsnummer.
+- AK5: Gegeben das Testsystem, dann gibt es fiktive Reservierungen von der Homepage in jedem Zustand.
+
+---
+
+## Annahmen Iteration 2 (zu bestätigen)
+
+| Nr. | Annahme | Story |
+|---|---|---|
+| A58 | Zum Bestätigen der E-Mail-Adresse bleiben 24 Stunden. | US-MA-40 |
+| A59 | Auf der Homepage sind Ausgabe und Rückgabe nur mittwochs wählbar, weil dann Übergabezeit ist. Andere Tage vereinbart die Geschäftsstelle. | US-MA-39 |
+| A60 | Ausgabe frühestens in 3 Tagen, höchstens 6 Monate im Voraus, höchstens 6 Wochen lang (zwei Ausleihgebühren). Längeres geht über Verlängern. | US-MA-39 |
+| A61 | Auf der Homepage reservieren nur Mitglieder. Für Aktive und ihre Familien legen die Bearbeitenden die Ausleihe an, weil die Homepage den Status nicht prüfen kann. | US-MA-39 |
+| A62 | Absagen und Ändern läuft über die Geschäftsstelle, nicht über einen Link. | US-MA-40 |
+| A63 | Material erscheint erst auf der Homepage, wenn jemand es dafür auswählt. | US-MA-43 |
+| A64 | Stücke mit fälliger Prüfung werden auf der Homepage nicht angeboten. | US-MA-38 |
+| A65 | Höchstens 10 Stücke je Reservierung. | US-MA-44 |
+| A66 | Für die Überweisung gibt es keine Frist; das Geld muss wie bisher bis zur Ausgabe da sein. | US-MA-40 |
 
 ## Annahmen Iteration 1b (bestätigt vom Product Owner 25.12.2026)
 

@@ -1,6 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
-Stand: 31.12.2026 · Version 5.66
+Stand: 31.12.2026 · Version 5.67
+Änderungen v5.67: Materialausleihe – Iteration 2 (Homepage): Q-MA15 entschieden, Einbindung in Pimcore geprüft, Stories US-MA-37 bis US-MA-44 als Entwurf mit Annahmen A58 bis A66; neu Q-MA54 und Q-MA55 (Product Owner 31.12.2026).
 Änderungen v5.66: Dashboard – Auswertung der Gruppen beauftragt; Q-DS20 entschieden (Product Owner 31.12.2026; spec.md DS v0.3 Abschnitt 12).
 Änderungen v5.65: Finanzen – Abrechnungsperiode der Trainings endet am 30.11. (Product Owner 26.12.2026), Widerspruch zu spec.md FI R2 (entwurf-iteration-1.md EZ C-7).
 Änderungen v5.64: Gruppen – Aufnahmeprozess für Gruppen gesondert ansehen (H1, H2); neue Frage H3 zu Kontoinhaber:in und Vertragsinhaber:in (01-erhebung.md GR v0.9.1, Product Owner 26.12.2026).
@@ -299,8 +300,10 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
   - Entschieden 25.12.2026 (Product Owner): **Q-MA51** eine Ausleihgebühr je angefangene 3 Wochen; **Q-MA52** Überziehungsgebühr auch für Aktive und Gruppen, Erlass mit Grund; **Q-MA53** Häkchen „vom Referat bestätigt“. Stories der Iteration 1b in 02-stories.md v0.9.
   - Entschieden 25.12.2026 (Product Owner): Annahmen A34 bis A47 bestätigt; Gruppen (**Q-MA53**) nicht im Scope von 1b; bei nicht abgeholtem Material nachfragen und verschieben, ohne neue Zahlung; Zurücksetzen auch durch die Rechtevorlage Materialausleihe; Erweiterung des Schnittstellen-Connectors für freie Empfängeradressen (spec.md SC Abschnitt 13).
   - Entschieden 25.12.2026 (Product Owner): Annahmen A48 bis A57 bestätigt, Spec Teil C freigegeben (spec.md MA C12); Umsetzung in drei Pull Requests.
+  - Entschieden 31.12.2026 (Product Owner): **Q-MA15** Ausleihe eingebettet in der Homepage, ohne Login, sofort reserviert und ab dem Absenden blockiert (01-erhebung.md Abschnitt I).
+  - [OFFEN] **Q-MA54** Probe: iframe im Redaktionssystem der Homepage (Product Owner, vor der Spec Iteration 2); **Q-MA55** Datenschutzhinweis und Verarbeitungsverzeichnis (Geschäftsstelle, vor dem Start); Annahmen A58 bis A66 (02-stories.md v0.10).
   - [OFFEN] **Q-MA35** Aufbau eines Pakets (vor Iteration 1c). Stories Iteration 1a abgestimmt (A15 bis A24 bestätigt 22.12.2026); Spec Teil B Ready (A25 bis A32 bestätigt 22.12.2026).
-  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA15 Einbindung in die Homepage und Buchung ohne Login (kein `anon`, Mitgliederdaten im Vereins OS; Vorschlag in 01-erhebung.md Abschnitt I); Q-MA40 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA41 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
+  - [OFFEN] für später: Q-MA6 Bibliothek; Q-MA7 Reservierung aus TK; Q-MA8 Schlüssel Materiallager; Q-MA9 Verlust und Schaden; Q-MA40 Weg nach DATEV und Verrechnungskonto Kaution; Q-MA41 Auszahlungsrhythmus bei Stripe; Datenschutz Stripe (Verarbeitungsverzeichnis, Datenschutzhinweis).
   - Entschieden 22.12.2026 (Product Owner): **Q-MA16** Zahlungsdienstleister **Stripe** mit eigenem Konto der Sektion (das Subkonto bei Yolawo ist nicht nutzbar), Iteration 2 (geändert 25.12.2026: Iteration 3); Kaution als Zahlung mit automatischer Erstattung statt Kartenreservierung; PayPal Pflicht (geändert 25.12.2026: nur Überweisung); mehr als 200 Ausleihen im Jahr. Begründung: specs/ma-materialausleihe/uebergabe-zahlungsdienstleister.md v1.1.
 
 ## OA – Öffentlichkeitsarbeit (Priorität 4)
