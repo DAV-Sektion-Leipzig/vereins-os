@@ -1,16 +1,19 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { UsersIcon } from 'lucide-react'
+import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import { LoadFailed } from '@/components/Meldungen'
 import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
-import { BlockHeading, Tile } from '@/features/ds/budget/ui'
-import { groupHref, type Extras, type GroupOverview, type GroupRow, type GroupsData } from '@/features/ds/gruppen/data'
+import { useDsAccess } from '@/features/ds/access'
+import { Bereich, Tile } from '@/features/ds/budget/ui'
+import { groupHref, gruppenHref, type Extras, type GroupOverview, type GroupRow, type GruppenData } from '@/features/ds/gruppen/data'
 import {
   approx,
   attendanceDelta,
   byStatus,
   count,
   delta,
+  flaggedGroups,
   halfLabel,
   noParticipants,
   participantsDelta,
@@ -19,43 +22,47 @@ import {
   timesText,
   totalAttendance,
 } from '@/features/ds/gruppen/regeln'
-import { DeltaText, EstimatedNote, HalfSelect, RatedValue, StatusBadge, ToneBadge } from '@/features/ds/gruppen/ui'
+import { DeltaText, EstimatedNote, HalfSelect, RatedValue, StatusBadge, StatusCounts, ToneBadge } from '@/features/ds/gruppen/ui'
+import { SeitenKopf } from '@/features/ds/SeitenKopf'
 import { formatDate } from '@/lib/format'
 
-type Props = { data: GroupsData; title: string; onHalf: (half: string) => void }
+// US-DS-23, US-DS-24: Kennzahlen des Referats und Liste der Gruppen je Halbjahr.
+export function GruppenPage() {
+  const { referatId, groups } = useLoaderData() as GruppenData
+  const { referate } = useDsAccess()
+  const navigate = useNavigate()
+  const o = groups?.overview
+  return (
+    <div className="flex flex-col gap-6">
+      <SeitenKopf title={referate.find((r) => r.id === referatId)?.name ?? '–'} value={referatId} hrefFor={(id) => gruppenHref(id, o?.half)} />
+      <Bereich
+        id="gruppen"
+        icon={UsersIcon}
+        title="Gruppen"
+        sub={o && o.groups.length > 0 && `bis ${formatDate(o.until)}, verglichen mit dem gleichen Zeitraum des Vorjahres`}
+        actions={o && o.groups.length > 0 && <HalfSelect id="ds-half" half={o.half} current={o.current_half} onChange={(half) => navigate(gruppenHref(referatId, half))} inline />}
+      >
+        {o ? <Auswertung key={`${referatId} ${o.half}`} overview={o} /> : <LoadFailed text={groups?.error?.text} />}
+      </Bereich>
+    </div>
+  )
+}
 
-// US-DS-23, US-DS-24: Block ③ mit Kennzahlen des Referats und Liste der Gruppen. Ohne Gruppen entfällt der Block.
-export function GruppenBlock({ data, title, onHalf }: Props) {
-  if (!data) return null
-  if (data.error) {
-    return (
-      <section aria-labelledby="gruppen-heading" className="flex flex-col gap-3">
-        <BlockHeading id="gruppen-heading">③ {title}</BlockHeading>
-        <LoadFailed text={data.error.text} />
-      </section>
-    )
-  }
-  const o = data.overview
-  if (o.groups.length === 0) return null
+function Auswertung({ overview: o }: { overview: GroupOverview }) {
+  if (o.groups.length === 0) return <p className="text-sm text-muted-foreground">In diesem Referat gibt es keine Gruppen.</p>
   const empty = o.groups.every((g) => g.status === 'none')
   return (
-    <section aria-labelledby="gruppen-heading" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <BlockHeading id="gruppen-heading" sub={`${halfLabel(o.half)} bis ${formatDate(o.until)}, verglichen mit dem gleichen Zeitraum des Vorjahres`}>
-          ③ {title}
-        </BlockHeading>
-        <HalfSelect id="ds-half" half={o.half} current={o.current_half} onChange={onHalf} />
-      </div>
+    <>
       {(o.estimated || o.previous_estimated) && <EstimatedNote />}
       {empty ? (
         <p className="text-sm text-muted-foreground">Im {halfLabel(o.half)} gibt es noch keine Trainings.</p>
       ) : (
         <>
           <ReferatTiles overview={o} />
-          <GruppenListe key={o.half} overview={o} />
+          <GruppenListe overview={o} />
         </>
       )}
-    </section>
+    </>
   )
 }
 
@@ -83,7 +90,7 @@ function ReferatTiles({ overview: o }: { overview: GroupOverview }) {
     return t ? [count(t.count, one, many)] : []
   })
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-3 in-data-bereich:grid-cols-2 in-data-bereich:gap-y-5 sm:grid-cols-2 lg:grid-cols-3 in-data-bereich:lg:grid-cols-3">
       <Tile label="Gruppen" value={o.groups.length} />
       <Tile label="Teilnehmer:innen" value={approx(String(o.total.participants), o.estimated)}>
         <DeltaText value={o.previous_total.participants > 0 ? delta(o.total.participants, o.previous_total.participants, mixed) : null} />
@@ -109,14 +116,13 @@ function GruppenListe({ overview: o }: { overview: GroupOverview }) {
   const [all, setAll] = useState(false)
   const groups = byStatus(o.groups)
   // Gruppen ohne Daten stehen nur unter „Alle“, die Zählleiste nennt ihre Anzahl
-  const flagged = groups.filter((g) => g.status !== 'ok' && g.status !== 'none')
+  const flagged = flaggedGroups(groups)
   const rows = all ? groups : flagged
-  const n = (status: GroupRow['status']) => groups.filter((g) => g.status === status).length
   const quiet = groups.length - flagged.length
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-medium">Gruppen</h3>
+        <StatusCounts groups={groups} estimated={o.estimated} />
         <div role="group" aria-label="Gruppen filtern" className="flex gap-2 print:hidden">
           <Button size="sm" variant={all ? 'outline' : 'secondary'} aria-pressed={!all} onClick={() => setAll(false)}>
             Mit Hinweis ({flagged.length})
@@ -126,14 +132,8 @@ function GruppenListe({ overview: o }: { overview: GroupOverview }) {
           </Button>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <ToneBadge tone="bad">{n('bad')} handeln</ToneBadge>
-        <ToneBadge tone="warn">{n('warn')} beobachten</ToneBadge>
-        {!o.estimated && <ToneBadge tone="high">{n('high')} Nachfrage hoch</ToneBadge>}
-        <ToneBadge tone="ok">{n('ok')} ok</ToneBadge>
-        {n('none') > 0 && <ToneBadge tone="none">{n('none')} keine Daten</ToneBadge>}
-      </div>
       <ResponsiveTable
+        inset
         rows={rows}
         rowKey={(g) => g.id}
         columns={columns(o)}

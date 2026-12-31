@@ -1,7 +1,7 @@
 // Daten des Bereichs Budget aus den Lesefunktionen ds_budget_* (spec.md DS v0.2 Abschnitt 2.3); Jahr und Sicht in der
 // Adresse. Alle Summen rechnet die Datenbank.
-import type { LoaderFunctionArgs } from 'react-router-dom'
-import { loadDsAccess } from '@/features/ds/access'
+import { redirect, type LoaderFunctionArgs } from 'react-router-dom'
+import { loadDsAccess, parseView, referatFor, type View } from '@/features/ds/access'
 import { dsRpc } from '@/features/ds/errors'
 import { loadGroups, type GroupsData } from '@/features/ds/gruppen/data'
 import { currentYear } from '@/lib/format'
@@ -81,20 +81,18 @@ export type Group = {
   items: OverviewItem[]
 }
 
-/** Sicht: Referat (id) oder „verein“. */
-export type View = { kind: 'referat'; referatId: string } | { kind: 'verein' }
-
-export type DashboardData = {
-  years: number[]
+export type UeberblickData = {
   year: number
   view: View
   head: Head | null
   items: OverviewItem[]
   todo: TodoEntry[]
-  /** Auswertung der Gruppen (Block ③), nur in der Sicht eines Referats. */
+  /** Auswertung der Gruppen, nur in der Sicht eines Referats. */
   groups: GroupsData
   failed: boolean
 }
+
+export type BudgetData = { years: number[]; year: number; referatId: string; head: Head | null; items: OverviewItem[]; failed: boolean }
 
 /** Budgetposten nach Gesamtbudget, Reihenfolge wie in der Datenbank (Finanzplan). */
 export function groupItems(items: OverviewItem[]): Group[] {
@@ -159,15 +157,24 @@ export function previewOf(item: OverviewItem): number {
   return Number(item.preview_runs ?? 0) + Number(item.preview_settlements ?? 0)
 }
 
-function parseView(value: string | null, referatIds: string[], scopeAll: boolean): View {
-  if (value === 'verein') return { kind: 'verein' }
-  if (value && (scopeAll || referatIds.includes(value))) return { kind: 'referat', referatId: value }
-  if (referatIds.length > 0) return { kind: 'referat', referatId: referatIds[0] }
-  return { kind: 'verein' }
+/** Überblick, immer mit dem laufenden Jahr und Halbjahr. */
+export function dashboardHref(view: View): string {
+  return hrefWith('/dashboard', { sicht: view.kind === 'verein' ? 'verein' : view.referatId })
 }
 
-export function dashboardHref(year: number, view: View, halbjahr: string | null = null): string {
-  return hrefWith('/dashboard', { jahr: year !== currentYear() && year, sicht: view.kind === 'verein' ? 'verein' : view.referatId, halbjahr })
+export function budgetHref(year: number, referatId: string): string {
+  return hrefWith('/dashboard/budget', { jahr: year !== currentYear() && year, sicht: referatId })
+}
+
+/** `sicht` bleibt in der Adresse, damit die Navigation zurück zur gewählten Sicht führt. */
+export function vereinHref(year: number, sicht: string | null = null): string {
+  return hrefWith('/dashboard/verein', { jahr: year !== currentYear() && year, sicht })
+}
+
+/** Jahr aus der Adresse, sonst das laufende bzw. das letzte mit Finanzplan. */
+function yearFor(value: string | null, years: number[]): number {
+  const wanted = Number(value)
+  return years.includes(wanted) ? wanted : (years.find((y) => y <= currentYear()) ?? years[0] ?? currentYear())
 }
 
 export async function loadYears(): Promise<number[]> {
@@ -183,19 +190,27 @@ export async function loadOverview(year: number) {
   return { head: head.data, items: items.data ?? [], failed: Boolean(head.error || items.error) }
 }
 
-export async function loadDashboard({ request }: LoaderFunctionArgs): Promise<DashboardData> {
+/** Überblick: laufendes Jahr und Halbjahr. */
+export async function loadUeberblick({ request }: LoaderFunctionArgs): Promise<UeberblickData> {
   const access = await loadDsAccess()
-  const url = new URL(request.url)
-  const years = await loadYears()
-  const wanted = Number(url.searchParams.get('jahr'))
-  const year = years.includes(wanted) ? wanted : (years.find((y) => y <= currentYear()) ?? years[0] ?? currentYear())
-  const view = parseView(url.searchParams.get('sicht'), access.myReferate.map((r) => r.id), access.scopeAll)
+  const view = parseView(new URL(request.url).searchParams.get('sicht'), access)
+  const year = yearFor(null, await loadYears())
   const [overview, todo, groups] = await Promise.all([
     loadOverview(year),
     dsRpc<TodoEntry[]>('ds_todo'),
-    view.kind === 'referat' ? loadGroups(view.referatId, url.searchParams.get('halbjahr')) : null,
+    view.kind === 'referat' ? loadGroups(view.referatId, null) : null,
   ])
-  return { years, year, view, ...overview, todo: todo.data ?? [], groups, failed: overview.failed || Boolean(todo.error) }
+  return { year, view, ...overview, todo: todo.data ?? [], groups, failed: overview.failed || Boolean(todo.error) }
+}
+
+export async function loadBudget({ request }: LoaderFunctionArgs): Promise<BudgetData> {
+  const access = await loadDsAccess()
+  const params = new URL(request.url).searchParams
+  const referatId = referatFor(params.get('sicht'), access)
+  if (!referatId) throw redirect('/dashboard/verein')
+  const years = await loadYears()
+  const year = yearFor(params.get('jahr'), years)
+  return { years, year, referatId, ...(await loadOverview(year)) }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -333,8 +348,7 @@ export async function loadVerein({ request }: LoaderFunctionArgs): Promise<Verei
   const access = await loadDsAccess()
   const url = new URL(request.url)
   const years = await loadYears()
-  const wanted = Number(url.searchParams.get('jahr'))
-  const year = years.includes(wanted) ? wanted : (years.find((y) => y <= currentYear()) ?? years[0] ?? currentYear())
+  const year = yearFor(url.searchParams.get('jahr'), years)
   const [overview, unassigned, checks] = await Promise.all([
     loadOverview(year),
     access.scopeAll ? dsRpc<Unassigned[]>('ds_budget_unassigned', { p_year: year }) : Promise.resolve(null),

@@ -47,3 +47,24 @@ export function useDsAccess(): DsAccess {
     (useRouteLoaderData('ds') as DsAccess | undefined) ?? { scopeAll: false, maintain: false, myReferate: [], referate: [] }
   )
 }
+
+/** Sicht: Referat (id) oder „verein“. */
+export type View = { kind: 'referat'; referatId: string } | { kind: 'verein' }
+
+/** Referate, zwischen denen die Sichtwahl wechselt: mit Reichweite „alle“ jedes, sonst die eigenen. */
+export function viewReferate(access: DsAccess): Referat[] {
+  return access.scopeAll ? access.referate : access.myReferate
+}
+
+/** Sicht aus der Adresse; ohne gültige Angabe das eigene Referat, sonst „Verein“ (US-DS-07). */
+export function parseView(value: string | null, access: DsAccess): View {
+  if (value === 'verein') return { kind: 'verein' }
+  const referat = viewReferate(access).find((r) => r.id === value) ?? access.myReferate[0]
+  return referat ? { kind: 'referat', referatId: referat.id } : { kind: 'verein' }
+}
+
+/** Referat der Seiten Budget und Gruppen: aus der Adresse, sonst das eigene, sonst das erste wählbare; null = keins. */
+export function referatFor(sicht: string | null, access: DsAccess): string | null {
+  const view = parseView(sicht, access)
+  return view.kind === 'referat' ? view.referatId : (access.myReferate[0] ?? viewReferate(access)[0])?.id ?? null
+}

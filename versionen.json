@@ -133,8 +133,9 @@
     },
     "DS": {
       "name": "Dashboard",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "aenderungen": [
+        { "version": "2.1.0", "datum": "2026-12-31", "text": "Das Dashboard ist übersichtlicher: Der Überblick zeigt, was gerade wichtig ist. Budget, Gruppen und Verein haben eigene Seiten im Menü." },
         { "version": "2.0.0", "datum": "2026-12-31", "text": "Neu: Auswertung der Gruppen. Das Dashboard zeigt je Gruppe Teilnehmer:innen, Anwesenheit, Trainings, Betreuungsschlüssel und Betreuung im Vergleich zum Vorjahr, mit Hinweisen, wo etwas zu tun ist." },
         { "version": "1.1.8", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft das Budgetjahr zum Jahreswechsel." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Budgetpflege: Der Wechsel zwischen den Reitern lädt die Daten nicht mehr neu." },
