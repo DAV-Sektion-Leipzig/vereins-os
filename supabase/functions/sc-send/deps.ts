@@ -1,5 +1,6 @@
 // Supabase-Anbindung für sc-send: Aufrufer (JWT) und Service-Client für die Funktionen mit grant an service_role.
 import { callerClient, hasEdit, rpcOf, serviceClient, userIdOf } from '../_shared/supabase.ts'
+import { mailRoute } from './redirect.ts'
 import type { ClaimedMail, Mail, ScDeps } from './types.ts'
 
 export function makeScDeps(): ScDeps {
@@ -7,6 +8,7 @@ export function makeScDeps(): ScDeps {
 
   return {
     fetch: (input, init) => fetch(input, init),
+    route: mailRoute(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('MAIL_REDIRECT_TO')),
     db: {
       callerUserId: (jwt) => userIdOf(callerClient(jwt), jwt),
       callerHasScEdit: (jwt) => hasEdit(callerClient(jwt), 'SC'),

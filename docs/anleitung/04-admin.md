@@ -200,7 +200,7 @@ Oben stehen fünf Reiter: **Anbindungen**, **Vorlagen**, **Postausgang**, **Zahl
 2. **„Anbindung anlegen“**: Name, Absenderadresse und Absendername sind schon vorbelegt. Ein Ablaufdatum für den Key ist freiwillig.
 3. **„Key hinterlegen“**: den Key einfügen und speichern. Danach siehst du nur noch die letzten 4 Zeichen, zum Beispiel „…k3x9“.
 4. **„Module freigeben“**: Häkchen bei Administration und Schnittstellen setzen, für die Erinnerungen an Ausleihende auch bei Materialausleihe. Nur freigegebene Module dürfen E-Mails verschicken.
-5. **„Test-E-Mail senden“**: Die E-Mail geht an deine Login-Adresse. Schau nach, ob sie im Posteingang liegt (nicht im Junk-Ordner).
+5. **„Test-E-Mail senden“**: Die E-Mail geht an deine Login-Adresse. Schau nach, ob sie im Posteingang liegt (nicht im Junk-Ordner). Im Testsystem geht sie an die Umleitungsadresse, siehe unten.
 6. **„aktivieren“**: geht erst nach einer erfolgreichen Test-E-Mail.
 
 **Zustände einer Anbindung:**
@@ -213,6 +213,8 @@ Oben stehen fünf Reiter: **Anbindungen**, **Vorlagen**, **Postausgang**, **Zahl
 | abgelaufen | Das Ablaufdatum des Keys ist erreicht. | „Key wechseln“ mit neuem Datum, dann „Test-E-Mail senden“ |
 
 **Grenzen:** Höchstens **100 E-Mails je Stunde** und **300 je Tag** (kostenloser Tarif von Brevo). Weitere E-Mails warten bis zur nächsten Stunde bzw. bis zum nächsten Tag. TEST und PROD teilen sich das Konto; in TEST deshalb höchstens 50 am Tag.
+
+**Im Testsystem** haben die Testzugänge keine echten Postfächer. Darum gehen dort **alle** E-Mails aus den Schnittstellen an **eine** Adresse, die der Product Owner in Supabase hinterlegt. In der ersten Zeile steht „Eigentlich an: …“. Im Postausgang siehst du weiter den eigentlichen Empfänger. Ist keine Adresse hinterlegt, geht im Testsystem keine E-Mail hinaus. Einladungen und „Passwort vergessen“ laufen nicht über die Schnittstellen und werden nicht umgeleitet.
 
 **Key wechseln:** „Key wechseln“, neuen Key einfügen, speichern, dann „Test-E-Mail senden“. Bis der Test klappt, ist die Anbindung „gestört“. 30 und 7 Tage vor dem Ablaufdatum bekommst du eine Erinnerung per E-Mail.
 
