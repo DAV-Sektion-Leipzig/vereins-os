@@ -1,6 +1,7 @@
 # Glossar: Vereins OS
 
-Stand: 25.12.2026 · Version 1.20
+Stand: 31.12.2026 · Version 1.21
+Änderungen v1.21: Anwesenheitsquote: Sonderregel für übernommene Daten bis Ende 2026 (Product Owner 31.12.2026).
 Änderungen v1.20: Materialausleihe: Ausleihgebühr gilt für 3 Wochen (statt je Tag und je Woche), neu Überziehungsgebühr, Kaution präzisiert (Product Owner 25.12.2026, Ausleihordnung und Preisliste).
 Änderungen v1.19: Abzug und Speicher aufgenommen (wöchentliche Abzüge, Product Owner 25.12.2026).
 Änderungen v1.18: Materialausleihe: Stück trägt eine frei gewählte Nummer (z. B. KG-01), eindeutig im ganzen Bestand (Product Owner 23.12.2026).
@@ -169,7 +170,7 @@ Regel: ein Begriff pro Sache. Synonyme stehen nur in „Nicht verwechseln mit“
 | Anlass | Grund einer E-Mail aus einem Ablauf mit eigener Vorlage (Betreff, Text, erlaubte Platzhalter); gehört genau einem Modul, Texte pflegt der Admin. | Einsatzart | „Ablauf eines API-Keys“ (SC), „Anmeldung des Notfall-Admins“ (AD) |
 | Sicht | Zusammenstellung von Kennzahlen für eine Nutzergruppe im Dashboard (Vorstand, Referat, Geschäftsstelle, später Gruppe). | Ansicht, Bericht (Synonyme, nicht verwenden); Sichtbarkeit von Personen; Reichweite | Sicht des Referats Kinder und Jugend |
 | Kennzahl | Anzahl, Summe oder Quote, die ein Fachmodul für das Dashboard liefert; keine Personenliste. | KPI (nicht verwenden); Auswertung | Anwesenheitsquote der Gruppe „Jugendgruppe Test 1“: 72 % |
-| Anwesenheitsquote | Kennzahl je Gruppe und Zeitraum: Ø anwesende Teilnehmer:innen je Training ÷ Teilnehmer:innen der Gruppe zum Datum des Trainings. Im Spaltenkopf des Dashboards kurz „Anwesenheit“. | Anwesenheit (Zuordnung einer Person zu einem Einsatz) | 71 % im 2. Halbjahr 2026 |
+| Anwesenheitsquote | Kennzahl je Gruppe und Zeitraum: Ø anwesende Teilnehmer:innen je Training ÷ Teilnehmer:innen der Gruppe zum Datum des Trainings. Für Halbjahre bis Ende 2026 (aus Microsoft Forms übernommen) zählen als Teilnehmer:innen alle, die im Halbjahr mindestens einmal anwesend waren. Im Spaltenkopf des Dashboards kurz „Anwesenheit“. | Anwesenheit (Zuordnung einer Person zu einem Einsatz) | 71 % im 2. Halbjahr 2026 |
 | API-Key | Zugangsschlüssel für einen externen Dienst; im Schnittstellen-Connector nachgehalten, in Supabase Vault gespeichert. | Passwort eines Nutzers | Instagram-Key, gültig bis 30.06.2027 |
 
 ## Finanzen und Aufgaben

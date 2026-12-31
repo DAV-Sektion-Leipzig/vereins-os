@@ -1,8 +1,9 @@
 # Spec: Dashboard (DS) mit Bereich Budget (FI)
 
-Version: 0.2 · Status: Ready (freigegeben 26.10.2026) · Stand: 26.10.2026 · Product Owner: Toni Werner
+Version: 0.3 · Status: Abschnitte 1–11 Ready (freigegeben 26.10.2026), Abschnitt 12 Entwurf · Stand: 31.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ds-dashboard/02-stories.md (US-DS-07 bis US-DS-20, v0.2) und docs/specs/fi-finanzen/02-stories.md (Nachtrag v0.3, US-FI-22 bis US-FI-29)
 Grundlage: 00-steckbrief.md v0.13, 01-erhebung.md v0.2 (Regeln R1–R24), 02-stories.md v0.2 (R25, R26), sichten.md v0.8, prototyp-budget-dashboard.md v1.0, uebergabe-administration.md v1.4 (D1–D10), uebergabe-finanzen.md v1.8 (B1–B17), glossar.md v1.7; bestehende Migrationen AD (`ad_has_level`, `ad_has_any_level`, `ad_my_referate`, `ad_template_rights.can_approve`) und FI (`fi_payout_runs`, `fi_payout_lines`).
+Änderungen v0.3: Neuer Abschnitt 12 „Iteration 1: Auswertung der Gruppen“ (Auftrag Product Owner 31.12.2026).
 Änderungen v0.2: Status Ready (Product Owner 26.10.2026); Annahmen in Abschnitt 11 bestätigt.
 Änderungen v0.1: Erster Entwurf für den MVP (Budget-Sicht, Budgetpflege, Pflege durch Referent:innen, Zu tun im MVP-Umfang).
 
@@ -352,3 +353,114 @@ Fiktiv, keine Echtdaten; Finanzplan „Finanzplan 2026“ und „Finanzplan 2027
 - Bestätigt (Product Owner 26.10.2026): Admin-Nachtrag (T1–T4) in diesem Vorhaben statt eigener Spec der Administration; spec.md AD erhält einen Verweis.
 - [OFFEN] Eintrag im Verarbeitungsverzeichnis vor Echtdaten (01-erhebung.md F).
 - [OFFEN] rollen.md: Spalte DS, Vorlage Budgetpflege, Admin sieht Budget (uebergabe-administration.md D5).
+
+## 12. Iteration 1: Auswertung der Gruppen (v0.3)
+
+Status dieses Abschnitts: **Entwurf zur Freigabe**. Auftrag und Rahmen: Product Owner 31.12.2026 (Skizze „Dashboard Kinder und Jugend“ vom 26.10.2026 mit ihren Grenzwerten; Betreuungsschlüssel gleich mit; Sonderregel für 2025 und 2026; zuerst Geschäftsstelle, Vorstand, Admin und Referent:innen). Stories: US-DS-23 bis US-DS-26. Grundlage: sichten.md 4.1, uebergabe-gruppen.md G1–G5, spec.md EZ Abschnitt 7a (Import).
+
+### 12.1 Umfang
+
+- **Im Scope:** Block ③ „Mein Referat in Zahlen“ für jedes Referat mit Gruppen (Kennzahlen des Referats, Liste der Gruppen mit Status, Filter und Vorjahr), Gruppendetail (Steuerungshinweise, Kennzahlen, Verlauf über 4 Halbjahre, Betreuung, Teilnehmer:innen, Trainings), Wahl des Halbjahrs, Anzahl der Fahrten, Trainingslager und Wettkampfbetreuungen.
+- **Nicht im Scope:** Sicht für Gruppenleitungen (D-2, nach dem Pilot), Stand der Abrechnung (K10), Vergütung je Gruppe (K11), neue Punkte in „Zu tun“ (Z3, Z5, Z6), Abbruch-Indikator, Kennzahlen der Referate ohne Gruppen, Änderungen an Gruppen.
+
+### 12.2 Rechte
+
+| Wer | Kennzahlen und Trainings | Namen der Betreuung | Namen der Teilnehmer:innen |
+|---|---|---|---|
+| Referent:in (DS lesen, Referat) | Gruppen der eigenen Referate | ja | ja |
+| Geschäftsstelle, Admin (DS lesen alle, Gruppen lesen) | alle Gruppen | ja | ja |
+| Vorstand (DS lesen alle, ohne Gruppen) | alle Gruppen | ja | **nein**, nur die Anzahl [OFFEN: Q-DS20] |
+| ohne DS | – | – | – |
+
+- **Regel:** Kennzahlen, wenn `ad_has_level('DS','read')` oder das Referat der Gruppe in `ad_my_referate('DS','read')` liegt. Namen der Teilnehmer:innen zusätzlich nur, wenn die Gruppe zu einem eigenen Referat gehört oder `ad_has_level('GR','read')` gilt. Die Prüfung liegt in der Datenbank.
+- **Nie ausgegeben:** Alter, Geburtsdatum, Kontaktdaten, Verträge, Gesundheitsangaben, Fotoerlaubnis, Vornamen der Probetrainings, Lizenznummer.
+
+### 12.3 Zeitraum
+
+- **R27 – Halbjahr:** 01.01.–30.06. und 01.07.–31.12. Wählbar sind das laufende und die drei vorherigen Halbjahre. Vorgewählt ist das laufende; hat im gewählten Referat noch kein Training stattgefunden, das vorherige. Das ist wichtig am 01.01. und 01.07.
+- **R28 – Stichtag:** der frühere Tag aus „heute“ und „letzter Tag des Halbjahrs“. Es zählen Einsätze mit Beginn bis zum Stichtag.
+- **R29 – Vorjahr:** gleiches Halbjahr des Vorjahres, im laufenden Halbjahr nur bis zum gleichen Tag. Der Verlauf im Gruppendetail zeigt vergangene Halbjahre immer ganz. Ohne Trainings im Vorjahr steht „neu“.
+- **R30 – Übernahmezeit:** alle Halbjahre bis einschließlich 2. Halbjahr 2026. Die Daten stammen aus Microsoft Forms: Ehemalige haben weder Teilnahme noch Geburtsdatum, viele Teilnahmen beginnen erst mit dem Vertrag. Dafür gelten die Sonderregeln in 12.4. Die Oberfläche kennzeichnet diese Werte mit „≈“ und dem Satz „Werte bis Ende 2026 sind aus Microsoft Forms übernommen und geschätzt.“
+
+### 12.4 Kennzahlen je Gruppe
+
+Grundmenge „Trainings“: Einsätze der Art Training der Gruppe im Zeitraum, nicht abgesagt, mit mindestens einer anwesenden Person [ANNAHME]. Nur der Stand „anwesend“ zählt.
+
+| Regel | Kennzahl | ab 1. Halbjahr 2027 | Übernahmezeit (R30) |
+|---|---|---|---|
+| R31 | **TN** | laufende Teilnahmen am Stichtag | Teilnehmer:innen, die im Halbjahr mindestens einmal bei einem Training der Gruppe anwesend waren |
+| R32 | **Anwesenheit** | je Training: anwesende Teilnehmer:innen mit Teilnahme am Datum ÷ Teilnahmen am Datum; Kennzahl = Summe der Anwesenden ÷ Summe der Teilnahmen aller Trainings | Summe der Anwesenden ÷ (TN nach R31 × Anzahl Trainings) |
+| R33 | **Trainings** | stattgefunden / abgesagt | nur stattgefunden; Absagen „–“ |
+| R34 | **Betreuungsschlüssel** | Anzahl der Trainings mit zu wenig Betreuung (12.5) | „Ø x Kinder je Betreuer:in“ ohne Ampel = Summe der anwesenden Teilnehmer:innen ÷ Summe der anwesenden Betreuer:innen |
+| R35 | **PT** | Probetrainings der letzten 3 Monate vor dem Stichtag | „–“ |
+| R36 | **Betreuung** | Trainer:innen mit am Stichtag gültiger förderfähiger Lizenz / Helfer:innen, nach Funktion in Gruppe am Stichtag | nur 2. Halbjahr 2026 (Funktionen sind erst ab 23.12.2026 eingetragen), davor „–“ |
+
+- **R37 – Vergleich über die Grenze:** Im Jahr 2027 vergleicht das Dashboard neue Werte mit geschätzten. Der Vorjahreswert trägt dann „≈“, der Pfeil ist grau statt grün oder rot.
+- **R38 – Keine Daten:** Ohne Trainings im Zeitraum steht „○ keine Daten“ statt „ok“. Hat eine Gruppe Trainings, aber ab 2027 keine Teilnahmen (heute z. B. ohne importierte Teilnehmer:innen), steht bei TN und Anwesenheit „–“ mit dem Hinweis „In dieser Gruppe sind keine Teilnehmer:innen erfasst.“
+- **R39 – Gruppen in der Liste:** alle Gruppen des Referats, die im Zeitraum nicht aufgelöst waren.
+- **R40 – Referat gesamt:** Anzahl Gruppen, TN (jede Person einmal), Anwesenheit (Summe ÷ Summe über alle Gruppen), Trainings, Probetrainings, dazu Anzahl und Teilnehmende der Tagesausflüge, Mehrtagesfahrten, Ausbildungsfahrten, Trainingslager und Wettkampfbetreuungen. Berechnet aus allen Gruppen, nicht nur den sichtbaren.
+
+### 12.5 Betreuungsschlüssel ab 2027
+
+- **R41 – Bedarf je Training:** Kinder bis einschließlich 8 Jahre zählen ⅓, bis einschließlich 14 Jahre ¼, darüber ⅙ (Glossar). Summe aufrunden = nötige Betreuer:innen. Beispiel: 6 Kinder mit 8 Jahren und 4 mit 10 Jahren = 2 + 1 = 3. [ANNAHME: Summe der Anteile bei gemischtem Alter; das Glossar regelt nur gleiches Alter.]
+- **R42 – Wer zählt:** Alter am Tag des Trainings. Betreuer:innen sind alle anwesenden Trainer:innen und Helfer:innen, auch Vertretungen. Probetrainings zählen wie das jüngste anwesende Kind mit bekanntem Alter [ANNAHME: sichere Seite].
+- **R43 – Fehlendes Geburtsdatum:** Das Training gilt als „nicht prüfbar“ und wird getrennt gezählt, z. B. „2 nicht prüfbar“. Es löst keine Ampel aus.
+
+### 12.6 Status und Hinweise
+
+| Regel | Kennzahl | ▲ beobachten | ■ handeln |
+|---|---|---|---|
+| R44 | Anwesenheit | unter 50 % | unter 30 % |
+| R44 | Absagen | mehr als 20 % der angesetzten Trainings | – |
+| R44 | Betreuungsschlüssel | ab 1 Training darunter | ab 3 Trainings darunter |
+| R44 | Betreuung | – | keine Trainer:in mit gültiger förderfähiger Lizenz |
+
+- Nachfrage hoch (◆): ab 3 Probetrainings und Anwesenheit ab 80 %. Verglichen wird der ungerundete Wert.
+- Status der Gruppe = schlechteste Ampel, sonst ◆, sonst ● ok. Kennzahlen mit „–“ zählen nicht mit. Sortierung ■, ▲, ◆, ●, ○, dann Name.
+- **R45 – Steuerungshinweise** im Gruppendetail nach der Tabelle in sichten.md 4.1, jeweils mit Begründung aus den Daten. Der Hinweis zur Anwesenheit nennt fehlende Probetrainings nur ab 2027. „Lizenz läuft in 90 Tagen ab“ zählt ab heute und nur im laufenden bzw. vorgewählten Halbjahr.
+
+### 12.7 Datenbankfunktionen
+
+Alle `security definer`, `stable`, `set search_path = ''`; Grant nur an `authenticated`, interne Funktionen ohne Grant. Keine neuen Tabellen.
+
+| Funktion | Liefert |
+|---|---|
+| `ds_group_overview(p_referat uuid, p_half date)` | Kennzahlen des Referats und je Gruppe mit Vorjahr, Ampeln und Status |
+| `ds_group_detail(p_group uuid, p_half date)` | Kopf, Kennzahlen, Verlauf über 4 Halbjahre, Hinweise, Betreuung, Teilnehmer:innen (nach 12.2), Trainings |
+| `ez_group_figures(…)` (intern) | eine einzige Rechenlogik je Gruppe und Zeitraum für beide Funktionen |
+| `gr_supervision_need(p_event uuid)` (intern) | nötige Betreuer:innen bzw. „nicht prüfbar“; gibt nie ein Alter zurück (G3) |
+| `ea_group_licenses(p_group uuid, p_date date)` (intern) | Betreuung mit Lizenzart und „gültig bis“ (G5) |
+
+`p_half` ist der erste Tag des Halbjahrs. Fehlercodes: `DS_GROUP_FORBIDDEN` „Für diese Gruppe hast du keine Rechte.“, `DS_GROUP_NOT_FOUND` „Diese Gruppe gibt es nicht.“, `DS_HALF_INVALID` „Bitte ein Halbjahr aus der Liste wählen.“
+
+### 12.8 Oberfläche
+
+| Route | Zeigt | Leer |
+|---|---|---|
+| /dashboard | Block ③ zwischen Budget des Referats und Budget des Vereins; nur bei Referaten mit Gruppen. Halbjahr als Auswahl, Filter „Mit Hinweis“ (Standard) und „Alle“, Zählleiste, Legende. Geschäftsstelle, Vorstand und Admin wählen das Referat über die Sichtwahl. | „Im 1. Halbjahr 2027 gibt es noch keine Trainings.“ |
+| /dashboard/gruppen/:id | Gruppendetail wie Skizze Seite 2; Halbjahr bleibt in der Adresse (`?halbjahr=2026-2`) | wie oben |
+
+- Teilnehmer:innen: Name, dabei seit, „x von n“ mit Balken, Hinweise „Teilnahme klären“, „kein Notfallkontakt“, „keine erziehungsberechtigte Person“. n = Trainings während der Teilnahme, in der Übernahmezeit alle Trainings des Halbjahrs. Ehemalige erscheinen in der Übernahmezeit mit „(ehemalig)“, ohne Hinweise.
+- Trainings: Datum, Anzahl TN und Betreuer:innen, Schlüssel eingehalten / unterschritten / nicht prüfbar (Übernahmezeit: Kinder je Betreuer:in), Absage mit Grund. Link zum Einsatz nur mit Recht auf die Anwesenheitserfassung.
+- Mobil ab 375 px als Karten; Ampeln mit Form und Wort; Druck wie US-DS-19.
+
+### 12.9 Leistung und Prüfung
+
+- Übersicht und Gruppendetail unter 2 s bei 30 Gruppen und 3 Jahren mit je 3.600 Einsätzen (Mengengerüst aus entwurf-iteration-1.md EZ D2; nur im lokalen Stack bzw. in der CI, nicht in TEST).
+- pgTAP mit fiktiven Daten: jede Kennzahl mit von Hand gerechnetem Wert, Grenzwerte 30 / 50 / 80 %, Übernahmezeit, Jahreswechsel, gemischtes Alter, Geburtstag am Trainingstag, fehlendes Geburtsdatum, keine Daten, Rechte je Vorlage, kein Alter in der Ausgabe.
+
+### 12.10 Aufgaben
+
+- [ ] T20: Interne Rechenfunktionen in EZ, GR und EA mit pgTAP (12.4, 12.5)
+- [ ] T21: `ds_group_overview`, `ds_group_detail` mit Rechten, Status und Hinweisen; pgTAP
+- [ ] T22: Block ③ im Dashboard (US-DS-23, US-DS-24)
+- [ ] T23: Gruppendetail (US-DS-25, US-DS-26)
+- [ ] T24: Fiktive Testdaten in `seed-ds.sql`, Test mit Massendaten
+- [ ] T25: Anleitung mit Screenshots, Modulversion DS, abnahme-test.md
+
+### 12.11 Offen und Annahmen
+
+- **[OFFEN] Q-DS20:** Soll der Vorstand Namen der Teilnehmer:innen sehen? Bisher sind Namen nur für Referent:innen des Referats entschieden (26.10.2026). Vorschlag: nein, nur Zahlen; er hat auch kein Recht auf Gruppen.
+- [ANNAHME] Trainings ohne anwesende Person zählen nicht (12.4); Mischung der Altersgruppen (R41); Probetrainings wie das jüngste Kind (R42).
+- Bekannte Grenze: In der Übernahmezeit senken Kinder, die nur einmal da waren, die Anwesenheit; die Zahl der Kinder ist wegen Dubletten bei Ehemaligen eher zu hoch.
+- [OFFEN] Verarbeitungsverzeichnis: Auswertung je Teilnehmer:in im Dashboard ergänzen.
