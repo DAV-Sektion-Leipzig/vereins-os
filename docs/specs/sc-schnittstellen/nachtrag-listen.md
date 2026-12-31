@@ -1,6 +1,7 @@
 # Nachtrag zur Spec: Schnittstellen-Connector (SC) – Listen für den Notbetrieb
 
-Version: 0.1 · Status: Entwurf, noch nicht bestätigt · Stand: 31.12.2026 · Product Owner: Toni Werner
+Version: 0.2 · Status: Entwurf, Spalten noch nicht bestätigt (Q-SCL3) · Stand: 31.12.2026 · Product Owner: Toni Werner
+Änderungen v0.2: Q-SCL1 (vorläufige Kennung) und Q-SCL2 (Führungszeugnis und Ehrenkodex nur zum Lesen) entschieden (Product Owner 31.12.2026).
 Änderungen v0.1: Erster Entwurf mit Technikprüfung, Stories, Spalten und Beispieldateien (Auftrag Product Owner 31.12.2026).
 
 Grundlage: `docs/betriebskonzept.md` v0.11 Abschnitt 5.3a (BK-R9 bis BK-R16, Q-BK15 bis Q-BK18), Aufträge B13 und B14. Ergänzt [nachtrag-abzuege.md](nachtrag-abzuege.md); Stories, Regeln und Annahmen zählen von dort weiter (US-SC-26, R42, A34).
@@ -161,6 +162,6 @@ Verweise auf andere Einträge (Person, Teilnehmer:in, Teilnahme, Einsatz, Kontak
 - A38: Neue Gruppen, Orte, Referate, Qualifikationsarten: Gruppen lassen sich in der Liste anlegen, die übrigen nur im Vereins OS.
 
 **Offene Fragen**
-- [OFFEN] Q-SCL1: Vorläufige Kennung `NEU-1` für neue Einträge, auf die andere Zeilen verweisen (R47)? BK-R9 sagt bisher nur „leer lassen“; ohne Verbindung wüsste der Rückimport nicht, zu wem ein Vertrag gehört. Vorschlag: ja. Klärt: Product Owner.
-- [OFFEN] Q-SCL2: Führungszeugnis und Ehrenkodex in der Liste der Aktiven nur zum Lesen? Vorschlag: ja, damit im Ausfall erkennbar ist, wer eine Gruppe betreuen darf. Klärt: Product Owner.
+- Q-SCL1 entschieden (Product Owner 31.12.2026): Neue Einträge, auf die andere Zeilen verweisen, bekommen eine vorläufige Kennung wie `NEU-1` (R47). Ohne sie wüsste der Rückimport nicht, zu wem ein neuer Vertrag gehört. BK-R9 ist angepasst.
+- Q-SCL2 entschieden (Product Owner 31.12.2026): Die Liste der Aktiven zeigt, wann das Führungszeugnis eingesehen und der Ehrenkodex unterschrieben wurde, nur zum Lesen. So ist auch im Ausfall erkennbar, wer eine Gruppe betreuen darf.
 - [OFFEN] Q-SCL3: Fehlen der Geschäftsstelle Spalten, oder sind welche überflüssig? Klärt: Geschäftsstelle mit den Beispieldateien.
