@@ -1,6 +1,7 @@
 # Sichten des Dashboards
 
-Stand: 26.10.2026 · Version 0.8 · Status: Entwurf
+Stand: 31.12.2026 · Version 0.9 · Status: Baustein Gruppen (4.1) bestätigt, übrige Sichten Entwurf
+Änderungen v0.9: Baustein Gruppen mit Grenzwerten bestätigt, Betreuungsschlüssel gleich mit, Sonderregel für Werte bis Ende 2026 (Product Owner 31.12.2026). Genaue Berechnung: spec.md Abschnitt 12, sie gilt bei Abweichungen.
 Änderungen v0.8: Gruppendetail abgenommen (Product Owner 26.10.2026): Anwesenheit je Teilnehmer:in bleibt; Verlauf der Gruppen über 4 Halbjahre (Ausnahme zu Q-DS19). Skizze: zweite Seite „Gruppendetail“.
 Änderungen v0.7: B8 bleibt als Vorschau mit klarer Sichtbarkeit (Product Owner 26.10.2026).
 Änderungen v0.6: Regel „eine Quelle für Geld“ (Product Owner 26.10.2026): Beträge des Budgets nur aus dem DATEV-Import, nicht aus Buchungsläufen oder Abrechnungen; B10 entfällt endgültig; B8 nur als getrennt ausgewiesene Vorschau [OFFEN].

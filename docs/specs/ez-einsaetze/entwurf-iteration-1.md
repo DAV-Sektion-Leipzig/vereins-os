@@ -242,9 +242,11 @@ Das Dashboard zeigt bisher nur die Budget-Sicht. Neu: der **Baustein „Gruppen�
 | K9 | Fahrten im Halbjahr (Tagesausflüge, Mehrtagesfahrten, Ausbildungsfahrten, Trainingslager), Teilnehmende gesamt | EZ |
 | L1, L2 | Wettkampfbetreuungen, Trainingslager (Leistungssport) | EZ |
 
-**[OFFEN] D-1:** Betreuungsschlüssel (braucht das Alter der Kinder intern aus Gruppen, Übergabe DS → GR v1.0 noch offen) und Spalte Betreuung (Lizenzen aus EA) gleich mit oder in einem zweiten Schritt? Vorschlag: zweiter Schritt; zuerst Anwesenheit, Trainings, Probetrainings.
+**Entschieden (Product Owner 31.12.2026):** D-1 Betreuungsschlüssel und Betreuung gleich mit; D-2 Gruppenleitungen später. Teil D ist ausgearbeitet in ../ds-dashboard/spec.md Abschnitt 12.
 
-**[OFFEN] D-2:** Sicht für Gruppenleitungen (sichten.md 5.5, bisher „C“, nach dem MVP) jetzt mit aufnehmen? Vorschlag: nein, erst nach dem Pilot.
+**D-1 (ursprüngliche Frage):** Betreuungsschlüssel (braucht das Alter der Kinder intern aus Gruppen, Übergabe DS → GR v1.0 noch offen) und Spalte Betreuung (Lizenzen aus EA) gleich mit oder in einem zweiten Schritt? Vorschlag: zweiter Schritt; zuerst Anwesenheit, Trainings, Probetrainings.
+
+**D-2 (ursprüngliche Frage):** Sicht für Gruppenleitungen (sichten.md 5.5, bisher „C“, nach dem MVP) jetzt mit aufnehmen? Vorschlag: nein, erst nach dem Pilot.
 
 Rechte: wie DS-Spec – Recht „Dashboard lesen“ mit Reichweite „Referat“ (Q-DS12); Admin, Vorstand, Geschäftsstelle sehen alle Referate. Teil D gibt keine neuen Rechte an Gruppenleitungen.
 
@@ -333,6 +335,6 @@ Regeln: Migrationsnummer erst kurz vor dem Merge vergeben, höher als die letzte
 | C-3 | ~~Trainer:innen, die es nicht gibt~~ | **entschieden:** Fehler, vorher nacharbeiten (26.12.2026) | – |
 | C-4 | ~~Grenze „außerhalb abgerechnet“~~ | **entschieden:** 30.11.2026, als Parameter (26.12.2026) | – |
 | C-7 | Abrechnungsperiode endet am 30.11. – Widerspruch zu spec.md FI R2 (Kalenderhalbjahre) | mit Finanzen klären | nein, aber vor der ersten Abrechnung 2027 |
-| D-1 | Betreuungsschlüssel und Betreuung gleich mit? | zweiter Schritt | nein |
-| D-2 | Sicht für Gruppenleitungen jetzt? | nein, nach dem Pilot | nein |
+| D-1 | Betreuungsschlüssel und Betreuung gleich mit? | entschieden 31.12.2026: gleich mit | erledigt |
+| D-2 | Sicht für Gruppenleitungen jetzt? | entschieden 31.12.2026: später | erledigt |
 | D-3 | Massendaten auch in TEST? | nein | nein |

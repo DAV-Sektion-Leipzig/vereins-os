@@ -1,8 +1,9 @@
 # Stories: Dashboard
 
-Stand: 26.10.2026 · Version 0.2 · Kürzel: DS · Status: Entwurf
+Stand: 31.12.2026 · Version 0.3 · Kürzel: DS · Status: Entwurf
 Quellen: 00-steckbrief.md (v0.13), 01-erhebung.md (v0.1, Regeln R1–R24), sichten.md (v0.8), uebergabe-finanzen.md (v1.7), uebergabe-administration.md (v1.3), glossar.md (v1.7).
 Umfang: MVP – Budget-Sicht (Blöcke ② und ④, Einzelbuchungen, Vorjahr, Vorschau), Budgetpflege (Finanzplan, Gesamtbudgets, Zuordnung, Import, Umschlüsseln), Pflege durch Referent:innen (Hinweis, Umschichtung, Umschlüsselungs-Vorschlag), Block ① „Zu tun“ im MVP-Umfang, Druckansicht, Startseite. Iteration 1 (Referats-Kennzahlen, Gruppendetail) folgt mit den Übergaben an GR, EZ, EA, TK.
+Änderungen v0.3: US-DS-23 bis US-DS-26 für die Auswertung der Gruppen (Iteration 1, Auftrag Product Owner 31.12.2026; spec.md Abschnitt 12).
 Änderungen v0.2: Die Stories der Budgetpflege (bisher US-DS-01 bis US-DS-06, US-DS-21, US-DS-22) stehen jetzt als US-FI-22 bis US-FI-29 in specs/fi-finanzen/02-stories.md (Finanzen fertig, (Product Owner 26.10.2026)); Vertretung beim Bestätigen durch die Schatzmeister:in; Abgleich der Vorschau über Betrag und Datum; Übernahme ins neue Jahr als Vorschlag.
 Änderungen v0.1: Erster Entwurf.
 
@@ -39,6 +40,10 @@ Beispiele sind fiktiv (Personen, Gruppen, Beträge, Buchungstexte).
 | US-DS-18 | Prüfung und nicht zugeordnete Buchungen | Must | Vorstand, Geschäftsstelle, Admin, Budgetpflege | DS |
 | US-DS-19 | Druckansicht für die Vorstandssitzung | Must | alle mit DS lesen | DS |
 | US-DS-20 | Dashboard als Startseite | Should | alle mit DS lesen | DS, AD |
+| US-DS-23 | Gruppen meines Referats im Überblick | Must | Referent:in, DS lesen alle | DS, EZ, GR, EA |
+| US-DS-24 | Übernommene Daten richtig einordnen | Must | alle mit DS lesen | DS |
+| US-DS-25 | Eine Gruppe im Detail ansehen | Must | Referent:in, DS lesen alle | DS, EZ, GR, EA |
+| US-DS-26 | Anwesenheit je Teilnehmer:in ansehen | Must | Referent:in | DS, EZ, GR |
 | US-FI-28 | Einzelbuchungen nach Frist löschen | Must | System | → Finanzen (Nachtrag v0.3) |
 | US-FI-29 | Neues Budgetjahr anlegen | Should | Budgetpflege | → Finanzen (Nachtrag v0.3) |
 
@@ -238,6 +243,58 @@ Beispiele sind fiktiv (Personen, Gruppen, Beträge, Buchungstexte).
 - AK2: Ohne DS lesen bleibt die Startseite wie heute.
 - AK3: Der Menüpunkt „Dashboard“ steht an erster Stelle.
 - AK4 (Rechte): Die Startseite zeigt nichts, was die Person nicht lesen darf.
+
+### US-DS-23: Gruppen meines Referats im Überblick
+
+**Als** Referent:in
+**möchte ich** je Gruppe Auslastung, Betreuungsschlüssel und Trainings mit Vorjahr sehen,
+**damit** ich erkenne, wo ich eingreifen muss.
+**Priorität:** Must · **Abhängig von:** Anwesenheitserfassung, Gruppen
+
+**Akzeptanzkriterien**
+- AK1: Je Gruppe stehen Status, TN, Anwesenheit, Trainings, Betreuungsschlüssel, PT und Betreuung (spec.md 12.4) mit Ampeln nach 12.6.
+- AK2: Vorgewählt ist „Mit Hinweis“, sortiert nach Status und Name; „Alle“ zeigt auch die übrigen Gruppen.
+- AK3: Darüber stehen die Kennzahlen des ganzen Referats, berechnet aus allen Gruppen.
+- AK4: Ich kann das laufende und die drei vorherigen Halbjahre wählen. Gibt es im laufenden noch kein Training, ist das vorherige vorgewählt.
+- AK5 (Rechte): Ich sehe nur Gruppen meiner Referate; mit Reichweite „alle“ wähle ich jedes Referat.
+
+### US-DS-24: Übernommene Daten richtig einordnen
+
+**Als** Person mit DS lesen
+**möchte ich** erkennen, welche Werte aus Microsoft Forms geschätzt sind,
+**damit** ich 2025 und 2026 nicht falsch deute.
+**Priorität:** Must · **Abhängig von:** US-DS-23
+
+**Akzeptanzkriterien**
+- AK1: Werte bis Ende 2026 tragen „≈“ und einen erklärenden Satz.
+- AK2: Statt der Ampel zum Betreuungsschlüssel steht für diese Zeit „Ø x Kinder je Betreuer:in“; Absagen und Probetrainings zeigen „–“.
+- AK3: Vergleiche von 2027 mit 2026 haben einen grauen Pfeil.
+
+### US-DS-25: Eine Gruppe im Detail ansehen
+
+**Als** Referent:in
+**möchte ich** eine Gruppe mit Hinweisen, Verlauf und Trainings öffnen,
+**damit** ich ein Gespräch mit der Gruppenleitung vorbereiten kann.
+**Priorität:** Must · **Abhängig von:** US-DS-23
+
+**Akzeptanzkriterien**
+- AK1: Steuerungshinweise nennen eine Empfehlung und die Begründung aus den Daten.
+- AK2: Der Verlauf zeigt bis zu 4 Halbjahre.
+- AK3: Je Training stehen Datum, Anzahl TN und Betreuer:innen, Schlüssel und bei Absage der Grund.
+- AK4: Zur Betreuung stehen Name, Funktion, seit wann und „Lizenz gültig bis“, keine Lizenznummer.
+- AK5: Das Dashboard ändert keine Daten.
+
+### US-DS-26: Anwesenheit je Teilnehmer:in ansehen
+
+**Als** Referent:in
+**möchte ich** sehen, wie oft jede Teilnehmer:in da war,
+**damit** ich mit der Gruppenleitung nachfassen kann.
+**Priorität:** Must · **Abhängig von:** US-DS-25
+
+**Akzeptanzkriterien**
+- AK1: Je Person stehen Name, dabei seit, „x von n“ und Hinweise; mit Hinweis zuerst, dann nach Anwesenheit aufsteigend.
+- AK2 (Rechte): Namen sehen nur Referent:innen des Referats und Personen mit Recht auf Gruppen; alle anderen sehen die Anzahl.
+- AK3: Alter, Geburtsdatum, Kontaktdaten, Verträge und Gesundheitsangaben erscheinen nirgends, auch nicht in der Antwort der Datenbank.
 
 ---
 
