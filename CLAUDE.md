@@ -129,6 +129,11 @@ Antworte immer auf Deutsch.
     oder `.github/` ändert. Dann mergt der Product Owner nach Prüfung der Vorschau.
   - **Nie Auto-Merge** für Pull Requests nach `produktiv`; die mergt nur der Product Owner.
   - Ist ein Check rot, nicht erneut anstoßen, sondern Ursache melden.
+- **Datenbanktests nur, wo nötig** (Entscheidung Product Owner 31.12.2026): Der Pflicht-Check `db-tests` startet den
+  lokalen Stack nur, wenn der PR etwas unter `supabase/` außerhalb von `supabase/functions/` ändert, und prüft die Edge
+  Functions nur, wenn sich `supabase/functions/` ändert. Sonst ist er nach etwa 20 Sekunden grün. Pull Requests nach
+  `produktiv` und Änderungen an `.github/workflows/db-tests.yml` testen immer alles. Datenbank-Änderungen deshalb nicht
+  mit reinen Oberflächen-Änderungen bündeln, wenn sie unabhängig sind: Der Oberflächen-PR ist dann schneller durch.
 
 ## Repo-Struktur
 
