@@ -1,7 +1,7 @@
 # Betriebskonzept: Vereins OS
 
 Stand: 31.12.2026 · Version 0.10 · Status: Entwurf · Product Owner: Toni Werner
-Änderungen v0.10: Q-BK12 ergänzt: Ein Cronjob im Webhosting der Sektion bei Hetzner stößt die Prüfung der Erreichbarkeit an, GitHub prüft und meldet weiter; Hetzner in Bausteinen, Zugängen und Betriebs-Check ergänzt (Product Owner 31.12.2026).
+Änderungen v0.10: Q-BK12 ergänzt: Ein Cronjob im Webhosting der Sektion bei Hetzner stößt die Prüfung der Erreichbarkeit an, GitHub prüft und meldet weiter; Hetzner in Bausteinen, Zugängen und Betriebs-Check ergänzt; Stand der wöchentlichen Abzüge berichtigt (Speicher eingerichtet, Tabellen umgesetzt, Listen offen) (Product Owner 31.12.2026).
 Änderungen v0.9: Q-BK6 und Q-BK14 abgeschlossen: Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge sind vollständig; Trainer:innen und Referent:innen werden per E-Mail informiert, keine Telefonlisten (Product Owner 25.12.2026).
 Änderungen v0.8: Q-BK12 entschieden: GitHub meldet, Claude-Agent unterstützt; Meldeweg bei Verdacht auf unbefugten Zugriff: Anruf der Geschäftsstelle beim Product Owner, sonst Messenger; Anzeichen für einen Verdacht ergänzt (Product Owner 25.12.2026).
 Änderungen v0.7: Q-BK13 (Reaktionszeit 4 Stunden werktags) und Q-BK14 (Meldeweg E-Mail) entschieden; Vergleich GitHub und Claude-Agent für die Überwachung mit Vorschlag zu Q-BK12 (Product Owner 25.12.2026).
@@ -35,7 +35,7 @@ Was davon noch gebaut oder eingerichtet werden muss, steht in Abschnitt 12. Offe
 | Baustein | Anbieter | Aufgabe | Produktiv |
 |---|---|---|---|
 | Frontend | Cloudflare Workers (Static Assets), kostenfrei | Liefert die Oberfläche aus; keine Serverlogik | Worker `vereins-os-produktiv`, `https://vereins-os-leipzig.de` |
-| Speicher für Abzüge (geplant) | Cloudflare R2, Bucket mit Speicherort EU | Wöchentliche Abzüge außerhalb von Supabase (Abschnitt 5.3) | noch nicht eingerichtet |
+| Speicher für Abzüge | Cloudflare R2, je Umgebung ein eigener Bucket im Rechtsraum EU | Wöchentliche Abzüge außerhalb von Supabase (Abschnitt 5.3) | Bucket `abzuege-vereins-os`; eingerichtet, erster Abzug von Hand am 25.12.2026 |
 | Datenbank, Anmeldung, Dateien, Serverlogik | Supabase, Pro-Plan, Region EU (Frankfurt) [ANNAHME aus tech-stack.md] | Postgres 17 mit RLS, Auth, Storage, Edge Functions, pg_cron, Vault | Projekt `vereins-os-prod` |
 | Code, Prüfungen, Ausrollen | GitHub, Organisation `DAV-Sektion-Leipzig`, öffentliches Repository | Quelle für Code, Migrationen, Dokumente; Workflows | Branch `produktiv`, Workflow „Produktiv ausrollen“ |
 | Anstoß der Überwachung | Hetzner, Webhosting S der Sektion (auch Infoseite des Vereinszentrums) | Cronjob startet alle 10 Minuten den Workflow „Erreichbarkeit“ in GitHub (Abschnitt 8.1); sieht keine Daten des Vereins OS | eingerichtet am 31.12.2026 |
@@ -93,7 +93,7 @@ Fällt ein nächtlicher Lauf aus, bleiben Löschfristen unerfüllt (Datenschutz)
 | Versandprotokolle | Brevo (Empfängeradresse, Zeitpunkt) | ja, wenige | beim Anbieter |
 | Zahlungen | Stripe; im Vereins OS nur Verweis und Zustand (`sc_payments`) | ja | beim Anbieter |
 | Exporte (SEPA-Dateien, Listen, PDF) | entstehen im Browser, liegen danach auf dem Rechner der Nutzer:in | ja | außerhalb des Vereins OS |
-| Wöchentliche Abzüge (Abschnitt 5.3) | Cloudflare R2, eigener Bucket (EU), Zugriff nur nach Anmeldung | ja | noch nicht umgesetzt |
+| Wöchentliche Abzüge (Abschnitt 5.3) | Cloudflare R2, eigener Bucket (EU), Zugriff nur nach Anmeldung | ja | Tabellen umgesetzt seit 25.12.2026; Listen für den Notbetrieb (`listen/`) fehlen noch |
 
 Besonders schutzwürdig: Gesundheitshinweise und Notfallkontakte von Teilnehmer:innen, darunter Minderjährige (`gr_health_notes`, `gr_emergency_contacts`, `gr_guardians`), Bankverbindungen (EA, GR), Vergütungen und Abrechnungen (FI). Die Mitgliederverwaltung liegt nicht im Vereins OS.
 
@@ -437,7 +437,7 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 |---|---|---|---|
 | B1 | Workflow „Betriebs-Check“: läuft am Monatsersten, führt `npm audit` und `npm outdated` aus, vergleicht `produktiv` mit `main`, bereitet das Protokoll mit der Liste aus Abschnitt 6.2 vor; Versand per E-Mail an die Geschäftsstelle nach Prüfung durch den Product Owner | Product Owner sieht monatlich, ob etwas zu tun ist | 1 |
 | B2 | Dependabot einschalten: Warnungen, Sicherheitsupdates, monatlich gesammelte Updates für npm und GitHub Actions | Sicherheitslücken zwischen den Betriebs-Checks erkennen | 1 |
-| B3 | Wöchentliche Abzüge: privaten R2-Bucket (EU) mit Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
+| B3 | Teil 1 (Bucket, Lauf, CSV-Tabellen, E-Mail) umgesetzt am 25.12.2026; offen: CSV-Listen. Wöchentliche Abzüge: privaten R2-Bucket (EU) mit Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
 | B4 | Anzeige „letzter Abzug“ und Warnung bei Ausfall (BK-R5) | fehlende Abzüge fallen auf | 2 |
 | B5 | Sicherung der Fotos der Materialausleihe (Storage) | Lücke aus Abschnitt 5.2 | 3 |
 | B6 | Neuer Teil der Anleitung „Betrieb und Notfall“ in `docs/anleitung/` für Admin und Vertretung: Wiederherstellung aus der Sicherung von Supabase, Wiederherstellung aus den CSV-Tabellen (Skript, erst mit B3), Rollback des Frontends, Übergabe nach Produktiv, monatlicher Betriebs-Check. Diese Abläufe gibt es schon; der Teil kann sofort geschrieben werden. Dazu eine Probe der Wiederherstellung | Vertretung kann handeln; Wiederherstellung ist geübt | 1 |
