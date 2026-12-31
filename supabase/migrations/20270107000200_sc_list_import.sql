@@ -1148,16 +1148,20 @@ begin
              order by x.n limit 1;
             v_target := coalesce(v_target, r.n);
             v_detail := null;
-          elsif v_code like 'SC\_IMPORT\_%' then
+          elsif v_code like 'SC\_IMPORT\_%' and not (v_step.step = 'teilnahmen' and v_detail is not distinct from 'Vertragsinhaber:in') then
             v_col := v_detail;
             v_detail := null;
-          elsif v_step.step = 'teilnahmen' and v_code in ('GR_IBAN_INVALID', 'GR_AMOUNT_INVALID', 'GR_CONTRACT_FIELDS_REQUIRED', 'GR_MANDATE_FORMAT',
+          elsif v_step.step = 'teilnahmen' and v_code in ('SC_IMPORT_REF', 'SC_IMPORT_REQUIRED', 'GR_IBAN_INVALID', 'GR_AMOUNT_INVALID', 'GR_CONTRACT_FIELDS_REQUIRED', 'GR_MANDATE_FORMAT',
                                                           'GR_MANDATE_TAKEN', 'GR_HOLDER_INVALID', 'GR_TEXT_TOO_LONG') then
             -- Der Vertrag einer neuen Teilnahme steht in seiner eigenen Zeile
             select x.n into v_target from pg_temp.sc_import_rows x
              where x.sheet = 'Verträge' and x.is_new and x.state = 'open' and upper(x.v ->> 'Teilnahme') = r.ref order by x.n limit 1;
             v_target := coalesce(v_target, r.n);
             update pg_temp.sc_import_rows set state = 'failed' where n = v_target;
+            if v_code like 'SC\_IMPORT\_%' then
+              v_col := v_detail;
+              v_detail := null;
+            end if;
           end if;
           if v_code in ('EZ_SETTLED', 'EZ_IMPORTED') then
             -- Der Einsatz wird als Ganzes gespeichert: alle seine Zeilen bleiben liegen und stehen im Bericht

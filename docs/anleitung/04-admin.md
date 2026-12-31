@@ -276,7 +276,7 @@ Hat die Geschäftsstelle bei einem Ausfall in den **Listen für den Notbetrieb**
 4. Starte den **Lauf** mit `--run` statt `--dry-run`. Das Skript prüft noch einmal und fragt dann nach der **Projekt-Ref** als Bestätigung.
 5. Gib der Geschäftsstelle den Bericht `listen.abschlussbericht.md`. Lösche danach die Kopien: Sie enthalten Bankverbindungen und Angaben zur Gesundheit.
 
-Entweder kommt alles an oder nichts. Du kannst dieselben Dateien noch einmal einspielen: Was schon da ist, wird nicht doppelt angelegt. Die Materialausleihe wird nicht zurückgespielt, sie trägst du von Hand nach.
+Entweder kommt alles an oder nichts. Du kannst dieselben Dateien noch einmal einspielen: Was schon da ist, wird nicht doppelt angelegt. Ändere aber eine **neue** Zeile nach dem Einspielen nicht mehr in der Kopie, sondern im Vereins OS. Sonst kann der Eintrag doppelt entstehen. Die Materialausleihe wird nicht zurückgespielt, sie trägst du von Hand nach.
 
 **Ist das ganze Projekt verloren**, müssen zuerst die Tabellen aus dem Abzug wiederhergestellt sein. Erst danach passen die Kennungen in den Listen.
 

@@ -112,6 +112,9 @@ create temp table neu as select jsonb_build_array(
     'Mandatsreferenz', 'RI-1', 'Mandat unterschrieben am', public.ad_today(), 'Verwendungszweck', 'Beitrag', 'Monatsbeitrag in Euro', 25, 'Vertragsbeginn', public.ad_today()))) as v;
 insert into res select 'iban', pg_temp.go(jsonb_set((select v from neu), '{3,new,IBAN}', '"DE00123"'));
 select is((select v -> 'errors' from res where k = 'iban'), '[{"row": 9, "code": "GR_IBAN_INVALID", "sheet": "Verträge"}]'::jsonb, 'falsche IBAN steht an der Zeile des Vertrags');
+insert into res select 'inhaber', pg_temp.go(jsonb_set((select v from neu), '{3,new,Vertragsinhaber:in}', '"NEU-8"'));
+select is((select v -> 'errors' from res where k = 'inhaber'), '[{"row": 9, "code": "SC_IMPORT_REF", "sheet": "Verträge", "column": "Vertragsinhaber:in"}]'::jsonb,
+  'fehlende Vertragsinhaber:in steht einmal, an der Zeile des Vertrags');
 insert into res select 'neu', pg_temp.go((select v from neu));
 select is((select v -> 'errors' from res where k = 'neu'), '[]'::jsonb, 'neue Teilnahme ohne Fehler');
 select is((select count(*)::int from public.gr_contracts c join public.gr_memberships m on m.id = c.membership_id join public.ea_persons p on p.id = m.person_id

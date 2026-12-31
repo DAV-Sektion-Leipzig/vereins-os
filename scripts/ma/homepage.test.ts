@@ -63,5 +63,7 @@ test('gewählter, noch nicht hinzugefügter Tag zählt beim Speichern', () => {
 test('IBAN in Gruppen, Code zum Einbetten mit der eigenen Adresse', () => {
   assert.equal(ibanGroups('DE89370400440532013000'), 'DE89 3704 0044 0532 0130 00')
   assert.equal(ibanGroups(null), '')
-  assert.match(embedCode('https://example.org'), /^<iframe src="https:\/\/example\.org\/ausleihe" .*title="Materialausleihe"><\/iframe>$/)
+  const [frame, link] = embedCode('https://example.org').split('\n')
+  assert.match(frame, /^<iframe src="https:\/\/example\.org\/ausleihe" .*title="Materialausleihe"><\/iframe>$/)
+  assert.match(link, /^<p><a href="https:\/\/example\.org\/ausleihe" target="_blank">.*<\/a><\/p>$/)
 })

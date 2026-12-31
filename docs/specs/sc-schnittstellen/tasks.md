@@ -54,7 +54,7 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - [x] ST32 (T30) Einrichtung bei Cloudflare und erster echter Abzug in Produktiv durch den Product Owner (erfolgreich 25.12.2026)
 - [x] ST33 (T31–T33) Listen für den Notbetrieb ([nachtrag-listen.md](nachtrag-listen.md) Teil A): `20270107000100_sc_lists.sql`, pgTAP `961_sc_lists.test.sql`, `sc-backup` mit `listen.ts` und `xlsx.ts`, Deno-Tests
 - [ ] ST34 (T34) Anleitung v6.13 und Einrichtung ergänzt, Abnahme im Testsystem erfolgreich (31.12.2026); offen: Produktiv ([abnahme-test.md](abnahme-test.md) Abschnitt 6)
-- [x] ST35 (T35, T36) Rückimport der Listen (Teil B, US-SC-29 und US-SC-30): `20270107000200_sc_list_import.sql`, pgTAP `962_sc_list_import.test.sql`, Skript `scripts/sc-listen/` (`npm run sc:listen`) mit Tests, Anleitung v6.16
+- [x] ST35 (T35, T36) Rückimport der Listen (Teil B, US-SC-29 und US-SC-30): `20270107000200_sc_list_import.sql`, pgTAP `962_sc_list_import.test.sql`, Skript `scripts/sc-listen/` (`npm run sc:listen`) mit Tests, Anleitung v6.17
 - [ ] ST37 (T37) Probe im Testsystem ([abnahme-test.md](abnahme-test.md) Abschnitt 7); nach einem Neuaufbau aus `tabellen/` erst mit dem Skript aus ST36 möglich
 - [ ] ST36 Hinweis auf der Startseite (BK-R5), Skript zum Wiedereinspielen der Tabellen (B6), Fotos (B5)
 

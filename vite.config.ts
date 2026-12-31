@@ -68,6 +68,10 @@ export default defineConfig(({ mode }) => {
       securityHeaders(env.VITE_SUPABASE_URL),
       favicon(env.VITE_UMGEBUNG === 'produktiv'),
     ],
+    // Zwei Einstiege: das Vereins OS und die öffentliche Seite der Materialausleihe ohne Anmeldung (spec.md MA D2)
+    environments: {
+      client: { build: { rolldownOptions: { input: { index: 'index.html', ausleihe: 'ausleihe.html' } } } },
+    },
     define: {
       __BUILD_INFO__: JSON.stringify(buildInfo()),
     },

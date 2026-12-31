@@ -1,5 +1,5 @@
 import { FlaskConicalIcon, TriangleAlertIcon } from 'lucide-react'
-import { BUILD, formatDatum, umgebung, umgebungsfehler } from '@/lib/version'
+import { BUILD, formatDatum, umgebung, umgebungsfehler } from '@/lib/umgebung'
 
 // Band ganz oben, damit niemand Testsystem und Produktiv verwechselt (auch auf der Anmeldung).
 // Produktiv zeigt kein Band, sondern nur das Kennzeichen im Header.

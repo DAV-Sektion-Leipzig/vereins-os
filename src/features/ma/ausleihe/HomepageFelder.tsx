@@ -38,7 +38,7 @@ export function HomepageFelder({ form: f, onChange }: Props) {
           Reservieren über die Homepage
         </label>
         <p className="text-xs text-muted-foreground">
-          Die Seite für Mitglieder folgt mit der nächsten Version. Ist das Reservieren ausgeschaltet, zeigt sie das Material und die Adresse der Geschäftsstelle.
+          Ist es ausgeschaltet, zeigt die Seite für Mitglieder das Material und die Adresse der Geschäftsstelle.
         </p>
       </div>
       <FormField id="ma-bank-recipient" label="Empfänger der Überweisung">
