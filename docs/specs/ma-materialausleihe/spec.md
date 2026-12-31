@@ -1,11 +1,11 @@
 # Spec: Materialausleihe (MA)
 
-Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen (umgesetzt) · Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (umgesetzt) · Teil D: Iteration 2 – Homepage (Entwurf)
+Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen (umgesetzt) · Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (umgesetzt) · Teil D: Iteration 2 – Homepage
 
-Version: 0.9 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Ready (freigegeben 25.12.2026), Teil D Entwurf · Stand: 31.12.2026 · Product Owner: Toni Werner
+Version: 0.9 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Ready (freigegeben 25.12.2026), Teil D Ready (freigegeben 31.12.2026) · Stand: 31.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
-Änderungen v0.9: Teil D – Iteration 2 (US-MA-37 bis US-MA-44) mit Annahmen A67 bis A75 zur Bestätigung (Auftrag Product Owner 31.12.2026).
+Änderungen v0.9: Teil D – Iteration 2 (US-MA-37 bis US-MA-44) mit Annahmen A67 bis A75, bestätigt vom Product Owner 31.12.2026.
 Änderungen v0.8: Teil C – Iteration 1b (US-MA-24 bis US-MA-36) mit Annahmen A48 bis A57, bestätigt vom Product Owner 25.12.2026; Teil A: eine Ausleihgebühr für 3 Wochen (`loan_fee`) statt `fee_day` und `fee_week` (Auftrag Product Owner 25.12.2026; umgesetzt mit Migration `20270103000800`).
 Änderungen v0.7: Belegungsplan (B6, B6.1, US-MA-14 AK2/AK8): fortlaufender Zeitraum „1 Woche“, „4 Wochen“ (Standard) oder „8 Wochen“, Beginn 3 Tage vor heute bzw. dem gewählten Tag, „‹“/„›“ je eine Woche; Monatsband über den Tagen, Strich am Monatswechsel, vergangene Tage schraffiert; angeschnittene Balken mit Pfeil und „seit …“/„bis …“; breite Ansicht mit „Breiter anzeigen“ und Zeilen im Wechsel wie die Tabellen. Ersetzt Woche ab Montag und Kalendermonat (Product Owner 23.12.2026). Nur Oberfläche, `ma_occupancy` (höchstens 93 Tage) bleibt.
 Änderungen v0.6: Nummer eines Stücks frei wählbar statt fortlaufend (R10 neu gefasst): Text mit 1–20 Zeichen, z. B. „KG-01“, beim Anlegen und Ergänzen je Stück eingegeben, im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung, nachträglich änderbar (`ma_set_piece_number`, `MA_NUMBER_TAKEN`); `next_piece_number` entfällt; Testdaten mit Kürzeln (Product Owner 23.12.2026, umgesetzt mit Migration `20261229000100`).
@@ -852,7 +852,7 @@ Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA15 Homepage (vor Itera
 
 # Teil D: Iteration 2 – Verfügbarkeit und Reservierung auf der Homepage
 
-Version: 0.9 · Status: Entwurf, zur Freigabe (Annahmen A67–A75 zu bestätigen) · Stand: 31.12.2026
+Version: 0.9 · Status: Ready (freigegeben 31.12.2026, Annahmen A67–A75 bestätigt) · Stand: 31.12.2026
 Stories: 02-stories.md v0.11 (US-MA-37 bis US-MA-44, Regeln R52–R57, Annahmen A58–A66 bestätigt 31.12.2026)
 Grundlage: 01-erhebung.md v0.15 Abschnitt I, Teil A bis C dieser Spec (umgesetzt), spec.md SC v0.8 (Abschnitt 15).
 
@@ -1131,7 +1131,9 @@ Drei Pull Requests, in dieser Reihenfolge (A74):
 
 Bestätigt vom Product Owner (31.12.2026): A58 bis A66 (02-stories.md).
 
-| Nr. | Annahme (zu bestätigen) | Abschnitt |
+Annahmen dieser Spec (bestätigt 31.12.2026):
+
+| Nr. | Annahme | Abschnitt |
 |---|---|---|
 | A67 | Bei der Mitgliedsnummer wird nur geprüft, dass sie 3 bis 30 Zeichen aus Ziffern, „/“, „-“, „*“ und Leerzeichen hat, nicht ob es sie gibt. | D3 |
 | A68 | Jede Reservierung von der Homepage bekommt einen kurzen Verwendungszweck, z. B. „MA-7K3P9X“, damit die Überweisung zugeordnet werden kann. | D3 |
