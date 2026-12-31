@@ -51,7 +51,7 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - [x] ST29 (T27) pgTAP `950_sc_backup.test.sql`; `900_sc.test.sql` kennt die zwei neuen Anlässe
 - [x] ST30 (T28) Oberfläche: Speicher anbinden, „Abzug jetzt erstellen“, Abschnitt „Abzüge“
 - [x] ST31 (T29) Seed, `supabase/setup/README.md` 2c, Fehlercodes, Anleitung v5.11 (Bilder fehlen: `sc-anbindungen` neu erzeugen, sobald TEST die Migration hat)
-- [ ] ST32 (T30) Einrichtung bei Cloudflare und erster echter Abzug in Produktiv durch den Product Owner; der Upload nach R2 ist bisher nur simuliert getestet
+- [x] ST32 (T30) Einrichtung bei Cloudflare und erster echter Abzug in Produktiv durch den Product Owner (erfolgreich 25.12.2026)
 - [ ] ST33 Teil 2: Listen je Modul (`listen/`), Hinweis auf der Startseite (BK-R5), Skript zum Wiedereinspielen (B6), Fotos (B5)
 
 ## Abweichungen und Präzisierungen gegenüber spec.md (zur Kenntnis des Product Owners)
