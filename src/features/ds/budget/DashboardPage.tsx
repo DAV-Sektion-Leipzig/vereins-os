@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeftRightIcon, ChevronDownIcon, PrinterIcon } from 'lucide-react'
-import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -21,6 +21,8 @@ import { NoteDialog, ReallocDialog } from '@/features/ds/budget/dialogs'
 import { ItemTable } from '@/features/ds/budget/ItemTable'
 import { AmpelBadge, BlockHeading, BudgetBar, pct, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
+import { GruppenBlock } from '@/features/ds/gruppen/GruppenBlock'
+import { halfParam } from '@/features/ds/gruppen/regeln'
 import { formatDate, formatDateTime, formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -78,26 +80,26 @@ export function prevDateOf(head: Head | null): string | undefined {
 }
 
 // US-DS-07, -08, -10, -11, -12, -16, -17, -19: Sichtwahl, Jahr, Block ① Zu tun, ② Budget meines Referats,
-// ④ Budget des Vereins (zugeklappt, eigenes Referat hervorgehoben).
+// ③ Auswertung der Gruppen (US-DS-23, -24), ④ Budget des Vereins (zugeklappt, eigenes Referat hervorgehoben).
 export function DashboardPage() {
   const data = useLoaderData() as DashboardData
-  const { years, year, view, head, items, todo, failed } = data
+  const { years, year, view, head, items, todo, groups, failed } = data
   const access = useDsAccess()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [printing, print] = usePrintExpand()
   const [noteFor, setNoteFor] = useState<OverviewItem | null>(null)
   const [realloc, setRealloc] = useState(false)
 
-  const viewReferate = access.scopeAll
-    ? access.referate.filter((r) => items.some((i) => i.referat_id === r.id) || access.myReferate.some((m) => m.id === r.id))
-    : access.myReferate
+  // mit Reichweite „alle“ jedes Referat: Die Auswertung der Gruppen gibt es auch ohne Budgetposten
+  const viewReferate = access.scopeAll ? access.referate : access.myReferate
   const referat = view.kind === 'referat' ? access.referate.find((r) => r.id === view.referatId) : undefined
   const mine = view.kind === 'referat' ? items.filter((i) => i.referat_id === view.referatId && i.visibility === 'referat') : []
   const canRealloc = mine.some((i) => i.can_edit && i.kind === 'expense')
   const prevDate = prevDateOf(head)
 
   function go(nextYear: number, nextView: View) {
-    navigate(dashboardHref(nextYear, nextView))
+    navigate(dashboardHref(nextYear, nextView, params.get('halbjahr')))
   }
 
   return (
@@ -179,6 +181,12 @@ export function DashboardPage() {
           {head?.has_plan && <VereinTiles head={head} />}
         </section>
       )}
+
+      <GruppenBlock
+        data={groups}
+        title={`Gruppen · ${referat?.name ?? '–'}`}
+        onHalf={(half) => navigate(dashboardHref(year, view, halfParam(half)), { preventScrollReset: true })}
+      />
 
       {items.length > 0 && (
         <section aria-labelledby="verein-heading" className="flex flex-col gap-3">

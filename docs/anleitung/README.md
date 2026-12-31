@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 31.12.2026 · Version 6.10
+Stand: 31.12.2026 · Version 6.11
+Änderungen v6.11: Dashboard: Auswertung der Gruppen mit Anwesenheit, Betreuungsschlüssel und Vergleich zum Vorjahr; Seite je Gruppe; neues Wort „Betreuungsschlüssel“.
 Änderungen v6.10: Schnittstellen: Im Testsystem gehen alle E-Mails an eine Umleitungsadresse (Admin).
 Änderungen v6.9: Anwesenheitserfassung: Aus Forms kommen auch die Anwesenheiten 2025; Gruppe „Ohne feste Gruppe“ für Fahrten mit Kindern aus mehreren Gruppen.
 Änderungen v6.8: Anwesenheitserfassung: Einsätze „aus Forms übernommen“ (Anwesenheiten 2026), Sperre bis 30.11.2026, ehemalige Kinder mit „(ehemalig)“, Gruppe „Kader“ vor der Übernahme anlegen.
@@ -64,7 +65,7 @@ Du siehst im Vereins OS nur die Module, für die du Rechte hast.
 
 | Modul | Wofür? | Stand |
 |---|---|---|
-| Dashboard | Budget des Referats und des Vereins: Plan, verbraucht, frei, Ampel; Budgetpflege | freigeschaltet |
+| Dashboard | Budget des Referats und des Vereins: Plan, verbraucht, frei, Ampel; Budgetpflege; Auswertung der Gruppen | freigeschaltet |
 | Administration | Personen, Zugänge, Rechte und Stammdaten | freigeschaltet |
 | Ehrenamtsmanagement | Aktive, Lizenzen und Qualifikationen, Ehrenamtsstatus | freigeschaltet |
 | Gruppen | Gruppen, Teilnehmer:innen, Erziehungsberechtigte, Verträge | freigeschaltet |

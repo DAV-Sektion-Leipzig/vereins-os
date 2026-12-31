@@ -10,7 +10,7 @@ Du siehst die Daten **deines Referats**. Hast du mehrere Referate, siehst du all
 
 | Modul | Was du dort tust | Stand |
 |---|---|---|
-| Dashboard | Budget deines Referats sehen, Hinweise eintragen, Umschichtungen beantragen | freigeschaltet |
+| Dashboard | Budget deines Referats sehen, Hinweise eintragen, Umschichtungen beantragen; Auswertung deiner Gruppen | freigeschaltet |
 | Ehrenamtsmanagement | Aktive deines Referats finden, anlegen und pflegen | freigeschaltet |
 | Anwesenheitserfassung | Trainings, Fahrten und andere Einsätze deines Referats erfassen | freigeschaltet |
 | Finanzen | Abrechnungen deines Referats als „sachlich richtig“ bestätigen | freigeschaltet (für Kinder und Jugend und Leistungssport) |
@@ -27,10 +27,11 @@ Im Dashboard siehst du, wie viel Geld dein Referat im Jahr hat und wie viel scho
 
 ![Dashboard der Referentin Kinder und Jugend mit „Zu tun“, Kacheln, Budgetposten und dem Budget des Vereins](bilder/ds-dashboard.png)
 
-Oben wählst du die **Sicht** (dein Referat oder „Verein“) und das **Jahr** (laufendes Jahr oder Vorjahr). Die Seite hat drei Blöcke:
+Oben wählst du die **Sicht** (dein Referat oder „Verein“) und das **Jahr** (laufendes Jahr oder Vorjahr). Die Seite hat bis zu vier Blöcke:
 
 - **① Zu tun:** was gerade ansteht, zum Beispiel Abrechnungen zur Bestätigung oder die Antwort auf deinen Antrag.
 - **② Budget meines Referats:** die Kacheln **Plan**, **verbraucht**, **frei** und **Verbrauch**, darunter eine Zeile je Budgetposten.
+- **③ Gruppen:** Auswertung der Gruppen deines Referats, wenn es Gruppen hat. Mehr dazu unter [Auswertung der Gruppen](#auswertung-der-gruppen).
 - **④ Budget des Vereins:** die Summen aller Gesamtbudgets. Dein Referat ist grün umrandet. Klicke auf ein Gesamtbudget, um seine Posten zu sehen.
 
 So liest du eine Zeile:
@@ -85,6 +86,40 @@ Eine Buchung steht beim falschen Budgetposten? Klicke im Budgetposten bei der Bu
 ### Drucken
 
 **„Drucken“** erzeugt eine Seite im Querformat mit allen Gesamtbudgets aufgeklappt, mit Datenstand und Druckdatum. Gut für Sitzungen.
+
+### Auswertung der Gruppen
+
+Block **③ Gruppen** zeigt dir, welche Gruppen gut laufen und wo du etwas tun solltest. Du siehst ihn, wenn du oben ein Referat mit Gruppen als Sicht wählst.
+
+![Auswertung der Gruppen mit Kacheln, Zählleiste und Liste der Gruppen](bilder/ds-gruppen.png)
+
+Rechts wählst du das **Halbjahr**. Der Vergleich zeigt immer den gleichen Zeitraum des Vorjahres. Zuerst siehst du nur Gruppen **„Mit Hinweis“**. **„Alle“** zeigt auch die übrigen.
+
+| Teil | Bedeutung |
+|---|---|
+| **Status** | ■ handeln, ▲ beobachten, ◆ Nachfrage hoch, ● ok, ○ keine Daten |
+| **TN** | Teilnehmer:innen der Gruppe, darunter die Veränderung zum Vorjahr |
+| **Anwesenheit** | Wie viele Teilnehmer:innen im Schnitt beim Training sind. ▲ unter 50 %, ■ unter 30 %. |
+| **Trainings** | Trainings, die stattgefunden haben. ▲ wenn mehr als 20 % abgesagt sind. |
+| **Betreuungsschlüssel** | Trainings mit zu wenig Betreuer:innen. Eine Person betreut höchstens 3 Kinder bis 8 Jahre, 4 Kinder bis 14 Jahre oder 6 Ältere. ▲ ab einem, ■ ab drei Trainings. |
+| **PT** | Probetrainings der letzten 3 Monate |
+| **Betreuung** | Trainer:innen mit gültiger Lizenz / Helfer:innen. ■ ohne Trainer:in mit Lizenz. |
+
+**≈** heißt „geschätzt“: Die Werte bis Ende 2026 kommen aus Microsoft Forms. Dort fehlen Absagen, Probetrainings und Geburtsdaten. Deshalb gibt es für diese Zeit keine Ampel beim Betreuungsschlüssel, nur Kinder je Betreuer:in im Schnitt.
+
+### Eine Gruppe ansehen
+
+Klicke auf den Namen einer Gruppe.
+
+![Seite einer Gruppe mit Hinweisen, Kennzahlen, Verlauf, Betreuung, Teilnehmer:innen und Trainings](bilder/ds-gruppe.png)
+
+- **Was die Zahlen nahelegen:** Vorschläge mit Begründung, zum Beispiel „Helfer:in für diese Gruppe suchen“. Du entscheidest, was du daraus machst.
+- **Kennzahlen** und **Verlauf** über vier Halbjahre.
+- **Betreuung:** Trainer:innen und Helfer:innen mit Lizenz. Läuft eine Lizenz in den nächsten 90 Tagen ab, steht dort „läuft bald ab“.
+- **Teilnehmer:innen:** wer wie oft da war. „Teilnahme klären“ heißt: Der Vertrag fehlt noch. Du siehst auch, wo ein Notfallkontakt oder eine erziehungsberechtigte Person fehlt.
+- **Trainings:** jedes Training mit Betreuungsschlüssel. Klicke auf das Datum, um es zu öffnen.
+
+Die Seite ändert nichts. Teilnahmen pflegst du im Modul Gruppen, Trainings in der Anwesenheitserfassung.
 
 ---
 

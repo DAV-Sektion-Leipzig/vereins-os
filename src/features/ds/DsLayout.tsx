@@ -4,7 +4,7 @@ import { useDsAccess } from '@/features/ds/access'
 const DASHBOARD: NavItem = {
   to: '/dashboard',
   label: 'Dashboard',
-  isActive: (p) => p === '/dashboard' || p.startsWith('/dashboard/budget/posten'),
+  isActive: (p) => p === '/dashboard' || p.startsWith('/dashboard/budget/posten') || p.startsWith('/dashboard/gruppen/'),
 }
 const VEREIN: NavItem = { to: '/dashboard/verein', label: 'Verein' }
 const PFLEGE: NavItem = { to: '/dashboard/budget/pflege', label: 'Budgetpflege' }

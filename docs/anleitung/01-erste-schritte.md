@@ -137,6 +137,7 @@ Klicke oben rechts auf **„Abmelden“**. Melde dich immer ab, wenn du an einem
 | **Abrechnung** | Die Vergütung einer Person für ein Halbjahr, berechnet aus den Einsätzen. |
 | **Budgetposten** | Eine Zeile im Finanzplan des Vereins, zum Beispiel „Vergütung Aktive“, mit dem geplanten Betrag. |
 | **Gesamtbudget** | Mehrere Budgetposten zusammen, zum Beispiel alle Posten von Kinder und Jugend. |
+| **Betreuungsschlüssel** | Wie viele Kinder eine betreuende Person höchstens betreut. Je jünger die Kinder, desto mehr Betreuer:innen sind nötig. |
 | **Datenstand** | Datum der letzten Buchung im DATEV-Export. Bis dahin sind die Zahlen im Dashboard vollständig. |
 | **Umschichtung** | Geld zwischen zwei Budgetposten desselben Gesamtbudgets verschieben. Die Summe bleibt gleich. |
 | **Umschlüsselung** | Eine Buchung einem anderen Budgetposten zuordnen. |

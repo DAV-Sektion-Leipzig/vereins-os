@@ -25,6 +25,11 @@ export const DS_MESSAGES = {
   noImport: (year: number | string) => `Noch kein DATEV-Export für ${year} eingespielt.`,
   noReferatBudget: 'Für dein Referat gibt es keinen Budgetposten im Finanzplan.',
   bookingsHidden: 'Einzelbuchungen siehst du nur für dein Referat.',
+  // Auswertung der Gruppen (spec.md DS v0.3 Abschnitt 12.7)
+  groupForbidden: 'Für diese Gruppe hast du keine Rechte.',
+  groupNotFound: 'Diese Gruppe gibt es nicht.',
+  halfInvalid: 'Bitte ein Halbjahr aus der Liste wählen.',
+  namesHidden: 'Namen sehen nur die Referent:innen des Referats und Personen mit Rechten auf Gruppen.',
 } as const
 
 export type DsError = { code: string; details: string; text: string }
@@ -72,6 +77,12 @@ export function dsError(error: unknown): DsError {
         return DS_MESSAGES.ownRequest
       case 'FI_BUDGET_PROPOSAL_OPEN':
         return DS_MESSAGES.proposalOpen
+      case 'DS_GROUP_FORBIDDEN':
+        return DS_MESSAGES.groupForbidden
+      case 'DS_GROUP_NOT_FOUND':
+        return DS_MESSAGES.groupNotFound
+      case 'DS_HALF_INVALID':
+        return DS_MESSAGES.halfInvalid
       default:
         return code.startsWith('FI_BUDGET_') ? MESSAGES.unexpected : toMessage(error).text
     }
