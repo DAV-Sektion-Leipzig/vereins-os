@@ -202,3 +202,15 @@ Auftrag im Chat: Nummern der Stücke beim Anlegen selbst bestimmen (Kürzel wie 
 | P36 | `ma_loan_pieces.ends_on` wird bei früherer Rückgabe gekürzt, bei späterer nicht verlängert; „überfällig“ rechnet `ma_taken_detail` bis heute dazu | Folgereservierungen bleiben bestehen (R41), die Ausschlussbedingung greift nicht rückwirkend |
 | P37 | Einnahmen je Stück auf den Cent genau über laufende Summen verteilt | Summe je Ausleihe stimmt immer |
 | P38 | Migrationsnummern ab `20270104000400` | nach den Migrationen auf `main` (#180, #199) |
+
+# Plan: Teil D – Iteration 2 (Homepage)
+
+**Quelle**: spec.md MA v0.9 Teil D | **Schnittstellen**: [contracts/database-api.md](contracts/database-api.md) Teil D
+
+| Nr. | Entscheidung | Grund |
+|---|---|---|
+| P39 | Unbestätigte Anfragen werden gelöscht statt auf „verfallen“ gesetzt; der Zustand des Links steht in `ma_loan_requests` ohne Personendaten | R54, US-MA-44 AK4 |
+| P40 | Reservierungen der Homepage laufen nacheinander (Advisory Lock), dazu Zeilensperren auf den Stücken | Grenzen aus D5.5 und das letzte Stück lassen sich nicht durch gleichzeitige Aufrufe umgehen |
+| P41 | `ma_expire_requests` läuft alle 10 Minuten und zusätzlich beim Ansehen und Reservieren | abgelaufenes Material ist sofort wieder frei |
+| P42 | Grenze je Anschluss über den HMAC der IP-Adresse, bei IPv6 über das Netz (/64) | keine IP-Adresse gespeichert, kein neues Secret |
+| P43 | Migrationsnummern ab `20270106000100` | nach dem Dashboard auf `main` (#244) |

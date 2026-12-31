@@ -80,11 +80,11 @@ select ok(not has_function_privilege('anon', 'public.ma_loan_mail_state(uuid)', 
 select is((select schedule from cron.job where jobname = 'ma_reminders'), '0 7 * * *', 'täglich um 07:00 UTC');
 
 -- Vorlagen
-select is((select count(*)::int from public.sc_mail_occasions where module_code = 'MA'), 4, 'vier Anlässe');
+select is((select count(*)::int from public.sc_mail_occasions where module_code = 'MA'), 7, 'sieben Anlässe, davon drei für die Homepage');
 select lives_ok(format('select public.sc_check_template(%L, %L, %L)', placeholders, subject, body), 'Vorlage gültig: ' || code)
   from public.sc_mail_occasions where module_code = 'MA';
-select is((select string_agg(code, ',') from public.sc_mail_occasions where module_code = 'MA' and 'link' = any (placeholders)),
-  'ma_loan_overdue_office', 'Link nur an die Geschäftsstelle (AK8)');
+select is((select string_agg(code, ',' order by code) from public.sc_mail_occasions where module_code = 'MA' and 'link' = any (placeholders)),
+  'ma_loan_confirm_request,ma_loan_overdue_office', 'Link nur an die Geschäftsstelle (AK8) und zum Bestätigen (SC Abschnitt 15)');
 
 select is(public.ma_reminders(), 0, 'ohne Ausleihen keine E-Mail');
 

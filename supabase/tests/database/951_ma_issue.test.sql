@@ -178,7 +178,7 @@ create function pg_temp.api() returns text[] language sql as $$
   select array['ma_loan_mail_state', 'ma_loan_quote', 'ma_loan_finance', 'ma_extension_preview', 'ma_loan_todo', 'ma_failed_loans', 'ma_occupancy',
                'ma_loan_labels', 'ma_piece_stats', 'ma_save_loan', 'ma_cancel_loan', 'ma_set_loan_amounts', 'ma_confirm_receipt',
                'ma_undo_receipt', 'ma_set_issue_day', 'ma_issue_loan', 'ma_extend_loan', 'ma_return_loan', 'ma_release_deposit', 'ma_confirm_refund',
-               'ma_reset_issue', 'ma_reset_return', 'ma_save_settings']
+               'ma_reset_issue', 'ma_reset_return', 'ma_save_settings', 'ma_save_public_settings', 'ma_set_material_public']
 $$;
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = f), 1, 'genau eine Funktion: ' || f)
   from unnest(pg_temp.api()) f;
@@ -495,7 +495,9 @@ select is((select count(*)::int from public.ma_settings), 0, 'ohne MA: keine Ein
 -- Einstellungen (A54, US-MA-35 AK1)
 select pg_temp.as_owner();
 select is((select to_jsonb(s) - 'id' from public.ma_settings s),
-  '{"late_fee_rate": 5, "handover_text": "mittwochs in der Geschäftsstelle", "office_email": "geschaeftsstelle@dav-leipzig.de"}', 'Startwerte');
+  '{"late_fee_rate": 5, "handover_text": "mittwochs in der Geschäftsstelle", "office_email": "geschaeftsstelle@dav-leipzig.de",
+    "public_enabled": false, "public_lead_days": 3, "public_max_weeks": 6, "public_closed_days": [],
+    "bank_recipient": null, "bank_iban": null, "rules_url": null, "privacy_url": null}', 'Startwerte');
 select throws_ok($$ insert into public.ma_settings (id) values (false) $$, '23514', null, 'nur eine Zeile');
 select pg_temp.gerd();
 select throws_ok($$ select public.ma_save_settings(5, 'mittwochs', 'keine-adresse') $$, 'P0001', 'MA_EMAIL_INVALID', 'ungültige Adresse');
@@ -505,7 +507,9 @@ select throws_ok($$ select public.ma_save_settings(5, repeat('x', 121), 'buero@e
 select is(pg_temp.fin('v4', 'late_fee_preview'), '{"late_fee_preview": 15}', '1 Tag × 3 Stücke × 5 €');
 select lives_ok($$ select public.ma_save_settings(6.5, 'donnerstags', 'buero@example.test') $$, 'verwalten: Einstellungen ändern');
 select is((select to_jsonb(s) - 'id' from public.ma_settings s),
-  '{"late_fee_rate": 6.5, "handover_text": "donnerstags", "office_email": "buero@example.test"}', 'gespeichert');
+  '{"late_fee_rate": 6.5, "handover_text": "donnerstags", "office_email": "buero@example.test",
+    "public_enabled": false, "public_lead_days": 3, "public_max_weeks": 6, "public_closed_days": [],
+    "bank_recipient": null, "bank_iban": null, "rules_url": null, "privacy_url": null}', 'gespeichert');
 select is(pg_temp.fin('v4', 'late_fee_preview'), '{"late_fee_preview": 19.5}', 'neuer Satz gilt für die Überziehungsgebühr');
 
 select * from finish();
