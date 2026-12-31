@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 25.12.2026 · Version 0.9 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 31.12.2026 · Version 0.10 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.10: Q-BK12 ergänzt: Ein Cronjob im Webhosting der Sektion bei Hetzner stößt die Prüfung der Erreichbarkeit an, GitHub prüft und meldet weiter; Hetzner in Bausteinen, Zugängen und Betriebs-Check ergänzt; Stand der wöchentlichen Abzüge berichtigt (Speicher eingerichtet, Tabellen umgesetzt, Listen offen) (Product Owner 31.12.2026).
 Änderungen v0.9: Q-BK6 und Q-BK14 abgeschlossen: Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge sind vollständig; Trainer:innen und Referent:innen werden per E-Mail informiert, keine Telefonlisten (Product Owner 25.12.2026).
 Änderungen v0.8: Q-BK12 entschieden: GitHub meldet, Claude-Agent unterstützt; Meldeweg bei Verdacht auf unbefugten Zugriff: Anruf der Geschäftsstelle beim Product Owner, sonst Messenger; Anzeichen für einen Verdacht ergänzt (Product Owner 25.12.2026).
 Änderungen v0.7: Q-BK13 (Reaktionszeit 4 Stunden werktags) und Q-BK14 (Meldeweg E-Mail) entschieden; Vergleich GitHub und Claude-Agent für die Überwachung mit Vorschlag zu Q-BK12 (Product Owner 25.12.2026).
@@ -34,9 +35,10 @@ Was davon noch gebaut oder eingerichtet werden muss, steht in Abschnitt 12. Offe
 | Baustein | Anbieter | Aufgabe | Produktiv |
 |---|---|---|---|
 | Frontend | Cloudflare Workers (Static Assets), kostenfrei | Liefert die Oberfläche aus; keine Serverlogik | Worker `vereins-os-produktiv`, `https://vereins-os-leipzig.de` |
-| Speicher für Abzüge (geplant) | Cloudflare R2, Bucket mit Speicherort EU | Wöchentliche Abzüge außerhalb von Supabase (Abschnitt 5.3) | noch nicht eingerichtet |
+| Speicher für Abzüge | Cloudflare R2, je Umgebung ein eigener Bucket im Rechtsraum EU | Wöchentliche Abzüge außerhalb von Supabase (Abschnitt 5.3) | Bucket `abzuege-vereins-os`; eingerichtet, erster Abzug von Hand am 25.12.2026 |
 | Datenbank, Anmeldung, Dateien, Serverlogik | Supabase, Pro-Plan, Region EU (Frankfurt) [ANNAHME aus tech-stack.md] | Postgres 17 mit RLS, Auth, Storage, Edge Functions, pg_cron, Vault | Projekt `vereins-os-prod` |
 | Code, Prüfungen, Ausrollen | GitHub, Organisation `DAV-Sektion-Leipzig`, öffentliches Repository | Quelle für Code, Migrationen, Dokumente; Workflows | Branch `produktiv`, Workflow „Produktiv ausrollen“ |
+| Anstoß der Überwachung | Hetzner, Webhosting S der Sektion (auch Infoseite des Vereinszentrums) | Cronjob startet alle 10 Minuten den Workflow „Erreichbarkeit“ in GitHub (Abschnitt 8.1); sieht keine Daten des Vereins OS | eingerichtet am 31.12.2026 |
 | Domain | INWX (Registrierung, Inhaberin: Sektion), DNS bei Cloudflare | Adresse von Produktiv | `vereins-os-leipzig.de` |
 | Login-Mails | Google-Konto der Sektion (SMTP in Supabase Auth) | Einladung, Passwort zurücksetzen | 30 E-Mails je Stunde |
 | E-Mails aus Abläufen | Brevo, kostenfreier Tarif, über den Schnittstellen-Connector (SC) | Erinnerungen, Benachrichtigungen | höchstens 300 E-Mails je Tag für TEST und PROD zusammen |
@@ -91,7 +93,7 @@ Fällt ein nächtlicher Lauf aus, bleiben Löschfristen unerfüllt (Datenschutz)
 | Versandprotokolle | Brevo (Empfängeradresse, Zeitpunkt) | ja, wenige | beim Anbieter |
 | Zahlungen | Stripe; im Vereins OS nur Verweis und Zustand (`sc_payments`) | ja | beim Anbieter |
 | Exporte (SEPA-Dateien, Listen, PDF) | entstehen im Browser, liegen danach auf dem Rechner der Nutzer:in | ja | außerhalb des Vereins OS |
-| Wöchentliche Abzüge (Abschnitt 5.3) | Cloudflare R2, eigener Bucket (EU), Zugriff nur nach Anmeldung | ja | noch nicht umgesetzt |
+| Wöchentliche Abzüge (Abschnitt 5.3) | Cloudflare R2, eigener Bucket (EU), Zugriff nur nach Anmeldung | ja | Tabellen umgesetzt seit 25.12.2026; Listen für den Notbetrieb (`listen/`) fehlen noch |
 
 Besonders schutzwürdig: Gesundheitshinweise und Notfallkontakte von Teilnehmer:innen, darunter Minderjährige (`gr_health_notes`, `gr_emergency_contacts`, `gr_guardians`), Bankverbindungen (EA, GR), Vergütungen und Abrechnungen (FI). Die Mitgliederverwaltung liegt nicht im Vereins OS.
 
@@ -101,8 +103,9 @@ Besonders schutzwürdig: Gesundheitshinweise und Notfallkontakte von Teilnehmer:
 |---|---|---|
 | Schlüssel für Brevo und Stripe, Signaturschlüssel, Dispatch-Geheimnis | Supabase Vault (PROD) | nur Serverlogik |
 | Zugang für das Ausrollen (Supabase Access Token, Datenbank-Passwort, Cloudflare API-Token) | GitHub-Umgebung „produktiv“ | Workflow nach Bestätigung des Product Owners |
+| GitHub-Token für den Anstoß der Überwachung (nur Repository `vereins-os`, nur „Actions: Read and write“) | Webhosting bei Hetzner, außerhalb des öffentlichen Ordners; Bitwarden | Product Owner |
 | App-Passwort des Google-Kontos | Supabase-Einstellungen (Auth, SMTP) | Product Owner |
-| Konten bei Supabase, Cloudflare, GitHub (Organisation), INWX, Brevo, Stripe, Google | beim jeweiligen Anbieter | Product Owner; Zugangsdaten künftig in Bitwarden, Vertretung durch die Geschäftsstelle (Q-BK4, Auftrag B10) |
+| Konten bei Supabase, Cloudflare, GitHub (Organisation), Hetzner, INWX, Brevo, Stripe, Google | beim jeweiligen Anbieter | Product Owner; Zugangsdaten künftig in Bitwarden, Vertretung durch die Geschäftsstelle (Q-BK4, Auftrag B10) |
 
 Im Repository, in `.env`-Dateien und im Frontend liegen keine geheimen Schlüssel. Das Frontend nutzt nur den öffentlichen Publishable Key; der Schutz liegt in RLS.
 
@@ -229,14 +232,14 @@ Ergebnis je Punkt: „in Ordnung“ oder „zu tun“ mit Frist nach Abschnitt 7
 | 6 | Zeitgesteuerte Läufe ohne Fehler (Abschnitt 2.5) | Dashboard → Integrations → Cron; Postausgang im Schnittstellen-Connector | ein Lauf fehlgeschlagen oder ausgeblieben ist |
 | 7 | Auslastung: Datenbankgröße, Storage, Edge Functions, Kosten des Monats | Dashboard → Usage, Billing | über 70 % einer Grenze oder Kosten über Plan |
 | 8 | Wöchentliche Abzüge vollständig (4 bis 5 Stände), ältere als 8 Wochen gelöscht; Zeilenzahlen in `inhalt.csv` plausibel | Cloudflare R2 | einer fehlt |
-| 9 | Ablaufende Schlüssel und Zugänge (Brevo, Stripe, Tokens in GitHub, App-Passwort) | Schnittstellen-Connector → Anbindungen; GitHub-Umgebungen | Ablauf in weniger als 60 Tagen |
+| 9 | Ablaufende Schlüssel und Zugänge (Brevo, Stripe, Tokens in GitHub, Token für den Anstoß bei Hetzner, App-Passwort) | Schnittstellen-Connector → Anbindungen; GitHub-Umgebungen und persönliche Tokens | Ablauf in weniger als 60 Tagen |
 | 10 | Nutzer und Rechte: Zugänge ausgeschiedener Personen gesperrt; Anmeldungen des Notfall-Admins plausibel | Administration → Personen, Protokoll | ein Zugang zu viel oder eine unerklärte Anmeldung |
 | 11 | Workflows grün (Produktiv ausrollen, TEST aktualisieren, Prüfungen); offene Pull Requests | GitHub → Actions, Pull requests | ein Lauf rot ist |
 | 12 | Unterschied Testsystem zu Produktiv: was wartet auf Übergabe? | GitHub: Vergleich `produktiv...main` | Sicherheitskorrekturen warten |
-| 13 | Mitteilungen der Anbieter (Preis, Bedingungen, Abkündigungen): Supabase, Cloudflare, GitHub, Brevo, Stripe, INWX | Postfach der Konten | eine Änderung das Vereins OS betrifft |
+| 13 | Mitteilungen der Anbieter (Preis, Bedingungen, Abkündigungen): Supabase, Cloudflare, GitHub, Hetzner, Brevo, Stripe, INWX | Postfach der Konten | eine Änderung das Vereins OS betrifft |
 | 14 | E-Mail-Zustellung: Fehler und Abweisungen | Brevo; Postausgang | Quote auffällig |
 | 15 | Offene Punkte aus dem letzten Betriebs-Check | Protokoll des Vormonats | noch offen |
-| 16 | Überwachung selbst: Prüfung der Erreichbarkeit läuft, Test-Alarm kommt an (Abschnitt 8.1) | Überwachungsdienst | kein Alarm ankommt |
+| 16 | Überwachung selbst: Prüfung der Erreichbarkeit läuft alle 10 Minuten, Test-Alarm kommt an (Abschnitt 8.1) | GitHub → Actions → „Erreichbarkeit“; bei Lücken: konsoleH → Cronjobs → Logdatei | Läufe fehlen oder kein Alarm ankommt |
 
 Die Punkte 1, 2, 11 und 12 lassen sich automatisch vorbereiten: Auftrag B1.
 
@@ -298,7 +301,9 @@ Vorgabe des Product Owners: Ist das Vereins OS länger als 30 Minuten nicht erre
 - Alarm: nach 30 Minuten ohne Erfolg per E-Mail an den Product Owner und an das Postfach der Geschäftsstelle; Entwarnung, sobald die Prüfung wieder gelingt. [ANNAHME: Empfänger]
 - Die Prüfung muss außerhalb von Supabase und Cloudflare laufen, sonst fällt sie mit aus. Der Alarm darf nicht über das Vereins OS verschickt werden (Brevo wird aus Supabase angesprochen).
 - Die Prüfung braucht keine Anmeldung und sieht keine Daten.
-- Werkzeug: zeitgesteuerter Workflow in GitHub (Q-BK12, Vergleich in 8.2a).
+- Werkzeug: Workflow „Erreichbarkeit“ in GitHub (Q-BK12, Vergleich in 8.2a).
+- Anstoß (Product Owner 31.12.2026): Ein Cronjob im Webhosting der Sektion bei Hetzner startet den Workflow alle 10 Minuten. Grund: GitHub startet zeitgesteuerte Läufe nur alle paar Stunden (26. bis 31.12.2026), der Alarm nach 30 Minuten wäre so nicht gewährleistet. Der Zeitplan in GitHub bleibt als Reserve. Der Alarm kommt 30 bis etwa 45 Minuten nach Beginn eines Ausfalls. Einrichtung: `scripts/betrieb/erreichbarkeit/README.md`.
+- Grenze: Läuft der Token ab oder fällt das Webhosting aus, hört der Anstoß auf, ohne dass jemand eine Meldung bekommt. Dann greift nur die Reserve. Deshalb prüft der monatliche Betriebs-Check die Läufe und das Ablaufdatum (Abschnitt 6.2, Punkte 9 und 16).
 
 Nicht von außen prüfbar: ob zeitgesteuerte Läufe, E-Mail-Versand und Abzüge funktionieren, wenn das System erreichbar ist. Dafür: Hinweise in der Oberfläche (Auftrag B12) und der monatliche Betriebs-Check (Abschnitt 6.2, Punkt 6).
 
@@ -317,7 +322,7 @@ Regeln: Der Agent liest nur. Er hat keinen Zugang zu Supabase PROD, zum Cloudfla
 
 | | Zeitgesteuerter Workflow in GitHub | Geplante Aufgabe in Claude (Agent) |
 |---|---|---|
-| Kürzester Rhythmus | 5 Minuten; Starts können sich bei hoher Last verzögern | in der Regel stündlich; Starts können sich verzögern |
+| Kürzester Rhythmus | 5 Minuten; Starts können sich bei hoher Last verzögern (erlebt: nur alle paar Stunden, deshalb Anstoß über Hetzner, Abschnitt 8.1) | in der Regel stündlich; Starts können sich verzögern |
 | Ausfall von 30 Minuten erkennen | ja: ein Lauf prüft mehrfach über 30 Minuten und schlägt erst dann fehl | nein: im ungünstigen Fall erst nach über einer Stunde |
 | Meldung | E-Mail von GitHub bei fehlgeschlagenem Lauf, zunächst nur an eine Person; für die Geschäftsstelle braucht es einen eigenen Versandschritt | Mitteilung in der Claude-App bzw. E-Mail, nur an das Konto des Product Owners |
 | Hängt an | Organisation der Sektion in GitHub | persönlichem Claude-Konto des Product Owners |
@@ -432,7 +437,7 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 |---|---|---|---|
 | B1 | Workflow „Betriebs-Check“: läuft am Monatsersten, führt `npm audit` und `npm outdated` aus, vergleicht `produktiv` mit `main`, bereitet das Protokoll mit der Liste aus Abschnitt 6.2 vor; Versand per E-Mail an die Geschäftsstelle nach Prüfung durch den Product Owner | Product Owner sieht monatlich, ob etwas zu tun ist | 1 |
 | B2 | Dependabot einschalten: Warnungen, Sicherheitsupdates, monatlich gesammelte Updates für npm und GitHub Actions | Sicherheitslücken zwischen den Betriebs-Checks erkennen | 1 |
-| B3 | Wöchentliche Abzüge: privaten R2-Bucket (EU) mit Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
+| B3 | Teil 1 (Bucket, Lauf, CSV-Tabellen, E-Mail) umgesetzt am 25.12.2026; offen: CSV-Listen. Wöchentliche Abzüge: privaten R2-Bucket (EU) mit Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
 | B4 | Anzeige „letzter Abzug“ und Warnung bei Ausfall (BK-R5) | fehlende Abzüge fallen auf | 2 |
 | B5 | Sicherung der Fotos der Materialausleihe (Storage) | Lücke aus Abschnitt 5.2 | 3 |
 | B6 | Neuer Teil der Anleitung „Betrieb und Notfall“ in `docs/anleitung/` für Admin und Vertretung: Wiederherstellung aus der Sicherung von Supabase, Wiederherstellung aus den CSV-Tabellen (Skript, erst mit B3), Rollback des Frontends, Übergabe nach Produktiv, monatlicher Betriebs-Check. Diese Abläufe gibt es schon; der Teil kann sofort geschrieben werden. Dazu eine Probe der Wiederherstellung | Vertretung kann handeln; Wiederherstellung ist geübt | 1 |
@@ -459,7 +464,7 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 - Q-BK6 entschieden (Product Owner 25.12.2026): Ansprechperson für Datenpannen ist der Product Owner; Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge sind vollständig. Mit Auftrag B3 kommt der Speicher der Abzüge (Cloudflare R2) im Verarbeitungsverzeichnis dazu.
 - Q-BK7 entschieden (Product Owner 25.12.2026): Konto bei Stripe eingerichtet, Anbindung in Produktiv noch nicht.
 - Q-BK8 entschieden (Product Owner 25.12.2026): Protokoll des Betriebs-Checks per E-Mail an die Geschäftsstelle.
-- Q-BK12 entschieden (Product Owner 25.12.2026): GitHub meldet (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten), der Claude-Agent unterstützt (Abschnitt 8.2a). Kein externer Überwachungsdienst.
+- Q-BK12 entschieden (Product Owner 25.12.2026): GitHub meldet (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten), der Claude-Agent unterstützt (Abschnitt 8.2a). Kein externer Überwachungsdienst. Ergänzt (Product Owner 31.12.2026): Den Anstoß gibt ein Cronjob bei Hetzner, weil GitHub zeitgesteuerte Läufe zu selten startet; Prüfung und Meldung bleiben in GitHub (Abschnitt 8.1).
 - Q-BK13 entschieden (Product Owner 25.12.2026): erste Reaktion bei einem Ausfall werktags binnen 4 Stunden. Zeiten für Teilausfall und Störung sowie „keine Bereitschaft nachts und am Wochenende“ bleiben [ANNAHME].
 - Q-BK14 entschieden (Product Owner 25.12.2026): Meldeweg zwischen Geschäftsstelle und Product Owner ist E-Mail. Bei Verdacht auf unbefugten Zugriff ruft die Geschäftsstelle an, sonst Messenger (Abschnitt 8.3). Die Geschäftsstelle informiert Trainer:innen und Referent:innen per E-Mail; keine Telefonlisten.
 - Q-BK9 entfällt: Die E-Mail enthält nur noch den Link.
