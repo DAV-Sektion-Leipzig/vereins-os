@@ -1,8 +1,9 @@
 # Stories: Materialausleihe
 
-Stand: 31.12.2026 · Version 0.10 · Kürzel: MA · Status: MVP und Iteration 1a abgestimmt und umgesetzt; Iteration 1b abgestimmt (Annahmen A34–A47 bestätigt 25.12.2026) und umgesetzt; Iteration 2 im Entwurf (Annahmen A58–A66 zu bestätigen)
+Stand: 31.12.2026 · Version 0.11 · Kürzel: MA · Status: MVP und Iteration 1a abgestimmt und umgesetzt; Iteration 1b abgestimmt (Annahmen A34–A47 bestätigt 25.12.2026) und umgesetzt; Iteration 2 abgestimmt (Annahmen A58–A66 bestätigt 31.12.2026), Spec in spec.md Teil D
 Quellen: 00-steckbrief.md (v1.10), 01-erhebung.md (v0.15, Regeln R1–R7, R19–R26, R33–R45), rollen.md (v1.4), glossar.md (v1.20, Abschnitt „Materialausleihe“), tech-stack.md.
 Umfang: Iteration 2 – Verfügbarkeit und Reservierung auf der Homepage (US-MA-37 bis US-MA-44). Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (US-MA-24 bis US-MA-36). Iteration 1a – Belegungsplan und Ausleihen (US-MA-14 bis US-MA-23). MVP – Bestand: Kategorien, Materialien mit Größen, Anzahl, Foto, Gebühren, Kaution, Prüfabstand und Zusatzfeldern; Stücke mit Zustand, Anschaffungsdatum, Prüfung und Zusatzfeldern; Übersicht mit Suche und Filter. Nicht: Ausleihen und Kalender (Iteration 1), Homepage und Zahlung (Iteration 2), Bibliothek, Lebensdauer.
+Änderungen v0.11: Annahmen A58–A66 bestätigt (Product Owner 31.12.2026).
 Änderungen v0.10: Stories Iteration 2 als Entwurf (US-MA-37 bis US-MA-44, Regeln R52–R57, Annahmen A58–A66; Product Owner 31.12.2026).
 Änderungen v0.9: Gruppen nicht im Scope von 1b (A37 entfällt); nicht abgeholte Ausleihen: Nachfrage per E-Mail und Verschieben ohne neue Zahlung (neu US-MA-36, R51; A42); Ausgabe und Rücknahme setzt auch die Rechtevorlage Materialausleihe zurück (A47); übrige Annahmen bestätigt (Product Owner 25.12.2026). Eingang vorab bestätigen, Rückzahlung bei Absage und automatische Verrechnung ergänzt (Spec Teil C).
 Änderungen v0.8: Stories Iteration 1b (US-MA-24 bis US-MA-35, Regeln R46–R50, Annahmen A34–A47; Auftrag Product Owner 25.12.2026). R8, US-MA-01, US-MA-03 und US-MA-04: eine Ausleihgebühr für 3 Wochen statt Gebühr je Tag und je Woche (Product Owner 25.12.2026; umgesetzt mit Pull Request #198).
@@ -670,7 +671,7 @@ Durchgehendes Beispiel: Paula Probe (Mitglied) leiht LVS-Gerät Test LVS-01 (Aus
 
 ---
 
-## Iteration 2 – Verfügbarkeit und Reservierung auf der Homepage (Entwurf v0.10)
+## Iteration 2 – Verfügbarkeit und Reservierung auf der Homepage
 
 Grundlage: 01-erhebung.md v0.15 Abschnitt I, Entscheidungen des Product Owners vom 31.12.2026. Bezahlt wird weiter per Überweisung (Online-Zahlung in Iteration 3).
 
@@ -832,7 +833,7 @@ Durchgehendes Beispiel: Paula Probe (Mitglied, Mitgliedsnummer 318/00/000001, fi
 
 ---
 
-## Annahmen Iteration 2 (zu bestätigen)
+## Annahmen Iteration 2 (bestätigt vom Product Owner 31.12.2026)
 
 | Nr. | Annahme | Story |
 |---|---|---|

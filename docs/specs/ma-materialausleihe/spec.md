@@ -1,10 +1,11 @@
 # Spec: Materialausleihe (MA)
 
-Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen (umgesetzt) · Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution
+Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen (umgesetzt) · Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (umgesetzt) · Teil D: Iteration 2 – Homepage (Entwurf)
 
-Version: 0.8 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Ready (freigegeben 25.12.2026) · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.9 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Ready (freigegeben 25.12.2026), Teil D Entwurf · Stand: 31.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.9: Teil D – Iteration 2 (US-MA-37 bis US-MA-44) mit Annahmen A67 bis A75 zur Bestätigung (Auftrag Product Owner 31.12.2026).
 Änderungen v0.8: Teil C – Iteration 1b (US-MA-24 bis US-MA-36) mit Annahmen A48 bis A57, bestätigt vom Product Owner 25.12.2026; Teil A: eine Ausleihgebühr für 3 Wochen (`loan_fee`) statt `fee_day` und `fee_week` (Auftrag Product Owner 25.12.2026; umgesetzt mit Migration `20270103000800`).
 Änderungen v0.7: Belegungsplan (B6, B6.1, US-MA-14 AK2/AK8): fortlaufender Zeitraum „1 Woche“, „4 Wochen“ (Standard) oder „8 Wochen“, Beginn 3 Tage vor heute bzw. dem gewählten Tag, „‹“/„›“ je eine Woche; Monatsband über den Tagen, Strich am Monatswechsel, vergangene Tage schraffiert; angeschnittene Balken mit Pfeil und „seit …“/„bis …“; breite Ansicht mit „Breiter anzeigen“ und Zeilen im Wechsel wie die Tabellen. Ersetzt Woche ab Montag und Kalendermonat (Product Owner 23.12.2026). Nur Oberfläche, `ma_occupancy` (höchstens 93 Tage) bleibt.
 Änderungen v0.6: Nummer eines Stücks frei wählbar statt fortlaufend (R10 neu gefasst): Text mit 1–20 Zeichen, z. B. „KG-01“, beim Anlegen und Ergänzen je Stück eingegeben, im ganzen Bestand eindeutig ohne Groß-/Kleinschreibung, nachträglich änderbar (`ma_set_piece_number`, `MA_NUMBER_TAKEN`); `next_piece_number` entfällt; Testdaten mit Kürzeln (Product Owner 23.12.2026, umgesetzt mit Migration `20261229000100`).
@@ -848,3 +849,298 @@ Annahmen dieser Spec (bestätigt 25.12.2026):
 | A57 | Umsetzung in drei Pull Requests: Datenbank, Oberfläche, E-Mails. | C11 |
 
 Offen: Q-MA35 Aufbau eines Pakets (vor Iteration 1c); Q-MA15 Homepage (vor Iteration 2).
+
+# Teil D: Iteration 2 – Verfügbarkeit und Reservierung auf der Homepage
+
+Version: 0.9 · Status: Entwurf, zur Freigabe (Annahmen A67–A75 zu bestätigen) · Stand: 31.12.2026
+Stories: 02-stories.md v0.11 (US-MA-37 bis US-MA-44, Regeln R52–R57, Annahmen A58–A66 bestätigt 31.12.2026)
+Grundlage: 01-erhebung.md v0.15 Abschnitt I, Teil A bis C dieser Spec (umgesetzt), spec.md SC v0.8 (Abschnitt 15).
+
+Es gelten alle Festlegungen aus Teil A bis C. „Heute“ ist `public.ad_today()`.
+
+## D1. Ziel und Scope
+
+**Ziel:** Mitglieder sehen auf dav-leipzig.de, welches Material wann frei ist und was es kostet, und reservieren es dort ohne Login. Die Bearbeitenden finden die Reservierung im Vereins OS und arbeiten damit weiter wie bisher.
+
+**Im Scope:** US-MA-37 bis US-MA-44.
+
+**Nicht im Scope:** Online-Zahlung (Iteration 3), Pakete (1c), Login, automatische Prüfung der Mitgliedschaft, selbst ändern oder absagen, Reservierung durch Externe, Aktive und Familien (A61), automatische Höhe der Einbettung.
+
+## D2. Aufbau
+
+```
+dav-leipzig.de (Pimcore)
+  └─ iframe → https://vereins-os-leipzig.de/ausleihe   eigene, schlanke Seite ohne Anmeldung
+                 └─ Edge Function ma-public            einziger Zugang von außen
+                       └─ Funktionen ma_public_…       nur für service_role
+```
+
+- **Eigene Seite:** `ausleihe.html` als zweiter Einstieg im Build, getrennt von der App: kein Code der Anmeldung, keine Navigation in das Vereins OS, keine Cookies, kein Speicher im Browser, nichts von Dritten.
+- **Edge Function `ma-public`:** ohne JWT (`verify_jwt = false`), Aufbau nach docs/architektur.md Abschnitt 6 (`handler.ts`, `index.ts`, Zugang aus `_shared/supabase.ts`). CORS wie bisher nur für die Adressen des Vereins OS; das genügt, weil die Seite im iframe von dort kommt.
+- **Kein Recht für `anon`** (R57): Die Funktionen der Datenbank haben `grant execute` nur an `service_role`, wie bei `ad-invite`.
+- **Abweichung von docs/architektur.md:** Die Seite ruft `ma-public` mit `fetch` statt `callFunction` auf, weil `callFunction` den Anmelde-Client lädt. Im Pull Request nennen.
+
+### D2.1 Einbettung (US-MA-42)
+
+- Security-Header (`scripts/security-headers/headers.ts`): eigene Regel nur für `/ausleihe` und `/ausleihe.html` mit `frame-ancestors 'self' https://www.dav-leipzig.de https://dav-leipzig.de`, ohne `X-Frame-Options`. Die Vorgaben für alle Seiten müssen dort entfernt und nicht ergänzt werden: Cloudflare fügt gleiche Header mehrerer Regeln zusammen, die strengere würde weiter gelten. Alle übrigen Seiten bleiben gesperrt.
+- Code für Pimcore:
+  ```html
+  <iframe src="https://vereins-os-leipzig.de/ausleihe" width="100%" height="900" title="Materialausleihe"></iframe>
+  <p><a href="https://vereins-os-leipzig.de/ausleihe" target="_blank">Materialausleihe in eigenem Fenster öffnen</a></p>
+  ```
+- Der Link steht immer unter dem Fenster (US-MA-42 AK4). Links in der Seite selbst (Ausleihordnung, Datenschutz) öffnen ein neues Fenster.
+- Die Vorschau im Redaktionssystem kann leer bleiben, wenn es unter einer anderen Adresse läuft. Maßgeblich ist die Seite auf dav-leipzig.de.
+
+## D3. Datenmodell
+
+**`ma_loan_status`:** neuer Wert `requested` (angefragt), eigene Migration vor der ersten Verwendung.
+
+**`ma_materials`:** neue Spalte `is_public boolean not null default false` („auf der Homepage zeigen“, A63).
+
+**`ma_loans`** – neue Spalten
+
+| Spalte | Typ | Beschreibung |
+|---|---|---|
+| source | text default `office` | `office` oder `homepage` |
+| member_number | text, 3–30 Zeichen | Mitgliedsnummer; nur bei `homepage`, dort Pflicht bis zur Löschung |
+| reference | text, eindeutig | Verwendungszweck, z. B. `MA-7K3P9X`: 6 zufällige Zeichen ohne leicht verwechselbare; nur bei `homepage` (A68) |
+| confirm_by | timestamptz | Ende der Frist; Pflicht bei `requested` |
+| terms_accepted_at | timestamptz | Ausleihordnung bestätigt |
+
+`requested` ist nur bei `source = 'homepage'` und `borrower_kind = 'member'` möglich. Die Stücke sind ab dem Absenden belegt (`is_active`), die Ausschlussbedingung aus Teil B gilt unverändert.
+
+**`ma_loan_requests`** – Link zum Bestätigen, ohne Personendaten
+
+| Spalte | Typ | Beschreibung |
+|---|---|---|
+| token_hash | bytea | PK; SHA-256 des Schlüssels aus dem Link (32 zufällige Bytes), der Schlüssel selbst wird nicht gespeichert |
+| loan_id | uuid | FK `ma_loans`, `on delete set null` |
+| state | text | `open`, `confirmed`, `expired`, `cancelled` |
+| created_at, state_changed_at | timestamptz | Löschung 30 Tage nach der letzten Änderung |
+
+**`ma_public_hits`** – Schutz vor Missbrauch: `key_hash`, `hit_at`; Löschung nach 24 Stunden.
+
+Beide Tabellen sind intern: RLS an, weder Policy noch Grant (Constitution, interne Tabellen).
+
+**`ma_settings`** – neue Spalten
+
+| Spalte | Typ | Startwert |
+|---|---|---|
+| public_enabled | boolean | false |
+| public_lead_days | int, 0–30 | 3 |
+| public_max_weeks | int, 1–12 | 6 |
+| public_closed_days | date[] | leer; Mittwoche ohne Übergabe (A69) |
+| bank_recipient, bank_iban | text | leer; Prüfung mit `ea_iban_valid` |
+| rules_url, privacy_url | text, `https://…` | leer; Links zu Ausleihordnung und Datenschutzhinweis |
+
+Bankverbindung nur in der Einstellung eintragen, nie im Repository.
+
+**`ma_loan_mails`:** neue Schritte `confirm_request`, `confirmed`, `cancelled`.
+
+## D4. Funktionen
+
+### D4.1 Öffentlich (`security definer`, `search_path = ''`, `grant execute` nur an `service_role`)
+
+| Funktion | Wirkung |
+|---|---|
+| `ma_public_catalog()` | Material mit Kategorie, Größen, Foto, Ausleihgebühr, Kaution; dazu wählbare Mittwoche, längste Dauer, `enabled`, Links, Übergabezeit, Adresse der Geschäftsstelle. Nur `is_public`, mit Ausleihgebühr und mindestens einem nutzbaren Stück |
+| `ma_public_availability(p_starts, p_ends)` | je Material und Größe: Anzahl frei, sonst `next_starts_on` (D5.2) |
+| `ma_public_quote(p_starts, p_ends, p_items jsonb)` | Ausleihgebühr und Kaution je Zeile und als Summe, gerechnet mit denselben Funktionen wie Teil C |
+| `ma_public_reserve(p_name, p_email, p_member_number, p_starts, p_ends, p_items jsonb, p_terms, p_key_hash)` | Reservierung nach D5.3; gibt nur `confirm_by` zurück |
+| `ma_public_confirm(p_token, p_confirm boolean)` | `false`: nur Zustand, Zeitraum und Material; `true`: bestätigen. Zustände `open`, `confirmed`, `already`, `expired`, `cancelled`, `invalid` |
+
+`p_items` = Liste aus `material_id`, `size_id` (oder leer) und `count`. Keine Antwort enthält Nummern oder Kennungen von Stücken, Zustand, Bemerkungen, Anschaffungspreis oder Namen (R52).
+
+### D4.2 Intern
+
+| Funktion | Recht | Wirkung |
+|---|---|---|
+| `ma_set_material_public(p_id, p_public)` | edit | auf der Homepage zeigen; ohne Ausleihgebühr erlaubt, dann noch nicht sichtbar |
+| `ma_save_public_settings(…)` | manage | Einstellungen aus D3; Einschalten nur mit Bankverbindung, Ausleihordnung und Datenschutzhinweis (`MA_PUBLIC_SETTINGS`, A72) |
+| `ma_cancel_loan(p_id, p_reason, p_notify boolean default false)` | edit | wie bisher; mit `p_notify` E-Mail mit dem Grund, nur bei `homepage` und bestätigter Adresse. Angefragte: D5.4 |
+| `ma_occupancy(…)` | read | zusätzlich `is_requested` und `confirm_by`, nur mit MA bearbeiten, sonst null |
+| `ma_loan_labels(…)` | edit | „angelegt von“ = „Homepage“ statt „unbekannt“ |
+| `ma_expire_requests()` | – (Cron alle 10 Minuten) | D5.4 |
+
+Alle übrigen Funktionen aus Teil C behandeln `requested` als gesperrt (`MA_LOAN_LOCKED`): ausgeben, ändern oder Eingang bestätigen geht erst nach der Bestätigung. Offene Beträge sind bei `requested` 0; Auswertung und Aufgaben zählen sie nicht.
+
+### D4.3 Edge Function `ma-public`
+
+| Aufruf | Inhalt |
+|---|---|
+| `GET ?aktion=material` | `ma_public_catalog`, Fotos als signierte Adressen (1 Stunde gültig, Bucket bleibt privat); 60 Sekunden zwischengespeichert |
+| `GET ?aktion=frei&von=…&bis=…` | `ma_public_availability` |
+| `POST kosten`, `reservieren`, `status`, `bestaetigen` | übrige Funktionen; Schlüssel nur im Inhalt der Anfrage, nie in der Adresse |
+
+- Eingaben höchstens 10 KB, Form geprüft; unbekannte Fehler nur als allgemeiner Code.
+- Protokoll ohne Name, E-Mail-Adresse, Mitgliedsnummer, Schlüssel und IP-Adresse.
+- `p_key_hash`: HMAC der IP-Adresse mit einem Schlüssel, den die Edge-Laufzeit schon hat. Kein neues Secret.
+
+### D4.4 Fehlercodes
+
+| Code | Text auf der Seite |
+|---|---|
+| `MA_PUBLIC_OFF` | „Online reservieren geht gerade nicht. Bitte schreib an {Geschäftsstelle}.“ |
+| `MA_PUBLIC_DATE` | „Ausgabe und Rückgabe sind mittwochs möglich, frühestens in {3} Tagen, höchstens 6 Monate im Voraus und höchstens {6} Wochen lang.“ |
+| `MA_PUBLIC_TAKEN` | „{Material} ist in diesem Zeitraum nicht mehr frei.“ |
+| `MA_PUBLIC_TOO_MANY` | „Für größere Mengen melde dich bei der Geschäftsstelle.“ |
+| `MA_PUBLIC_PENDING` | „Bitte bestätige zuerst deine letzte Anfrage.“ |
+| `MA_PUBLIC_BUSY` | „Gerade gehen sehr viele Anfragen ein. Bitte versuche es später noch einmal.“ |
+| `MA_NAME_REQUIRED`, `MA_EMAIL_INVALID`, `MA_MEMBER_NUMBER`, `MA_TERMS_REQUIRED` | Meldung am Feld |
+| `MA_PUBLIC_SETTINGS` | (Einstellungen) „Bitte trage zuerst Bankverbindung, Ausleihordnung und Datenschutzhinweis ein.“ |
+
+## D5. Geschäftsregeln
+
+### D5.1 Wählbare Tage (A59, A60, A69)
+
+- Ausgabe: Mittwoch, frühestens heute + `public_lead_days`, höchstens heute + 6 Monate. Rückgabe: 1 bis `public_max_weeks` Wochen später.
+- Tage aus `public_closed_days` sind für beides nicht wählbar.
+- Die Seite bietet nur wählbare Tage an; die Datenbank prüft sie erneut.
+
+### D5.2 Freie Stücke (R21, A64)
+
+- Frei ist ein Stück, wenn es im Zeitraum nach Teil B und C nicht belegt ist (auch nicht durch eine Anfrage oder überfällige Ausleihe) und nicht defekt oder ausgesondert ist.
+- Hat das Material einen Prüfabstand, muss die Prüfung am Ausgabetag gültig sein; Stücke ohne eingetragene Prüfung zählen dann nicht.
+- `next_starts_on`: erster wählbarer Mittwoch mit derselben Dauer, an dem mindestens ein Stück frei ist. Gibt es keinen: „In den nächsten 6 Monaten nicht frei“.
+- Ändert sich nach der Reservierung etwas (Stück defekt, noch nicht zurück), greifen die vorhandenen Hinweise aus Teil B und C.
+
+### D5.3 Reservieren (eine Transaktion)
+
+1. Abgelaufene Anfragen freigeben (D5.4).
+2. Prüfen: eingeschaltet, Schutz (D5.5), Angaben, Tage, 1 bis 10 Stücke, Material öffentlich.
+3. Stücke der gewählten Materialien in fester Reihenfolge sperren, dann freie zuordnen, kleinste Nummer zuerst (R56). Reicht es nicht: `MA_PUBLIC_TAKEN`. Es gibt keine teilweise Reservierung.
+4. Ausleihe mit `requested`, `source = 'homepage'`, `confirm_by` = jetzt + 24 Stunden anlegen.
+5. E-Mail mit dem Link einstellen. Geht das nicht, z. B. weil das Modul im Schnittstellen-Connector nicht freigegeben ist, wird alles zurückgenommen (`MA_PUBLIC_OFF`): Ohne E-Mail könnte niemand bestätigen.
+
+**Bestätigen:** Ausleihe sperren, Frist prüfen, Zustand `reserved`, zweite E-Mail einstellen. Beträge gelten nach dem Stand der Bestätigung. Scheitert die zweite E-Mail, bleibt die Reservierung gültig und die Ausleihe zeigt den Hinweis aus Teil C. Danach gelten alle Abläufe aus Teil C.
+
+### D5.4 Ablauf und Löschung (R54, US-MA-44 AK4)
+
+- **Nicht bestätigt nach 24 Stunden:** Die Ausleihe wird vollständig gelöscht, damit auch Name, E-Mail-Adresse und Mitgliedsnummer. Der Eintrag im Postausgang wird mitgelöscht (`sc_mail_forget`, spec.md SC Abschnitt 15); sonst stünde die Adresse dort noch 90 Tage. In `ma_loan_requests` bleibt nur `expired`, damit der Link die richtige Meldung zeigt.
+- **Angefragte Ausleihe von Bearbeitenden abgesagt:** ebenso, mit `cancelled` und ohne E-Mail (A73).
+- **Bestätigte Ausleihen:** `ma_daily` leert nach C5.5 zusätzlich `member_number`.
+- Wöchentliche Abzüge enthalten den Stand ihres Tages und werden nach 8 Wochen gelöscht; das gehört in das Verarbeitungsverzeichnis (Q-MA55).
+
+### D5.5 Schutz vor Missbrauch (US-MA-44, A70)
+
+- Je E-Mail-Adresse höchstens eine offene Anfrage, ohne Groß-/Kleinschreibung.
+- Je Internetanschluss höchstens 3 Reservierungen pro Stunde, insgesamt höchstens 20 offene Anfragen; darüber `MA_PUBLIC_BUSY`. Gezählt wird unter einer Sperre, damit gleichzeitige Aufrufe die Grenze nicht umgehen.
+- Unsichtbares Feld gegen einfache Programme. Kein Captcha, weil das einen Dritten einbinden würde.
+
+### D5.6 E-Mails
+
+| Schritt | Anlass | Wann | Inhalt |
+|---|---|---|---|
+| `confirm_request` | `ma_loan_confirm_request` | nach dem Absenden | Zeitraum, Material, Link, Frist |
+| `confirmed` | `ma_loan_confirmed` | nach der Bestätigung | Zeitraum, Material, Ausleihgebühr, Kaution, Empfänger, IBAN, Verwendungszweck, Übergabezeit, Absagen über die Geschäftsstelle |
+| `cancelled` | `ma_loan_cancelled` | beim Absagen, nur auf Wunsch | Zeitraum, Material, Grund |
+
+- Neue Platzhalter: `frist`, `gebuehr`, `kaution`, `summe`, `empfaenger`, `iban`, `verwendungszweck`, `grund`, `ausleihordnung`; `link` nur bei `ma_loan_confirm_request`. Material ohne Nummern der Stücke. Kein Name.
+- Pfad des Links: `/ausleihe#bestaetigen={schluessel}`. Der Teil nach `#` wird beim Aufruf nicht an den Server gesendet und steht deshalb in keinem Zugriffsprotokoll.
+- Der Link öffnet die Seite des Vereins OS in einem eigenen Fenster, nicht auf dav-leipzig.de (A71).
+- Der Postausgang wird alle 5 Minuten verschickt. Die Seite sagt deshalb: „Die E-Mail kommt in den nächsten 10 Minuten. Schau auch im Spam-Ordner nach.“
+
+## D6. Zustände und Übergänge (Ergänzung C4)
+
+| Von | Nach | Bedingung |
+|---|---|---|
+| – | angefragt | D5.3 |
+| angefragt | reserviert | Link innerhalb von 24 Stunden bestätigt |
+| angefragt | gelöscht | Frist vorbei oder abgesagt (D5.4) |
+| reserviert | … | wie C4 |
+
+## D7. Screens und Interaktionen
+
+### D7.1 Öffentliche Seite `/ausleihe` (375 px zuerst)
+
+Eine Seite in drei Schritten, ohne Kopf und Navigation des Vereins OS; DAV-Farben und Schrift aus DESIGN.md.
+
+1. **Zeitraum und Material:** oben „Ausgabe“ und „Rückgabe“ als Auswahl der wählbaren Mittwoche, vorbelegt mit dem ersten und einer Woche; darunter Suche, Kategorie und Karten mit Foto, Name, „10,00 € für 3 Wochen“, Kaution, je Größe „3 frei“ und Anzahl mit −/+. Unten fest „2 Stücke · weiter“.
+2. **Deine Angaben:** Zusammenfassung mit Kosten aus `ma_public_quote`, Name, E-Mail-Adresse, Mitgliedsnummer, Kästchen „Ich habe die Ausleihordnung gelesen und halte sie ein“, Link zum Datenschutzhinweis, Hinweis für Aktive (US-MA-39 AK8), „Kostenpflichtig reservieren“.
+3. **Fast geschafft:** Hinweis auf E-Mail, Frist und Spam-Ordner.
+
+- Wechselt der Zeitraum, bleibt die Auswahl; nicht mehr freie Zeilen sind markiert. Bei `MA_PUBLIC_TAKEN` zurück zu Schritt 1 mit Meldung.
+- Bei jedem Schritt springt die Seite nach oben, der Fokus geht auf die Überschrift.
+- **Bestätigen (`#bestaetigen=…`):** Zeitraum, Material und „Reservierung bestätigen“. Danach „Deine Reservierung gilt. Die Bankverbindung kommt per E-Mail.“ oder die Meldung nach US-MA-40 AK4 bis AK6; bei `cancelled` „Die Anfrage wurde abgesagt.“
+- Laden, leer und Fehler nach US-MA-37 AK3 und AK4. Ausgeschaltet: Material sichtbar, statt „weiter“ die Adresse der Geschäftsstelle.
+
+### D7.2 Vereins OS
+
+- **Material:** Schalter „auf der Homepage zeigen“ beim Material, Kennzeichen und Filter „Homepage“ in der Übersicht; ohne Ausleihgebühr der Hinweis aus US-MA-43 AK2.
+- **Ausleihen:** Kennzeichen „Homepage“, Filter „von der Homepage“ und „angefragt“. In der Ausleihe Mitgliedsnummer und Verwendungszweck; Suche findet beides.
+- **Angefragt:** eigene Kennzeichnung mit „wird bis {Zeitpunkt} bestätigt“, einzige Aktion „Absagen“. Im Belegungsplan gestrichelter Balken mit Text „angefragt“, ohne MA bearbeiten nur „belegt“.
+- **Absagen:** bei Reservierungen von der Homepage „Per E-Mail Bescheid geben“, vorausgewählt; der Grund ist dann Pflicht, mit dem Hinweis, dass das Mitglied ihn liest.
+- **Einstellungen (MA verwalten):** Abschnitt „Homepage“ mit den Feldern aus D3 und dem Code zum Einbetten zum Kopieren.
+
+## D8. Rechte
+
+| Rechtevorlage | Material für die Homepage wählen, Reservierungen bearbeiten | Einstellungen Homepage |
+|---|---|---|
+| Materialausleihe (MA bearbeiten) | ja | – |
+| Geschäftsstelle (MA verwalten) | ja | ja |
+| alle übrigen (MA lesen) | –, sehen nur „belegt“ | – |
+
+Keine neue Rechtevorlage. Neue Tabellen und Funktionen: `revoke all` von `public`, `anon`, `authenticated`, dann ausdrücklich wie oben.
+
+## D9. Nicht-funktionale Anforderungen
+
+- Bedienbar bei 375 px und nur mit Tastatur, Schaltflächen mindestens 44 px, WCAG 2.1 AA, Meldungen auch für Screenreader.
+- **pgTAP:** `anon` und `authenticated` können keine `ma_public_…` aufrufen; Antworten enthalten nur die erlaubten Felder; Grenzen der Tage und Sperrtage; fällige und fehlende Prüfung; jede Grenze aus D5.5; Ablauf genau nach 24 Stunden mit Löschung in Ausleihe und Postausgang; doppelte Bestätigung; Absagen; Löschung der Mitgliedsnummer; Auswertung ohne Anfragen.
+- **Gleichzeitig:** zwei Reservierungen für das letzte Stück über zwei Verbindungen gegen den lokalen Stack.
+- **Edge Function:** Tests mit Attrappen und einmal gegen den lokalen Stack; Protokoll ohne Personendaten.
+- **Einbettung:** Test der Header; im Browser mit nachgestellter Seite dav-leipzig.de (erlaubt) und fremder Adresse (gesperrt), auch für die übrigen Seiten. Danach in der Cloudflare-Vorschau die ausgelieferten Header prüfen.
+- Keine Echtdaten; E-Mails aus TEST gehen nur an die Umleitungsadresse.
+
+## D10. Testdaten (Ergänzung C10, relativ zu heute)
+
+- LVS-Gerät Test, Lawinenschaufel Test und Lawinensonde Test: `is_public`. Einstellungen eingeschaltet, Empfänger „Sektion Test“, IBAN `DE89370400440532013000` (allgemein bekannte Beispiel-IBAN), Links auf example.org.
+
+| Nr. | Ausleihende:r | Zustand |
+|---|---|---|
+| L15 | Mitglied Hanna Homepage, hanna.homepage@example.test, 318/00/000015 | angefragt, 20 Stunden Rest |
+| L16 | Mitglied Hannes Homepage, hannes.homepage@example.test, 318/00/000016 | reserviert, noch nichts bezahlt |
+| L17 | Mitglied Heidi Homepage, heidi.homepage@example.test, 318/00/000017 | abgesagt mit Grund |
+
+Dazu ein Eintrag `expired` in `ma_loan_requests`.
+
+## D11. Umsetzungs-Tasks
+
+Drei Pull Requests, in dieser Reihenfolge (A74):
+
+**PR 1 – Datenbank und Schnittstelle**
+- [ ] D-T1: Migration Typ `requested`
+- [ ] D-T2: Migration Tabellen, Spalten, Einstellungen, RLS, Grants (US-MA-43, 44)
+- [ ] D-T3: Migration öffentliche Funktionen (US-MA-37 bis 40)
+- [ ] D-T4: Migration interne Funktionen, Ablauf, Löschung (US-MA-41, 44)
+- [ ] D-T5: SC: `sc_mail_forget`, Beispielwerte; MA: drei Anlässe (spec.md SC Abschnitt 15)
+- [ ] D-T6: Edge Function `ma-public` mit Tests, `supabase/config.toml`, Workflows prüfen
+- [ ] D-T7: pgTAP und Seed nach D9 und D10
+
+**PR 2 – Vereins OS**
+- [ ] D-T8: Material, Ausleihen, Belegungsplan, Absagen, Einstellungen (D7.2)
+- [ ] D-T9: Anleitung, Modulversion
+
+**PR 3 – Öffentliche Seite**
+- [ ] D-T10: zweiter Einstieg, Security-Header, Auslieferung in der Vorschau prüfen (D2, D2.1)
+- [ ] D-T11: Seite nach D7.1 mit Browser-Tests
+- [ ] D-T12: Anleitung (Einbetten, Teil für Mitglieder), Modulversion 3.0.0, `abnahme-test.md`
+
+**Vor dem Start in Produktiv (Product Owner, Geschäftsstelle):** Q-MA54 und Q-MA55 klären, Ausleihgebühren eintragen, Material auswählen, Einstellungen ausfüllen, Modul im Schnittstellen-Connector für E-Mails freigeben, Seite in Pimcore anlegen, dann einschalten.
+
+## D12. Annahmen und offene Punkte
+
+Bestätigt vom Product Owner (31.12.2026): A58 bis A66 (02-stories.md).
+
+| Nr. | Annahme (zu bestätigen) | Abschnitt |
+|---|---|---|
+| A67 | Bei der Mitgliedsnummer wird nur geprüft, dass sie 3 bis 30 Zeichen aus Ziffern, „/“, „-“, „*“ und Leerzeichen hat, nicht ob es sie gibt. | D3 |
+| A68 | Jede Reservierung von der Homepage bekommt einen kurzen Verwendungszweck, z. B. „MA-7K3P9X“, damit die Überweisung zugeordnet werden kann. | D3 |
+| A69 | Die Geschäftsstelle trägt Mittwoche ohne Übergabe ein, z. B. Buß- und Bettag oder Weihnachten; sie sind online nicht wählbar. | D5.1 |
+| A70 | Höchstens 3 Reservierungen je Internetanschluss und Stunde und 20 unbestätigte Anfragen insgesamt. | D5.5 |
+| A71 | Der Link in der E-Mail öffnet die Bestätigung in einem eigenen Fenster unter vereins-os-leipzig.de. | D5.6 |
+| A72 | Einschalten geht erst, wenn Bankverbindung, Link zur Ausleihordnung und Link zum Datenschutzhinweis eingetragen sind. | D4.2 |
+| A73 | Sagen Bearbeitende eine unbestätigte Anfrage ab, werden die Angaben sofort gelöscht und keine E-Mail verschickt. | D5.4 |
+| A74 | Umsetzung in drei Pull Requests; öffentlich wird die Ausleihe erst durch Einschalten in den Einstellungen. | D11 |
+| A75 | Die Schaltfläche heißt „Kostenpflichtig reservieren“, weil mit der Bestätigung die Ausleihgebühr fällig wird. | D7.1 |
+
+Offen: **Q-MA54** Probe des iframes im Redaktionssystem (vor PR 3; PR 1 und 2 hängen nicht davon ab). **Q-MA55** Datenschutzhinweis und Verarbeitungsverzeichnis (vor dem Start). Q-MA35 Pakete (vor Iteration 1c).
