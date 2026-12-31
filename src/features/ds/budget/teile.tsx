@@ -255,7 +255,7 @@ function todoText(t: TodoEntry): { tag: string; text: string; link?: { to: strin
 
 export function TodoList({ entries, year }: { entries: TodoEntry[]; year: number }) {
   const rows = entries.map(todoText).filter((t) => t !== null)
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">Gerade steht nichts an.</p>
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">Nichts zu tun.</p>
   return (
     <ul className="flex flex-col divide-y rounded-xl border in-data-bereich:-my-2.5 in-data-bereich:rounded-none in-data-bereich:border-0" data-year={year}>
       {rows.map((t, i) => (
