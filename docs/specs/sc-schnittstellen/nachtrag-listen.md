@@ -1,7 +1,8 @@
 # Nachtrag zur Spec: Schnittstellen-Connector (SC) – Listen für den Notbetrieb
 
-Version: 0.3 · Status: Entwurf, Spalten bestätigt, Annahmen A34 bis A38 noch offen · Stand: 31.12.2026 · Product Owner: Toni Werner
-Änderungen v0.3: Q-SCL3 entschieden: Spalten bestätigt; Beispieldateien öffnen sich in Microsoft Excel ohne Fehler (Product Owner 31.12.2026).
+Version: 0.4 · Status: Teil A Ready (Product Owner 31.12.2026), Teil B folgt · Stand: 31.12.2026 · Product Owner: Toni Werner
+Änderungen v0.4: Ergänzungen aus der Umsetzung von Teil A: Excel ohne zusätzliche Bibliothek, neue Messwerte, Annahmen A39 bis A42 (noch nicht bestätigt).
+Änderungen v0.3: Annahmen A34 bis A38 bestätigt; Q-SCL3 entschieden: Spalten bestätigt; Beispieldateien öffnen sich in Microsoft Excel ohne Fehler (Product Owner 31.12.2026).
 Änderungen v0.2: Q-SCL1 (vorläufige Kennung) und Q-SCL2 (Führungszeugnis und Ehrenkodex nur zum Lesen) entschieden (Product Owner 31.12.2026).
 Änderungen v0.1: Erster Entwurf mit Technikprüfung, Stories, Spalten und Beispieldateien (Auftrag Product Owner 31.12.2026).
 
@@ -29,7 +30,7 @@ Beispieldateien mit erfundenen Daten: [beispiel-listen/](beispiel-listen/). Sie 
 | eigene Schreibfunktion, 60.000 Zeilen | 1,1 s | 252 MB |
 | zum Vergleich: Bibliothek `exceljs`, 10.000 Zeilen | 0,5 s | 279 MB |
 
-- **Weg:** eigene kleine Schreibfunktion; einzige Bibliothek ist `fflate` (MIT-Lizenz, zum Packen). `exceljs` braucht schon bei 10.000 Zeilen zu viel Speicher. Zum Einlesen beim Rückimport bleibt `exceljs`, weil das Skript auf dem Rechner des Admins läuft.
+- **Weg:** eigene kleine Schreibfunktion ohne Bibliothek; gepackt wird mit der eingebauten Funktion der Laufzeit. Gemessen nach der Umsetzung: 30.000 Zeilen in 0,3 Sekunden mit 99 MB, 60.000 Zeilen in 0,7 Sekunden mit 111 MB. Die Tabelle oben zeigt die Werte des Prototyps. `exceljs` braucht schon bei 10.000 Zeilen zu viel Speicher. Zum Einlesen beim Rückimport bleibt `exceljs`, weil das Skript auf dem Rechner des Admins läuft.
 - **Werte bleiben erhalten:** Alle fünf Beispieldateien wurden in LibreOffice geöffnet, neu gespeichert und wieder eingelesen. Keine Zelle wich ab, auch nicht `000340` oder `04109`.
 - **CSV scheidet aus:** Dieselbe Probe machte aus `000340` die Zahl `340` und aus `04109` die Zahl `4109`.
 - **Folge für die Umsetzung:** je Datei ein eigener Aufruf, getrennt von den Tabellen, damit sich Rechenzeit und Speicher nicht addieren.
@@ -156,12 +157,18 @@ Verweise auf andere Einträge (Person, Teilnehmer:in, Teilnahme, Einsatz, Kontak
 
 ## 7. Annahmen und offene Punkte
 
-**Annahmen**
+**Annahmen** (bestätigt, Product Owner 31.12.2026)
 - A34: Teilnehmer:innen und ihre Verträge stehen in der Liste, solange eine Teilnahme läuft, erst beginnt oder im laufenden oder vorigen Halbjahr endete.
 - A35: „Leere Liste“ enthält die Personen, die am Tag des Abzugs zur Gruppe gehören.
 - A36: Gremien, Ämter, Ausgaben, Fortbildungen und externe Zugänge stehen nicht in den Listen; sie sind in `tabellen/`.
 - A37: Kein Blattschutz, weil er Filtern, Sortieren und neue Zeilen behindert. Änderungen in grauen Spalten fallen beim Rückimport auf (R50).
 - A38: Neue Gruppen, Orte, Referate, Qualifikationsarten: Gruppen lassen sich in der Liste anlegen, die übrigen nur im Vereins OS.
+
+**Annahmen aus der Umsetzung** (noch nicht bestätigt)
+- A39 [ANNAHME]: Gesundheitliche Einschränkungen stehen nur in der Liste, wenn die Einwilligung „ja“ ist. Das gilt auch in der Oberfläche (GR R11, R24).
+- A40 [ANNAHME]: `anwesenheiten.xlsx`, Blatt „Einsätze“, hat zusätzlich die Spalte „Weitere Gruppen“. Ein Einsatz kann mehrere Gruppen haben, sonst ginge das verloren. „Trainer und Helfer“ kennt zusätzlich die Funktion „Gruppenleitung“.
+- A41 [ANNAHME]: Beendete Funktionen, Qualifikationen, Trainingszeiten und Verträge stehen in den Listen, wenn sie im laufenden oder vorigen Halbjahr endeten. Aufgelöste Gruppen stehen bei Teilnahmen mit Namen und „(aufgelöst)“, weil ihre Nummer neu vergeben sein kann.
+- A42 [ANNAHME]: `materialausleihe.xlsx`: Gebühr und Kaution stehen je Ausleihe einmal beim ersten Stück. Noch nicht bestätigte Anfragen von der Homepage stehen nicht in der Liste.
 
 **Fragen**
 - Q-SCL1 entschieden (Product Owner 31.12.2026): Neue Einträge, auf die andere Zeilen verweisen, bekommen eine vorläufige Kennung wie `NEU-1` (R47). Ohne sie wüsste der Rückimport nicht, zu wem ein neuer Vertrag gehört. BK-R9 ist angepasst.

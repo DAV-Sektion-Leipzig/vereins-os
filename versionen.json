@@ -20,8 +20,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "aenderungen": [
+        { "version": "1.6.0", "datum": "2026-12-31", "text": "Listen für den Notbetrieb: Mit jedem Abzug liegen jetzt auch fünf Excel-Dateien im Speicher (Aktive, Gruppen, Teilnehmer:innen, Anwesenheiten, Materialausleihe). Damit kannst du bei einem Ausfall weiterarbeiten. Fehlt eine Liste, bekommt der Admin eine E-Mail." },
         { "version": "1.5.0", "datum": "2026-12-31", "text": "Drei neue Vorlagen für Reservierungen auf der Homepage: Reservierung bestätigen, bestätigt und abgesagt. E-Mails gehen dafür erst raus, wenn das Reservieren auf der Homepage eingeschaltet ist." },
         { "version": "1.4.0", "datum": "2026-12-25", "text": "Nur im Testsystem: Alle E-Mails aus den Schnittstellen gehen an eine einzige Adresse, die der Admin festlegt. Oben in der E-Mail steht, an wen sie eigentlich gegangen wäre. In Produktiv ändert sich nichts." },
         { "version": "1.3.0", "datum": "2026-12-25", "text": "E-Mails gehen jetzt auch an Menschen, die nicht als Person im Vereins OS stehen, zum Beispiel an Mitglieder, die Material ausleihen. Im Postausgang siehst du dann nur die Adresse. Neue Vorlagen: vier Erinnerungen der Materialausleihe. Damit sie verschickt werden, muss die Materialausleihe bei der E-Mail-Anbindung freigegeben sein." },
