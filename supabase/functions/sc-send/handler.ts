@@ -3,7 +3,8 @@
 import { corsHeaders } from '../_shared/cors.ts'
 import { bearerToken, FunctionError, isUuid, json, scErrorResponse } from '../_shared/responses.ts'
 import { sanitize, sendBrevo } from './brevo.ts'
-import type { ScDeps } from './types.ts'
+import { REDIRECT_MISSING, redirectMail } from './redirect.ts'
+import type { Mail, ScDeps, SendResult } from './types.ts'
 
 const BATCH = 20
 
@@ -16,6 +17,12 @@ async function readBody(req: Request): Promise<Record<string, unknown>> {
   }
 }
 
+/** Einziger Weg zu Brevo: im Testsystem umgeleitet oder gesperrt. */
+function send(deps: ScDeps, key: string, mail: Mail): Promise<SendResult> {
+  if (deps.route.kind === 'blocked') return Promise.resolve({ ok: false, kind: 'auth', message: REDIRECT_MISSING })
+  return sendBrevo(deps.fetch, key, deps.route.kind === 'redirect' ? redirectMail(mail, deps.route.to) : mail)
+}
+
 async function dispatch(deps: ScDeps): Promise<{ sent: number; failed: number }> {
   const mails = await deps.db.claim(BATCH)
   const keys = new Map<string, string | null>()
@@ -25,7 +32,7 @@ async function dispatch(deps: ScDeps): Promise<{ sent: number; failed: number }>
     if (!keys.has(mail.connection_id)) keys.set(mail.connection_id, await deps.db.connectionKey(mail.connection_id))
     const key = keys.get(mail.connection_id)
     const result = key
-      ? await sendBrevo(deps.fetch, key, mail)
+      ? await send(deps, key, mail)
       : { ok: false as const, kind: 'auth' as const, message: 'Kein API-Key hinterlegt' }
     await deps.db.report(mail.outbox_id, result)
     if (result.ok) sent++
@@ -47,7 +54,7 @@ async function testMail(req: Request, deps: ScDeps): Promise<{ ok: boolean; mess
   const mail = await deps.db.testPrepare(connectionId, userId)
   const key = await deps.db.connectionKey(connectionId)
   if (!key) throw new FunctionError(422, 'SC_KEY_MISSING')
-  const result = await sendBrevo(deps.fetch, key, mail)
+  const result = await send(deps, key, mail)
   const message = result.ok ? null : sanitize(result.message, key)
   await deps.db.testReport(connectionId, userId, result.ok, message)
   return { ok: result.ok, message }

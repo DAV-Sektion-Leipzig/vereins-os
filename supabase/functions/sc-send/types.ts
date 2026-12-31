@@ -1,5 +1,7 @@
 // Abhängigkeiten der Edge Function sc-send (spec.md SC Abschnitt 7). index.ts verdrahtet Supabase, die Tests Fakes.
 
+import type { MailRoute } from './redirect.ts'
+
 export type Mail = {
   recipient_email: string
   subject: string
@@ -31,5 +33,7 @@ export interface ScDb {
 
 export type ScDeps = {
   db: ScDb
+  /** Wohin E-Mails gehen; im Testsystem umgeleitet (redirect.ts). */
+  route: MailRoute
   fetch: typeof fetch
 }

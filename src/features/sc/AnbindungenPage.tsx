@@ -33,9 +33,12 @@ import { StateBadge, StatusHints } from '@/features/sc/ui'
 import { MESSAGES, toMessage } from '@/lib/errors'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useAction } from '@/lib/useAction'
+import { datenbankProduktiv } from '@/lib/version'
 
 const TEST_OK: Record<ConnectionKind, string> = {
-  email_brevo: 'Test erfolgreich: Die Test-E-Mail ist an deine Login-Adresse unterwegs.',
+  email_brevo: datenbankProduktiv()
+    ? 'Test erfolgreich: Die Test-E-Mail ist an deine Login-Adresse unterwegs.'
+    : 'Test erfolgreich: Die Test-E-Mail ist unterwegs, im Testsystem an die Umleitungsadresse.',
   payment_stripe: 'Test erfolgreich: Das Vereins OS kann bei Stripe Zahlungslinks erzeugen.',
   storage_r2: 'Test erfolgreich: Das Vereins OS kann in den Speicher schreiben. Im Bucket liegt jetzt die Datei „verbindungstest.txt“ ohne Daten.',
 }
