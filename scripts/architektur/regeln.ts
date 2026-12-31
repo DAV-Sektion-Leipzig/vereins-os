@@ -59,10 +59,13 @@ export function importrichtung(dateien: Dateien): Fund[] {
   return funde
 }
 
-/** Dateien, die von src/main.tsx aus niemand erreicht. */
+/** Einstiege des Builds: das Vereins OS und die öffentliche Seite der Materialausleihe. */
+export const EINSTIEGE = ['src/main.tsx', 'src/ausleihe.tsx']
+
+/** Dateien, die von keinem Einstieg aus erreicht werden. */
 export function ungenutzteDateien(dateien: Dateien): Fund[] {
   const erreicht = new Set<string>()
-  const offen = ['src/main.tsx']
+  const offen = [...EINSTIEGE]
   while (offen.length) {
     const datei = offen.pop()!
     if (erreicht.has(datei) || !dateien.has(datei)) continue
@@ -72,6 +75,31 @@ export function ungenutzteDateien(dateien: Dateien): Fund[] {
   return [...dateien.keys()]
     .filter((datei) => !erreicht.has(datei) && !datei.endsWith('.d.ts'))
     .map((datei) => ({ regel: 'ungenutzt', ort: datei, stelle: datei, meldung: 'Die Datei wird nirgends in der App verwendet. Bitte löschen; die Historie steht in Git.' }))
+}
+
+// ---------------------------------------------------------------- Seite ohne Anmeldung
+
+const NUR_TYPEN = /^\s*(?:import|export)\s+type\b[^'"]*['"][^'"]+['"]/gm
+/** Anmeldung, Datenbank-Client, Router und Speicher im Browser haben auf der öffentlichen Seite nichts zu suchen. */
+const NICHT_OEFFENTLICH = /^(?:src\/App|src\/lib\/(?:supabase|functions|rights|rpc|draft)|@supabase\/.*|react-router-dom)$/
+
+/** Importe, über die die öffentliche Seite (spec.md MA D2) Code der Anmeldung laden würde; reine Typen zählen nicht. */
+export function oeffentlicheSeite(dateien: Dateien): Fund[] {
+  const funde: Fund[] = []
+  const gesehen = new Set<string>()
+  const offen = ['src/ausleihe.tsx']
+  while (offen.length) {
+    const datei = offen.pop()!
+    if (gesehen.has(datei) || !dateien.has(datei)) continue
+    gesehen.add(datei)
+    for (const { ziel, zeile } of importe(datei, dateien.get(datei)!.replace(NUR_TYPEN, leer))) {
+      if (NICHT_OEFFENTLICH.test(ziel)) {
+        funde.push({ regel: 'oeffentlich', ort: datei, stelle: `${datei}:${zeile}`, meldung: `Die Seite /ausleihe läuft ohne Anmeldung und darf „${ziel}“ nicht laden.` })
+      }
+      offen.push(`${ziel}.ts`, `${ziel}.tsx`)
+    }
+  }
+  return funde
 }
 
 // ---------------------------------------------------------------- Doppelte Helfer und Bausteine

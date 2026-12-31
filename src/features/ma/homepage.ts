@@ -58,6 +58,7 @@ export function publicArgs(f: PublicForm): { args: Record<string, unknown>; erro
 /** „DE89 3704 0044 …“ */
 export const ibanGroups = (iban: string | null): string => (iban ?? '').replace(/(.{4})(?=.)/g, '$1 ')
 
-/** Code für die Seite „Materialausleihe“ der Homepage (spec.md MA D2). */
+/** Code für die Seite „Materialausleihe“ der Homepage, mit Link für den Fall, dass das Fenster leer bleibt (spec.md MA D2.1). */
 export const embedCode = (origin: string): string =>
-  `<iframe src="${origin}/ausleihe" width="100%" height="900" title="Materialausleihe"></iframe>`
+  `<iframe src="${origin}/ausleihe" width="100%" height="900" style="border:0" title="Materialausleihe"></iframe>
+<p><a href="${origin}/ausleihe" target="_blank">Materialausleihe in eigenem Fenster öffnen</a></p>`

@@ -120,3 +120,36 @@ Umsetzungsdatei zu C-T10 (tasks.md T163). Grundlage: spec.md Teil C. Stand: 25.1
 | C9 | Mia Ausleihe | bezahlte, nicht abgeholte Ausleihe verschieben | „keine weiteren Kosten“, Eingänge bleiben | US-MA-36 | offen |
 | C10 | Mia Ausleihe | Ausgabe und Rücknahme zurücksetzen | vorheriger Zustand | US-MA-34 | offen |
 | C11 | Rita Referentin | Belegungsplan | „belegt“ ohne Namen, keine Beträge | US-MA-29 | offen |
+
+# Teil D: Iteration 2 (Reservieren über die Homepage)
+
+Umsetzungsdatei zu D-T12 (tasks.md T197). Grundlage: spec.md Teil D. Stand: 31.12.2026.
+
+## D1. Voraussetzungen
+
+| Punkt | Stand |
+|---|---|
+| Migrationen `20270106…` und Edge Function `ma-public` in TEST | erledigt (Workflow „TEST aktualisieren“ nach #247) |
+| Testdaten L15 bis L17 in TEST (`SEED_WITH_MA=1 supabase/seed.sh`) | offen |
+| Modul Materialausleihe in TEST für E-Mails freigegeben | offen |
+| Pimcore lässt den eingebetteten Rahmen stehen (Q-MA54) | erledigt (PO, 31.12.2026, Vorschau des Redaktionssystems) |
+
+## D2. Automatische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| Unit-Tests: Tage, Auswahl, Meldungen, Header, Code zum Einbetten, Seite ohne Code der Anmeldung | erledigt |
+| Ablauf im Browser am lokalen Stack mit echter Datenbank und Edge Function, 375 px und 1280 px, einmal nur mit Tastatur | erledigt, keine Fehler |
+| Einbettung mit nachgestellter Seite: dav-leipzig.de mit und ohne www erlaubt, fremde Adresse gesperrt, Anmeldung überall gesperrt | erledigt |
+
+## D3. Durchklicken (Testsystem nach dem Merge)
+
+| # | Zugang | Schritt | Erwartet | Story | Ergebnis |
+|---|---|---|---|---|---|
+| D1 | ohne | `/ausleihe` auf dem Handy öffnen, Zeitraum wechseln, suchen | freie Stücke je Zeitraum, keine Namen und Nummern | US-MA-37, 38 | offen |
+| D2 | ohne | zwei Stücke wählen, „weiter“, ohne Angaben absenden | Kosten stimmen, Meldung an jedem Feld | US-MA-39 | offen |
+| D3 | ohne | mit `…@example.test` reservieren | „Fast geschafft“ | US-MA-39 | offen |
+| D4 | Mia Ausleihe | Ausleihen, Filter „angefragt“ | Reservierung mit Frist, Stücke im Plan gestrichelt | US-MA-41 | offen |
+| D5 | ohne | Link aus der E-Mail (Umleitungsadresse) öffnen, bestätigen, noch einmal öffnen | „Deine Reservierung gilt.“, danach „schon bestätigt“; zweite E-Mail mit Bankverbindung | US-MA-40 | offen |
+| D6 | Geschäftsstelle | Reservieren über die Homepage ausschalten | Seite zeigt Material und Adresse der Geschäftsstelle | US-MA-43 | offen |
+| D7 | Geschäftsstelle | Code in Pimcore einsetzen, Seite auf dav-leipzig.de ansehen | Ausleihe im Fenster, kein Rand, Link darunter; Cookie-Hinweis sperrt sie nicht | US-MA-42 | offen |
