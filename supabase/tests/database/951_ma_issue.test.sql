@@ -177,7 +177,7 @@ select ok(has_table_privilege('authenticated', 'public.' || t, 'SELECT'), 'lesba
 create function pg_temp.api() returns text[] language sql as $$
   select array['ma_loan_mail_state', 'ma_loan_quote', 'ma_loan_finance', 'ma_extension_preview', 'ma_loan_todo', 'ma_failed_loans', 'ma_occupancy',
                'ma_loan_labels', 'ma_piece_stats', 'ma_save_loan', 'ma_cancel_loan', 'ma_set_loan_amounts', 'ma_confirm_receipt',
-               'ma_undo_receipt', 'ma_issue_loan', 'ma_extend_loan', 'ma_return_loan', 'ma_release_deposit', 'ma_confirm_refund',
+               'ma_undo_receipt', 'ma_set_issue_day', 'ma_issue_loan', 'ma_extend_loan', 'ma_return_loan', 'ma_release_deposit', 'ma_confirm_refund',
                'ma_reset_issue', 'ma_reset_return', 'ma_save_settings']
 $$;
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = f), 1, 'genau eine Funktion: ' || f)
@@ -394,6 +394,25 @@ select lives_ok($$ select pg_temp.mk('p5', 'member', -2, 5, pg_temp.trio(14)); s
   select pg_temp.save(pg_temp.id('p5'), 'member', -2, 5, array[pg_temp.piece('lvs', 15), pg_temp.piece('ls', 14), pg_temp.piece('so', 14)]) $$, 'nicht abgeholt: Tausch ohne neuen Zeitraum (C5.3)');
 select lives_ok($$ select pg_temp.issue('p5', -1) $$, 'Ausgabe mit gestrigem Datum nachgetragen (A34)');
 select is(pg_temp.loan('p5', 'issued_on', 'starts_on'), jsonb_build_object('issued_on', pg_temp.d(-1), 'starts_on', pg_temp.d(-1)), 'gestern ausgegeben');
+
+-- Ausgabe vor dem geplanten Beginn nachtragen, Gebühr steigt (R47): Beginn setzen, Rest bestätigen, ausgeben
+select lives_ok($$ select pg_temp.mk('n1', 'member', 2, 20, pg_temp.trio(58)); select public.ma_set_loan_amounts(pg_temp.id('n1'), 40, 'Kulanz', null, null);
+  select pg_temp.pay('n1') $$, '18 Tage geplant, 40 € von Hand, bezahlt');
+select throws_ok($$ select pg_temp.issue('n1', -2) $$, 'P0001', 'MA_PAYMENT_MISSING', 'vorgestern ausgegeben: 22 Tage kosten 90 €');
+select throws_ok($$ select public.ma_set_issue_day(pg_temp.id('n1'), pg_temp.d(1)) $$, 'P0001', 'MA_DATE_FUTURE', 'Beginn nicht in der Zukunft');
+select throws_ok($$ select public.ma_set_issue_day(pg_temp.id('n1'), null) $$, 'P0001', 'MA_VALUE_INVALID', 'Beginn ist Pflicht');
+select throws_ok($$ select public.ma_set_issue_day(gen_random_uuid(), pg_temp.d(0)) $$, 'P0001', 'MA_NOT_FOUND', 'Beginn: unbekannte Ausleihe');
+select lives_ok($$ select public.ma_set_issue_day(pg_temp.id('n1'), pg_temp.d(-2)) $$, 'Beginn auf vorgestern gesetzt');
+select is(pg_temp.loan('n1', 'status', 'starts_on', 'fee_manual', 'fee_paid'), jsonb_build_object('status', 'reserved', 'starts_on', pg_temp.d(-2), 'fee_manual', null, 'fee_paid', 40), 'weiter reserviert, Betrag von Hand verfallen, Eingang bleibt');
+select is((select count(*)::int from public.ma_loan_pieces where loan_id = pg_temp.id('n1') and starts_on = pg_temp.d(-2)), 3, 'Stücke ab vorgestern belegt');
+select is(pg_temp.fin('n1', 'fee_due', 'open_amount'), '{"fee_due": 90, "open_amount": 50}', '50 € sind noch offen');
+select lives_ok($$ select pg_temp.pay('n1'); select pg_temp.issue('n1', -2) $$, 'Rest bestätigt und nachgetragen');
+select is(pg_temp.loan('n1', 'status', 'issued_on', 'fee', 'fee_paid'), jsonb_build_object('status', 'issued', 'issued_on', pg_temp.d(-2), 'fee', 90, 'fee_paid', 90), 'mit 90 € ausgegeben');
+select throws_ok($$ select public.ma_set_issue_day(pg_temp.id('n1'), pg_temp.d(-3)) $$, 'P0001', 'MA_LOAN_LOCKED', 'nach der Ausgabe bleibt der Beginn');
+select lives_ok($$ select pg_temp.mk('n2', 'member', 21, 30, pg_temp.trio(58)) $$, 'Anschluss mit denselben Stücken');
+select is(pg_temp.err($$ select public.ma_set_issue_day(pg_temp.id('n2'), pg_temp.d(0)) $$) ->> 'code', 'MA_PIECE_TAKEN', 'Stücke in der Zeit davor belegt');
+select lives_ok($$ select pg_temp.mk('n3', 'member', -9, -3, pg_temp.trio(59)) $$, 'nicht abgeholt, Zeitraum vorbei');
+select throws_ok($$ select public.ma_set_issue_day(pg_temp.id('n3'), pg_temp.d(-2)) $$, 'P0001', 'MA_LOAN_EXPIRED', 'Beginn nicht nach der Rückgabe');
 
 -- Gebühr nach der Ausgabe ändern (C2.3)
 select lives_ok($$ select public.ma_set_loan_amounts(pg_temp.id('p4'), 30, 'Kulanz', 50, 'wird nicht beachtet') $$, 'Gebühr nach der Ausgabe');

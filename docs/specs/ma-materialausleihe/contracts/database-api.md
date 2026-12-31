@@ -90,6 +90,7 @@ Intern, ohne Recht für `authenticated`: `ma_reminders()` (Cron `ma_reminders`, 
 | `ma_set_loan_amounts(p_id, p_fee, p_fee_reason, p_deposit, p_deposit_reason)`; null = berechneter Betrag; nach der Ausgabe werden die Werte zur Kaution nicht beachtet | edit | `MA_REASON_REQUIRED`, `MA_DEPOSIT_TOO_HIGH` (`detail`: `{"amount": 360}`) |
 | `ma_confirm_receipt(p_id, p_kind 'fee'/'deposit', p_on)` | edit | `MA_DATE_FUTURE`, `MA_FEE_MISSING` |
 | `ma_undo_receipt(p_id, p_kind)` | edit | – |
+| `ma_set_issue_day(p_id, p_on)` | edit | `MA_LOAN_LOCKED`, `MA_DATE_FUTURE`, `MA_VALUE_INVALID`, `MA_LOAN_EXPIRED`, `MA_PIECE_TAKEN` (`detail` wie Teil B) |
 | `ma_issue_loan(p_id, p_on, p_pieces uuid[])` | edit | `MA_DATE_FUTURE`, `MA_LOAN_EXPIRED`, `MA_PIECES_UNCHECKED`, `MA_PIECE_UNAVAILABLE`, `MA_PIECE_NOT_BACK`, `MA_PIECE_TAKEN` (`detail` wie Teil B), `MA_FEE_MISSING` (`detail`: `{"material": …}`), `MA_PAYMENT_MISSING` |
 | `ma_extend_loan(p_id, p_ends)` | edit | `MA_LOAN_OVERDUE`, `MA_DATE_ORDER`, `MA_PIECE_TAKEN` |
 | `ma_return_loan(p_id, p_on, p_pieces jsonb, p_late_fee, p_late_fee_reason)`; `p_pieces` = `[{"piece_id", "condition", "note"}]`, `condition` null = unverändert; `p_late_fee` null = berechneter Betrag | edit | `MA_DATE_FUTURE`, `MA_DATE_ORDER`, `MA_PIECES_UNCHECKED`, `MA_NOTE_REQUIRED`, `MA_REASON_REQUIRED` |

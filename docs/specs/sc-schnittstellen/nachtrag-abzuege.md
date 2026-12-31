@@ -266,7 +266,7 @@ Testzugänge: Admin (SC verwalten), Geschäftsstelle (SC lesen), Referent:in (ke
 - [x] T27: pgTAP `950_sc_backup.test.sql`: Rechte, Vollständigkeit der Tabellen, CSV, Läufe, E-Mails (alle)
 - [x] T28: Oberfläche: Art Speicher im Reiter „Anbindungen“, Zugangsdaten, Test, „Abzug jetzt erstellen“, Abschnitt „Abzüge“ (US-SC-21, US-SC-23, US-SC-24)
 - [x] T29: Testdaten, Einrichtung in `supabase/setup/README.md` 2c, Anleitung (ohne Bilder)
-- [ ] T30: Einrichtung bei Cloudflare und in Produktiv durch den Product Owner; erster echter Abzug als Abnahme (US-SC-21, US-SC-22)
+- [x] T30 (erledigt 25.12.2026, Rückmeldung des Product Owners): Einrichtung bei Cloudflare und in Produktiv durch den Product Owner; erster echter Abzug als Abnahme (US-SC-21, US-SC-22)
 
 ## 11. Annahmen und offene Punkte
 

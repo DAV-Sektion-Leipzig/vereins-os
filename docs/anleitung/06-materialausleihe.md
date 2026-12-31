@@ -337,6 +337,8 @@ Das geht gut auf dem **Handy**, wenn du das Material übergibst.
 
 Ab jetzt stehen die Beträge fest. Ändert sich später der Preis beim Material, ändert sich an dieser Ausleihe nichts.
 
+**Trägst du die Ausgabe nach?** Trage bei **Ausgegeben am** den Tag ein, an dem das Material abgeholt wurde. War das früher als geplant und kostet es dadurch mehr, klicke auf **Beginn auf … setzen**. Bestätige dann den Eingang und klicke auf **Ausgeben**.
+
 **Ist ein Stück noch nicht zurück?** Dann sagt dir das Vereins OS, welches. Nimm ein anderes Stück oder kläre zuerst die alte Ausleihe.
 
 **Aus Versehen ausgegeben?** Klicke auf **Ausgabe zurücksetzen**. Die Ausleihe ist dann wieder reserviert.

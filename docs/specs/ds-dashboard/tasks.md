@@ -46,4 +46,4 @@ Stand: 26.10.2026 · Grundlage: spec.md v0.2 (Ready), 02-stories.md DS v0.2, 02-
 - [x] DT22 (spec T22) Block ③ im Dashboard (`src/features/ds/gruppen/`), Texte und Hinweise als reine Funktionen mit Test (`scripts/ds-gruppen`)
 - [x] DT23 (spec T23) Gruppendetail `/dashboard/gruppen/:id`
 - [x] DT24 (spec T24) Testdaten in `supabase/seed-ds.sql`: fünf fiktive Gruppen mit Trainings seit 01/2025
-- [x] DT25 (spec T25) Anleitung v6.11, Bilder `ds-gruppen`, `ds-gruppe`; abnahme-test.md Abschnitt 6
+- [x] DT25 (spec T25) Anleitung v6.12, Bilder `ds-gruppen`, `ds-gruppe`; abnahme-test.md Abschnitt 6
