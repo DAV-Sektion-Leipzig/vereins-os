@@ -1,7 +1,7 @@
 # Nachtrag zur Spec: Schnittstellen-Connector (SC) – Listen für den Notbetrieb
 
-Version: 0.3 · Status: Entwurf, Spalten bestätigt, Annahmen A34 bis A38 noch offen · Stand: 31.12.2026 · Product Owner: Toni Werner
-Änderungen v0.3: Q-SCL3 entschieden: Spalten bestätigt; Beispieldateien öffnen sich in Microsoft Excel ohne Fehler (Product Owner 31.12.2026).
+Version: 0.3 · Status: Teil A Ready (Product Owner 31.12.2026), Teil B folgt · Stand: 31.12.2026 · Product Owner: Toni Werner
+Änderungen v0.3: Annahmen A34 bis A38 bestätigt; Q-SCL3 entschieden: Spalten bestätigt; Beispieldateien öffnen sich in Microsoft Excel ohne Fehler (Product Owner 31.12.2026).
 Änderungen v0.2: Q-SCL1 (vorläufige Kennung) und Q-SCL2 (Führungszeugnis und Ehrenkodex nur zum Lesen) entschieden (Product Owner 31.12.2026).
 Änderungen v0.1: Erster Entwurf mit Technikprüfung, Stories, Spalten und Beispieldateien (Auftrag Product Owner 31.12.2026).
 
@@ -156,7 +156,7 @@ Verweise auf andere Einträge (Person, Teilnehmer:in, Teilnahme, Einsatz, Kontak
 
 ## 7. Annahmen und offene Punkte
 
-**Annahmen**
+**Annahmen** (bestätigt, Product Owner 31.12.2026)
 - A34: Teilnehmer:innen und ihre Verträge stehen in der Liste, solange eine Teilnahme läuft, erst beginnt oder im laufenden oder vorigen Halbjahr endete.
 - A35: „Leere Liste“ enthält die Personen, die am Tag des Abzugs zur Gruppe gehören.
 - A36: Gremien, Ämter, Ausgaben, Fortbildungen und externe Zugänge stehen nicht in den Listen; sie sind in `tabellen/`.
