@@ -228,7 +228,7 @@ Bei den anderen Einsatzarten ist der Ablauf gleich: Einsatzart wählen, Angaben 
 
 > **Gut zu wissen:** Ist die Abrechnung für einen Einsatz abgeschlossen, kannst du die Anwesenheit nicht mehr ändern. Wende dich dann an die Geschäftsstelle.
 
-**Einsätze aus Forms:** Die Trainings und Fahrten von 2026 hat die Geschäftsstelle aus dem Forms-Formular übernommen. Sie tragen das Kennzeichen **„aus Forms übernommen“**. Einsätze bis 30.11.2026 sind schon außerhalb des Vereins OS abgerechnet. Du kannst sie ansehen, aber nicht ändern oder absagen. Kinder, die 2026 aufgehört haben, stehen dort nur mit Vornamen und dem Zusatz **„(ehemalig)“**.
+**Einsätze aus Forms:** Die Trainings und Fahrten von 2025 und 2026 hat die Geschäftsstelle aus dem Forms-Formular übernommen. Sie tragen das Kennzeichen **„aus Forms übernommen“**. Einsätze bis 30.11.2026 sind schon außerhalb des Vereins OS abgerechnet. Du kannst sie ansehen, aber nicht ändern oder absagen. Kinder, die inzwischen aufgehört haben, stehen dort nur mit Vornamen und dem Zusatz **„(ehemalig)“**.
 
 ### Kontrolle Kletterhalle
 
