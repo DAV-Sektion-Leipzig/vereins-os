@@ -1,6 +1,7 @@
 # Nachtrag zur Spec: Schnittstellen-Connector (SC) – Listen für den Notbetrieb
 
-Version: 0.2 · Status: Entwurf, Spalten noch nicht bestätigt (Q-SCL3) · Stand: 31.12.2026 · Product Owner: Toni Werner
+Version: 0.3 · Status: Entwurf, Spalten bestätigt, Annahmen A34 bis A38 noch offen · Stand: 31.12.2026 · Product Owner: Toni Werner
+Änderungen v0.3: Q-SCL3 entschieden: Spalten bestätigt; Beispieldateien öffnen sich in Microsoft Excel ohne Fehler (Product Owner 31.12.2026).
 Änderungen v0.2: Q-SCL1 (vorläufige Kennung) und Q-SCL2 (Führungszeugnis und Ehrenkodex nur zum Lesen) entschieden (Product Owner 31.12.2026).
 Änderungen v0.1: Erster Entwurf mit Technikprüfung, Stories, Spalten und Beispieldateien (Auftrag Product Owner 31.12.2026).
 
@@ -32,7 +33,8 @@ Beispieldateien mit erfundenen Daten: [beispiel-listen/](beispiel-listen/). Sie 
 - **Werte bleiben erhalten:** Alle fünf Beispieldateien wurden in LibreOffice geöffnet, neu gespeichert und wieder eingelesen. Keine Zelle wich ab, auch nicht `000340` oder `04109`.
 - **CSV scheidet aus:** Dieselbe Probe machte aus `000340` die Zahl `340` und aus `04109` die Zahl `4109`.
 - **Folge für die Umsetzung:** je Datei ein eigener Aufruf, getrennt von den Tabellen, damit sich Rechenzeit und Speicher nicht addieren.
-- **Noch nicht geprüft:** Microsoft Excel selbst (probiert die Geschäftsstelle mit den Beispieldateien); die Messung lief nicht bei Supabase, sondern mit derselben Laufzeit auf einem anderen Rechner. Beides gehört zur Abnahme im Testsystem.
+- **Microsoft Excel:** Die Beispieldateien öffnen sich ohne Fehler (Product Owner 31.12.2026).
+- **Noch nicht geprüft:** Die Messung lief nicht bei Supabase, sondern mit derselben Laufzeit auf einem anderen Rechner. Die Rechenzeit bei Supabase gehört zur Abnahme im Testsystem.
 
 ## 3. Stories
 
@@ -161,7 +163,7 @@ Verweise auf andere Einträge (Person, Teilnehmer:in, Teilnahme, Einsatz, Kontak
 - A37: Kein Blattschutz, weil er Filtern, Sortieren und neue Zeilen behindert. Änderungen in grauen Spalten fallen beim Rückimport auf (R50).
 - A38: Neue Gruppen, Orte, Referate, Qualifikationsarten: Gruppen lassen sich in der Liste anlegen, die übrigen nur im Vereins OS.
 
-**Offene Fragen**
+**Fragen**
 - Q-SCL1 entschieden (Product Owner 31.12.2026): Neue Einträge, auf die andere Zeilen verweisen, bekommen eine vorläufige Kennung wie `NEU-1` (R47). Ohne sie wüsste der Rückimport nicht, zu wem ein neuer Vertrag gehört. BK-R9 ist angepasst.
 - Q-SCL2 entschieden (Product Owner 31.12.2026): Die Liste der Aktiven zeigt, wann das Führungszeugnis eingesehen und der Ehrenkodex unterschrieben wurde, nur zum Lesen. So ist auch im Ausfall erkennbar, wer eine Gruppe betreuen darf.
-- [OFFEN] Q-SCL3: Fehlen der Geschäftsstelle Spalten, oder sind welche überflüssig? Klärt: Geschäftsstelle mit den Beispieldateien.
+- Q-SCL3 entschieden (Product Owner 31.12.2026): Die Spalten nach Abschnitt 4 und den Beispieldateien passen.
