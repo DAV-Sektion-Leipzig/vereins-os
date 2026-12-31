@@ -61,3 +61,16 @@ Erwartete Zahlen gelten für den Seed im laufenden Jahr J (Datenstand 30.09.J).
 Abgenommen am 27.10.2026 (Product Owner). Die Schritte aus Abschnitt 3 wurden nicht einzeln protokolliert. Freigabe des Moduls mit `20261107000200_ds_available.sql`; danach zeigt die Startseite das Dashboard (US-DS-20). Offen: Schritt 20 (Meldungstexte).
 
 Vor Echtdaten (Finanzplan und DATEV-Export der Sektion in PROD) offen: Eintrag im Verarbeitungsverzeichnis (01-erhebung.md F), rollen.md (Spalte DS, Vorlage Budgetpflege; uebergabe-administration.md D5) – beides fachliche Dokumente, Auftrag des Product Owners nötig.
+
+## 6. Auswertung der Gruppen (spec.md v0.3 Abschnitt 12)
+
+Voraussetzung: Migration `20270105000100_ds_groups.sql` in TEST, danach Seed mit `SEED_WITH_DS=1` (Gruppen „… Test“ im Referat Kinder und Jugend). Automatisch geprüft: pgTAP 720 (Rechenregeln, Rechte) und 725 (Laufzeit), `scripts/ds-gruppen`.
+
+| # | Zugang | Schritt | Erwartet | Ergebnis |
+|---|---|---|---|---|
+| G1 | Kim Kinderjugend | `/dashboard`, 2. Halbjahr 2026 | Block ③ mit „≈“, Kacheln, Zählleiste; Seilgruppe Test ■ (0 Trainer:innen mit Lizenz), Gipfelgruppe Test ▲ (Anwesenheit unter 50 %) | offen (PO) |
+| G2 | Kim Kinderjugend | „Alle“ | auch Gruppen ● und ○ | offen (PO) |
+| G3 | Kim Kinderjugend | Gipfelgruppe Test öffnen | Hinweise mit Begründung, Verlauf, Betreuung, Teilnehmer:innen mit Namen, Trainings | offen (PO) |
+| G4 | Vorstand Test | Sicht Kinder und Jugend, Gruppe öffnen | nur Zahlen, keine Namen von Teilnehmer:innen (Q-DS20) | offen (PO) |
+| G5 | Rita Referentin | Adresse der Gruppe aus G3 öffnen | „Für diese Gruppe hast du keine Rechte.“ | offen (PO) |
+| G6 | alle | Telefon, 375 px | Gruppen als Karten, keine horizontale Verschiebung | offen (PO) |

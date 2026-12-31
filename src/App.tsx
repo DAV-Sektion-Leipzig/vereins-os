@@ -71,6 +71,7 @@ export const router = createBrowserRouter(withErrorPage([
           { index: true, lazy: ds('uebersicht') },
           { path: 'verein', lazy: ds('verein') },
           { path: 'budget/posten/:id', lazy: ds('posten') },
+          { path: 'gruppen/:id', lazy: ds('gruppe') },
           { path: 'budget/pflege', lazy: ds('pflege') },
           { path: '*', loader: () => redirect('/dashboard') },
         ],

@@ -238,3 +238,125 @@ begin
   raise notice 'Seed Budget % und % angelegt.', v_y, v_n;
 end;
 $$;
+
+-- Auswertung der Gruppen (spec.md DS v0.3 Abschnitt 12, T24): fünf fiktive Gruppen im Referat Kinder und Jugend mit
+-- wöchentlichen Trainings seit Januar 2025 bis heute. Die Trainings gelten als außerhalb abgerechnet, damit sie die
+-- Testdaten der Finanzen nicht verändern. Feste UUIDs, erneutes Laden ergänzt nur neue Wochen.
+--  1 Murmelgruppe Test: gut besucht, Probetrainings (Nachfrage hoch)   2 Gipfelgruppe Test: Anwesenheit unter 50 %
+--  3 Felsengruppe Test: zu wenig Betreuung                              4 Seilgruppe Test: keine Trainer:in mit Lizenz
+--  5 Wolkengruppe Test: Trainings, aber keine Teilnahmen
+insert into public.gr_groups (id, name, referat_id)
+select ('c7100000-0000-4000-8000-00000000000' || v.n)::uuid, v.name, r.id
+  from (values (1, 'Murmelgruppe Test'), (2, 'Gipfelgruppe Test'), (3, 'Felsengruppe Test'), (4, 'Seilgruppe Test'), (5, 'Wolkengruppe Test')) v (n, name)
+  join public.ea_referate r on r.name = 'Kinder und Jugend'
+on conflict (id) do nothing;
+
+insert into public.gr_training_times (id, group_id, weekday, starts_at, ends_at, valid_from)
+select ('c7110000-0000-4000-8000-00000000000' || n)::uuid, ('c7100000-0000-4000-8000-00000000000' || n)::uuid, n, '16:30', '18:00', date '2025-01-01'
+  from generate_series(1, 5) n
+on conflict (id) do nothing;
+
+-- je Gruppe 12 Kinder (n = Gruppe × 100 + k), k = 11 und 12 ehemalig, dazu Trainer:in (k = 21) und Helfer:in (k = 22)
+insert into public.ea_persons (id, first_name, last_name, kind, created_in, volunteer_status, volunteer_status_since)
+select ('a7100000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid,
+       case when k <= 12 then (array['Ada', 'Ben', 'Carla', 'Dario', 'Ela', 'Finn', 'Greta', 'Hamza', 'Ida', 'Jonas', 'Kaja', 'Leon'])[k]
+            when k = 21 then (array['Maren', 'Jakob', 'Nele', 'Oskar', 'Paula'])[g] else (array['Quentin', 'Romy', 'Simon', 'Tara', 'Uwe'])[g] end,
+       case when k in (11, 12) then '(ehemalig)'
+            else (array['Murmeltest', 'Gipfeltest', 'Felsentest', 'Seiltest', 'Wolkentest'])[g] end,
+       'human', case when k <= 12 then 'GR' else 'EA' end,
+       case when k > 12 then 'active'::public.ea_volunteer_status end, case when k > 12 then date '2025-01-01' end
+  from generate_series(1, 5) g, generate_series(1, 22) k
+ where k <= 12 or k >= 21
+on conflict (id) do nothing;
+
+insert into public.ea_volunteer_status_history (person_id, status, valid_from)
+select p.id, p.volunteer_status, p.volunteer_status_since from public.ea_persons p
+ where p.id::text like 'a7100000-%' and p.volunteer_status is not null
+   and not exists (select 1 from public.ea_volunteer_status_history h where h.person_id = p.id);
+
+insert into public.ea_properties (id, person_id, property_type_id, field_values, valid_from)
+select ('c7120000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid,
+       ('a7100000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid, t.id,
+       jsonb_build_object('date', make_date(case when g in (1, 2, 4) then 2010 else 2015 end + k % 4, k, 10)), date '2025-01-01'
+  from public.ea_property_types t, generate_series(1, 5) g, generate_series(1, 10) k
+ where t.system_key = 'birth_date'
+on conflict (id) do nothing;
+
+insert into public.gr_memberships (id, group_id, person_id, joined_on)
+select ('c7130000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid, ('c7100000-0000-4000-8000-00000000000' || g)::uuid,
+       ('a7100000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid, date '2026-07-01'
+  from generate_series(1, 4) g, generate_series(1, 10) k
+on conflict (id) do nothing;
+
+-- Erziehungsberechtigte je Gruppe (k = 31) und Verträge; k = 9 und 10 ohne Vertrag („Teilnahme klären“)
+insert into public.ea_persons (id, first_name, last_name, kind, created_in)
+select ('a7100000-0000-4000-8000-' || lpad((g * 100 + 31)::text, 12, '0'))::uuid, 'Alex',
+       (array['Murmeltest', 'Gipfeltest', 'Felsentest', 'Seiltest'])[g], 'human', 'GR' from generate_series(1, 4) g
+on conflict (id) do nothing;
+insert into public.gr_guardians (child_person_id, guardian_person_id)
+select ('a7100000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid, ('a7100000-0000-4000-8000-' || lpad((g * 100 + 31)::text, 12, '0'))::uuid
+  from generate_series(1, 4) g, generate_series(1, 10) k
+on conflict do nothing;
+insert into public.gr_contracts (id, membership_id, holder_person_id, starts_on, account_holder, iban, mandate_reference,
+                                 mandate_signed_on, purpose, monthly_amount)
+select ('c7160000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid, ('c7130000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid,
+       ('a7100000-0000-4000-8000-' || lpad((g * 100 + 31)::text, 12, '0'))::uuid, date '2026-07-01', 'Alex Beispiel', 'DE89370400440532013000',
+       'TEST-DS-' || g || '-' || k, date '2026-06-15', 'Beitrag Testgruppe ' || g, 25.00
+  from generate_series(1, 4) g, generate_series(1, 8) k
+on conflict (id) do nothing;
+
+insert into public.gr_emergency_contacts (child_person_id, contact_person_id, sort_order)
+select ('a7100000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid, ('a7100000-0000-4000-8000-' || lpad((g * 100 + 31)::text, 12, '0'))::uuid, 1
+  from generate_series(1, 4) g, generate_series(1, 9) k
+on conflict do nothing;
+
+insert into public.ea_properties (id, person_id, property_type_id, field_values, related_group_id, valid_from)
+select ('c7140000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid,
+       ('a7100000-0000-4000-8000-' || lpad((g * 100 + k)::text, 12, '0'))::uuid, t.id,
+       jsonb_build_object('function', case k when 21 then 'Trainer:in' else 'Helfer:in' end),
+       ('c7100000-0000-4000-8000-00000000000' || g)::uuid, date '2026-12-01'
+  from public.ea_property_types t, generate_series(1, 5) g, generate_series(21, 22) k
+ where t.system_key = 'group_function' and not (g = 3 and k = 22)
+on conflict (id) do nothing;
+
+insert into public.ea_properties (id, person_id, property_type_id, field_values, valid_from)
+select ('c7150000-0000-4000-8000-' || lpad((g * 100 + 21)::text, 12, '0'))::uuid,
+       ('a7100000-0000-4000-8000-' || lpad((g * 100 + 21)::text, 12, '0'))::uuid, t.id,
+       jsonb_build_object('qualification_type', q.id, 'valid_until', case when g = 2 then public.ad_today() + 60 else public.ad_today() + 700 end),
+       date '2025-01-01'
+  from public.ea_property_types t, generate_series(1, 5) g,
+       (select id from public.ad_qualification_types where name = 'Trainer*in C Sportklettern Breitensport Indoor') q
+ where t.system_key = 'license' and g <> 4
+on conflict (id) do nothing;
+
+-- Trainings: Woche w = 0 ist die Woche ab 06.01.2025; Sommer- und Weihnachtsferien ohne Training, jede 9. Woche abgesagt
+create temp table seed_ds_training as
+select g, w, date '2025-01-06' + w * 7 + g - 1 as day, w % 9 = 8 as cancelled,
+       ('f7100000-0000-4000-8000-' || lpad((g * 1000 + w)::text, 12, '0'))::uuid as id
+  from generate_series(1, 5) g, generate_series(0, (public.ad_today() - date '2025-01-06') / 7) w
+ where date '2025-01-06' + w * 7 + g - 1 <= public.ad_today()
+   and extract(month from date '2025-01-06' + w * 7 + g - 1) not in (7)
+   and to_char(date '2025-01-06' + w * 7 + g - 1, 'MMDD') not between '1222' and '1231'
+   and not exists (select 1 from public.ez_events e where e.id = ('f7100000-0000-4000-8000-' || lpad((g * 1000 + w)::text, 12, '0'))::uuid);
+-- nachgebildeter Import: gleicher Schalter wie ez_import_events, nur für diesen Block
+select set_config('ez.import', 'on', true);
+insert into public.ez_events (id, kind, span, referat_id, group_id, start_date, location_id, client_request_id, created_by, forms_id,
+                              settled_outside, cancelled_at, cancelled_by, cancel_reason)
+select s.id, 'training', 'single', gr.referat_id, gr.id, s.day, 'e1000000-0000-4000-8000-000000000001', gen_random_uuid(),
+       'b0000000-0000-4000-8000-000000000002', 'seed-ds-' || s.g || '-' || s.w, true,
+       case when s.cancelled then now() end, case when s.cancelled then 'b0000000-0000-4000-8000-000000000002'::uuid end,
+       case when s.cancelled then 'Halle belegt' end
+  from seed_ds_training s join public.gr_groups gr on gr.id = ('c7100000-0000-4000-8000-00000000000' || s.g)::uuid;
+insert into public.ez_attendances (event_id, person_id, role, created_by)
+select s.id, ('a7100000-0000-4000-8000-' || lpad((s.g * 100 + k)::text, 12, '0'))::uuid,
+       (case k when 21 then 'trainer' when 22 then 'helper' else 'participant' end)::public.ez_role, 'b0000000-0000-4000-8000-000000000002'
+  from seed_ds_training s, generate_series(1, 22) k
+ where not s.cancelled
+   and (k = 21 or (k = 22 and s.g <> 3 and (s.g = 1 or s.w % 5 <> 0))
+        or (k <= 10 and (s.w * 7 + k * 3) % 10 < (array[9, 4, 7, 6, 7])[s.g] + case when s.g = 2 and s.day < date '2026-01-01' then 2 else 0 end)
+        or (k in (11, 12) and s.day < date '2026-05-01' and (s.w + k) % 3 = 0));
+insert into public.ez_trial_participants (event_id, first_name, created_by)
+select s.id, 'Probe', 'b0000000-0000-4000-8000-000000000002' from seed_ds_training s
+ where not s.cancelled and s.day >= date '2027-01-01' and s.g in (1, 3) and s.w % 3 = 0;
+select set_config('ez.import', '', true);
+drop table seed_ds_training;
