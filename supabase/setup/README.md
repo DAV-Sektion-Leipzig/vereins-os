@@ -103,7 +103,7 @@ Werte nie ins Repository.
 5. **In der Oberfläche „Schnittstellen“** (als Admin): „Anbindung anlegen“ → Art „Speicher (Cloudflare R2)“, Account-ID und
    Bucket eintragen → „Key hinterlegen“ (Access Key ID und Secret Access Key) → „Verbindung testen“ (legt die Datei
    `verbindungstest.txt` ohne Daten in den Bucket) → „aktivieren“ → „Abzug jetzt erstellen“.
-6. **Prüfen:** Im Bucket liegt der Ordner `JJJJ-MM-TT/` mit `inhalt.csv` und `tabellen/`; die E-Mail „Abzug liegt bereit“ kommt an.
+6. **Prüfen:** Im Bucket liegt der Ordner `JJJJ-MM-TT/` mit `inhalt.csv` und `tabellen/` und `listen/` (fünf Excel-Dateien); die E-Mail „Abzug liegt bereit“ kommt an.
    Danach läuft der Abzug jede Nacht auf Montag von selbst.
 
 ## 3. GitHub-Secret für die Datenbanktests

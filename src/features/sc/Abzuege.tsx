@@ -84,8 +84,9 @@ export function BackupRuns({ backup }: { backup: BackupData }) {
   return (
     <Section id="sc-abzuege" title="Abzüge">
       <p className="text-sm text-muted-foreground">
-        Jede Nacht auf Montag schreibt das Vereins OS alle Tabellen als CSV in den Speicher bei Cloudflare. Ein Abzug ist
-        vollständig, wenn hier „erfolgreich“ steht. Die Dateien findest du nur im Cloudflare-Konto der Sektion.
+        Jede Nacht auf Montag schreibt das Vereins OS alle Tabellen als CSV und die Listen für den Notbetrieb als Excel in
+        den Speicher bei Cloudflare. Ein Abzug ist vollständig, wenn hier „erfolgreich“ steht. Die Dateien findest du nur im
+        Cloudflare-Konto der Sektion.
       </p>
       {backup.failed ? (
         <FormError text="Der Stand der Abzüge lässt sich gerade nicht laden. Bitte lade die Seite neu." />

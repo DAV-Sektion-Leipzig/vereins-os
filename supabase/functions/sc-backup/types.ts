@@ -1,5 +1,6 @@
 // Abhängigkeiten der Edge Function sc-backup (nachtrag-abzuege.md Abschnitt 7). index.ts verdrahtet Supabase und R2,
 // die Tests Attrappen.
+import type { ListName, ListPart, ListSheet } from './listen.ts'
 
 /** Angaben zum laufenden Abzug aus sc_backup_start. */
 export type BackupRun = {
@@ -14,6 +15,9 @@ export type BackupRun = {
 export type TableCsv = { content: string; row_count: number }
 
 export type ManifestFile = { file: string; rows: number }
+
+/** Ergebnis einer Liste für den Notbetrieb: Zeilen je Blatt und Größe der Datei. */
+export type ListResult = { sheets: ListSheet[]; bytes: number }
 
 export type StorageTarget = { account_id: string; bucket: string }
 
@@ -42,6 +46,7 @@ export interface BackupDb {
   start(runId: string): Promise<BackupRun>
   connectionKey(connectionId: string): Promise<string | null>
   tableCsv(runId: string, table: string): Promise<TableCsv>
+  listParts(runId: string, list: ListName): Promise<ListPart[]>
   manifest(runId: string, files: ManifestFile[]): Promise<string>
   finish(runId: string, result: BackupResult): Promise<void>
   /** Wirft Error mit dem Fehlercode (SC_FORBIDDEN, SC_CONNECTION_UNKNOWN, SC_KIND_FIXED, SC_KEY_MISSING). */
@@ -55,4 +60,6 @@ export type BackupDeps = {
   /** Arbeit nach der Antwort weiterlaufen lassen (EdgeRuntime.waitUntil). */
   background: (work: Promise<void>) => void
   now: () => number
+  /** Liste in einem eigenen Aufruf dieser Funktion erzeugen (R42): eigene Rechenzeit und eigener Speicher. */
+  callList: (runId: string, list: ListName, secret: string) => Promise<ListResult>
 }

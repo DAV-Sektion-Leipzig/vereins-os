@@ -1,16 +1,21 @@
-// sc-backup (nachtrag-abzuege.md, Betriebskonzept BK-R1 bis BK-R8): schreibt den Abzug als CSV nach Cloudflare R2.
-// Zwei Wege, kein offener Endpunkt:
+// sc-backup (nachtrag-abzuege.md, Betriebskonzept BK-R1 bis BK-R8): schreibt den Abzug als CSV nach Cloudflare R2,
+// dazu die Listen für den Notbetrieb als Excel (nachtrag-listen.md, BK-R9 bis BK-R11).
+// Drei Wege, kein offener Endpunkt:
 //  - Abzug: POST { run_id } mit Header x-sc-dispatch-secret. Den Lauf legt die Datenbank an (sc_backup_dispatch oder
 //    sc_backup_request nach Rechteprüfung); die Funktion antwortet sofort und arbeitet im Hintergrund weiter.
+//  - Liste: POST { run_id, list } mit demselben Geheimnis. Der Abzug ruft sich dafür selbst auf, je Datei einmal, damit
+//    sich Rechenzeit und Speicher nicht addieren (R42). Antwort: Zahl der Zeilen je Blatt, kein Inhalt.
 //  - „Verbindung testen“: POST { action: 'test', connection_id } mit Bearer-JWT; das Recht prüft die Datenbank.
 // Die Inhalte der Tabellen und die Zugangsdaten verlassen diese Funktion nur in Richtung R2: nie in Logs, Antworten,
 // Fehlertexten oder im Protokoll.
 import { corsHeaders } from '../_shared/cors.ts'
 import { bearerToken, FunctionError, isUuid, json, readJsonBody, scErrorResponse } from '../_shared/responses.ts'
+import { buildList, isListName, LIST_NAMES, type ListName } from './listen.ts'
 import { parseStorageKey } from './r2.ts'
-import type { BackupDeps, ManifestFile, Storage } from './types.ts'
+import type { BackupDeps, BackupRun, ListResult, ManifestFile, Storage } from './types.ts'
 
 const CSV = 'text/csv; charset=utf-8'
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const BOM = [0xef, 0xbb, 0xbf]
 /** Unter dem Zeitlimit der Edge Functions (150 s im kostenfreien Plan, 400 s im Pro-Plan). */
 export const BUDGET_MS = 120_000
@@ -46,28 +51,48 @@ function csvBytes(content: string): Uint8Array {
   return bytes
 }
 
-async function upload(storage: Storage, path: string, content: string): Promise<number> {
-  const bytes = csvBytes(content)
-  const result = await storage.put(path, bytes, CSV)
+async function upload(storage: Storage, path: string, bytes: Uint8Array, contentType: string): Promise<number> {
+  const result = await storage.put(path, bytes, contentType)
   if (!result.ok) throw new BackupError(`Hochladen fehlgeschlagen: ${path} (${result.message})`)
   return bytes.length
+}
+const uploadCsv = (storage: Storage, path: string, content: string) => upload(storage, path, csvBytes(content), CSV)
+
+async function openRun(deps: BackupDeps, runId: string): Promise<{ run: BackupRun; storage: Storage }> {
+  const run = await step('Start des Abzugs', () => deps.db.start(runId))
+  const key = parseStorageKey(await step('Lesen der Zugangsdaten', () => deps.db.connectionKey(run.connection_id)))
+  if (!key) throw new BackupError('Zugangsdaten des Speichers fehlen oder sind ungültig')
+  return { run, storage: deps.storage({ account_id: run.account_id, bucket: run.bucket }, key) }
+}
+
+/** Eine Liste für den Notbetrieb unter JJJJ-MM-TT/listen/ ablegen (US-SC-26). */
+export async function runList(deps: BackupDeps, runId: string, list: ListName): Promise<ListResult> {
+  try {
+    const { run, storage } = await openRun(deps, runId)
+    const parts = await step('Lesen der Daten', () => deps.db.listParts(runId, list))
+    const { bytes, sheets } = await step('Erzeugen der Datei', () => buildList(list, parts, new Date(deps.now())))
+    await upload(storage, `${run.backup_date}/listen/${list}.xlsx`, bytes, XLSX)
+    return { sheets, bytes: bytes.length }
+  } catch (error) {
+    console.error(`sc-backup: Liste ${list}: ${reason(error)}`)
+    throw error
+  }
 }
 
 /**
  * Ein Abzug: je Tabelle eine Datei unter JJJJ-MM-TT/tabellen/, zuletzt inhalt.csv. Wirft nie; das Ergebnis steht im Lauf.
  * Kein stilles Teilergebnis: inhalt.csv wird zuerst geleert und erst nach der letzten Tabelle gefüllt. Ein Ordner mit
  * leerer inhalt.csv ist unvollständig, auch wenn ein früherer Abzug desselben Tages gelungen war.
+ * Danach die Listen für den Notbetrieb (R42). Scheitert eine, sind die Tabellen trotzdem gültig und stehen in inhalt.csv;
+ * der Lauf gilt als fehlgeschlagen und nennt die fehlenden Listen, damit es auffällt.
  */
-export async function runBackup(deps: BackupDeps, runId: string): Promise<void> {
+export async function runBackup(deps: BackupDeps, runId: string, secret: string): Promise<void> {
   const started = deps.now()
   try {
-    const run = await step('Start des Abzugs', () => deps.db.start(runId))
-    const key = parseStorageKey(await step('Lesen der Zugangsdaten', () => deps.db.connectionKey(run.connection_id)))
-    if (!key) throw new BackupError('Zugangsdaten des Speichers fehlen oder sind ungültig')
-    const storage = deps.storage({ account_id: run.account_id, bucket: run.bucket }, key)
+    const { run, storage } = await openRun(deps, runId)
     const manifestPath = `${run.backup_date}/inhalt.csv`
 
-    await upload(storage, manifestPath, await step('Erzeugen von inhalt.csv', () => deps.db.manifest(runId, [])))
+    await uploadCsv(storage, manifestPath, await step('Erzeugen von inhalt.csv', () => deps.db.manifest(runId, [])))
 
     const files: ManifestFile[] = []
     let rows = 0
@@ -80,13 +105,29 @@ export async function runBackup(deps: BackupDeps, runId: string): Promise<void> 
       const path = `tabellen/${table}.csv`
       const csv = await step(`Lesen der Tabelle ${table}`, () => deps.db.tableCsv(runId, table))
       if (csv.content.length > MAX_TABLE_CHARS) throw new BackupError(`Tabelle ${table} ist zu groß für einen Abzug in einem Stück`)
-      bytes += await upload(storage, `${run.backup_date}/${path}`, csv.content)
+      bytes += await uploadCsv(storage, `${run.backup_date}/${path}`, csv.content)
       rows += csv.row_count
       files.push({ file: path, rows: csv.row_count })
     }
 
-    await upload(storage, manifestPath, await step('Erzeugen von inhalt.csv', () => deps.db.manifest(runId, files)))
-    await deps.db.finish(runId, { ok: true, files: files.length, rows, bytes })
+    // Schon hier füllen: Bricht der Aufruf bei den Listen ab, sind die Tabellen trotzdem als vollständig erkennbar.
+    await uploadCsv(storage, manifestPath, await step('Erzeugen von inhalt.csv', () => deps.db.manifest(runId, files)))
+
+    const tableCount = files.length
+    const missing: string[] = []
+    for (const list of LIST_NAMES) {
+      try {
+        if (deps.now() - started > BUDGET_MS) throw new BackupError('Zeitlimit')
+        const { sheets } = await deps.callList(runId, list, secret)
+        for (const sheet of sheets) files.push({ file: `listen/${list}.xlsx, Blatt ${sheet.name}`, rows: sheet.rows })
+      } catch {
+        // Der Grund steht im Protokoll des Aufrufs der Liste, hier zählt nur, welche fehlt
+        missing.push(`${list}.xlsx`)
+      }
+    }
+    await uploadCsv(storage, manifestPath, await step('Erzeugen von inhalt.csv', () => deps.db.manifest(runId, files)))
+    if (missing.length) throw new BackupError(`Alle Tabellen sind gesichert, aber diese Listen für den Notbetrieb fehlen: ${missing.join(', ')}`)
+    await deps.db.finish(runId, { ok: true, files: tableCount, rows, bytes })
   } catch (error) {
     try {
       await deps.db.finish(runId, { ok: false, error: reason(error) })
@@ -131,7 +172,11 @@ export async function handleBackup(req: Request, deps: BackupDeps): Promise<Resp
       if (!(await deps.db.checkDispatchSecret(secret))) throw new FunctionError(403, 'SC_FORBIDDEN')
       const body = await readJsonBody(req)
       if (!isUuid(body.run_id)) throw new FunctionError(400, 'SC_BAD_REQUEST')
-      deps.background(runBackup(deps, body.run_id))
+      if (body.list !== undefined) {
+        if (!isListName(body.list)) throw new FunctionError(400, 'SC_BAD_REQUEST')
+        return json(200, await runList(deps, body.run_id, body.list), origin)
+      }
+      deps.background(runBackup(deps, body.run_id, secret))
       return json(202, { accepted: true }, origin)
     }
     return json(200, await testConnection(req, deps), origin)
