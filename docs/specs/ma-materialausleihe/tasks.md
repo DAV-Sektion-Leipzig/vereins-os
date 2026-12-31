@@ -322,3 +322,7 @@ Quelle: spec.md MA Teil C (C-T1 bis C-T12). Drei Pull Requests in dieser Reihenf
 - Lehnt der Schnittstellen-Connector eine E-Mail ab (z. B. Modul nicht freigegeben), versucht es der nächste Lauf erneut, solange der Schritt noch der letzte fällige ist.
 - Eine ungültige Adresse zählt wie keine Adresse.
 - Neue Leseabfrage `ma_loan_mail_state` für die Hinweise an der Ausleihe.
+
+## Fehlerbehebung nach Iteration 1b
+
+- [x] T172 [US-MA-26] Ausgabe vor dem geplanten Beginn nachtragen, wenn dadurch die Gebühr steigt: `ma_set_issue_day` setzt den Beginn schon vor der Ausgabe (R47), danach lässt sich der offene Betrag bestätigen. Migration `20270104001900_ma_issue_day.sql`, `AusgebenPage`.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
+import { useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import { toast } from 'sonner'
 import { BackLink } from '@/components/BackLink'
 import { FormError } from '@/components/Meldungen'
@@ -17,7 +17,7 @@ import { FEE_MISSING, formatPeriod, pieceLabel } from '@/features/ma/labels'
 import { maRpc } from '@/features/ma/rpc'
 import { FormField } from '@/features/ma/shared/formular'
 import { ConditionBadge, FailsBadge } from '@/features/ma/shared/ui'
-import { formatEuro, todayIso } from '@/lib/format'
+import { formatDate, formatEuro, todayIso } from '@/lib/format'
 import { useAction } from '@/lib/useAction'
 
 // US-MA-26 (spec.md MA C5.3, C6.4): reservierte Ausleihe in der Übergabezeit ausgeben, für das Handy.
@@ -62,6 +62,13 @@ export function AusgebenPage() {
   }
 
   const reload = () => void revalidator.revalidate()
+
+  // Steigt die Gebühr, muss der Beginn schon vor der Ausgabe stimmen, damit sich der ganze Betrag bestätigen lässt (R47)
+  async function moveStart() {
+    if (!(await run(() => maRpc('ma_set_issue_day', { p_id: loan.id, p_on: date }, 'loan')))) return
+    toast.success('Beginn geändert. Bestätige jetzt den Eingang.')
+    reload()
+  }
 
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-28 sm:pb-0">
@@ -134,18 +141,17 @@ export function AusgebenPage() {
         </FormField>
         <FormError text={quote.error} />
         {feeChanges && (
-          <p role="status" className="text-sm">
-            Mit diesem Datum beträgt die Ausleihgebühr {formatEuro(newFee)}.
-            {newFee > loan.fee_paid && date === today && (
-              <>
-                {' '}
-                <Link to={`${loanHref(loan.id)}?bearbeiten=1&von=${date}&bis=${loan.ends_on}`} className="underline underline-offset-4">
-                  Ändere zuerst den Zeitraum
-                </Link>
-                , dann kannst du den Eingang bestätigen.
-              </>
+          <div className="flex flex-col items-start gap-2 text-sm">
+            <p role="status">
+              Mit diesem Datum beträgt die Ausleihgebühr {formatEuro(newFee)}.
+              {newFee > loan.fee_paid && ' Setze zuerst den Beginn auf dieses Datum, dann kannst du den Eingang bestätigen.'}
+            </p>
+            {newFee > loan.fee_paid && (
+              <Button variant="outline" className="h-11 sm:h-8" disabled={busy} onClick={moveStart}>
+                Beginn auf {formatDate(date)} setzen
+              </Button>
             )}
-          </p>
+          </div>
         )}
       </Section>
 
