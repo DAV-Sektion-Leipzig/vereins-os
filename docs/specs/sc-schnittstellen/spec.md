@@ -1,8 +1,9 @@
 # Spec: Schnittstellen-Connector (SC) – MVP E-Mail über Brevo
 
-Version: 0.7 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf, Abschnitt 14 Ready (freigegeben 25.12.2026) · Stand: 25.12.2026 · Product Owner: Toni Werner
+Version: 0.8 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf, Abschnitt 14 Ready (freigegeben 25.12.2026), Abschnitt 15 Entwurf · Stand: 31.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/sc-schnittstellen/02-stories.md (US-SC-01 bis US-SC-16, v0.2)
 Grundlage: 00-steckbrief.md v0.6, 01-erhebung.md v0.4 (Regeln R1–R16), 02-stories.md v0.2 (R17, R18), rollen.md v1.4, glossar.md v1.11, tech-stack.md v0.10, spec.md AD (Zugänge, `ad_audit_log`, Notfall-Admin, Muster der Edge Functions `ad-invite`), querschnitt-administration.md (P9, P10, P16).
+Änderungen v0.8: Abschnitt 15: Link zum Bestätigen und `sc_mail_forget` für die Materialausleihe Iteration 2, Entwurf (Auftrag Product Owner 31.12.2026).
 Änderungen v0.7: Abschnitt 14: E-Mails an Adressen ohne Person für die Materialausleihe (Abhängigkeit bestätigt, Product Owner 25.12.2026).
 Änderungen v0.6: Abschnitt 12: zum Start nur Überweisung über Stripe, Stufe 2 vor Iteration 3 der Materialausleihe (Product Owner 25.12.2026, Q-MA49, Q-MA50).
 Änderungen v0.5: Abschnitt 13 Speicher für wöchentliche Abzüge mit Verweis auf nachtrag-abzuege.md (R28 bis R41, A20 bis A33) (Product Owner 25.12.2026).
@@ -374,3 +375,14 @@ Anlass: Mitglieder, die Material ausleihen, sind keine Personen im Vereins OS (s
 - `{link}` steht nur in Vorlagen, deren Anlass ihn erlaubt. Anlässe an Mitglieder haben ihn nicht, weil sie keinen Zugang haben.
 - Postausgang: ohne Person zeigt die Spalte „Empfänger“ nur die Adresse.
 - Task: Migration, pgTAP und Anzeige im Postausgang (MA C-T11).
+
+## 15. Link zum Bestätigen und Löschen auf Wunsch (für MA Iteration 2)
+
+Status: Entwurf, zur Freigabe zusammen mit spec.md MA Teil D (v0.9). Anlass: Mitglieder bestätigen eine Reservierung von der Homepage per Link (US-MA-40).
+
+- Ausnahme zu Abschnitt 14: Der Anlass `ma_loan_confirm_request` geht an Mitglieder und erlaubt `{link}`. Er führt auf eine Seite ohne Anmeldung. Alle übrigen Anlässe an Mitglieder bleiben ohne Link.
+- Der Link enthält einen Schlüssel, der nur im Text der E-Mail steht. Wer den Postausgang lesen darf, könnte damit höchstens die Reservierung bestätigen; nach 24 Stunden ist er wirkungslos.
+- Fehlt `{link}` im geänderten Text dieses Anlasses, kann niemand bestätigen. Die Beschreibung des Anlasses weist darauf hin.
+- Neue Funktion `sc_mail_forget(p_dedupe_key text) returns void`: löscht die E-Mail mit diesem Schlüssel aus dem Postausgang, auch vor Ablauf der 90 Tage (R12). Wartende werden dadurch nicht mehr verschickt. Kein `grant` an `authenticated`: nur für Fachmodule über ihre eigenen Funktionen.
+- Beispielwerte der neuen Platzhalter für die Vorschau.
+- Task: Migration und pgTAP (MA D-T5).

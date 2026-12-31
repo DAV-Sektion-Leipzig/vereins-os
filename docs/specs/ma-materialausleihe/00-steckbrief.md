@@ -114,7 +114,7 @@ Die Geschäftsstelle führt den Bestand und die Ausleihen in einer Excel-Liste m
 - [OFFEN] Q-MA8 Schlüssel Materiallager als Material oder weiter als Eigenschaft in EA?
 - [OFFEN] Q-MA9 Verlust und Schaden: Schaden, Wiederbeschaffungswert oder Zeitwert, verrechnet mit der Kaution (Ausleihordnung). Offen: Kennzahlen und Verbuchung.
 - Entschieden 31.12.2026 (Product Owner): **Q-MA15** Die Ausleihe erscheint eingebettet in der Homepage (Pimcore); Name, E-Mail-Adresse und Mitgliedsnummer ohne Login; sofort reserviert, Material ab dem Absenden blockiert (01-erhebung.md Abschnitt I).
-- [OFFEN] Q-MA54 Probe: iframe im Redaktionssystem der Homepage (vor der Spec Iteration 2).
+- [OFFEN] Q-MA54 Probe: iframe im Redaktionssystem der Homepage (vor dem Bau der öffentlichen Seite).
 - [OFFEN] Q-MA55 Datenschutzhinweis und Verarbeitungsverzeichnis für die Homepage (vor dem Start).
 - Entschieden 22.12.2026 (Product Owner): **Q-MA16** Stripe mit eigenem Konto der Sektion, Iteration 2 (geändert 25.12.2026: Iteration 3), Kaution online als Zahlung mit automatischer Erstattung; PayPal ist Pflicht (geändert 25.12.2026, Q-MA49); mehr als 200 Ausleihen im Jahr.
 - Entschieden 25.12.2026 (Product Owner): **Q-MA38** Die Zahlungsgebühren trägt vorerst die Sektion; **Q-MA39** keine SEPA-Lastschrift; **Q-MA42** Mittwoch bis Mittwoch zählt als 7 Tage; **Q-MA45** Kaution = Summe aller Stücke, Obergrenze später prüfen; **Q-MA47** einzelne Rückgabe nicht im Scope; **Q-MA43** Überweisung, später über Stripe, keine IBAN im Vereins OS.
