@@ -52,7 +52,10 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - [x] ST30 (T28) Oberfläche: Speicher anbinden, „Abzug jetzt erstellen“, Abschnitt „Abzüge“
 - [x] ST31 (T29) Seed, `supabase/setup/README.md` 2c, Fehlercodes, Anleitung v5.11 (Bilder fehlen: `sc-anbindungen` neu erzeugen, sobald TEST die Migration hat)
 - [x] ST32 (T30) Einrichtung bei Cloudflare und erster echter Abzug in Produktiv durch den Product Owner (erfolgreich 25.12.2026)
-- [ ] ST33 Teil 2: Listen je Modul (`listen/`), Hinweis auf der Startseite (BK-R5), Skript zum Wiedereinspielen (B6), Fotos (B5)
+- [x] ST33 (T31–T33) Listen für den Notbetrieb ([nachtrag-listen.md](nachtrag-listen.md) Teil A): `20270107000100_sc_lists.sql`, pgTAP `961_sc_lists.test.sql`, `sc-backup` mit `listen.ts` und `xlsx.ts`, Deno-Tests
+- [ ] ST34 (T34) Anleitung v6.13 und Einrichtung ergänzt, Abnahme im Testsystem erfolgreich (31.12.2026); offen: Produktiv ([abnahme-test.md](abnahme-test.md) Abschnitt 6)
+- [ ] ST35 (T35–T37) Rückimport der Listen (Teil B, US-SC-29 und US-SC-30), noch nicht beauftragt
+- [ ] ST36 Hinweis auf der Startseite (BK-R5), Skript zum Wiedereinspielen der Tabellen (B6), Fotos (B5)
 
 ## Abweichungen und Präzisierungen gegenüber spec.md (zur Kenntnis des Product Owners)
 
