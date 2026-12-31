@@ -1,7 +1,7 @@
 # Betriebskonzept: Vereins OS
 
 Stand: 31.12.2026 · Version 0.11 · Status: Entwurf · Product Owner: Toni Werner
-Änderungen v0.11: Listen für den Notbetrieb neu gefasst (Abschnitt 5.3a): Aktive, Gruppen, Teilnehmer:innen und Anwesenheiten als bearbeitbare Excel-Dateien, die sich wieder einspielen lassen; der Rückimport ist damit vorgesehen (bisher ausgeschlossen); Aufträge B13 und B14, Fragen Q-BK15 bis Q-BK18; B7 umgesetzt (Product Owner 31.12.2026).
+Änderungen v0.11: Listen für den Notbetrieb neu gefasst (Abschnitt 5.3a): Aktive, Gruppen, Teilnehmer:innen und Anwesenheiten als bearbeitbare Excel-Dateien, die sich wieder einspielen lassen; der Rückimport ist damit vorgesehen (bisher ausgeschlossen); Aufträge B13 und B14; Q-BK15 bis Q-BK18 entschieden: Verträge mit IBAN in den Listen, Anwesenheiten des laufenden und vorigen Halbjahres, Rückimport durch den Admin per Skript, Materialausleihe nur zum Lesen; B7 umgesetzt (Product Owner 31.12.2026).
 Änderungen v0.10: Q-BK12 ergänzt: Ein Cronjob im Webhosting der Sektion bei Hetzner stößt die Prüfung der Erreichbarkeit an, GitHub prüft und meldet weiter; Hetzner in Bausteinen, Zugängen und Betriebs-Check ergänzt; Stand der wöchentlichen Abzüge berichtigt (Speicher eingerichtet, Tabellen umgesetzt, Listen offen) (Product Owner 31.12.2026).
 Änderungen v0.9: Q-BK6 und Q-BK14 abgeschlossen: Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge sind vollständig; Trainer:innen und Referent:innen werden per E-Mail informiert, keine Telefonlisten (Product Owner 25.12.2026).
 Änderungen v0.8: Q-BK12 entschieden: GitHub meldet, Claude-Agent unterstützt; Meldeweg bei Verdacht auf unbefugten Zugriff: Anruf der Geschäftsstelle beim Product Owner, sonst Messenger; Anzeichen für einen Verdacht ergänzt (Product Owner 25.12.2026).
@@ -184,11 +184,11 @@ Zu beachten:
 - BK-R3: Die E-Mail an die Geschäftsstelle und den Product Owner enthält nur den Hinweis „Abzug vom … liegt bereit“ und den Link zum Bucket im Cloudflare-Dashboard. Die Dateien sind nur nach Anmeldung im Cloudflare-Konto abrufbar; Product Owner und Geschäftsstelle sehen beide Sätze.
 - BK-R4: Abzüge werden nach 8 Wochen automatisch gelöscht (Regel am Bucket), damit sie die Löschfristen im Vereins OS nicht unterlaufen. [ANNAHME: 8 Wochen]
 - BK-R5: Schlägt ein Abzug fehl oder ist der letzte Abzug älter als 8 Tage, zeigt das Vereins OS dem Product Owner und der Geschäftsstelle einen Hinweis auf der Startseite; der Product Owner bekommt eine E-Mail. [ANNAHME]
-- BK-R6: Die Listen enthalten, was für den Notbetrieb nötig ist, auch die Hinweise zu Unverträglichkeiten in der Liste der Teilnehmer:innen (Q-BK5) [ANNAHME: gilt wie für die Tabellen auch für die Listen]. Bankverbindungen stehen nur in den Tabellen. [ANNAHME; für die Verträge der Teilnehmer:innen offen, Q-BK15]
+- BK-R6: Die Listen enthalten, was für den Notbetrieb nötig ist, auch die Hinweise zu Unverträglichkeiten in der Liste der Teilnehmer:innen (Q-BK5) [ANNAHME: gilt wie für die Tabellen auch für die Listen]. Bankverbindungen stehen in den Tabellen und bei den Verträgen der Teilnehmer:innen (Q-BK15, Product Owner 31.12.2026); die Bankverbindungen der Aktiven stehen nur in den Tabellen. [ANNAHME]
 - BK-R7: Der Admin kann einen Abzug zusätzlich von Hand auslösen (z. B. vor einer Übergabe nach Produktiv mit größeren Migrationen). [ANNAHME]
 - BK-R8: Jeder Abzug enthält eine Datei `inhalt.csv` mit Gesamtversion, Zeitpunkt und Zahl der Zeilen je Datei, damit sich Vollständigkeit prüfen lässt. [ANNAHME]
 
-**Listen je Modul** [ANNAHME; mit der Geschäftsstelle bestätigen]. Für Ehrenamtsmanagement, Gruppen und Anwesenheitserfassung gilt Abschnitt 5.3a; für die übrigen Module ist diese Tabelle der Stand der Überlegung (Q-BK18).
+**Listen je Modul** [ANNAHME; mit der Geschäftsstelle bestätigen]. Für Ehrenamtsmanagement, Gruppen und Anwesenheitserfassung gilt Abschnitt 5.3a; für die Materialausleihe kommen Ausleihen und Bestand nur zum Lesen dazu (Q-BK18); für die übrigen Module ist diese Tabelle der Stand der Überlegung.
 
 | Modul | Listen | Ersetzt im Notbetrieb |
 |---|---|---|
@@ -206,7 +206,9 @@ Heute gibt es nur einzelne Exporte (Ablaufliste im Ehrenamtsmanagement als CSV, 
 
 **Vorgabe (Product Owner 31.12.2026):** Neben den Tabellen liegen im Speicher Listen als Excel, mindestens als CSV. Die Geschäftsstelle hat damit für **Aktive, Gruppen, Teilnehmer:innen und Anwesenheiten** immer einen Stand, den sie sofort lesen und bearbeiten kann. Die Listen sind so aufgebaut, dass sich die bearbeiteten Daten wieder ins Vereins OS importieren lassen.
 
-Alles Weitere in diesem Abschnitt ist ein Vorschlag zur Umsetzung [ANNAHME], bis der Product Owner ihn bestätigt.
+Entschieden (Product Owner 31.12.2026, Q-BK15 bis Q-BK18): Verträge mit IBAN stehen in den Listen; die Anwesenheiten umfassen das laufende und das vorige Halbjahr; den Rückimport führt zuerst der Admin per Skript aus; die Materialausleihe bekommt Listen nur zum Lesen.
+
+Alles Weitere in diesem Abschnitt ist ein Vorschlag zur Umsetzung [ANNAHME]; er wird mit den Stories zu B13 und B14 bestätigt.
 
 **Warum Excel statt CSV:** Öffnet und speichert Excel eine CSV-Datei, gehen führende Nullen verloren (Mitgliedsnummer, Postleitzahl, Telefon), und Datumsangaben können sich verändern. Der Rückimport würde dann falsche Werte lesen. In einer Excel-Datei lassen sich die Spalten fest als Text oder Datum anlegen, dazu Auswahllisten. Ob die Serverlogik in Supabase Excel-Dateien erzeugen kann, wird zuerst geprüft (B13); sonst CSV mit festen Regeln für das Öffnen.
 
@@ -216,8 +218,9 @@ Alles Weitere in diesem Abschnitt ist ein Vorschlag zur Umsetzung [ANNAHME], bis
 |---|---|---|
 | `listen/aktive.xlsx` | Aktive; Qualifikationen | Name, Ehrenamtsstatus, Geburtsdatum, Mitgliedsnummer, Kontakt, Funktionen mit Referat; je Qualifikation oder Lizenz eine Zeile mit Nummer und „gültig bis“ |
 | `listen/gruppen.xlsx` | Gruppen; Trainingszeiten; Trainer:innen und Helfer:innen | Gruppennummer, Name, Referat; je Trainingszeit eine Zeile; je Person und Gruppe eine Zeile mit Funktion |
-| `listen/teilnehmer.xlsx` | Teilnehmer:innen; Kontakte; Verträge | Name, Geburtsdatum, Gruppe, Eintritt, Austritt, Fotoerlaubnis, Unverträglichkeiten; je Kontakt eine Zeile (erziehungsberechtigt oder Notfallkontakt); Vertrag je Teilnahme (Q-BK15) |
-| `listen/anwesenheiten.xlsx` | Einsätze; Anwesenheiten; Vorlage je Gruppe | Einsatzart, Datum, Gruppe, Ort, Titel, Dauer; je Einsatz und Person eine Zeile mit Rolle und Stand; leere Anwesenheitsliste zum Ausfüllen. Zeitraum: Q-BK16 |
+| `listen/teilnehmer.xlsx` | Teilnehmer:innen; Kontakte; Verträge | Name, Geburtsdatum, Gruppe, Eintritt, Austritt, Fotoerlaubnis, Unverträglichkeiten; je Kontakt eine Zeile (erziehungsberechtigt oder Notfallkontakt); auf eigenem Blatt der Vertrag je Teilnahme, mit Kontoinhaber:in und IBAN (Q-BK15) |
+| `listen/anwesenheiten.xlsx` | Einsätze; Anwesenheiten; Vorlage je Gruppe | Einsatzart, Datum, Gruppe, Ort, Titel, Dauer; je Einsatz und Person eine Zeile mit Rolle und Stand; leere Anwesenheitsliste zum Ausfüllen. Zeitraum: laufendes und voriges Halbjahr (Q-BK16) |
+| `listen/materialausleihe.xlsx` | Ausleihen; Bestand | offene und geplante Ausleihen; Material und Stücke. Nur zum Lesen, kein Rückimport (Q-BK18) |
 
 Der genaue Aufbau der Spalten entsteht mit der Story und wird mit der Geschäftsstelle geprüft.
 
@@ -231,7 +234,7 @@ Der genaue Aufbau der Spalten entsteht mit der Story und wird mit der Geschäfts
 
 - BK-R12: Übertragen wird nur, was sich zwischen Datei aus dem Abzug und Arbeitskopie unterscheidet. Eine fehlende Zeile löscht nichts, sie steht als Hinweis im Bericht.
 - BK-R13: Hat sich derselbe Wert seit dem Abzug auch im Vereins OS geändert, wird er nicht überschrieben. Der Bericht nennt die Stelle; die Geschäftsstelle entscheidet.
-- BK-R14: Vor jedem Lauf gibt es einen Probelauf mit Prüfbericht, wie bei den Importen der Altdaten. Bei Fehlern wird nichts geschrieben. Ein zweiter Lauf mit derselben Datei legt nichts doppelt an.
+- BK-R14: Vor jedem Lauf gibt es einen Probelauf mit Prüfbericht, wie bei den Importen der Altdaten. Beides führt der Admin per Skript aus (Q-BK17). Bei Fehlern wird nichts geschrieben. Ein zweiter Lauf mit derselben Datei legt nichts doppelt an.
 - BK-R15: Es gelten die Regeln des Vereins OS. Abgerechnete Einsätze bleiben gesperrt; Abweichungen stehen im Bericht.
 - BK-R16: Reihenfolge: Aktive → Gruppen → Teilnehmer:innen → Anwesenheiten, weil jede Liste auf die vorigen verweist.
 
@@ -459,7 +462,7 @@ Nach jedem Vorfall: kurze Nachbetrachtung (was ist passiert, Dauer, Ursache, was
 
 | Modul | Ab | Arbeiten im Notbetrieb |
 |---|---|---|
-| Materialausleihe (MA) | 1 Werktag | Ausleihen, Rückgaben und Zustand in der Liste „Ausleihen“ eintragen; Belegungsplan als Tabelle weiterführen; Ausleihen seit dem Abzug aus den Übergabezetteln nachtragen; Gebühr und Kaution bar oder per Überweisung |
+| Materialausleihe (MA) | 1 Werktag | Ausleihen, Rückgaben und Zustand in der Liste „Ausleihen“ eintragen; Belegungsplan als Tabelle weiterführen; Ausleihen seit dem Abzug aus den Übergabezetteln nachtragen; Gebühr und Kaution bar oder per Überweisung. Einträge in der Arbeitskopie werden von Hand nacherfasst, es gibt keinen Rückimport (Q-BK18) |
 | Anwesenheitserfassung (EZ) | 3 Werktage | Bis dahin und danach: Trainer:innen notieren Training und Anwesenheit selbst (z. B. Notiz oder Nachricht an sich selbst) und erfassen den Einsatz nach, sobald das Vereins OS wieder läuft (Product Owner 24.12.2026). Die Geschäftsstelle informiert die Trainer:innen über den Ausfall. Bei längerem Ausfall: Anwesenheitsliste je Gruppe aus dem Abzug. Nacherfassung muss vor dem Abschluss der Abrechnung des Halbjahres möglich bleiben [ANNAHME] |
 | Finanzen (FI) | 3 Werktage | keine neuen Läufe; bereits erzeugte SEPA-Dateien wie gewohnt bei der Bank einreichen; Auszahlungen verschieben oder auf Grundlage der Liste „Abrechnungen“ von Hand |
 | Ehrenamtsmanagement (EA), Gruppen (GR) | 3 Werktage | Auskünfte aus den Listen; Änderungen (neue Teilnehmer:innen, Austritte, Qualifikationen) direkt in der Arbeitskopie eintragen (Abschnitt 5.3a) |
@@ -492,8 +495,8 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 | B1 | Workflow „Betriebs-Check“: läuft am Monatsersten, führt `npm audit` und `npm outdated` aus, vergleicht `produktiv` mit `main`, bereitet das Protokoll mit der Liste aus Abschnitt 6.2 vor; Versand per E-Mail an die Geschäftsstelle nach Prüfung durch den Product Owner | Product Owner sieht monatlich, ob etwas zu tun ist | 1 |
 | B2 | Dependabot einschalten: Warnungen, Sicherheitsupdates, monatlich gesammelte Updates für npm und GitHub Actions | Sicherheitslücken zwischen den Betriebs-Checks erkennen | 1 |
 | B3 | Teil 1 (Bucket, Lauf, CSV-Tabellen, E-Mail) umgesetzt am 25.12.2026; offen: Listen, jetzt B13. Wöchentliche Abzüge: privaten R2-Bucket (EU) mit Löschregel einrichten (Product Owner), zeitgesteuerter Lauf, CSV-Tabellen und CSV-Listen, Hochladen, E-Mail mit Link (Abschnitt 5.3, BK-R1 bis BK-R8); Übergabe an den Schnittstellen-Connector (neuer Anlass) | Wiederherstellung und Notbetrieb | 1 |
-| B13 | Listen für den Notbetrieb erzeugen: Aktive, Gruppen, Teilnehmer:innen, Anwesenheiten (Abschnitt 5.3a); vorher prüfen, ob Excel-Dateien in der Serverlogik möglich sind | Geschäftsstelle kann sofort weiterarbeiten | 1 |
-| B14 | Rückimport der bearbeiteten Listen mit Vergleich, Probelauf und Bericht (BK-R12 bis BK-R16); Probe im Testsystem | Änderungen aus dem Notbetrieb gehen nicht verloren | 1 |
+| B13 | Listen für den Notbetrieb erzeugen: Aktive, Gruppen, Teilnehmer:innen, Anwesenheiten, dazu Materialausleihe nur zum Lesen (Abschnitt 5.3a); vorher prüfen, ob Excel-Dateien in der Serverlogik möglich sind | Geschäftsstelle kann sofort weiterarbeiten | 1 |
+| B14 | Rückimport der bearbeiteten Listen (Skript für den Admin, ohne Materialausleihe) mit Vergleich, Probelauf und Bericht (BK-R12 bis BK-R16); Probe im Testsystem | Änderungen aus dem Notbetrieb gehen nicht verloren | 1 |
 | B4 | Anzeige „letzter Abzug“ und Warnung bei Ausfall (BK-R5) | fehlende Abzüge fallen auf | 2 |
 | B5 | Sicherung der Fotos der Materialausleihe (Storage) | Lücke aus Abschnitt 5.2 | 3 |
 | B6 | Neuer Teil der Anleitung „Betrieb und Notfall“ in `docs/anleitung/` für Admin und Vertretung: Wiederherstellung aus der Sicherung von Supabase, Wiederherstellung aus den CSV-Tabellen (Skript, erst mit B3), Rollback des Frontends, Übergabe nach Produktiv, monatlicher Betriebs-Check. Diese Abläufe gibt es schon; der Teil kann sofort geschrieben werden. Dazu eine Probe der Wiederherstellung | Vertretung kann handeln; Wiederherstellung ist geübt | 1 |
@@ -523,10 +526,10 @@ Noch nicht umgesetzt. Jeder Auftrag wird vor der Umsetzung als Story mit Akzepta
 - Q-BK12 entschieden (Product Owner 25.12.2026): GitHub meldet (Prüfung der Erreichbarkeit, Alarm nach 30 Minuten), der Claude-Agent unterstützt (Abschnitt 8.2a). Kein externer Überwachungsdienst. Ergänzt (Product Owner 31.12.2026): Den Anstoß gibt ein Cronjob bei Hetzner, weil GitHub zeitgesteuerte Läufe zu selten startet; Prüfung und Meldung bleiben in GitHub (Abschnitt 8.1).
 - Q-BK13 entschieden (Product Owner 25.12.2026): erste Reaktion bei einem Ausfall werktags binnen 4 Stunden. Zeiten für Teilausfall und Störung sowie „keine Bereitschaft nachts und am Wochenende“ bleiben [ANNAHME].
 - Q-BK14 entschieden (Product Owner 25.12.2026): Meldeweg zwischen Geschäftsstelle und Product Owner ist E-Mail. Bei Verdacht auf unbefugten Zugriff ruft die Geschäftsstelle an, sonst Messenger (Abschnitt 8.3). Die Geschäftsstelle informiert Trainer:innen und Referent:innen per E-Mail; keine Telefonlisten.
-- Q-BK15 [OFFEN]: Sollen die Verträge der Teilnehmer:innen mit IBAN in die Listen? Vorschlag: ja, auf einem eigenen Blatt. Sonst lassen sich neue Teilnehmer:innen im Notbetrieb nicht vollständig aufnehmen. Die IBAN liegt schon in `tabellen/` im selben Speicher mit denselben Zugängen. Klärt: Product Owner.
-- Q-BK16 [OFFEN]: Welchen Zeitraum enthält die Liste der Anwesenheiten? Vorschlag: laufendes und voriges Halbjahr, sonst ist sie Anfang Januar und Anfang Juli fast leer. Klärt: Product Owner.
-- Q-BK17 [OFFEN]: Wer spielt die Listen zurück? Vorschlag: zuerst der Admin per Skript, wie bei den Altdaten; eine Oberfläche für die Geschäftsstelle später bei Bedarf. Klärt: Product Owner.
-- Q-BK18 [OFFEN]: Sollen weitere Module Listen bekommen? Die Materialausleihe ist mit 1 Werktag das Modul mit der kürzesten Frist (Abschnitt 4.1), steht aber nicht in der Vorgabe. Vorschlag: Ausleihen und Bestand als Liste nur zum Lesen gleich mit B13, ohne Rückimport. Klärt: Product Owner.
+- Q-BK15 entschieden (Product Owner 31.12.2026): Die Verträge der Teilnehmer:innen stehen mit IBAN in den Listen, auf einem eigenen Blatt. Grund: Sonst lassen sich neue Teilnehmer:innen im Notbetrieb nicht vollständig aufnehmen; die IBAN liegt schon in `tabellen/` im selben Speicher mit denselben Zugängen.
+- Q-BK16 entschieden (Product Owner 31.12.2026): Die Liste der Anwesenheiten enthält das laufende und das vorige Halbjahr, damit sie Anfang Januar und Anfang Juli nicht fast leer ist.
+- Q-BK17 entschieden (Product Owner 31.12.2026): Den Rückimport führt zuerst der Admin per Skript aus, wie bei den Altdaten; eine Oberfläche für die Geschäftsstelle nur bei Bedarf.
+- Q-BK18 entschieden (Product Owner 31.12.2026): Die Materialausleihe (höchste Ausfallzeit 1 Werktag) bekommt mit B13 Listen für Ausleihen und Bestand, nur zum Lesen, ohne Rückimport. Weitere Module bekommen vorerst keine Listen.
 - Q-BK9 entfällt: Die E-Mail enthält nur noch den Link.
 - Q-BK10 entschieden (Product Owner 24.12.2026): kein eigener Zugriffsschutz und kein Worker; Zugriff über das Cloudflare-Konto mit Zugangsdaten aus Bitwarden.
 - Q-BK11 und Q-BK5 entschieden (Product Owner 24.12.2026): Die Tabellen enthalten alle Daten, auch Bankverbindungen und Hinweise zu Unverträglichkeiten, für Product Owner und Geschäftsstelle. Begründung: Der Verlust der Angaben wiegt schwerer; erfasst sind Unverträglichkeiten, keine Krankheiten. Hinweis: Auch Unverträglichkeiten sind Gesundheitsdaten nach Art. 9 DSGVO; die Ablage bei Cloudflare gehört ins Verarbeitungsverzeichnis (Q-BK6).
