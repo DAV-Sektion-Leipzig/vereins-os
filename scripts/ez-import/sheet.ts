@@ -171,6 +171,8 @@ export function parseWorkbook(wb: Workbook): ParseResult {
   }
   const col = columns as Record<Key, number>
   const letter = (key: Key) => ws.getColumn(col[key]).letter
+  /** ID → erste Zeile; eine zweite Zeile mit derselben ID würde die Datenbank ohne Meldung als „schon importiert“ überspringen */
+  const firstRowOfId = new Map<string, number>()
 
   for (let n = 2; n <= ws.rowCount; n++) {
     if (rowIsEmpty(ws, n)) continue
@@ -179,6 +181,12 @@ export function parseWorkbook(wb: Workbook): ParseResult {
     const text = (key: Key) => cellText(value(key))
     const formsId = text('id')
     const errors: string[] = []
+
+    if (formsId) {
+      const first = firstRowOfId.get(formsId)
+      if (first === undefined) firstRowOfId.set(formsId, n)
+      else errors.push(`ID steht schon in Zeile ${first}, bitte eine eigene ID vergeben`)
+    }
 
     const kind = eventKind(text('kind'))
     if (!kind) errors.push(`Art (Spalte ${letter('kind')}) unbekannt (Form ${shape(value('kind'))})`)

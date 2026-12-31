@@ -81,3 +81,14 @@ test('Werte der Forms-Excel', () => {
   assert.deepEqual(nameList('[]'), [])
   assert.deepEqual(nameList(null), [])
 })
+
+test('Doppelte ID in der Datei = Fehler an der zweiten Zeile', () => {
+  const wb = new ExcelJS.Workbook()
+  const ws = wb.addWorksheet('x')
+  ws.addRow(HEADER_ROW)
+  const line = (id: number | string | null) => [id, '', 'Training', 'G', '01.10.2026', 'Halle', 2, '', '', '', '', '', '', '', '']
+  for (const id of [642, 'k642', '642', null, null]) ws.addRow(line(id))
+  const { rows, formatErrors } = parseWorkbook(wb)
+  assert.deepEqual(formatErrors, [{ row: 4, forms_id: '642', message: 'ID steht schon in Zeile 2, bitte eine eigene ID vergeben' }])
+  assert.deepEqual(rows.map((r) => r.row), [2, 3, 5, 6])
+})
