@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 31.12.2026 · Version 0.11 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 31.12.2026 · Version 0.12 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.12: BK-R9 ergänzt: vorläufige Kennung für neue Einträge, auf die andere Zeilen verweisen (Product Owner 31.12.2026).
 Änderungen v0.11: Listen für den Notbetrieb neu gefasst (Abschnitt 5.3a): Aktive, Gruppen, Teilnehmer:innen und Anwesenheiten als bearbeitbare Excel-Dateien, die sich wieder einspielen lassen; der Rückimport ist damit vorgesehen (bisher ausgeschlossen); Aufträge B13 und B14; Q-BK15 bis Q-BK18 entschieden: Verträge mit IBAN in den Listen, Anwesenheiten des laufenden und vorigen Halbjahres, Rückimport durch den Admin per Skript, Materialausleihe nur zum Lesen; B7 umgesetzt (Product Owner 31.12.2026).
 Änderungen v0.10: Q-BK12 ergänzt: Ein Cronjob im Webhosting der Sektion bei Hetzner stößt die Prüfung der Erreichbarkeit an, GitHub prüft und meldet weiter; Hetzner in Bausteinen, Zugängen und Betriebs-Check ergänzt; Stand der wöchentlichen Abzüge berichtigt (Speicher eingerichtet, Tabellen umgesetzt, Listen offen) (Product Owner 31.12.2026).
 Änderungen v0.9: Q-BK6 und Q-BK14 abgeschlossen: Verarbeitungsverzeichnis und Auftragsverarbeitungsverträge sind vollständig; Trainer:innen und Referent:innen werden per E-Mail informiert, keine Telefonlisten (Product Owner 25.12.2026).
@@ -226,7 +227,7 @@ Der genaue Aufbau der Spalten entsteht mit der Story und wird mit der Geschäfts
 
 **Bearbeiten**
 
-- BK-R9: Jede Zeile hat eine Spalte „Kennung“, die niemand ändert. Neue Zeilen lassen sie leer.
+- BK-R9: Jede Zeile hat eine Spalte „Kennung“, die niemand ändert. Neue Zeilen lassen sie leer. Verweist eine andere Zeile auf den neuen Eintrag, steht in beiden dieselbe vorläufige Kennung, z. B. `NEU-1` (Product Owner 31.12.2026).
 - BK-R10: Die Geschäftsstelle arbeitet nur in einer Arbeitskopie. Die unveränderte Datei aus dem Abzug bleibt daneben liegen, weil der Rückimport beide vergleicht. Sie muss vor der Löschung nach 8 Wochen gesichert sein.
 - BK-R11: Zeilen werden nie gelöscht. Wer aufhört, bekommt ein Datum in „Austritt“ bzw. „gültig bis“.
 
