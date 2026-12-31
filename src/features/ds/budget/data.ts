@@ -3,6 +3,7 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { loadDsAccess } from '@/features/ds/access'
 import { dsRpc } from '@/features/ds/errors'
+import { loadGroups, type GroupsData } from '@/features/ds/gruppen/data'
 import { currentYear } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 import { hrefWith } from '@/lib/url'
@@ -90,6 +91,8 @@ export type DashboardData = {
   head: Head | null
   items: OverviewItem[]
   todo: TodoEntry[]
+  /** Auswertung der Gruppen (Block ③), nur in der Sicht eines Referats. */
+  groups: GroupsData
   failed: boolean
 }
 
@@ -163,8 +166,8 @@ function parseView(value: string | null, referatIds: string[], scopeAll: boolean
   return { kind: 'verein' }
 }
 
-export function dashboardHref(year: number, view: View, path = '/dashboard'): string {
-  return hrefWith(path, { jahr: year !== currentYear() && year, sicht: view.kind === 'verein' ? 'verein' : view.referatId })
+export function dashboardHref(year: number, view: View, halbjahr: string | null = null): string {
+  return hrefWith('/dashboard', { jahr: year !== currentYear() && year, sicht: view.kind === 'verein' ? 'verein' : view.referatId, halbjahr })
 }
 
 export async function loadYears(): Promise<number[]> {
@@ -187,8 +190,12 @@ export async function loadDashboard({ request }: LoaderFunctionArgs): Promise<Da
   const wanted = Number(url.searchParams.get('jahr'))
   const year = years.includes(wanted) ? wanted : (years.find((y) => y <= currentYear()) ?? years[0] ?? currentYear())
   const view = parseView(url.searchParams.get('sicht'), access.myReferate.map((r) => r.id), access.scopeAll)
-  const [overview, todo] = await Promise.all([loadOverview(year), dsRpc<TodoEntry[]>('ds_todo')])
-  return { years, year, view, ...overview, todo: todo.data ?? [], failed: overview.failed || Boolean(todo.error) }
+  const [overview, todo, groups] = await Promise.all([
+    loadOverview(year),
+    dsRpc<TodoEntry[]>('ds_todo'),
+    view.kind === 'referat' ? loadGroups(view.referatId, url.searchParams.get('halbjahr')) : null,
+  ])
+  return { years, year, view, ...overview, todo: todo.data ?? [], groups, failed: overview.failed || Boolean(todo.error) }
 }
 
 // ---------------------------------------------------------------------------------------------------------------

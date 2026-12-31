@@ -16,7 +16,7 @@ Du darfst in allen Fachmodulen **verwalten**. Das heißt: Du siehst alle Referat
 | Gruppen | Gruppen, Teilnehmer:innen, Erziehungsberechtigte, Verträge, Betreuung | freigeschaltet |
 | Anwesenheitserfassung | Einsätze aller Referate erfassen, korrigieren, löschen | freigeschaltet |
 | Finanzen | Halbjahresabrechnung berechnen, abschließen, auszahlen | freigeschaltet |
-| Dashboard | Budget aller Referate und des Vereins sehen, mit Einzelbuchungen und Prüfung | freigeschaltet |
+| Dashboard | Budget aller Referate und des Vereins sehen, mit Einzelbuchungen und Prüfung; Auswertung der Gruppen | freigeschaltet |
 | Planungshilfe Touren und Kurse | Planungen aller Referate bearbeiten, in Yolawo anlegen, abschließen, Kostenauswertung | freigeschaltet |
 | Schnittstellen | nur lesen: sehen, ob der E-Mail-Versand funktioniert | freigeschaltet |
 | Materialausleihe | Bestand pflegen und Ausleihen anlegen wie die Materialausleihe, dazu Rückzahlungen bestätigen, Stücke zurückholen und Material löschen | freigeschaltet |
@@ -31,7 +31,7 @@ Du siehst das Budget **aller Referate** mit Einzelbuchungen. Unter **„Verein�
 
 ![Sicht „Verein“ mit Summen, Gesamtbudgets, nicht zugeordneten Buchungen und Prüfung](bilder/ds-verein.png)
 
-Wie du das Dashboard liest, steht im Abschnitt [Dashboard](02-referentinnen.md#dashboard-budget-meines-referats). Finanzplan, Zuordnung und DATEV-Import pflegt die Budgetpflege: [Anleitung für die Budgetpflege](05-budgetpflege.md).
+Wie du das Dashboard liest, steht im Abschnitt [Dashboard](02-referentinnen.md#dashboard-budget-meines-referats). Wählst du oben ein Referat mit Gruppen als Sicht, siehst du auch die [Auswertung der Gruppen](02-referentinnen.md#auswertung-der-gruppen). Namen von Teilnehmer:innen siehst du dort mit Rechten auf Gruppen; der Vorstand sieht nur Zahlen. Finanzplan, Zuordnung und DATEV-Import pflegt die Budgetpflege: [Anleitung für die Budgetpflege](05-budgetpflege.md).
 
 ---
 

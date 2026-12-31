@@ -243,6 +243,9 @@ spec.md DS v0.2 Abschnitt 5; Datenbank umgesetzt (`20261105100100`–`…0700`),
 | `FI_BUDGET_PLAN_EMPTY` | [OFFEN] Meldung fehlt in der Spec; Frontend zeigt die allgemeine Meldung | B1 | Datenbank umgesetzt |
 | `FI_BUDGET_ITEM_DUPLICATE` (Detail: Name, Gesamtbudget) | [OFFEN] Meldung fehlt in der Spec | R10 | Datenbank umgesetzt |
 | `FI_BUDGET_RULE_UNKNOWN` | [OFFEN] Meldung fehlt in der Spec | R11 | Datenbank umgesetzt |
+| `DS_GROUP_FORBIDDEN` | Für diese Gruppe hast du keine Rechte. | DS 12.1 | umgesetzt |
+| `DS_GROUP_NOT_FOUND` | Diese Gruppe gibt es nicht. | DS 12.7 | umgesetzt |
+| `DS_HALF_INVALID` | Bitte ein Halbjahr aus der Liste wählen. | DS R27 | umgesetzt |
 | `FI_BUDGET_BOOKING_UNKNOWN` | [OFFEN] Meldung fehlt in der Spec | US-FI-27 | Datenbank umgesetzt |
 | `FI_BUDGET_SCOPE_INVALID` | [OFFEN] Meldung fehlt in der Spec (Oberfläche bietet nur gültige Werte an) | US-FI-27 | Datenbank umgesetzt |
 | `FI_BUDGET_STATE` | [OFFEN] Meldung fehlt in der Spec; Vorschlag wie `FI_STATUS`: „In diesem Zustand ist das nicht möglich.“ | spec 4 | Datenbank umgesetzt |

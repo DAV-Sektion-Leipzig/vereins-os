@@ -38,3 +38,12 @@ Stand: 26.10.2026 · Grundlage: spec.md v0.2 (Ready), 02-stories.md DS v0.2, 02-
 - [x] DT17 (spec T17) Seed `supabase/seed-ds.sql` (`SEED_WITH_DS=1`): Fälle 1–9 aus spec 9 inkl. Leistungssport mit doppeltem Namen, Einzelbuchungsregel, Doppelbuchung, Storno, Umbuchung, Vorjahresbuchung, unvollständiges Konto, Folgejahr, Auszahlungsrunden 901/902; Testzugang Schatzmeisterin Test (Budgetpflege)
 - [x] DT18 (spec T18) Anleitung: neuer Teil „Budgetpflege“ (05), Abschnitte Dashboard in 01–04, Version 2.0 (mit Phase 3, CLAUDE.md „Anleitung im selben Pull Request“)
 - [x] DT19 (spec T19) abnahme-test.md (Abnahme durch den PO am 27.10.2026); `ad_modules.is_available` für DS (`20261107000200_ds_available.sql`)
+
+## Phase 5: Auswertung der Gruppen (spec.md v0.3 Abschnitt 12, US-DS-23 bis -26)
+
+- [x] DT20 (spec T20) Migration `20270105000100_ds_groups.sql`: Betreuungsschlüssel, Kennzahlen je Gruppe und Zeitraum; pgTAP 720
+- [x] DT21 (spec T21) `ds_group_overview`, `ds_group_detail` mit Rechten und Status; pgTAP 720, Mengentest 725
+- [x] DT22 (spec T22) Block ③ im Dashboard (`src/features/ds/gruppen/`), Texte und Hinweise als reine Funktionen mit Test (`scripts/ds-gruppen`)
+- [x] DT23 (spec T23) Gruppendetail `/dashboard/gruppen/:id`
+- [x] DT24 (spec T24) Testdaten in `supabase/seed-ds.sql`: fünf fiktive Gruppen mit Trainings seit 01/2025
+- [x] DT25 (spec T25) Anleitung v6.12, Bilder `ds-gruppen`, `ds-gruppe`; abnahme-test.md Abschnitt 6

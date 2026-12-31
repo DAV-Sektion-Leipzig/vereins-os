@@ -320,6 +320,6 @@ Das Komplettset ist günstiger als die Einzelteile (25 € statt 35 €) und bra
 | Frage | Wer klärt | bis wann |
 |---|---|---|
 | Q-MA35 Aufbau eines Pakets | Product Owner | vor Iteration 1c |
-| Q-MA54 Probe: iframe im Redaktionssystem der Homepage (Abschnitt I1) | Product Owner | vor der Spec Iteration 2 |
+| Q-MA54 Probe: iframe im Redaktionssystem der Homepage (Abschnitt I1) | Product Owner | vor dem Bau der öffentlichen Seite |
 | Q-MA55 Datenschutzhinweis und Verarbeitungsverzeichnis für die Homepage | Geschäftsstelle | vor dem Start |
 | Q-MA6 bis Q-MA9 (später) | Product Owner | – |

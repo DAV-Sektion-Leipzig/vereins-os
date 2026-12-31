@@ -371,6 +371,14 @@ const SHOTS: Shot[] = [
     dialog: true,
   },
   { name: 'ds-dashboard-mobil', zugang: 'kiju', pfad: '/dashboard', mobil: true },
+  {
+    name: 'ds-gruppen',
+    zugang: 'kiju',
+    pfad: '/dashboard?halbjahr=2026-2',
+    // ohne „hoehe“: Der Ausschnitt beginnt dann beim Block ③
+    schritte: (p) => p.getByRole('heading', { name: /Gruppen · / }).evaluate((h) => window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 24)),
+  },
+  { name: 'ds-gruppe', zugang: 'kiju', pfad: '/dashboard/gruppen/c7100000-0000-4000-8000-000000000002?halbjahr=2026-2', hoehe: 1750 },
   { name: 'ds-verein', zugang: 'vorstand', pfad: '/dashboard/verein', hoehe: 1350 },
   { name: 'ds-pflege-finanzplan', zugang: 'vorstand', pfad: '/dashboard/budget/pflege' },
   { name: 'ds-pflege-gesamtbudgets', zugang: 'vorstand', pfad: '/dashboard/budget/pflege?reiter=gesamtbudgets' },
