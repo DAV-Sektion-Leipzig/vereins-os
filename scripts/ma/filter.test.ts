@@ -12,11 +12,11 @@ import {
   type FilterableMaterial,
 } from '../../src/features/ma/filter.ts'
 
-const base = { pieces_available: 1, pieces_due_soon: 0, pieces_overdue: 0, pieces_not_inspected: 0, all_retired: false }
+const base = { pieces_available: 1, pieces_due_soon: 0, pieces_overdue: 0, pieces_not_inspected: 0, all_retired: false, is_public: false }
 const materials: FilterableMaterial[] = [
   { ...base, id: '1', name: 'Kindergurt', category_id: 'g', category_name: 'Klettergurt', description: 'Hüftgurt für Kinder' },
   { ...base, id: '2', name: 'Erwachsenengurt', category_id: 'g', category_name: 'Klettergurt', description: null, pieces_overdue: 1 },
-  { ...base, id: '3', name: 'Helm Test', category_id: 'h', category_name: 'Helm', description: null, pieces_available: 0 },
+  { ...base, id: '3', name: 'Helm Test', category_id: 'h', category_name: 'Helm', description: null, pieces_available: 0, is_public: true },
   { ...base, id: '4', name: 'Lawinenschaufel', category_id: 's', category_name: 'Lawinenschaufel', description: null, all_retired: true },
   { ...base, id: '5', name: 'Steigeisen', category_id: 'e', category_name: 'Steigeisen', description: 'Größe ÜBER 42', pieces_not_inspected: 2 },
 ]
@@ -38,13 +38,14 @@ test('Filter Kategorie, nur verfügbare, Prüfung fällig, ausgesondert', () => 
   assert.deepEqual(ids({ ...EMPTY_FILTER, categories: ['g', 'h'] }), ['3', '2', '1'])
   assert.deepEqual(ids({ ...EMPTY_FILTER, onlyAvailable: true }), ['2', '1', '5'])
   assert.deepEqual(ids({ ...EMPTY_FILTER, inspectionDue: true }), ['2', '5'])
+  assert.deepEqual(ids({ ...EMPTY_FILTER, onlyPublic: true }), ['3'])
   assert.deepEqual(ids({ ...EMPTY_FILTER, showRetired: true }), ['3', '2', '1', '4', '5'])
 })
 
 test('Filter in der Adresse hin und zurück', () => {
-  const f = { q: 'gurt', categories: ['a', 'b'], onlyAvailable: true, inspectionDue: true, showRetired: true }
+  const f = { q: 'gurt', categories: ['a', 'b'], onlyAvailable: true, inspectionDue: true, showRetired: true, onlyPublic: true }
   const search = overviewSearch(f)
-  assert.equal(search, '?q=gurt&kategorie=a%2Cb&verfuegbar=1&pruefung=1&ausgesondert=1')
+  assert.equal(search, '?q=gurt&kategorie=a%2Cb&verfuegbar=1&pruefung=1&ausgesondert=1&homepage=1')
   assert.deepEqual(parseOverviewFilter(new URLSearchParams(search)), f)
   assert.equal(overviewSearch(EMPTY_FILTER), '')
 })

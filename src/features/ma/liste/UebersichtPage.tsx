@@ -12,7 +12,7 @@ import { MA_MESSAGES } from '@/features/ma/errors'
 import { loanFeeText } from '@/features/ma/labels'
 import { filterMaterials, overviewSearch, parseOverviewFilter, type OverviewFilter } from '@/features/ma/filter'
 import { KategorienDialog } from '@/features/ma/liste/KategorienDialog'
-import { CategoryChips, HintBadges, Photo, Toggle } from '@/features/ma/shared/ui'
+import { CategoryChips, HintBadges, HomepageBadge, Photo, Toggle } from '@/features/ma/shared/ui'
 import { formatEuro } from '@/lib/format'
 
 // US-MA-01, -09 (spec.md MA 6.1): Übersicht mit Suche, Filtern in der Adresse, Tabelle bzw. Karten, leere Zustände.
@@ -51,6 +51,7 @@ export function UebersichtPage() {
             {m.name}
           </Link>
           <span className="text-xs text-muted-foreground">{m.category_name}</span>
+          {m.is_public && <HomepageBadge />}
         </span>
       ),
     },
@@ -134,6 +135,7 @@ export function UebersichtPage() {
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <Toggle label="nur verfügbare" checked={filter.onlyAvailable} onChange={(v) => go({ onlyAvailable: v })} />
               <Toggle label="Prüfung fällig" checked={filter.inspectionDue} onChange={(v) => go({ inspectionDue: v })} />
+              <Toggle label="Homepage" checked={filter.onlyPublic} onChange={(v) => go({ onlyPublic: v })} />
               <Toggle label="ausgesondertes Material anzeigen" checked={filter.showRetired} onChange={(v) => go({ showRetired: v })} />
             </div>
           </div>
@@ -150,6 +152,7 @@ export function UebersichtPage() {
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="font-medium">{m.name}</span>
                   <span className="text-xs text-muted-foreground">{m.category_name}</span>
+                  {m.is_public && <HomepageBadge />}
                   <Availability m={m} />
                   {m.sizes.length > 0 && <Sizes m={m} />}
                   <span className="text-sm tabular-nums">

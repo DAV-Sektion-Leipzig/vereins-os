@@ -4,11 +4,14 @@ import { Section } from '@/components/Section'
 import { maRpc } from '@/features/ma/rpc'
 import { formatDate } from '@/lib/format'
 
-type Step = 'not_collected' | 'before_return' | 'overdue_1' | 'overdue_8' | 'overdue_15' | 'overdue_22' | 'office_7'
+type Step = 'confirm_request' | 'confirmed' | 'cancelled' | 'not_collected' | 'before_return' | 'overdue_1' | 'overdue_8' | 'overdue_15' | 'overdue_22' | 'office_7'
 type State = 'queued' | 'sent' | 'failed' | 'no_email' | 'rejected' | 'unknown'
 type LoanMail = { step: Step; reference_on: string; happened_on: string; state: State; is_current: boolean }
 
 const STEP_LABELS: Record<Step, string> = {
+  confirm_request: 'Bitte um Bestätigung',
+  confirmed: 'Bestätigung mit Bankverbindung',
+  cancelled: 'Absage mit Grund',
   not_collected: 'Nachfrage, weil nicht abgeholt',
   before_return: 'Erinnerung vor der Rückgabe',
   overdue_1: 'Erinnerung, 1 Tag überfällig',
@@ -36,16 +39,20 @@ function stateText({ state, happened_on }: LoanMail): string {
   }
 }
 
+/** E-Mails zu Reservierungen von der Homepage; dort gibt es nichts zu erinnern. */
+const HOMEPAGE_STEPS: Step[] = ['confirm_request', 'confirmed', 'cancelled']
+
 /** Was jetzt zu tun ist; nur solange der Schritt noch gilt. */
 function hint({ step, state, is_current }: LoanMail): string | null {
   if (!is_current) return null
   if (state === 'rejected') return 'Nicht verschickt. Bitte einen Admin prüfen lassen, ob die Materialausleihe für E-Mails freigegeben ist.'
   if (state !== 'no_email' && state !== 'failed') return null
   if (step === 'office_7') return 'Bitte die Adresse der Geschäftsstelle prüfen.'
+  if (HOMEPAGE_STEPS.includes(step)) return state === 'no_email' ? 'Keine E-Mail-Adresse, bitte selbst Bescheid geben.' : 'Nicht zugestellt, bitte selbst Bescheid geben.'
   return state === 'no_email' ? 'Keine E-Mail-Adresse, bitte selbst erinnern.' : 'Nicht zugestellt, bitte selbst erinnern.'
 }
 
-// US-MA-31 AK6, AK7 und US-MA-36 (spec.md MA C5.4, C6.3): E-Mails zu einer Ausleihe; ohne E-Mails nichts.
+// US-MA-31 AK6, AK7 und US-MA-36, -40, -41 (spec.md MA C5.4, C6.3, D7.2): E-Mails zu einer Ausleihe; ohne E-Mails nichts.
 export function MailHinweise({ loanId }: { loanId: string }) {
   const [mails, setMails] = useState<LoanMail[]>([])
   const [error, setError] = useState<string | null>(null)

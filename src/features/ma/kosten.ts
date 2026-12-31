@@ -31,7 +31,20 @@ export type Finance = {
 
 export type Quote = { piece_id: string; fee: number | null; deposit: number; fee_missing: boolean }
 
-export type Settings = { late_fee_rate: number; handover_text: string; office_email: string }
+/** Einstellungen der Homepage (spec.md MA D3); ändern nur mit MA verwalten. */
+export type PublicSettings = {
+  public_enabled: boolean
+  public_lead_days: number
+  public_max_weeks: number
+  /** Mittwoche ohne Übergabe (A69). */
+  public_closed_days: string[]
+  bank_recipient: string | null
+  bank_iban: string | null
+  rules_url: string | null
+  privacy_url: string | null
+}
+
+export type Settings = { late_fee_rate: number; handover_text: string; office_email: string } & PublicSettings
 
 /** Beträge je Ausleihe; bei einem Fehler null. */
 export async function loadFinance(loanIds: string[]): Promise<Map<string, Finance> | null> {
@@ -44,6 +57,12 @@ export const loadQuote = (kind: BorrowerKind, starts: string, ends: string, piec
   maRpc<Quote[]>('ma_loan_quote', { p_kind: kind, p_starts: starts, p_ends: ends, p_pieces: pieces })
 
 export async function loadSettings(): Promise<Settings | null> {
-  const { data, error } = await supabase.from('ma_settings').select('late_fee_rate, handover_text, office_email').single()
-  return error ? null : (data as Settings)
+  const { data, error } = await supabase
+    .from('ma_settings')
+    .select(
+      'late_fee_rate, handover_text, office_email, public_enabled, public_lead_days, public_max_weeks, public_closed_days, ' +
+        'bank_recipient, bank_iban, rules_url, privacy_url',
+    )
+    .single()
+  return error ? null : (data as unknown as Settings)
 }

@@ -150,8 +150,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.8.0",
+      "version": "2.9.0",
       "aenderungen": [
+        { "version": "2.9.0", "datum": "2026-12-31", "text": "Reservierungen von der Homepage erkennst du am Kennzeichen „Homepage“, mit Mitgliedsnummer und Verwendungszweck; noch nicht bestätigte stehen als „angefragt“ in der Liste und im Belegungsplan. Beim Absagen kannst du dem Mitglied per E-Mail den Grund schreiben. Beim Material wählst du aus, was auf der Homepage steht; die Geschäftsstelle pflegt dafür die Einstellungen. Die Seite für Mitglieder folgt mit der nächsten Version." },
         { "version": "2.8.0", "datum": "2026-12-31", "text": "Vorbereitung für das Reservieren auf der Homepage: Die Datenbank kann jetzt freie Zeiträume berechnen, Reservierungen annehmen und per E-Mail bestätigen lassen. Es ist noch ausgeschaltet, die Seiten dazu folgen mit den nächsten Versionen." },
         { "version": "2.7.1", "datum": "2026-12-31", "text": "Ausgabe nachtragen: Wurde Material früher abgeholt als geplant und kostet dadurch mehr, setzt du auf der Seite „Ausgeben“ den Beginn auf dieses Datum und bestätigst dann den Eingang. Bisher ließ sich eine solche Ausleihe nicht ausgeben." },
         { "version": "2.7.0", "datum": "2026-12-25", "text": "Erinnerungen per E-Mail: Nachfrage, wenn Material nicht abgeholt wurde, Erinnerung vor der Rückgabe und bei Überziehung, Hinweis an die Geschäftsstelle nach 7 Tagen. An der Ausleihe siehst du, was verschickt wurde." },

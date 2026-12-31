@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 31.12.2026 · Version 6.12
+Stand: 31.12.2026 · Version 6.13
+Änderungen v6.13: Materialausleihe: Reservierungen von der Homepage erkennen und absagen, Material für die Homepage auswählen, Einstellungen der Homepage (die Seite für Mitglieder folgt).
 Änderungen v6.12: Dashboard: Auswertung der Gruppen mit Anwesenheit, Betreuungsschlüssel und Vergleich zum Vorjahr; Seite je Gruppe; neues Wort „Betreuungsschlüssel“.
 Änderungen v6.11: Materialausleihe: Ausgabe nachtragen, wenn das Material früher abgeholt wurde und dadurch mehr kostet.
 Änderungen v6.10: Schnittstellen: Im Testsystem gehen alle E-Mails an eine Umleitungsadresse (Admin).

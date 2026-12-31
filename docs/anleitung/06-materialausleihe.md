@@ -44,6 +44,7 @@ Steht bei der Ausleihgebühr „noch nicht eingetragen“? Früher gab es eine G
 - **Kategorien:** Tippe auf eine oder mehrere Kategorien, um nur dieses Material zu sehen.
 - **nur verfügbare:** zeigt nur Material, von dem mindestens ein Stück verfügbar ist.
 - **Prüfung fällig:** zeigt nur Material mit Hinweisen zur Prüfung.
+- **Homepage:** zeigt nur Material, das Mitglieder über die Homepage reservieren können ([Material auf der Homepage zeigen](#material-auf-der-homepage-zeigen)).
 - **ausgesondertes Material anzeigen:** zeigt auch Material, bei dem alle Stücke ausgesondert sind.
 
 Die Filter stehen in der Adresse. Du kannst die Adresse also als Lesezeichen speichern oder weitergeben.
@@ -142,6 +143,14 @@ Klicke in der Übersicht auf den Namen. Oben stehen Foto, Ausleihgebühr, Kautio
 
 Auf dem Handy tippst du auf ein Stück, um die Angaben aufzuklappen.
 
+### Material auf der Homepage zeigen
+
+Mitglieder sollen Material selbst über die Homepage reservieren können. **Die Seite dafür kommt mit der nächsten Version.** Du kannst jetzt schon auswählen, was dort stehen soll: Setze beim Material den Haken **auf der Homepage zeigen**. Er wird sofort gespeichert. In der Übersicht steht dann das Kennzeichen **Homepage**.
+
+Fehlt die Ausleihgebühr, steht dort „Erst nach Eintragen der Ausleihgebühr sichtbar“. Trage sie dann mit **Bearbeiten** ein.
+
+Auf der Homepage stehen nur Name, Kategorie, Foto, Preise und freie Zeiträume. Nummern der Stücke und Namen von Personen stehen dort nie.
+
 ### Werte der Zusatzfelder eintragen
 
 Hat das Material Zusatzfelder, gibt es für jedes eine Spalte. Tippe in das Feld, trage den Wert ein und tippe daneben. Der Wert wird sofort gespeichert. Ein leeres Feld löscht den Wert.
@@ -181,7 +190,7 @@ Hast du ein Stück aus Versehen ausgesondert? Sag der **Geschäftsstelle** Besch
 
 ## Der Belegungsplan
 
-Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein Balken heißt: Das Stück ist in dieser Zeit belegt. **Grün** ist reserviert, **dunkel** mit Zeichen ist ausgegeben, **rot** mit „überfällig“ ist noch nicht zurück.
+Im Belegungsplan ist jede Zeile ein **Stück** und jede Spalte ein **Tag**. Ein Balken heißt: Das Stück ist in dieser Zeit belegt. **Grün** ist reserviert, **dunkel** mit Zeichen ist ausgegeben, **rot** mit „überfällig“ ist noch nicht zurück. Ein **gestrichelter** Balken mit „angefragt“ ist eine Reservierung von der Homepage, die das Mitglied noch bestätigen muss.
 
 ![Belegungsplan über 4 Wochen](bilder/ma-belegungsplan.png)
 
@@ -242,7 +251,7 @@ So läuft es ab:
 
 Die Stücke sind jetzt für diese Zeit **reserviert**. Niemand kann sie doppelt vergeben. Ist ein Stück inzwischen belegt, sagt dir das Vereins OS, von wann bis wann. Nimm dann ein anderes Stück oder einen anderen Zeitraum.
 
-Zur Reservierung schickt das Vereins OS **keine E-Mail**. Sag selbst Bescheid und nenne den Betrag für die Überweisung. Später erinnert es von allein, siehe [Erinnerungen per E-Mail](#erinnerungen-per-e-mail).
+Zu einer Ausleihe, die du selbst anlegst, schickt das Vereins OS bei der Reservierung **keine E-Mail**. Sag selbst Bescheid und nenne den Betrag für die Überweisung. Später erinnert es von allein, siehe [Erinnerungen per E-Mail](#erinnerungen-per-e-mail).
 
 ### Was kostet eine Ausleihe?
 
@@ -273,7 +282,7 @@ Oben unter **Ausleihen** steht, was heute ansteht:
 - **Heute auszugeben:** Das Material wird heute abgeholt.
 - **Nicht abgeholt:** Der Tag der Ausgabe ist vorbei, das Material liegt noch da. Frage nach.
 
-Darunter stehen alle Ausleihen, die noch nicht erledigt sind. Mit **vergangen** siehst du die alten, mit **abgesagte zeigen** auch die abgesagten. Mit **offene Beträge** und **Kaution zurückzuzahlen** siehst du nur diese. Du kannst nach dem **Namen** suchen.
+Darunter stehen alle Ausleihen, die noch nicht erledigt sind. Mit **vergangen** siehst du die alten, mit **abgesagte zeigen** auch die abgesagten. Mit **offene Beträge** und **Kaution zurückzuzahlen** siehst du nur diese. Mit **von der Homepage** und **angefragt** siehst du nur Reservierungen von der Homepage. Du kannst nach dem **Namen**, der **Mitgliedsnummer** und dem **Verwendungszweck** suchen.
 
 ![Liste der Ausleihen](bilder/ma-ausleihen.png)
 
@@ -285,6 +294,19 @@ Klicke auf den Zeitraum, um eine Ausleihe zu öffnen.
 - **Verschieben:** Wurde das Material nicht abgeholt, lege die Ausleihe auf einen neuen Zeitraum. Bezahlte Beträge gelten weiter. Du siehst vorher, ob weitere Kosten entstehen.
 
 Hat die Person schon bezahlt und du sagst ab, steht der Betrag unter **Rückzahlungen**. Nach der Ausgabe kannst du Person, Zeitraum und Stücke nicht mehr ändern; du kannst die Ausleihe dann nur noch verlängern.
+
+### Reservierungen von der Homepage
+
+Diese Reservierungen haben das Kennzeichen **Homepage**. In der Ausleihe stehen zusätzlich die **Mitgliedsnummer** und der **Verwendungszweck**, zum Beispiel „MA-7K3P9X“. Den Verwendungszweck findest du in der Überweisung wieder.
+
+1. **Angefragt:** Das Mitglied hat reserviert und muss noch den Link in seiner E-Mail anklicken. Dafür hat es 24 Stunden. So lange ist das Material blockiert. Du kannst nur **Absagen**. Klickt das Mitglied nicht, löscht das Vereins OS die Anfrage mit allen Angaben.
+2. **Reserviert:** Das Mitglied hat bestätigt und die Bankverbindung per E-Mail bekommen. Ab jetzt geht alles wie bei jeder anderen Ausleihe.
+
+![Angefragte Reservierung von der Homepage](bilder/ma-homepage-anfrage.png)
+
+**Absagen**, zum Beispiel weil die Mitgliedschaft fehlt: Der Haken **Per E-Mail Bescheid geben** ist schon gesetzt. Schreib dann einen **Grund**. Das Mitglied liest ihn in der E-Mail. Sagst du eine Anfrage ab, die noch nicht bestätigt ist, geht keine E-Mail raus und alle Angaben werden gelöscht.
+
+![Reservierung von der Homepage absagen](bilder/ma-homepage-absagen.png)
 
 ### Ein Stück fällt aus
 
@@ -320,7 +342,7 @@ Die Texte ändert ein Admin unter **Schnittstellen**, **Vorlagen**.
 
 ### Was mit den Namen passiert
 
-**6 Monate** nach der Rückgabe löscht das Vereins OS automatisch Name, E-Mail, Bemerkung und eingetragene Gründe. Voraussetzung: Alles ist bezahlt und zurückgezahlt. Die Beträge bleiben. Das gilt auch für abgesagte Ausleihen. Dann steht dort „unkenntlich“. In der Auswertung zählt die Ausleihe weiter.
+**6 Monate** nach der Rückgabe löscht das Vereins OS automatisch Name, E-Mail, Mitgliedsnummer, Bemerkung und eingetragene Gründe. Voraussetzung: Alles ist bezahlt und zurückgezahlt. Die Beträge bleiben. Das gilt auch für abgesagte Ausleihen. Dann steht dort „unkenntlich“. In der Auswertung zählt die Ausleihe weiter.
 
 ---
 
@@ -385,6 +407,20 @@ Unter **Rückzahlungen** steht, wer noch Geld zurückbekommt, mit Rechenweg. Die
 ## Einstellungen der Ausleihe
 
 Nur für die Geschäftsstelle: Klicke unter **Ausleihen** auf **Einstellungen**. Dort stehen die Überziehungsgebühr pro Teil und Tag, die Übergabezeit und die E-Mail-Adresse der Geschäftsstelle.
+
+Darunter steht der Abschnitt **Homepage**. Die Seite für Mitglieder kommt mit der nächsten Version; du kannst alles schon eintragen.
+
+![Einstellungen für die Homepage](bilder/ma-homepage-einstellungen.png)
+
+- **Reservieren über die Homepage:** ein- und ausschalten. Einschalten geht erst, wenn Empfänger, IBAN und beide Links eingetragen sind. Ist es aus, sehen Mitglieder das Material und die Adresse der Geschäftsstelle.
+- **Empfänger der Überweisung** und **IBAN der Sektion:** Sie stehen in der E-Mail an das Mitglied.
+- **Link zur Ausleihordnung** und **Link zum Datenschutzhinweis:** beide müssen mit `https://` beginnen.
+- **Vorlauf in Tagen:** So viele Tage vor der Ausgabe muss ein Mitglied spätestens reservieren.
+- **Längste Dauer in Wochen:** So lange kann ein Mitglied höchstens reservieren.
+- **Mittwoche ohne Übergabe:** Tage, an denen niemand da ist, zum Beispiel Feiertage. Wähle das Datum und klicke auf **Hinzufügen**.
+- **Code zum Einbetten:** Damit kommt die Ausleihe später auf die Homepage.
+
+Klicke zum Schluss auf **Speichern**.
 
 ---
 
