@@ -68,9 +68,10 @@ Voraussetzung: Migration `20270105000100_ds_groups.sql` in TEST, danach Seed mit
 
 | # | Zugang | Schritt | Erwartet | Ergebnis |
 |---|---|---|---|---|
-| G1 | Kim Kinderjugend | `/dashboard`, 2. Halbjahr 2026 | Block ③ mit „≈“, Kacheln, Zählleiste; Seilgruppe Test ■ (0 Trainer:innen mit Lizenz), Gipfelgruppe Test ▲ (Anwesenheit unter 50 %) | offen (PO) |
+| G1 | Kim Kinderjugend | Dashboard → „Gruppen“, 2. Halbjahr 2026 | Werte mit „≈“, Kennzahlen, Zählleiste; Seilgruppe Test ■ (0 Trainer:innen mit Lizenz), Gipfelgruppe Test ▲ (Anwesenheit unter 50 %) | offen (PO) |
 | G2 | Kim Kinderjugend | „Alle“ | auch Gruppen ● und ○ | offen (PO) |
 | G3 | Kim Kinderjugend | Gipfelgruppe Test öffnen | Hinweise mit Begründung, Verlauf, Betreuung, Teilnehmer:innen mit Namen, Trainings | offen (PO) |
 | G4 | Vorstand Test | Sicht Kinder und Jugend, Gruppe öffnen | nur Zahlen, keine Namen von Teilnehmer:innen (Q-DS20) | offen (PO) |
 | G5 | Rita Referentin | Adresse der Gruppe aus G3 öffnen | „Für diese Gruppe hast du keine Rechte.“ | offen (PO) |
 | G6 | alle | Telefon, 375 px | Gruppen als Karten, keine horizontale Verschiebung | offen (PO) |
+| G7 | Kim Kinderjugend | Dashboard → „Überblick“ | Zu tun, Budget, Gruppen mit Grund und Verein in eigenen Kästen; Links führen zur passenden Seite | offen (PO) |

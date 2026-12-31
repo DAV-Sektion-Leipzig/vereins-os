@@ -1,8 +1,9 @@
 # Stories: Dashboard
 
-Stand: 31.12.2026 · Version 0.3 · Kürzel: DS · Status: Entwurf
+Stand: 31.12.2026 · Version 0.4 · Kürzel: DS · Status: Entwurf
 Quellen: 00-steckbrief.md (v0.13), 01-erhebung.md (v0.1, Regeln R1–R24), sichten.md (v0.8), uebergabe-finanzen.md (v1.7), uebergabe-administration.md (v1.3), glossar.md (v1.7).
-Umfang: MVP – Budget-Sicht (Blöcke ② und ④, Einzelbuchungen, Vorjahr, Vorschau), Budgetpflege (Finanzplan, Gesamtbudgets, Zuordnung, Import, Umschlüsseln), Pflege durch Referent:innen (Hinweis, Umschichtung, Umschlüsselungs-Vorschlag), Block ① „Zu tun“ im MVP-Umfang, Druckansicht, Startseite. Iteration 1 (Referats-Kennzahlen, Gruppendetail) folgt mit den Übergaben an GR, EZ, EA, TK.
+Umfang: MVP – Budget-Sicht (Seiten Budget und Verein, Einzelbuchungen, Vorjahr, Vorschau), Budgetpflege (Finanzplan, Gesamtbudgets, Zuordnung, Import, Umschlüsseln), Pflege durch Referent:innen (Hinweis, Umschichtung, Umschlüsselungs-Vorschlag), „Zu tun“ im MVP-Umfang, Druckansicht, Startseite. Iteration 1 (Referats-Kennzahlen, Gruppendetail) folgt mit den Übergaben an GR, EZ, EA, TK.
+Änderungen v0.4: Überblick und eigene Seiten Budget, Gruppen und Verein statt Blöcken auf einer Seite (US-DS-07 AK1, AK7, US-DS-08 AK1, AK4, US-DS-19 AK1, US-DS-23 AK6; Vorschau freigegeben vom Product Owner 31.12.2026).
 Änderungen v0.3: US-DS-23 bis US-DS-26 für die Auswertung der Gruppen (Iteration 1, Auftrag Product Owner 31.12.2026; spec.md Abschnitt 12).
 Änderungen v0.2: Die Stories der Budgetpflege (bisher US-DS-01 bis US-DS-06, US-DS-21, US-DS-22) stehen jetzt als US-FI-22 bis US-FI-29 in specs/fi-finanzen/02-stories.md (Finanzen fertig, (Product Owner 26.10.2026)); Vertretung beim Bestätigen durch die Schatzmeister:in; Abgleich der Vorschau über Betrag und Datum; Übernahme ins neue Jahr als Vorschlag.
 Änderungen v0.1: Erster Entwurf.
@@ -57,12 +58,13 @@ Beispiele sind fiktiv (Personen, Gruppen, Beträge, Buchungstexte).
 **Priorität:** Must · **Regeln:** R6, R7, R12, R26 · **Abhängig von:** US-FI-23, US-FI-26; Übergabe AD D1–D4
 
 **Akzeptanzkriterien**
-- AK1: Gegeben ich bin Referentin Kinder und Jugend, wenn ich das Dashboard öffne, dann sehe ich Block ② mit dem Gesamtbudget „Kinder und Jugend“: Plan (aktuell und beschlossen), verbraucht, frei, Verbrauch in %, Ampel, Datenstand, und je Budgetposten einen Balken mit Strich für den Jahresfortschritt.
+- AK1: Gegeben ich bin Referentin Kinder und Jugend, wenn ich im Dashboard die Seite „Budget“ öffne, dann sehe ich das Gesamtbudget „Kinder und Jugend“: Plan (aktuell und beschlossen), verbraucht, frei, Verbrauch in %, Ampel, Datenstand, und je Budgetposten einen Balken mit Strich für den Jahresfortschritt.
 - AK2: Gegeben „Ausbildung KiJu“ hat 87 % des aktuellen Plans verbraucht, dann ▲; über 100 % ■; unter 80 % ● (R6).
 - AK3: Einnahmen zeigen „erreicht“ und „fehlt noch“.
 - AK4: Gegeben ich bin Referent:in mehrerer Referate, dann wähle ich das Referat oben; Standard ist das erste [ANNAHME].
 - AK5 (leer): Referat Sulzenauhütte → „Für dein Referat gibt es keinen Budgetposten im Finanzplan.“ (R26)
 - AK6 (Rechte): ohne DS lesen ist der Menüpunkt „Dashboard“ nicht sichtbar, ein direkter Aufruf zeigt „Für diesen Bereich hast du keine Rechte.“
+- AK7: Der Überblick zeigt für mein Referat, wie viel frei ist, den Verbrauch mit Jahresfortschritt und höchstens 5 Budgetposten mit ▲ oder ■.
 
 ### US-DS-08: Budget des Vereins ansehen
 
@@ -72,10 +74,10 @@ Beispiele sind fiktiv (Personen, Gruppen, Beträge, Buchungstexte).
 **Priorität:** Must · **Regeln:** R6, R12 · **Abhängig von:** US-DS-07
 
 **Akzeptanzkriterien**
-- AK1: Gegeben ich bin Referent:in, dann sehe ich Block ④ zugeklappt; aufgeklappt alle Gesamtbudgets mit Verbrauch in % und Ampel, mein Referat hervorgehoben.
+- AK1: Gegeben ich bin Referent:in, dann sehe ich auf der Seite „Verein“ alle Gesamtbudgets zugeklappt mit Plan, verbraucht und Ampel, mein Referat hervorgehoben. Der Überblick zeigt die Summen des Vereins.
 - AK2: Klick auf ein fremdes Gesamtbudget zeigt seine Budgetposten mit Summen, aber keine Einzelbuchungen (R13).
 - AK3: Vorstand, Geschäftsstelle und Admin sehen „Verein“ als eigene Sicht mit Kopf (Gesamtbudget, verbraucht, frei, Einnahmen) und den Gesamtbudgets sortiert nach Ampel.
-- AK4 (Rechte): Gruppenleitungen (später) sehen Block ④ nicht (Q-DS8).
+- AK4 (Rechte): Gruppenleitungen (später) sehen das Budget des Vereins nicht (Q-DS8).
 
 ### US-DS-09: Einzelbuchungen eines Budgetpostens ansehen
 
@@ -226,7 +228,7 @@ Beispiele sind fiktiv (Personen, Gruppen, Beträge, Buchungstexte).
 **Priorität:** Must · **Abhängig von:** US-DS-07, US-DS-08
 
 **Akzeptanzkriterien**
-- AK1: „Drucken“ erzeugt A4 quer mit allen Gesamtbudgets aufgeklappt, Datenstand und Druckdatum im Kopf.
+- AK1: „Drucken“ erzeugt A4 quer: auf der Seite „Verein“ mit allen Gesamtbudgets aufgeklappt, auf der Seite „Budget“ mit dem Budget des Referats; Datenstand und Druckdatum im Kopf.
 - AK2: Ist eine Detailansicht offen, wird nur sie gedruckt.
 - AK3: Ampeln mit Form und Wort, auch in Schwarz-Weiß lesbar.
 - AK4 (Rechte): gedruckt wird nur, was die Person sieht (keine Einzelbuchungen fremder Referate).
@@ -257,6 +259,7 @@ Beispiele sind fiktiv (Personen, Gruppen, Beträge, Buchungstexte).
 - AK3: Darüber stehen die Kennzahlen des ganzen Referats, berechnet aus allen Gruppen.
 - AK4: Ich kann das laufende und die drei vorherigen Halbjahre wählen. Gibt es im laufenden noch kein Training, ist das vorherige vorgewählt.
 - AK5 (Rechte): Ich sehe nur Gruppen meiner Referate; mit Reichweite „alle“ wähle ich jedes Referat.
+- AK6: Der Überblick zeigt die Anzahl der Gruppen mit Hinweis und höchstens 5 davon mit Grund; Einzelheiten stehen auf der Seite „Gruppen“.
 
 ### US-DS-24: Übernommene Daten richtig einordnen
 
