@@ -1,7 +1,8 @@
 # Erhebung: Materialausleihe
 
-Datum: 25.12.2026 · Version 0.14 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
-Grundlage: 00-steckbrief.md v1.9; Ausleihordnung (Vorstandsbeschluss 11.03.2025) und Preisliste Materialausleihe (Stand 01.01.2026), beide vom Product Owner am 25.12.2026 geliefert.
+Datum: 31.12.2026 · Version 0.15 · Beteiligte: Product Owner (Toni Werner), Claude als Referent:in
+Grundlage: 00-steckbrief.md v1.10; Ausleihordnung (Vorstandsbeschluss 11.03.2025) und Preisliste Materialausleihe (Stand 01.01.2026), beide vom Product Owner am 25.12.2026 geliefert.
+Änderungen v0.15: Abschnitt I: Homepage eingebettet, sofort reserviert, Angaben ohne Login; Einbindung in Pimcore geprüft; Q-MA15 entschieden, neu Q-MA54 und Q-MA55 (Product Owner 31.12.2026).
 Änderungen v0.14: Gruppen (R45, Q-MA53) nicht im Scope von 1b; nicht abgeholte Ausleihen nachfragen und verschieben (Product Owner 25.12.2026).
 Änderungen v0.13: Q-MA51 bis Q-MA53 entschieden; Umstellung auf die Ausleihgebühr vor Iteration 1b vorgezogen (Product Owner 25.12.2026).
 Änderungen v0.12: Ausleihordnung und Preisliste übernommen (Product Owner 25.12.2026): Ausleihgebühr für 3 Wochen statt je Tag und Woche (R5, R34), Überziehungsgebühr 5 € pro Teil und Tag (R38), Familienangehörige und Gruppen (R44, R45), Kaution reduzierbar (R39), Preisliste in H7. Q-MA20, Q-MA43, Q-MA44, Q-MA46, Q-MA48 bis Q-MA50 erledigt. Homepage zuerst ohne Zahlung (Iteration 2), Online-Zahlung über Stripe später (Iteration 3). Neue Fragen Q-MA51 bis Q-MA53.
@@ -25,7 +26,7 @@ Grundlage: 00-steckbrief.md v1.9; Ausleihordnung (Vorstandsbeschluss 11.03.2025)
 | Geschäftsstelle | verwalten [ANNAHME] | alle | zusätzlich falsch angelegte Materialien löschen; ab Iteration 1 wie Materialausleihe, ab 1b Kaution und Rücküberweisung | Product Owner 22.12.2026 (Q-MA27) |
 | Admin | verwalten (Startwert) | alle | Rechte vergeben | rollen.md |
 | alle übrigen Vorlagen | lesen [ANNAHME: Startwert] | alle | Bestand ansehen und suchen; Belegungsplan ohne Namen der Ausleihenden (Q-MA33) | Product Owner 22.12.2026 (Q-MA3) |
-| Mitglied (ohne Zugang) | – | – | ab Iteration 2 Ausleihe über die Homepage anfragen | Product Owner 22.12.2026 (Q-MA27) |
+| Mitglied (ohne Zugang) | – | – | ab Iteration 2 Material über die Homepage reservieren | Product Owner 22.12.2026 (Q-MA27) |
 
 Die Ehrenamtlichen der Materialausleihe haben eine Login-Adresse @dav-leipzig.de (Product Owner 22.12.2026, Q-MA12).
 
@@ -59,7 +60,9 @@ Zustände: reserviert → ausgegeben → zurückgegeben (Zustand geprüft) → K
 | reserviert | ausgegeben | MA bearbeiten | Iteration 1b |
 | ausgegeben | zurückgegeben | MA bearbeiten | Iteration 1b; Zustand je Stück geprüft |
 | zurückgegeben | Kaution freigegeben / zurücküberwiesen | MA verwalten | Iteration 1b |
-| – (Iteration 2) | angefragt | Mitglied über die Homepage | Bestätigung durch MA bearbeiten [ANNAHME] |
+| – (Iteration 2) | angefragt | Mitglied über die Homepage | alle Stücke im Zeitraum frei (R21); Material ist ab hier blockiert |
+| angefragt (Iteration 2) | reserviert | Mitglied | E-Mail-Adresse bestätigt; keine Freigabe nötig (Product Owner 31.12.2026) |
+| angefragt (Iteration 2) | verfallen | Vereins OS | nicht innerhalb von 24 Stunden bestätigt [ANNAHME] |
 
 ## C. Daten (Feld | Typ | Pflicht | Beispiel | Quelle)
 
@@ -269,20 +272,39 @@ Quelle: Preisliste Materialausleihe, vom Product Owner am 25.12.2026 geliefert. 
 
 Das Komplettset ist günstiger als die Einzelteile (25 € statt 35 €) und braucht dafür die Pakete aus Iteration 1c; bis dahin wird der Betrag von Hand angepasst (R37).
 
-## I. Iteration 2 – Homepage (Vorüberlegung)
+## I. Iteration 2 – Homepage
 
 - Schnitt (Product Owner 25.12.2026): Zuerst zeigt die Homepage, was verfügbar ist, und Mitglieder können reservieren. Die Zahlung kommt deutlich später (Iteration 3, Abschnitt J); bis dahin wird überwiesen wie in 1b.
 - Die Homepage läuft mit **Pimcore** (Product Owner 25.12.2026, Q-MA15).
-- [ANNAHME] Gemeinsame Plattform des Bundesverbands (Hinweis: Adressen unter `318.alpenverein.de`); eigener Code ist dort vermutlich nicht möglich. Mit dem Bundesverband bzw. im Redaktionssystem prüfen.
-- [OFFEN] Weg der Einbindung, Vorschlag:
 
-| Weg | Bewertung |
+**Entschieden (Product Owner 31.12.2026):**
+- Besucher:innen sollen dav-leipzig.de nicht verlassen; die Ausleihe erscheint wie ein Teil der Homepage.
+- Angaben: Name, E-Mail-Adresse, Mitgliedsnummer, ohne Login. Die E-Mail-Adresse wird über einen Link bestätigt; die Mitgliedschaft prüfen die Bearbeitenden bei Bedarf.
+- Die Reservierung gilt sofort, ohne Freigabe. Auch zwischen Absenden und Bestätigung der E-Mail-Adresse („angefragt“) ist das Material blockiert.
+- Öffentlich sichtbar sind nur Material, Fotos, Preise und freie Zeiträume, keine Namen.
+
+### I1. Einbindung in Pimcore (geprüft 31.12.2026)
+
+| Weg | Ergebnis |
 |---|---|
-| Eigene öffentliche Seite, von der Homepage verlinkt | Empfehlung: unabhängig von Pimcore, Bestand immer aktuell |
-| Dieselbe Seite eingebettet (iframe) | später möglich, falls das Redaktionssystem es erlaubt |
-| Datenobjekt in Pimcore | braucht Entwicklung in Pimcore und einen zweiten Datenbestand |
+| **Eigene Seite des Vereins OS, per iframe eingebettet** | **Empfehlung.** Kopf, Menü und Adresse der Homepage bleiben, der Bestand ist immer aktuell. |
+| Eigener Baustein („Brick“) in Pimcore | Geht, braucht aber Programmierung im Pimcore-System. Nur nötig, wenn die Höhe sich automatisch anpassen soll. |
+| Daten in Pimcore pflegen | Nicht empfohlen: Entwicklung und zweiter Datenbestand. |
 
-- [OFFEN] Anfrage ohne Login, Vorschlag: Die Seite zeigt Material, freie Zeiträume und Preise, keine Namen. Mitglieder fragen mit Name, E-Mail und Mitgliedsnummer an und bestätigen ihre E-Mail; die Geschäftsstelle oder die Ehrenamtlichen geben frei (Zustand „angefragt“). Zugriff nur serverseitig, keine Rechte für `anon`.
+- Quelle Pimcore-Dokumentation, Version 2024.4: Das normale Textfeld (WYSIWYG) lässt in der Grundeinstellung das Element `iframe` mit `src`, `width`, `height` und `title` zu (https://docs.pimcore.com/platform/2024.4/Pimcore/Documents/Editables/WYSIWYG/). Bausteine entstehen dagegen als Programmcode (https://docs.pimcore.com/platform/2024.4/Pimcore/Documents/Editables/Areablock/Bricks/).
+- Andere Sektionen betten laut Websuche bereits fremde Inhalte ein, z. B. Bremen Google Kalender und Karten und mehrere Sektionen das Buchungssystem von Yolawo; teils ist vorher eine Einwilligung nötig.
+- **Nicht geprüft:** ob das Redaktionssystem unserer Homepage die Grundeinstellung nutzt, ob ein Feld für HTML-Code sichtbar ist und welche Pimcore-Version läuft. Die Homepage lehnt automatische Zugriffe ab.
+- [OFFEN] **Q-MA54** Probe im Redaktionssystem: eine Testseite mit einem iframe anlegen und in der Vorschau ansehen. Geht es nicht, beim Bundesverband nach einem iframe-Baustein fragen.
+- Grenze: Ohne Programmierung in Pimcore hat der iframe eine feste Höhe. Die Seite wird deshalb in kurzen Schritten aufgebaut (Material, Zeitraum, Angaben) und scrollt bei Bedarf in sich [ANNAHME].
+- Rückfall: Geht das Einbetten nicht, wird dieselbe Seite verlinkt. Die Entwicklung ist in beiden Fällen gleich.
+
+### I2. Folgen für das Vereins OS
+
+- Das Vereins OS verbietet heute jeder Website, es einzubetten. Eine Ausnahme gilt nur für die öffentliche Seite und nur für dav-leipzig.de.
+- Zugriff nur serverseitig, keine Rechte für `anon`.
+- Der Schnittstellen-Connector lässt in E-Mails an Mitglieder bisher keinen Link zu (spec.md SC Abschnitt 14); für die Bestätigung braucht es eine Ausnahme.
+- Die Mitgliedsnummer kommt als neues personenbezogenes Datum hinzu, mit derselben Löschfrist (R24, R42).
+- [OFFEN] **Q-MA55** Datenschutz: Hinweistext am Formular und Ergänzung der Datenschutzerklärung und des Verarbeitungsverzeichnisses. Klärt: Geschäftsstelle, vor dem Start.
 
 ## J. Iteration 3 – Online-Zahlung über Stripe (Vorüberlegung)
 
@@ -298,5 +320,6 @@ Das Komplettset ist günstiger als die Einzelteile (25 € statt 35 €) und bra
 | Frage | Wer klärt | bis wann |
 |---|---|---|
 | Q-MA35 Aufbau eines Pakets | Product Owner | vor Iteration 1c |
-| Q-MA15 Homepage (Pimcore): Weg der Einbindung, Anfrage ohne Login (Abschnitt I) | Product Owner | vor Iteration 2 |
+| Q-MA54 Probe: iframe im Redaktionssystem der Homepage (Abschnitt I1) | Product Owner | vor der Spec Iteration 2 |
+| Q-MA55 Datenschutzhinweis und Verarbeitungsverzeichnis für die Homepage | Geschäftsstelle | vor dem Start |
 | Q-MA6 bis Q-MA9 (später) | Product Owner | – |
