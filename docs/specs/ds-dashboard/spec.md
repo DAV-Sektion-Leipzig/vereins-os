@@ -1,6 +1,6 @@
 # Spec: Dashboard (DS) mit Bereich Budget (FI)
 
-Version: 0.3 · Status: Abschnitte 1–11 Ready (freigegeben 26.10.2026), Abschnitt 12 Entwurf · Stand: 31.12.2026 · Product Owner: Toni Werner
+Version: 0.3 · Status: Ready (Abschnitte 1–11 freigegeben 26.10.2026, Abschnitt 12 freigegeben 31.12.2026) · Stand: 31.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ds-dashboard/02-stories.md (US-DS-07 bis US-DS-20, v0.2) und docs/specs/fi-finanzen/02-stories.md (Nachtrag v0.3, US-FI-22 bis US-FI-29)
 Grundlage: 00-steckbrief.md v0.13, 01-erhebung.md v0.2 (Regeln R1–R24), 02-stories.md v0.2 (R25, R26), sichten.md v0.8, prototyp-budget-dashboard.md v1.0, uebergabe-administration.md v1.4 (D1–D10), uebergabe-finanzen.md v1.8 (B1–B17), glossar.md v1.7; bestehende Migrationen AD (`ad_has_level`, `ad_has_any_level`, `ad_my_referate`, `ad_template_rights.can_approve`) und FI (`fi_payout_runs`, `fi_payout_lines`).
 Änderungen v0.3: Neuer Abschnitt 12 „Iteration 1: Auswertung der Gruppen“ (Auftrag Product Owner 31.12.2026).
@@ -356,7 +356,7 @@ Fiktiv, keine Echtdaten; Finanzplan „Finanzplan 2026“ und „Finanzplan 2027
 
 ## 12. Iteration 1: Auswertung der Gruppen (v0.3)
 
-Status dieses Abschnitts: **Entwurf zur Freigabe**. Auftrag und Rahmen: Product Owner 31.12.2026 (Skizze „Dashboard Kinder und Jugend“ vom 26.10.2026 mit ihren Grenzwerten; Betreuungsschlüssel gleich mit; Sonderregel für 2025 und 2026; zuerst Geschäftsstelle, Vorstand, Admin und Referent:innen). Stories: US-DS-23 bis US-DS-26. Grundlage: sichten.md 4.1, uebergabe-gruppen.md G1–G5, spec.md EZ Abschnitt 7a (Import).
+Status dieses Abschnitts: **Ready** (freigegeben vom Product Owner 31.12.2026). Auftrag und Rahmen: Product Owner 31.12.2026 (Skizze „Dashboard Kinder und Jugend“ vom 26.10.2026 mit ihren Grenzwerten; Betreuungsschlüssel gleich mit; Sonderregel für 2025 und 2026; zuerst Geschäftsstelle, Vorstand, Admin und Referent:innen). Stories: US-DS-23 bis US-DS-26. Grundlage: sichten.md 4.1, uebergabe-gruppen.md G1–G5, spec.md EZ Abschnitt 7a (Import).
 
 ### 12.1 Umfang
 
@@ -369,7 +369,7 @@ Status dieses Abschnitts: **Entwurf zur Freigabe**. Auftrag und Rahmen: Product 
 |---|---|---|---|
 | Referent:in (DS lesen, Referat) | Gruppen der eigenen Referate | ja | ja |
 | Geschäftsstelle, Admin (DS lesen alle, Gruppen lesen) | alle Gruppen | ja | ja |
-| Vorstand (DS lesen alle, ohne Gruppen) | alle Gruppen | ja | **nein**, nur die Anzahl [OFFEN: Q-DS20] |
+| Vorstand (DS lesen alle, ohne Gruppen) | alle Gruppen | ja | **nein**, nur die Anzahl (Q-DS20, Product Owner 31.12.2026) |
 | ohne DS | – | – | – |
 
 - **Regel:** Kennzahlen, wenn `ad_has_level('DS','read')` oder das Referat der Gruppe in `ad_my_referate('DS','read')` liegt. Namen der Teilnehmer:innen zusätzlich nur, wenn die Gruppe zu einem eigenen Referat gehört oder `ad_has_level('GR','read')` gilt. Die Prüfung liegt in der Datenbank.
@@ -384,7 +384,7 @@ Status dieses Abschnitts: **Entwurf zur Freigabe**. Auftrag und Rahmen: Product 
 
 ### 12.4 Kennzahlen je Gruppe
 
-Grundmenge „Trainings“: Einsätze der Art Training der Gruppe im Zeitraum, nicht abgesagt, mit mindestens einer anwesenden Person [ANNAHME]. Nur der Stand „anwesend“ zählt.
+Grundmenge „Trainings“: Einsätze der Art Training der Gruppe im Zeitraum, nicht abgesagt, mit mindestens einer anwesenden Person (Product Owner 31.12.2026). Nur der Stand „anwesend“ zählt.
 
 | Regel | Kennzahl | ab 1. Halbjahr 2027 | Übernahmezeit (R30) |
 |---|---|---|---|
@@ -402,8 +402,8 @@ Grundmenge „Trainings“: Einsätze der Art Training der Gruppe im Zeitraum, n
 
 ### 12.5 Betreuungsschlüssel ab 2027
 
-- **R41 – Bedarf je Training:** Kinder bis einschließlich 8 Jahre zählen ⅓, bis einschließlich 14 Jahre ¼, darüber ⅙ (Glossar). Summe aufrunden = nötige Betreuer:innen. Beispiel: 6 Kinder mit 8 Jahren und 4 mit 10 Jahren = 2 + 1 = 3. [ANNAHME: Summe der Anteile bei gemischtem Alter; das Glossar regelt nur gleiches Alter.]
-- **R42 – Wer zählt:** Alter am Tag des Trainings. Betreuer:innen sind alle anwesenden Trainer:innen und Helfer:innen, auch Vertretungen. Probetrainings zählen wie das jüngste anwesende Kind mit bekanntem Alter [ANNAHME: sichere Seite].
+- **R41 – Bedarf je Training:** Kinder bis einschließlich 8 Jahre zählen ⅓, bis einschließlich 14 Jahre ¼, darüber ⅙ (Glossar). Summe aufrunden = nötige Betreuer:innen. Beispiel: 6 Kinder mit 8 Jahren und 4 mit 10 Jahren = 2 + 1 = 3. Die Summe der Anteile bei gemischtem Alter ist bestätigt (Product Owner 31.12.2026).
+- **R42 – Wer zählt:** Alter am Tag des Trainings. Betreuer:innen sind alle anwesenden Trainer:innen und Helfer:innen, auch Vertretungen. Probetrainings zählen wie das jüngste anwesende Kind mit bekanntem Alter (Product Owner 31.12.2026).
 - **R43 – Fehlendes Geburtsdatum:** Das Training gilt als „nicht prüfbar“ und wird getrennt gezählt, z. B. „2 nicht prüfbar“. Es löst keine Ampel aus.
 
 ### 12.6 Status und Hinweise
@@ -458,9 +458,9 @@ Alle `security definer`, `stable`, `set search_path = ''`; Grant nur an `authent
 - [ ] T24: Fiktive Testdaten in `seed-ds.sql`, Test mit Massendaten
 - [ ] T25: Anleitung mit Screenshots, Modulversion DS, abnahme-test.md
 
-### 12.11 Offen und Annahmen
+### 12.11 Entscheidungen und offene Punkte
 
-- **[OFFEN] Q-DS20:** Soll der Vorstand Namen der Teilnehmer:innen sehen? Bisher sind Namen nur für Referent:innen des Referats entschieden (26.10.2026). Vorschlag: nein, nur Zahlen; er hat auch kein Recht auf Gruppen.
-- [ANNAHME] Trainings ohne anwesende Person zählen nicht (12.4); Mischung der Altersgruppen (R41); Probetrainings wie das jüngste Kind (R42).
+- **Q-DS20 – entschieden 31.12.2026:** Der Vorstand sieht nur Zahlen, keine Namen der Teilnehmer:innen.
+- Bestätigt 31.12.2026: Trainings ohne anwesende Person zählen nicht (12.4); Mischung der Altersgruppen (R41); Probetrainings wie das jüngste Kind (R42).
 - Bekannte Grenze: In der Übernahmezeit senken Kinder, die nur einmal da waren, die Anwesenheit; die Zahl der Kinder ist wegen Dubletten bei Ehemaligen eher zu hoch.
 - [OFFEN] Verarbeitungsverzeichnis: Auswertung je Teilnehmer:in im Dashboard ergänzen.

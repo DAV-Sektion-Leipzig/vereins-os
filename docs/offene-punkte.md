@@ -1,7 +1,7 @@
 # Offene Punkte je Modul: Vereins OS
 
 Stand: 31.12.2026 · Version 5.66
-Änderungen v5.66: Dashboard – Auswertung der Gruppen beauftragt; neue Frage Q-DS20 (Product Owner 31.12.2026; spec.md DS v0.3 Abschnitt 12).
+Änderungen v5.66: Dashboard – Auswertung der Gruppen beauftragt; Q-DS20 entschieden (Product Owner 31.12.2026; spec.md DS v0.3 Abschnitt 12).
 Änderungen v5.65: Finanzen – Abrechnungsperiode der Trainings endet am 30.11. (Product Owner 26.12.2026), Widerspruch zu spec.md FI R2 (entwurf-iteration-1.md EZ C-7).
 Änderungen v5.64: Gruppen – Aufnahmeprozess für Gruppen gesondert ansehen (H1, H2); neue Frage H3 zu Kontoinhaber:in und Vertragsinhaber:in (01-erhebung.md GR v0.9.1, Product Owner 26.12.2026).
 Änderungen v5.63: Gruppen – Erkenntnisse aus dem Probelauf des Bestandsimports für das Erfassen neuer Teilnehmer:innen und Verträge (01-erhebung.md GR v0.9 Abschnitt H); neue Fragen H1 und H2 (Product Owner 25.12.2026).
@@ -278,7 +278,7 @@ Steckbrief: docs/specs/ds-dashboard/00-steckbrief.md (Version 0.13, Entwurf 26.1
 - [OFFEN] rollen.md ergänzen: Spalte DS in der Rechte-Matrix, Admin sieht Budget über DS, Kennzeichen „darf Budget pflegen“, Vorlage „Budgetpflege“. (uebergabe-administration.md DS)
 - [OFFEN] Datenschutz Buchungen: Eintrag im Verarbeitungsverzeichnis (Buchungstexte mit Namen). (00-steckbrief.md DS)
 - Entschieden 31.12.2026 (Product Owner): Auswertung der Gruppen nach der Skizze vom 26.10.2026 mit ihren Grenzwerten, Betreuungsschlüssel gleich mit; bis Ende 2026 zählen alle mindestens einmal Anwesenden, statt des Schlüssels „Kinder je Betreuer:in“ ohne Ampel; zuerst Geschäftsstelle, Vorstand, Admin und Referent:innen. (spec.md DS Abschnitt 12)
-- [OFFEN] **Q-DS20** Sieht der Vorstand im Gruppendetail Namen der Teilnehmer:innen? Vorschlag: nein, nur Zahlen. (spec.md DS Abschnitt 12.11)
+- Entschieden 31.12.2026 (Product Owner): **Q-DS20** Der Vorstand sieht im Gruppendetail nur Zahlen, keine Namen der Teilnehmer:innen; spec.md DS Abschnitt 12 Ready.
 - [OFFEN] Datenschutz Minderjährige: Mindestgröße für Kennzahlen zu Gruppen (z. B. Altersstruktur). (00-steckbrief.md DS)
 
 ## MA – Materialausleihe (Priorität offen)
