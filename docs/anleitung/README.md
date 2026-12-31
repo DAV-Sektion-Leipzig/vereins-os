@@ -1,6 +1,7 @@
 # Anleitung Vereins OS
 
-Stand: 31.12.2026 · Version 6.10
+Stand: 31.12.2026 · Version 6.11
+Änderungen v6.11: Materialausleihe: Ausgabe nachtragen, wenn das Material früher abgeholt wurde und dadurch mehr kostet.
 Änderungen v6.10: Schnittstellen: Im Testsystem gehen alle E-Mails an eine Umleitungsadresse (Admin).
 Änderungen v6.9: Anwesenheitserfassung: Aus Forms kommen auch die Anwesenheiten 2025; Gruppe „Ohne feste Gruppe“ für Fahrten mit Kindern aus mehreren Gruppen.
 Änderungen v6.8: Anwesenheitserfassung: Einsätze „aus Forms übernommen“ (Anwesenheiten 2026), Sperre bis 30.11.2026, ehemalige Kinder mit „(ehemalig)“, Gruppe „Kader“ vor der Übernahme anlegen.

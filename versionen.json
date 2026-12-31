@@ -148,8 +148,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "2.7.0",
+      "version": "2.7.1",
       "aenderungen": [
+        { "version": "2.7.1", "datum": "2026-12-31", "text": "Ausgabe nachtragen: Wurde Material früher abgeholt als geplant und kostet dadurch mehr, setzt du auf der Seite „Ausgeben“ den Beginn auf dieses Datum und bestätigst dann den Eingang. Bisher ließ sich eine solche Ausleihe nicht ausgeben." },
         { "version": "2.7.0", "datum": "2026-12-25", "text": "Erinnerungen per E-Mail: Nachfrage, wenn Material nicht abgeholt wurde, Erinnerung vor der Rückgabe und bei Überziehung, Hinweis an die Geschäftsstelle nach 7 Tagen. An der Ausleihe siehst du, was verschickt wurde." },
         { "version": "2.6.0", "datum": "2026-12-25", "text": "Material ausgeben, verlängern und zurücknehmen, auch auf dem Handy. Das Vereins OS berechnet Gebühr, Kaution und Überziehungsgebühr, zeigt offene Beträge und Rückzahlungen und was heute ansteht. Nicht abgeholte Ausleihen lassen sich verschieben." },
         { "version": "2.5.0", "datum": "2026-12-25", "text": "Vorbereitung für Ausgabe, Rücknahme und Bezahlung: Die Datenbank kann jetzt Gebühren, Kaution und Rückzahlung berechnen. Die Seiten dazu folgen mit der nächsten Version." },
