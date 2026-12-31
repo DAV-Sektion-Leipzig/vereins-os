@@ -1,4 +1,4 @@
-// Forms-Excel der Anwesenheiten 2026 lesen (spec.md EZ v0.8 Abschnitt 7a; T32). Erstes Tabellenblatt, Kopfzeile in
+// Forms-Excel der Anwesenheiten 2025 und 2026 lesen (spec.md EZ v0.9 Abschnitt 7a; T32). Erstes Tabellenblatt, Kopfzeile in
 // Zeile 1, Spalten über die Überschriften. Meldungen nennen Zeile, ID, Spalte und Grund, nie den Inhalt einer Zelle;
 // die E-Mail-Adresse wird nicht gelesen (C-1).
 import type { Cell, Workbook, Worksheet } from 'exceljs'
@@ -56,7 +56,8 @@ const KINDS: [RegExp, EventKind][] = [
   [/^training$/, 'training'],
   [/^tagesausflug$/, 'day_trip'],
   [/^mehrtagesfahrt$/, 'multi_day_trip'],
-  [/^ausbildungsfahrt$/, 'training_trip'],
+  // auch „Ausbildungsfahrt (mehrtägig)“; mehrtägig wird sie über das Enddatum
+  [/^ausbildungsfahrt(\s*\(.*\))?$/, 'training_trip'],
   [/^wettkampf/, 'competition'],
   [/^trainingslager$/, 'training_camp'],
 ]
@@ -114,6 +115,12 @@ export function formsTime(value: Cell['value']): string | null | undefined {
   return pad(Number(m[1]), Number(m[2] ?? 0))
 }
 
+/** Grobe Angabe im Formular, z. B. „vor 16:00 Uhr“: keine Uhrzeit für die Abfahrt */
+export function vagueTime(value: Cell['value']): string | null {
+  const text = cellText(value)
+  return text !== null && /^(vor|nach|ab|gegen)\s+\d{1,2}(?:[:.]\d{2})?\s*(uhr)?$/i.test(text) ? text : null
+}
+
 /** Dauer (Q4c): „Mindestens 8 Stunden“, „Weniger als 8 Stunden“ oder Stunden als Zahl („1,5“, „2,00“) */
 export function formsDuration(
   value: Cell['value'],
@@ -157,7 +164,11 @@ function rowIsEmpty(ws: Worksheet, rowNumber: number): boolean {
   return empty
 }
 
-export function parseWorkbook(wb: Workbook): ParseResult {
+/** Jahre, die übernommen werden (Product Owner 31.12.2026); andere Jahre sind vermutlich Tippfehler */
+const YEARS = ['2025', '2026']
+
+/** settledUntil: Einsätze danach werden im Vereins OS abgerechnet, dort zählt die Uhrzeit der Abfahrt */
+export function parseWorkbook(wb: Workbook, settledUntil = '2026-11-30'): ParseResult {
   const formatErrors: Finding[] = []
   const warnings: Finding[] = []
   const rows: ImportRow[] = []
@@ -171,6 +182,8 @@ export function parseWorkbook(wb: Workbook): ParseResult {
   }
   const col = columns as Record<Key, number>
   const letter = (key: Key) => ws.getColumn(col[key]).letter
+  /** ID → erste Zeile; eine zweite Zeile mit derselben ID würde die Datenbank ohne Meldung als „schon importiert“ überspringen */
+  const firstRowOfId = new Map<string, number>()
 
   for (let n = 2; n <= ws.rowCount; n++) {
     if (rowIsEmpty(ws, n)) continue
@@ -179,6 +192,12 @@ export function parseWorkbook(wb: Workbook): ParseResult {
     const text = (key: Key) => cellText(value(key))
     const formsId = text('id')
     const errors: string[] = []
+
+    if (formsId) {
+      const first = firstRowOfId.get(formsId)
+      if (first === undefined) firstRowOfId.set(formsId, n)
+      else errors.push(`ID steht schon in Zeile ${first}, bitte eine eigene ID vergeben`)
+    }
 
     const kind = eventKind(text('kind'))
     if (!kind) errors.push(`Art (Spalte ${letter('kind')}) unbekannt (Form ${shape(value('kind'))})`)
@@ -190,8 +209,21 @@ export function parseWorkbook(wb: Workbook): ParseResult {
       else dates[key] = d
     }
 
+    const start = dates.start_date ?? dates.date ?? null
+    if (start && !YEARS.includes(start.slice(0, 4))) {
+      errors.push(`Datum liegt nicht in ${YEARS.join(' oder ')}`)
+    }
+
+    let remark = text('remark')
     let startTime = formsTime(value('start_time'))
-    if (startTime === undefined) {
+    const vague = startTime === undefined ? vagueTime(value('start_time')) : null
+    if (vague) {
+      startTime = null
+      remark = [remark, `Beginn laut Forms: ${vague}.`].filter(Boolean).join(' ')
+      if (start && start > settledUntil) {
+        warnings.push({ row: n, forms_id: formsId, message: `Beginn „${vague}“ ist keine genaue Uhrzeit, steht in der Bemerkung. Uhrzeit für die Abrechnung nachtragen` })
+      }
+    } else if (startTime === undefined) {
       warnings.push({ row: n, forms_id: formsId, message: `Beginn (Spalte ${letter('start_time')}) nicht lesbar (Form ${shape(value('start_time'))}), bleibt leer` })
       startTime = null
     }
@@ -222,7 +254,7 @@ export function parseWorkbook(wb: Workbook): ParseResult {
       organizer: text('organizer'),
       trainers: nameList(value('trainers')),
       children: nameList(value('children')),
-      remark: text('remark'),
+      remark,
     })
   }
   return { rows, formatErrors, warnings }

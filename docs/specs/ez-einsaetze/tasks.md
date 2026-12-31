@@ -177,7 +177,9 @@ Voraussetzung: Administration Nachtrag v0.10 (PR #51, `20261029000300` Abrechnun
 - [x] T047 (spec T31) `supabase/tests/database/570_ez_import.test.sql`: Rechte, Probelauf, Fehler blockieren, Zuordnung (Gruppe, Ort, Trainer:innen, Kinder über Vorname, ersten Vornamen, Rufname, Zuordnungstabelle), Ehemalige, Zusammenführen, Wiederholung, schon erfasster Einsatz, Sperre R35, Abrechnungsgrundlage, Löschen
 - [x] T048 (spec T32) `scripts/ez-import/` (`sheet.ts`, `zuordnung.ts`, `report.ts`, `run.ts`, `index.ts`, Tests, `beispiel.xlsx` aus `beispiel-daten.ts`); `contracts/import-script.md`
 - [x] T049 (spec T33) Oberfläche: Kennzeichen „aus Forms übernommen“, Hinweis und keine Knöpfe „Bearbeiten“, „Absagen“ bei `settled_outside`, Meldung `EZ_IMPORTED`; Anleitung v6.8
-- [ ] T050 (spec T34) Probelauf und Lauf durch den Admin, erst TEST, dann PROD (vorher Gruppe „Kader“ anlegen, Teilnehmer:innen importiert)
+- [x] T051 (spec v0.9 Abschnitt 7a, Branch `ez-import-2025`) `supabase/migrations/20270104001600_ez_import_2025.sql` (`open_groups`, Ort und Personen zusammen gemeldet), `571_ez_import_open_groups.test.sql`; Skript: Jahre 2025 und 2026, „Ausbildungsfahrt (mehrtägig)“, „vor 16:00 Uhr“
+- [x] T052 (spec v0.9 Abschnitt 7a, Branch `ez-import-laufzeit`) `supabase/migrations/20270104001700_ez_import_timeout.sql`: eigenes Zeitlimit 90 s, Aktive je Name nur einmal gesucht; `572_ez_import_timeout.test.sql`
+- [ ] T050 (spec T34) Probelauf und Lauf durch den Admin: in TEST nur mit `beispiel.xlsx`, mit der echten Datei nur gegen PROD (vorher Orte und Gruppen „Kader“ und „Ohne feste Gruppe“ anlegen, Aktivenliste und Teilnehmer:innen importiert)
 
 ## Zurückgestellt (mit TK T13)
 

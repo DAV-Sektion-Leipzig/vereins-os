@@ -81,3 +81,34 @@ test('Werte der Forms-Excel', () => {
   assert.deepEqual(nameList('[]'), [])
   assert.deepEqual(nameList(null), [])
 })
+
+test('Doppelte ID in der Datei = Fehler an der zweiten Zeile', () => {
+  const wb = new ExcelJS.Workbook()
+  const ws = wb.addWorksheet('x')
+  ws.addRow(HEADER_ROW)
+  const line = (id: number | string | null) => [id, '', 'Training', 'G', '01.10.2026', 'Halle', 2, '', '', '', '', '', '', '', '']
+  for (const id of [642, 'k642', '642', null, null]) ws.addRow(line(id))
+  const { rows, formatErrors } = parseWorkbook(wb)
+  assert.deepEqual(formatErrors, [{ row: 4, forms_id: '642', message: 'ID steht schon in Zeile 2, bitte eine eigene ID vergeben' }])
+  assert.deepEqual(rows.map((r) => r.row), [2, 3, 5, 6])
+})
+
+test('Schreibweisen aus 2025: „Ausbildungsfahrt (mehrtägig)“, „vor 16:00 Uhr“, zweistelliges Jahr', () => {
+  assert.equal(eventKind('Ausbildungsfahrt (mehrtägig)'), 'training_trip')
+  assert.equal(eventKind('Ausbildungsfahrten'), null)
+  const wb = new ExcelJS.Workbook()
+  const ws = wb.addWorksheet('x')
+  ws.addRow(HEADER_ROW)
+  const line = (id: number, start: string, end: string, remark: string) =>
+    [id, '', 'Ausbildungsfahrt (mehrtägig)', 'ohne feste Gruppe', start, '', '', 'vor 16:00 Uhr', start, end, '', '', '', '', remark]
+  ws.addRow(line(1, '16.05.25', '18.05.25', 'Notiz'))
+  ws.addRow(line(2, '04.12.2026', '06.12.2026', ''))
+  ws.addRow(line(3, '16.05.24', '18.05.24', ''))
+  const { rows, formatErrors, warnings } = parseWorkbook(wb)
+  assert.deepEqual(rows.map((r) => [r.date, r.end_date, r.start_time, r.remark]), [
+    ['2025-05-16', '2025-05-18', null, 'Notiz Beginn laut Forms: vor 16:00 Uhr.'],
+    ['2026-12-04', '2026-12-06', null, 'Beginn laut Forms: vor 16:00 Uhr.'],
+  ])
+  assert.deepEqual(warnings.map((w) => w.row), [3], 'Hinweis nur für Einsätze, die im Vereins OS abgerechnet werden')
+  assert.deepEqual(formatErrors, [{ row: 4, forms_id: '3', message: 'Datum liegt nicht in 2025 oder 2026' }])
+})

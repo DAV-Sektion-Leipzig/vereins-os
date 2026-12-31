@@ -1,4 +1,4 @@
-// Ablauf des Imports der Anwesenheiten 2026 (spec.md EZ v0.8 Abschnitt 7a; T32). Bedienung und Schutz wie das
+// Ablauf des Imports der Anwesenheiten 2025 und 2026 (spec.md EZ v0.9 Abschnitt 7a; T32). Bedienung und Schutz wie das
 // Importskript der Gruppen (scripts/gr-import/run.ts). Ein- und Ausgabe sowie der RPC-Aufruf kommen von außen, damit sich
 // der Ablauf ohne Datenbank testen lässt.
 import { isAbsolute, relative, resolve } from 'node:path'
@@ -12,7 +12,7 @@ export { EXIT }
 export type Rpc = (rows: ImportRow[], mapping: Mapping, settledUntil: string, dryRun: boolean) => Promise<ImportResult>
 
 export type Io = {
-  parse: (path: string) => Promise<ParseResult>
+  parse: (path: string, settledUntil: string) => Promise<ParseResult>
   readText: (path: string) => Promise<string>
   writeFile: (path: string, content: string) => Promise<void>
   ask: (question: string) => Promise<string>
@@ -88,7 +88,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
 
   let parsed: ParseResult
   try {
-    parsed = await io.parse(args.file)
+    parsed = await io.parse(args.file, args.settledUntil)
   } catch {
     io.log(`Datei ${args.file} nicht lesbar.`)
     return EXIT.findings
