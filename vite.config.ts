@@ -21,6 +21,19 @@ function securityHeaders(supabaseUrl: string | undefined): Plugin {
   }
 }
 
+/**
+ * Favicon je Umgebung (docs/marke.md): Produktiv Edelweiß auf Mittelgrün, sonst auf Felsgrau (public/favicon.svg).
+ * Der Workflow „Produktiv ausrollen“ baut mit VITE_UMGEBUNG=produktiv.
+ */
+function favicon(produktiv: boolean): Plugin {
+  return {
+    name: 'vereins-os-favicon',
+    transformIndexHtml(html) {
+      return produktiv ? html.replace('href="/favicon.svg"', 'href="/favicon-produktiv.svg"') : html
+    },
+  }
+}
+
 /** Git-Angaben des Builds; Workers Builds setzt WORKERS_CI_*, lokal fragt der Build git selbst. */
 function git(...args: string[]): string {
   try {
@@ -48,7 +61,13 @@ function buildInfo() {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
-    plugins: [react(), tailwindcss(), cloudflare(), securityHeaders(env.VITE_SUPABASE_URL)],
+    plugins: [
+      react(),
+      tailwindcss(),
+      cloudflare(),
+      securityHeaders(env.VITE_SUPABASE_URL),
+      favicon(env.VITE_UMGEBUNG === 'produktiv'),
+    ],
     define: {
       __BUILD_INFO__: JSON.stringify(buildInfo()),
     },
