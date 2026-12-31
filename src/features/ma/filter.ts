@@ -16,6 +16,7 @@ export type FilterableMaterial = {
   pieces_overdue: number
   pieces_not_inspected: number
   all_retired: boolean
+  is_public: boolean
 }
 
 export type OverviewFilter = {
@@ -24,9 +25,10 @@ export type OverviewFilter = {
   onlyAvailable: boolean
   inspectionDue: boolean
   showRetired: boolean
+  onlyPublic: boolean
 }
 
-export const EMPTY_FILTER: OverviewFilter = { q: '', categories: [], onlyAvailable: false, inspectionDue: false, showRetired: false }
+export const EMPTY_FILTER: OverviewFilter = { q: '', categories: [], onlyAvailable: false, inspectionDue: false, showRetired: false, onlyPublic: false }
 
 export function parseOverviewFilter(params: URLSearchParams): OverviewFilter {
   return {
@@ -35,6 +37,7 @@ export function parseOverviewFilter(params: URLSearchParams): OverviewFilter {
     onlyAvailable: params.get('verfuegbar') === '1',
     inspectionDue: params.get('pruefung') === '1',
     showRetired: params.get('ausgesondert') === '1',
+    onlyPublic: params.get('homepage') === '1',
   }
 }
 
@@ -45,6 +48,7 @@ export function overviewSearch(filter: OverviewFilter): string {
     verfuegbar: filter.onlyAvailable,
     pruefung: filter.inspectionDue,
     ausgesondert: filter.showRetired,
+    homepage: filter.onlyPublic,
   })
 }
 
@@ -64,6 +68,7 @@ export function filterMaterials<T extends FilterableMaterial>(materials: T[], fi
     .filter((m) => filter.showRetired || !m.all_retired)
     .filter((m) => filter.categories.length === 0 || filter.categories.includes(m.category_id))
     .filter((m) => !filter.onlyAvailable || m.pieces_available > 0)
+    .filter((m) => !filter.onlyPublic || m.is_public)
     .filter((m) => !filter.inspectionDue || inspectionCount(m) > 0)
     .filter((m) => {
       if (words.length === 0) return true

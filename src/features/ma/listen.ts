@@ -49,7 +49,7 @@ export async function loadLoans({ request }: LoaderFunctionArgs): Promise<LoanLi
   const wantsPast = new URL(request.url).searchParams.get('zeit') === 'vergangen'
   const [stock, currentRows, pastRows, failing, settings] = await Promise.all([
     loadStock(),
-    loadRows(`status.in.(reserved,issued),and(status.eq.cancelled,ends_on.gte.${today}),${UNSETTLED}`),
+    loadRows(`status.in.(requested,reserved,issued),and(status.eq.cancelled,ends_on.gte.${today}),${UNSETTLED}`),
     wantsPast
       ? supabase
           .from('ma_loans')

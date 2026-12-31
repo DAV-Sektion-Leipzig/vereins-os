@@ -247,6 +247,22 @@ Die Planungshilfe funktioniert für dich wie für die Referent:innen: [Anleitung
 
 **Wöchentlicher Abzug:** Jede Nacht auf Montag legt das Vereins OS alle Daten als CSV-Dateien im Speicher bei Cloudflare ab. Du bekommst dann die E-Mail **„Abzug liegt bereit“**. Sie enthält nur den Hinweis und einen Link, keine Daten. Die Dateien öffnest du nach der Anmeldung im Cloudflare-Konto der Sektion; die Zugangsdaten liegen in Bitwarden. Unter „Schnittstellen“ siehst du im Abschnitt **Abzüge**, ob der letzte Abzug „erfolgreich“ war. Kommt am Montag keine E-Mail, sag dem Admin Bescheid.
 
+**Listen für den Notbetrieb:** Im Speicher liegt je Abzug auch der Ordner `listen` mit fünf Excel-Dateien. Damit arbeitest du weiter, wenn das Vereins OS ausfällt:
+
+| Datei | Inhalt |
+|---|---|
+| `aktive.xlsx` | Aktive mit Kontaktdaten, Funktionen und Qualifikationen |
+| `gruppen.xlsx` | Gruppen, Trainingszeiten, Trainer:innen und Helfer:innen |
+| `teilnehmer.xlsx` | Teilnehmer:innen, Teilnahmen, Kontakte und Verträge |
+| `anwesenheiten.xlsx` | Einsätze und Anwesenheiten seit Beginn des vorigen Halbjahres, dazu eine leere Liste zum Ausdrucken |
+| `materialausleihe.xlsx` | Ausleihen und Bestand, nur zum Lesen |
+
+1. Lege von der Datei eine **Kopie** an und arbeite nur in der Kopie. Hebe die unveränderte Datei auf.
+2. Spalten mit **grünem Kopf** darfst du ändern. **Graue** Spalten sind nur zum Lesen.
+3. **Lösche keine Zeilen.** Wer aufhört, bekommt ein Datum in „bis“ oder „Austritt“. Neue Zeilen fügst du unten an.
+
+Alle Regeln stehen im Blatt „Hinweise“ jeder Datei. Die Listen enthalten Bankverbindungen und Angaben zur Gesundheit: Verschicke sie nicht per E-Mail und lösche Kopien, wenn du sie nicht mehr brauchst. Das Zurückspielen deiner Änderungen ins Vereins OS gibt es noch nicht, es folgt.
+
 Ist der E-Mail-Versand gestört oder konnte eine E-Mail nicht versendet werden, siehst du einen **roten Hinweis auf der Startseite**. Sag dann dem Admin Bescheid. Wie der Admin den Fehler behebt, steht in der [Anleitung für den Admin](04-admin.md#schnittstellen).
 
 ---

@@ -47,6 +47,12 @@ export const MA_MESSAGES = {
   nothingToRefund: 'Hier ist nichts zurückzuzahlen.',
   handoverRequired: 'Bitte gib die Übergabezeit an.',
   resetLocked: 'Das lässt sich nicht mehr zurücksetzen.',
+  // Homepage (spec.md D4.4)
+  publicSettings: 'Bitte trage zuerst Bankverbindung, Ausleihordnung und Datenschutzhinweis ein.',
+  urlInvalid: 'Bitte gib einen Link ein, der mit https:// beginnt.',
+  leadDays: 'Bitte gib beim Vorlauf eine Zahl von 0 bis 30 ein.',
+  maxWeeks: 'Bitte gib bei der längsten Dauer eine Zahl von 1 bis 12 ein.',
+  notWednesday: 'Bitte wähle einen Mittwoch.',
   // Nummer eines Stücks (Product Owner 23.12.2026)
   numberRequired: 'Bitte gib jedem neuen Stück eine Nummer.',
   numberTooLong: 'Eine Nummer hat höchstens 20 Zeichen.',
@@ -91,6 +97,9 @@ const SIMPLE: Record<string, string> = {
   MA_LOAN_OVERDUE: MA_MESSAGES.loanOverdue,
   MA_NOTHING_TO_REFUND: MA_MESSAGES.nothingToRefund,
   MA_RESET_LOCKED: MA_MESSAGES.resetLocked,
+  MA_PUBLIC_SETTINGS: MA_MESSAGES.publicSettings,
+  MA_IBAN_INVALID: MESSAGES.ibanInvalid,
+  MA_URL_INVALID: MA_MESSAGES.urlInvalid,
 }
 
 /** Tag und Monat, z. B. „13.01.“. */

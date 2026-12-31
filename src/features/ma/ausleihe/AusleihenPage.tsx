@@ -8,13 +8,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useMaAccess } from '@/features/ma/access'
-import { amountTexts, overdueText, taskGroups } from '@/features/ma/aufgaben'
+import { amountTexts, matchesSearch, overdueText, taskGroups } from '@/features/ma/aufgaben'
 import { EinstellungenDialog } from '@/features/ma/ausleihe/EinstellungenDialog'
 import { useSearchDraft } from '@/features/ma/shared/adresse'
 import { isNotCollected, isOverdue, type Loan } from '@/features/ma/ausleihen'
-import { BORROWER_LABELS, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
+import { BORROWER_LABELS, confirmText, formatPeriod, LOAN_STATUS_LABELS, pieceLabel } from '@/features/ma/labels'
 import { LIST_LIMIT, type FailedLoan, type LoanListData } from '@/features/ma/listen'
-import { FailsBadge, Toggle } from '@/features/ma/shared/ui'
+import { FailsBadge, HomepageBadge, Toggle } from '@/features/ma/shared/ui'
 import { cn } from '@/lib/utils'
 
 const TIMES = [
@@ -25,7 +25,7 @@ const TIMES = [
 const href = (l: Loan) => `/materialausleihe/ausleihen/${l.id}`
 
 // US-MA-18 AK2, -19, -29 (spec.md MA B6.2, C6.1): oben, was heute ansteht, darunter die Liste der Ausleihen mit Filtern in
-// der Adresse und Suche nach Name.
+// der Adresse und Suche nach Name, Mitgliedsnummer oder Verwendungszweck. US-MA-41 AK1: Reservierungen von der Homepage.
 export function AusleihenPage() {
   const { current, past, failing, settings, today, failed } = useLoaderData() as LoanListData
   const { canManage } = useMaAccess()
@@ -38,6 +38,8 @@ export function AusleihenPage() {
   const onlyFailing = params.get('ausfall') === '1'
   const onlyOpen = params.get('offen') === '1'
   const onlyRefunds = params.get('rueckzahlung') === '1'
+  const onlyHomepage = params.get('homepage') === '1'
+  const onlyRequested = params.get('angefragt') === '1'
   const search = params.get('q') ?? ''
 
   function set(key: string, value: string) {
@@ -47,7 +49,6 @@ export function AusleihenPage() {
     goTo(next.size > 0 ? `?${next}` : '')
   }
 
-  const needle = search.trim().toLocaleLowerCase('de-DE')
   // Während des Wechsels zu „vergangen“ steht noch die alte Liste da
   const loans = past ?? current
   const rows = loans.filter(
@@ -57,9 +58,11 @@ export function AusleihenPage() {
       (!onlyFailing || failing.some((f) => f.loan_id === l.id)) &&
       (!onlyOpen || l.finance.open_amount > 0 || l.finance.open_deposit > 0) &&
       (!onlyRefunds || l.finance.refund_ready) &&
-      (!needle || l.label.toLocaleLowerCase('de-DE').includes(needle)),
+      (!onlyHomepage || l.source === 'homepage') &&
+      (!onlyRequested || l.status === 'requested') &&
+      matchesSearch(l, search),
   )
-  const filtered = Boolean(needle) || onlyFailing || onlyOpen || onlyRefunds
+  const filtered = Boolean(search.trim()) || onlyFailing || onlyOpen || onlyRefunds || onlyHomepage || onlyRequested
   const groups = taskGroups(current, today)
 
   const columns: Column<Loan>[] = [
@@ -88,7 +91,8 @@ export function AusleihenPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {canManage && settings && (
-            <Button variant="outline" onClick={() => setSettingsOpen(true)}>
+            // Nach dem Speichern erst mit den neuen Werten wieder öffnen
+            <Button variant="outline" disabled={revalidator.state !== 'idle'} onClick={() => setSettingsOpen(true)}>
               <SettingsIcon data-icon="inline-start" aria-hidden="true" />
               Einstellungen
             </Button>
@@ -151,7 +155,7 @@ export function AusleihenPage() {
               </div>
               <div className="relative w-full sm:max-w-xs">
                 <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input type="search" aria-label="Name suchen" placeholder="Name suchen" className="h-11 pl-8 sm:h-8" value={search} onChange={(e) => set('q', e.target.value)} />
+                <Input type="search" aria-label="Name, Mitgliedsnummer oder Verwendungszweck suchen" placeholder="Name oder Nummer suchen" className="h-11 pl-8 sm:h-8" value={search} onChange={(e) => set('q', e.target.value)} />
               </div>
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -161,6 +165,8 @@ export function AusleihenPage() {
               )}
               <Toggle label="offene Beträge" checked={onlyOpen} onChange={(v) => set('offen', v ? '1' : '')} />
               <Toggle label="Kaution zurückzuzahlen" checked={onlyRefunds} onChange={(v) => set('rueckzahlung', v ? '1' : '')} />
+              <Toggle label="von der Homepage" checked={onlyHomepage} onChange={(v) => set('homepage', v ? '1' : '')} />
+              {(time === '' || onlyRequested) && <Toggle label="angefragt" checked={onlyRequested} onChange={(v) => set('angefragt', v ? '1' : '')} />}
             </div>
           </div>
 
@@ -199,9 +205,10 @@ export function AusleihenPage() {
 
 function Borrower({ l }: { l: Loan }) {
   return (
-    <span className="flex flex-col">
+    <span className="flex flex-col items-start">
       <span>{l.label}</span>
       <span className="text-xs text-muted-foreground">{BORROWER_LABELS[l.borrower_kind]}</span>
+      {l.source === 'homepage' && <HomepageBadge />}
     </span>
   )
 }
@@ -215,8 +222,9 @@ type HintProps = { l: Loan; today: string; failing: FailedLoan[] }
 function Status(props: HintProps) {
   const { l } = props
   return (
-    <span className="flex flex-wrap gap-1">
+    <span className="flex flex-wrap items-center gap-1">
       <Badge variant={l.status === 'cancelled' ? 'secondary' : 'outline'}>{LOAN_STATUS_LABELS[l.status]}</Badge>
+      {l.confirm_by && l.status === 'requested' && <span className="text-xs tabular-nums">{confirmText(l.confirm_by)}</span>}
       {isNotCollected(l) && <Badge variant="secondary">nicht abgeholt</Badge>}
       <Hints {...props} />
     </span>

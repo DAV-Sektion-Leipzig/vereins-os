@@ -242,6 +242,22 @@ const SHOTS: Shot[] = [
     mobil: true,
     schritte: (p) => klick(p, 'unverändert'),
   },
+  // Reservierungen von der Homepage (L15 angefragt, L16 reserviert)
+  { name: 'ma-homepage-anfrage', zugang: 'ausleihe', pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000015' },
+  {
+    name: 'ma-homepage-absagen',
+    zugang: 'ausleihe',
+    pfad: '/materialausleihe/ausleihen/f8000000-0000-4000-8000-000000000016',
+    schritte: (p) => klick(p, 'Absagen'),
+    dialog: true,
+  },
+  {
+    name: 'ma-homepage-einstellungen',
+    zugang: 'geschaeftsstelle',
+    pfad: '/materialausleihe/ausleihen',
+    schritte: (p) => klick(p, 'Einstellungen'),
+    dialog: true,
+  },
   { name: 'ma-rueckzahlungen', zugang: 'geschaeftsstelle', pfad: '/materialausleihe/rueckzahlungen' },
   { name: 'ma-auswertung', zugang: 'ausleihe', pfad: '/materialausleihe/auswertung' },
 

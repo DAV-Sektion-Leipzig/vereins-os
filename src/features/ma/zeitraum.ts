@@ -19,6 +19,9 @@ export type Occupancy = {
   is_issued: boolean | null
   /** Überfällige reichen bis heute. */
   is_overdue: boolean | null
+  /** Von der Homepage angefragt und noch nicht bestätigt, mit Ende der Frist (US-MA-41 AK4). */
+  is_requested: boolean | null
+  confirm_by: string | null
 }
 
 /** Höchstens so viele Tage liefert ma_occupancy je Aufruf (A31). */

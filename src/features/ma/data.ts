@@ -46,7 +46,7 @@ export type Size = { id: string; name: string; sort_order: number }
 
 const MATERIAL_COLUMNS =
   'id, category_id, category_name, name, description, loan_fee, deposit, inspection_interval_months, photo_path, ' +
-  'pieces_total, pieces_in_stock, pieces_available, pieces_due_soon, pieces_overdue, pieces_not_inspected, all_retired, sizes'
+  'pieces_total, pieces_in_stock, pieces_available, pieces_due_soon, pieces_overdue, pieces_not_inspected, all_retired, is_public, sizes'
 
 const PIECE_COLUMNS =
   'id, material_id, size_id, size_name, size_sort, number, condition, retired_at, purchased_on, last_inspection_on, ' +
