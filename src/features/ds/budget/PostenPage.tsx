@@ -6,9 +6,9 @@ import { LoadFailed } from '@/components/Meldungen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useDsAccess } from '@/features/ds/access'
-import { dashboardHref, previewOf, type Booking, type ItemData } from '@/features/ds/budget/data'
-import { DataStand, PrintHeader, prevDateOf } from '@/features/ds/budget/DashboardPage'
+import { useDsAccess, viewReferate } from '@/features/ds/access'
+import { budgetHref, previewOf, vereinHref, type Booking, type ItemData } from '@/features/ds/budget/data'
+import { DataStand, PrintHeader, prevDateOf } from '@/features/ds/budget/teile'
 import { DecideDialog, NoteDialog, ReallocDialog, RekeyDialog } from '@/features/ds/budget/dialogs'
 import { AmpelBadge, BlockHeading, BudgetBar, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
@@ -31,7 +31,8 @@ const REQUEST_STATUS: Record<string, string> = {
 export function PostenPage() {
   const data = useLoaderData() as ItemData
   const { item, year, head, siblings, all, bookings, accounts, notes, requests, failed } = data
-  const { maintain } = useDsAccess()
+  const access = useDsAccess()
+  const { maintain } = access
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<SortKey>('date')
   const [rekey, setRekey] = useState<Booking | null>(null)
@@ -55,12 +56,14 @@ export function PostenPage() {
   if (!item) {
     return (
       <div className="flex flex-col gap-3">
-        <BackLink to={dashboardHref(year, { kind: 'verein' })}>Zum Dashboard</BackLink>
+        <BackLink to="/dashboard">Zum Überblick</BackLink>
         {failed ? <LoadFailed /> : <p className="text-sm text-muted-foreground">{DS_MESSAGES.itemUnknown}</p>}
       </div>
     )
   }
 
+  // Posten fremder Referate öffnet man von der Seite „Verein“ aus
+  const own = viewReferate(access).find((r) => r.id === item.referat_id)?.id
   const preview = previewOf(item)
   const isIncome = item.kind === 'income'
   const sum = visible.reduce((s, b) => s + Number(b.amount), 0)
@@ -70,7 +73,7 @@ export function PostenPage() {
       <PrintLandscape />
       <PrintHeader title={`${item.group_name} · ${item.name} · ${year}`} head={head} />
       <div className="flex flex-col gap-2 print:hidden">
-        <BackLink to={dashboardHref(year, item.referat_id ? { kind: 'referat', referatId: item.referat_id } : { kind: 'verein' })}>Zum Dashboard</BackLink>
+        {own ? <BackLink to={budgetHref(year, own)}>Zum Budget</BackLink> : <BackLink to={vereinHref(year)}>Zum Verein</BackLink>}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <p className="text-sm text-muted-foreground">

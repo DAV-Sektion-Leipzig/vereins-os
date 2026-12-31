@@ -1,8 +1,9 @@
 # Spec: Dashboard (DS) mit Bereich Budget (FI)
 
-Version: 0.3 · Status: Ready (Abschnitte 1–11 freigegeben 26.10.2026, Abschnitt 12 freigegeben 31.12.2026) · Stand: 31.12.2026 · Product Owner: Toni Werner
+Version: 0.4 · Status: Ready (Abschnitte 1–11 freigegeben 26.10.2026, Abschnitt 12 freigegeben 31.12.2026) · Stand: 31.12.2026 · Product Owner: Toni Werner
 Stories: docs/specs/ds-dashboard/02-stories.md (US-DS-07 bis US-DS-20, v0.2) und docs/specs/fi-finanzen/02-stories.md (Nachtrag v0.3, US-FI-22 bis US-FI-29)
 Grundlage: 00-steckbrief.md v0.13, 01-erhebung.md v0.2 (Regeln R1–R24), 02-stories.md v0.2 (R25, R26), sichten.md v0.8, prototyp-budget-dashboard.md v1.0, uebergabe-administration.md v1.4 (D1–D10), uebergabe-finanzen.md v1.8 (B1–B17), glossar.md v1.7; bestehende Migrationen AD (`ad_has_level`, `ad_has_any_level`, `ad_my_referate`, `ad_template_rights.can_approve`) und FI (`fi_payout_runs`, `fi_payout_lines`).
+Änderungen v0.4: Dashboard mit Überblick und eigenen Seiten Budget, Gruppen und Verein statt einer Seite mit vier Blöcken (Abschnitte 6 und 12.8; Vorschau freigegeben vom Product Owner 31.12.2026). Abschnitt 12 an die Umsetzung angeglichen: Namen der internen Funktionen, Steuerungshinweise als Text der Oberfläche, Gruppen ohne Daten nur unter „Alle“.
 Änderungen v0.3: Neuer Abschnitt 12 „Iteration 1: Auswertung der Gruppen“ (Auftrag Product Owner 31.12.2026).
 Änderungen v0.2: Status Ready (Product Owner 26.10.2026); Annahmen in Abschnitt 11 bestätigt.
 Änderungen v0.1: Erster Entwurf für den MVP (Budget-Sicht, Budgetpflege, Pflege durch Referent:innen, Zu tun im MVP-Umfang).
@@ -206,7 +207,7 @@ id, year, action (text: plan_import, group_set, rule_save, rule_end, rules_csv_i
 - `ds_budget_unassigned(p_year)` – nicht zugeordnete Buchungen; nur `fi_budget_scope_all()` (R14).
 - `ds_budget_checks(p_year)` – Prüfergebnis des aktuellen Imports, umgeschlüsselte Buchungen; nur `fi_budget_scope_all()`.
 - `ds_budget_requests(p_year)` – Umschichtungen und Vorschläge: eigene (alle) und, mit Budgetpflege, alle offenen.
-- `ds_todo()` – Punkte für Block ① (US-DS-17): eigene Anträge/Vorschläge mit Zustand; Abrechnungen zur Bestätigung (Abrechnungen im Zustand Entwurf mit offener Bestätigung eines Referats aus `fi_confirm_referate()`, Frist aus `ad_settlement_deadline`); für Budgetpflege offene Anträge, nicht zugeordnete Buchungen (Anzahl), unsichere Regeln (Anzahl), Datenstand > 42 Tage, Löschlauf fehlgeschlagen.
+- `ds_todo()` – Punkte für „Zu tun“ (US-DS-17): eigene Anträge/Vorschläge mit Zustand; Abrechnungen zur Bestätigung (Abrechnungen im Zustand Entwurf mit offener Bestätigung eines Referats aus `fi_confirm_referate()`, Frist aus `ad_settlement_deadline`); für Budgetpflege offene Anträge, nicht zugeordnete Buchungen (Anzahl), unsichere Regeln (Anzahl), Datenstand > 42 Tage, Löschlauf fehlgeschlagen.
 
 **Löschlauf (pg_cron, täglich 03:15, nur intern):**
 - `fi_budget_purge()` – löscht am oder nach dem 01.01. des Jahres J+2 Buchungen, Kontenübersichten, Einzelbuchungsregeln und Vorschläge des Jahres J; protokolliert Anzahl (R19); Fehler → Eintrag `purge_failed` im Protokoll, erscheint in `ds_todo()`.
@@ -283,12 +284,20 @@ Es gelten R1–R24 aus 01-erhebung.md und DS R25, DS R26 aus 02-stories.md. Erg�
 | Route | Zeigt | Aktionen | Leer / Fehler | Stories |
 |---|---|---|---|---|
 | / (Startseite) | mit DS lesen: Dashboard (Sicht „Mein Referat“ bzw. „Verein“); sonst wie heute | – | – | US-DS-20 |
-| /dashboard | Sichtwahl (Mein Referat / weitere Referate / Verein, je nach Reichweite), Jahr (laufend, Vorjahr); Block ① Zu tun; Block ② Budget meines Referats (Kacheln Plan aktuell/beschlossen, verbraucht mit Vorjahr, frei mit Vorschau, Verbrauch mit Ampel; Zeilen je Budgetposten mit Balken, Strich Jahresfortschritt, Vorschau schraffiert, Hinweis); Block ④ Budget des Vereins (zugeklappt, eigenes Referat hervorgehoben) | Hinweis eintragen, Umschichtung beantragen (Dialog: von, nach, Betrag, Grund), Einzelbuchungen öffnen, Drucken | DS R26 | US-DS-07, -08, -10, -11, -12, -16, -17, -19 |
+| /dashboard | **Überblick:** Sichtwahl (Mein Referat / weitere Referate / Verein, je nach Reichweite); Zu tun; Budget (frei, Balken mit Jahresfortschritt und Vorschau, bis zu 5 Posten mit ▲ oder ■); Gruppen (12.8); Verein (Summen). Immer laufendes Jahr und Halbjahr | Links zu den Unterseiten, Budgetposten und Gruppen | DS R26 | US-DS-07, -08, -17, -23 |
+| /dashboard/budget | **Budget** eines Referats: Sichtwahl (Referate je nach Reichweite), Jahr (laufend, Vorjahr); Plan aktuell/beschlossen, verbraucht mit Vorjahr, frei mit Vorschau, Verbrauch mit Ampel; Zeilen je Budgetposten mit Balken, Strich Jahresfortschritt, Vorschau schraffiert, Hinweis | Hinweis eintragen, Umschichtung beantragen (Dialog: von, nach, Betrag, Grund), Einzelbuchungen öffnen, Drucken | DS R26 | US-DS-07, -10, -11, -12, -16, -19 |
+| /dashboard/gruppen | **Gruppen** eines Referats, siehe 12.8 | – | siehe 12.8 | US-DS-23, -24 |
 | /dashboard/budget/posten/:id | Summe je Konto, Einzelbuchungen (sortier- und durchsuchbar), Etiketten „umgeschlüsselt“, „Vorschlag offen“; Hinweis-Verlauf; Umschichtungen des Postens | Umschlüsselung vorschlagen (Referent:in), umschlüsseln ⇄ (Budgetpflege) | ohne Recht nur Summen, Text „Einzelbuchungen siehst du nur für dein Referat.“ | US-DS-09, -14, US-FI-27 |
-| /dashboard/verein | Sicht Verein: Kopf, Gesamtbudgets nach Ampel, nicht zugeordnete Buchungen, Prüfung | Drucken | – | US-DS-08, -18, -19 |
+| /dashboard/verein | **Verein:** Jahr; Summen, Gesamtbudgets nach Ampel (zugeklappt, eigenes Referat hervorgehoben); nicht zugeordnete Buchungen und Prüfung nur mit Reichweite „alle“ oder Budgetpflege (R14) | Gesamtbudget aufklappen, Hinweis eintragen, Drucken | – | US-DS-08, -11, -18, -19 |
 | /dashboard/budget/pflege | Budgetpflege: Reiter **Finanzplan** (Upload, Vorschau, übernehmen; neues Jahr), **Gesamtbudgets** (Sichtbarkeit, Referat), **Zuordnung** (Liste mit Filtern, anlegen, ändern, beenden, Verlauf; Übernahme `zuordnung.csv`), **Import** (Upload, Ergebnis, übernehmen; Liste der Importe), **Anträge** (Umschichtungen, Vorschläge: bestätigen/annehmen, ablehnen), **Protokoll** | wie links | Fehlermeldungen Abschnitt 5 | US-FI-22 bis -27, -29, US-DS-13, -15 |
 
-Mobil ab 375 px: Kacheln untereinander, Zeilen als Karten, Tabellen mit seitlichem Scrollen; Pflege am Arbeitsplatz (mobil lesbar). Druck: A4 quer, Ampeln mit Form und Wort. Darstellung nach der Skizze „Dashboard Kinder und Jugend“ und DESIGN.md.
+**Navigation:** Überblick · Budget · Gruppen · Verein, dazu Budgetpflege nur mit dem Kennzeichen. Budget und Gruppen nur, wenn mindestens ein Referat wählbar ist. Die gewählte Sicht bleibt beim Wechsel der Seite erhalten. Ohne eigenes Referat ist auf Budget und Gruppen das erste Referat der Liste vorgewählt.
+
+**Gestaltung:** Die vier Seiten bestehen aus abgesetzten Kästen auf grauem Grund; Jahr und Halbjahr stehen im Kasten, für den sie gelten (DESIGN.md).
+
+**Drucken:** „Budget“ druckt das Referat, „Verein“ alle Gesamtbudgets aufgeklappt.
+
+Mobil ab 375 px: Kästen untereinander, Kennzahlen zu zweit nebeneinander, Zeilen als Karten, Tabellen mit seitlichem Scrollen; Pflege am Arbeitsplatz (mobil lesbar). Druck: A4 quer, Ampeln mit Form und Wort. Darstellung nach der Skizze „Dashboard Kinder und Jugend“ und DESIGN.md.
 
 ## 7. Schnittstellen
 
@@ -360,7 +369,7 @@ Status dieses Abschnitts: **Ready** (freigegeben vom Product Owner 31.12.2026). 
 
 ### 12.1 Umfang
 
-- **Im Scope:** Block ③ „Mein Referat in Zahlen“ für jedes Referat mit Gruppen (Kennzahlen des Referats, Liste der Gruppen mit Status, Filter und Vorjahr), Gruppendetail (Steuerungshinweise, Kennzahlen, Verlauf über 4 Halbjahre, Betreuung, Teilnehmer:innen, Trainings), Wahl des Halbjahrs, Anzahl der Fahrten, Trainingslager und Wettkampfbetreuungen.
+- **Im Scope:** Auswertung „Gruppen“ für jedes Referat mit Gruppen (Kennzahlen des Referats, Liste der Gruppen mit Status, Filter und Vorjahr), Gruppendetail (Steuerungshinweise, Kennzahlen, Verlauf über 4 Halbjahre, Betreuung, Teilnehmer:innen, Trainings), Wahl des Halbjahrs, Anzahl der Fahrten, Trainingslager und Wettkampfbetreuungen.
 - **Nicht im Scope:** Sicht für Gruppenleitungen (D-2, nach dem Pilot), Stand der Abrechnung (K10), Vergütung je Gruppe (K11), neue Punkte in „Zu tun“ (Z3, Z5, Z6), Abbruch-Indikator, Kennzahlen der Referate ohne Gruppen, Änderungen an Gruppen.
 
 ### 12.2 Rechte
@@ -416,7 +425,7 @@ Grundmenge „Trainings“: Einsätze der Art Training der Gruppe im Zeitraum, n
 | R44 | Betreuung | – | keine Trainer:in mit gültiger förderfähiger Lizenz |
 
 - Nachfrage hoch (◆): ab 3 Probetrainings und Anwesenheit ab 80 %. Verglichen wird der ungerundete Wert.
-- Status der Gruppe = schlechteste Ampel, sonst ◆, sonst ● ok. Kennzahlen mit „–“ zählen nicht mit. Sortierung ■, ▲, ◆, ●, ○, dann Name.
+- Status der Gruppe = schlechteste Ampel, sonst ◆, sonst ● ok. Kennzahlen mit „–“ zählen nicht mit. Sortierung ■, ▲, ◆, ●, ○, dann Name. „Mit Hinweis“ zeigt ■, ▲ und ◆; Gruppen ohne Daten stehen unter „Alle“ und in der Zählleiste.
 - **R45 – Steuerungshinweise** im Gruppendetail nach der Tabelle in sichten.md 4.1, jeweils mit Begründung aus den Daten. Der Hinweis zur Anwesenheit nennt fehlende Probetrainings nur ab 2027. „Lizenz läuft in 90 Tagen ab“ zählt ab heute und nur im laufenden bzw. vorgewählten Halbjahr.
 
 ### 12.7 Datenbankfunktionen
@@ -426,10 +435,10 @@ Alle `security definer`, `stable`, `set search_path = ''`; Grant nur an `authent
 | Funktion | Liefert |
 |---|---|
 | `ds_group_overview(p_referat uuid, p_half date)` | Kennzahlen des Referats und je Gruppe mit Vorjahr, Ampeln und Status |
-| `ds_group_detail(p_group uuid, p_half date)` | Kopf, Kennzahlen, Verlauf über 4 Halbjahre, Hinweise, Betreuung, Teilnehmer:innen (nach 12.2), Trainings |
+| `ds_group_detail(p_group uuid, p_half date)` | Kopf, Kennzahlen, Verlauf über 4 Halbjahre, Betreuung, Teilnehmer:innen (nach 12.2), Trainings. Die Hinweise (R45) formuliert die Oberfläche aus diesen Werten |
 | `ez_group_figures(…)` (intern) | eine einzige Rechenlogik je Gruppe und Zeitraum für beide Funktionen |
-| `gr_supervision_need(p_event uuid)` (intern) | nötige Betreuer:innen bzw. „nicht prüfbar“; gibt nie ein Alter zurück (G3) |
-| `ea_group_licenses(p_group uuid, p_date date)` (intern) | Betreuung mit Lizenzart und „gültig bis“ (G5) |
+| `gr_supervision_needs(p_events uuid[])` (intern) | je Training nötige Betreuer:innen bzw. „nicht prüfbar“; gibt nie ein Alter zurück (G3) |
+| `ea_group_supervisors(p_group uuid, p_date date)` (intern) | Betreuung mit Lizenzart und „gültig bis“ (G5) |
 
 `p_half` ist der erste Tag des Halbjahrs. Fehlercodes: `DS_GROUP_FORBIDDEN` „Für diese Gruppe hast du keine Rechte.“, `DS_GROUP_NOT_FOUND` „Diese Gruppe gibt es nicht.“, `DS_HALF_INVALID` „Bitte ein Halbjahr aus der Liste wählen.“
 
@@ -437,7 +446,8 @@ Alle `security definer`, `stable`, `set search_path = ''`; Grant nur an `authent
 
 | Route | Zeigt | Leer |
 |---|---|---|
-| /dashboard | Block ③ zwischen Budget des Referats und Budget des Vereins; nur bei Referaten mit Gruppen. Halbjahr als Auswahl, Filter „Mit Hinweis“ (Standard) und „Alle“, Zählleiste, Legende. Geschäftsstelle, Vorstand und Admin wählen das Referat über die Sichtwahl. | „Im 1. Halbjahr 2027 gibt es noch keine Trainings.“ |
+| /dashboard | Kasten „Gruppen“ im Überblick, nur bei Referaten mit Gruppen: Anzahl der Gruppen mit Hinweis, Zählleiste, bis zu 5 Gruppen mit Grund (z. B. „keine Trainer:in mit Lizenz“). | „Im 1. Halbjahr 2027 gibt es noch keine Trainings.“ |
+| /dashboard/gruppen | Kennzahlen des Referats, Halbjahr als Auswahl, Filter „Mit Hinweis“ (Standard) und „Alle“, Zählleiste, Legende. Geschäftsstelle, Vorstand und Admin wählen das Referat über die Sichtwahl. | wie oben; ohne Gruppen: „In diesem Referat gibt es keine Gruppen.“ |
 | /dashboard/gruppen/:id | Gruppendetail wie Skizze Seite 2; Halbjahr bleibt in der Adresse (`?halbjahr=2026-2`) | wie oben |
 
 - Teilnehmer:innen: Name, dabei seit, „x von n“ mit Balken, Hinweise „Teilnahme klären“, „kein Notfallkontakt“, „keine erziehungsberechtigte Person“. n = Trainings während der Teilnahme, in der Übernahmezeit alle Trainings des Halbjahrs. Ehemalige erscheinen in der Übernahmezeit mit „(ehemalig)“, ohne Hinweise.
@@ -451,12 +461,12 @@ Alle `security definer`, `stable`, `set search_path = ''`; Grant nur an `authent
 
 ### 12.10 Aufgaben
 
-- [ ] T20: Interne Rechenfunktionen in EZ, GR und EA mit pgTAP (12.4, 12.5)
-- [ ] T21: `ds_group_overview`, `ds_group_detail` mit Rechten, Status und Hinweisen; pgTAP
-- [ ] T22: Block ③ im Dashboard (US-DS-23, US-DS-24)
-- [ ] T23: Gruppendetail (US-DS-25, US-DS-26)
-- [ ] T24: Fiktive Testdaten in `seed-ds.sql`, Test mit Massendaten
-- [ ] T25: Anleitung mit Screenshots, Modulversion DS, abnahme-test.md
+- [x] T20: Interne Rechenfunktionen in EZ, GR und EA mit pgTAP (12.4, 12.5)
+- [x] T21: `ds_group_overview`, `ds_group_detail` mit Rechten und Status; pgTAP
+- [x] T22: Block ③ im Dashboard (US-DS-23, US-DS-24)
+- [x] T23: Gruppendetail (US-DS-25, US-DS-26)
+- [x] T24: Fiktive Testdaten in `seed-ds.sql`, Test mit Massendaten
+- [x] T25: Anleitung mit Screenshots, Modulversion DS, abnahme-test.md
 
 ### 12.11 Entscheidungen und offene Punkte
 

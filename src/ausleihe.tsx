@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { UmgebungsBand } from '@/components/layout/UmgebungsBand'
 import { AusleiheSeite } from '@/features/ma/oeffentlich/AusleiheSeite'
-import { umgebung } from '@/lib/version'
+import { umgebung } from '@/lib/umgebung'
 
 if (umgebung() !== 'produktiv') document.title = `[TEST] ${document.title}`
 

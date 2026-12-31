@@ -375,11 +375,12 @@ const SHOTS: Shot[] = [
   { name: 'fi-kletterhalle', zugang: 'geschaeftsstelle', pfad: '/fi/kletterhalle?von=2026-10-01&bis=2026-10-31', hoehe: 1000 },
 
   // Dashboard (Bereich Budget)
-  { name: 'ds-dashboard', zugang: 'kiju', pfad: '/dashboard', hoehe: 1250 },
+  { name: 'ds-dashboard', zugang: 'kiju', pfad: '/dashboard', hoehe: 1140 },
+  { name: 'ds-budget', zugang: 'kiju', pfad: '/dashboard/budget' },
   {
     name: 'ds-posten',
     zugang: 'kiju',
-    pfad: '/dashboard',
+    pfad: '/dashboard/budget',
     schritte: async (p) => {
       await link(p, 'Vergütung Aktive')
       await p.getByRole('heading', { name: 'Vergütung Aktive', level: 1 }).waitFor()
@@ -389,25 +390,19 @@ const SHOTS: Shot[] = [
   {
     name: 'ds-hinweis',
     zugang: 'kiju',
-    pfad: '/dashboard',
+    pfad: '/dashboard/budget',
     schritte: (p) => klick(p, 'Hinweis zu Fahrten und Freizeiten'),
     dialog: true,
   },
   {
     name: 'ds-umschichtung',
     zugang: 'kiju',
-    pfad: '/dashboard',
+    pfad: '/dashboard/budget',
     schritte: (p) => klick(p, 'Umschichtung beantragen'),
     dialog: true,
   },
   { name: 'ds-dashboard-mobil', zugang: 'kiju', pfad: '/dashboard', mobil: true },
-  {
-    name: 'ds-gruppen',
-    zugang: 'kiju',
-    pfad: '/dashboard?halbjahr=2026-2',
-    // ohne „hoehe“: Der Ausschnitt beginnt dann beim Block ③
-    schritte: (p) => p.getByRole('heading', { name: /Gruppen · / }).evaluate((h) => window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 24)),
-  },
+  { name: 'ds-gruppen', zugang: 'kiju', pfad: '/dashboard/gruppen?halbjahr=2026-2', hoehe: 980 },
   { name: 'ds-gruppe', zugang: 'kiju', pfad: '/dashboard/gruppen/c7100000-0000-4000-8000-000000000002?halbjahr=2026-2', hoehe: 1750 },
   { name: 'ds-verein', zugang: 'vorstand', pfad: '/dashboard/verein', hoehe: 1350 },
   { name: 'ds-pflege-finanzplan', zugang: 'vorstand', pfad: '/dashboard/budget/pflege' },

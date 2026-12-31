@@ -25,14 +25,31 @@ Du siehst die Daten **deines Referats**. Hast du mehrere Referate, siehst du all
 
 Im Dashboard siehst du, wie viel Geld dein Referat im Jahr hat und wie viel schon ausgegeben ist. Du musst nicht mehr nachfragen.
 
-![Dashboard der Referentin Kinder und Jugend mit „Zu tun“, Kacheln, Budgetposten und dem Budget des Vereins](bilder/ds-dashboard.png)
+Das Dashboard hat vier Seiten. Du wechselst oben im Menü:
 
-Oben wählst du die **Sicht** (dein Referat oder „Verein“) und das **Jahr** (laufendes Jahr oder Vorjahr). Die Seite hat bis zu vier Blöcke:
+- **Überblick:** was gerade wichtig ist.
+- **Budget:** das Budget deines Referats mit allen Budgetposten.
+- **Gruppen:** Auswertung der Gruppen deines Referats. Mehr dazu unter [Auswertung der Gruppen](#auswertung-der-gruppen).
+- **Verein:** die Summen aller Gesamtbudgets. Dein Referat ist grün umrandet. Klicke auf ein Gesamtbudget, um seine Posten zu sehen.
 
-- **① Zu tun:** was gerade ansteht, zum Beispiel Abrechnungen zur Bestätigung oder die Antwort auf deinen Antrag.
-- **② Budget meines Referats:** die Kacheln **Plan**, **verbraucht**, **frei** und **Verbrauch**, darunter eine Zeile je Budgetposten.
-- **③ Gruppen:** Auswertung der Gruppen deines Referats, wenn es Gruppen hat. Mehr dazu unter [Auswertung der Gruppen](#auswertung-der-gruppen).
-- **④ Budget des Vereins:** die Summen aller Gesamtbudgets. Dein Referat ist grün umrandet. Klicke auf ein Gesamtbudget, um seine Posten zu sehen.
+### Überblick
+
+![Überblick der Referentin Kinder und Jugend mit „Zu tun“, Budget, Gruppen und Verein](bilder/ds-dashboard.png)
+
+- **Zu tun:** was gerade ansteht, zum Beispiel Abrechnungen zur Bestätigung oder die Antwort auf deinen Antrag.
+- **Budget:** wie viel Geld noch frei ist und welche Budgetposten knapp oder über Plan sind.
+- **Gruppen:** welche Gruppen deinen Blick brauchen und warum. Den Kasten gibt es nur, wenn dein Referat Gruppen hat.
+- **Verein:** die Summen des ganzen Vereins.
+
+Der Überblick zeigt immer das laufende Jahr und das laufende Halbjahr. Oben rechts wählst du die **Sicht** (dein Referat oder „Verein“). Auf dem Handy stehen die Kästen untereinander.
+
+![Überblick auf dem Handy](bilder/ds-dashboard-mobil.png)
+
+### Budgetposten lesen
+
+![Seite „Budget“ mit den Zahlen des Referats und einer Zeile je Budgetposten](bilder/ds-budget.png)
+
+Auf der Seite **„Budget“** stehen oben **Plan**, **verbraucht**, **frei** und **Verbrauch**, darunter eine Zeile je Budgetposten. Rechts wählst du das **Jahr** (laufendes Jahr oder Vorjahr).
 
 So liest du eine Zeile:
 
@@ -45,10 +62,6 @@ So liest du eine Zeile:
 | **Ampel** | ● im Plan (unter 80 %), ▲ knapp (80 bis 100 %), ■ über Plan (über 100 %) oder ohne Budget |
 | **Hinweis** | kurzer Text deines Referats, zum Beispiel „Herbstfreizeit noch offen“ |
 | **?** | Die Zuordnung ist noch unsicher. Die Budgetpflege klärt das. |
-
-Auf dem Handy stehen die Kacheln und Posten untereinander.
-
-![Dashboard auf dem Handy](bilder/ds-dashboard-mobil.png)
 
 ### Einzelbuchungen ansehen
 
@@ -73,7 +86,7 @@ Du brauchst bei einem Posten mehr Geld und hast bei einem anderen Posten **desse
 
 ![Dialog „Umschichtung beantragen“ mit von, nach, Betrag und Grund](bilder/ds-umschichtung.png)
 
-1. Klicke auf **„Umschichtung beantragen“**.
+1. Öffne die Seite **„Budget“** und klicke auf **„Umschichtung beantragen“**.
 2. Wähle **von** und **nach**, trage den **Betrag** und einen **Grund** ein.
 3. Klicke auf **„Beantragen“**.
 
@@ -85,13 +98,13 @@ Eine Buchung steht beim falschen Budgetposten? Klicke im Budgetposten bei der Bu
 
 ### Drucken
 
-**„Drucken“** erzeugt eine Seite im Querformat mit allen Gesamtbudgets aufgeklappt, mit Datenstand und Druckdatum. Gut für Sitzungen.
+**„Drucken“** gibt es auf den Seiten „Budget“ und „Verein“. Es erzeugt eine Seite im Querformat mit Datenstand und Druckdatum. Unter „Verein“ sind alle Gesamtbudgets aufgeklappt. Gut für Sitzungen.
 
 ### Auswertung der Gruppen
 
-Block **③ Gruppen** zeigt dir, welche Gruppen gut laufen und wo du etwas tun solltest. Du siehst ihn, wenn du oben ein Referat mit Gruppen als Sicht wählst.
+Die Seite **„Gruppen“** zeigt dir, welche Gruppen gut laufen und wo du etwas tun solltest.
 
-![Auswertung der Gruppen mit Kacheln, Zählleiste und Liste der Gruppen](bilder/ds-gruppen.png)
+![Auswertung der Gruppen mit Kennzahlen, Zählleiste und Liste der Gruppen](bilder/ds-gruppen.png)
 
 Rechts wählst du das **Halbjahr**. Der Vergleich zeigt immer den gleichen Zeitraum des Vorjahres. Zuerst siehst du nur Gruppen **„Mit Hinweis“**. **„Alle“** zeigt auch die übrigen.
 

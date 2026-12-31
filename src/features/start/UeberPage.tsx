@@ -1,6 +1,5 @@
 import { ResponsiveTable } from '@/components/ResponsiveTable'
-import { MODULVERSIONEN, type Modulversion } from '@/lib/modulversionen'
-import { BUILD, formatDatum, UMGEBUNG_NAME, umgebung } from '@/lib/version'
+import { BUILD, formatDatum, MODULVERSIONEN, UMGEBUNG_NAME, umgebung, type Modulversion } from '@/lib/version'
 
 // Versionen und Umgebung: Gesamtversion (Jahr.Monat.Lauf) und Modulversionen (Haupt.Unter.Korrektur).
 // Versionsnummern sind nicht vertraulich; die Seite zeigt alle Module, unabhängig von Rechten.

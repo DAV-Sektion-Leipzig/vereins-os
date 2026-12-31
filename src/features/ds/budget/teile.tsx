@@ -1,28 +1,14 @@
+// Teile, die mehrere Seiten des Dashboards und die Startseite nutzen: Datenstand, Kacheln, Gesamtbudgets, „Zu tun“, Druck.
 import { useEffect, useState } from 'react'
-import { ArrowLeftRightIcon, ChevronDownIcon, PrinterIcon } from 'lucide-react'
-import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
-import { LoadFailed } from '@/components/Meldungen'
+import { ChevronDownIcon, PrinterIcon } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
-import { useDsAccess } from '@/features/ds/access'
-import {
-  dashboardHref,
-  expenseTotals,
-  groupItems,
-  type DashboardData,
-  type Group,
-  type Head,
-  type OverviewItem,
-  type TodoEntry,
-  type View,
-} from '@/features/ds/budget/data'
-import { NoteDialog, ReallocDialog } from '@/features/ds/budget/dialogs'
+import { expenseTotals, type Group, type Head, type OverviewItem, type TodoEntry } from '@/features/ds/budget/data'
 import { ItemTable } from '@/features/ds/budget/ItemTable'
-import { AmpelBadge, BlockHeading, BudgetBar, pct, PrevYear, PrintLandscape, Tile } from '@/features/ds/budget/ui'
+import { AmpelBadge, BudgetBar, pct, PrevYear, Tile } from '@/features/ds/budget/ui'
 import { DS_MESSAGES } from '@/features/ds/errors'
-import { GruppenBlock } from '@/features/ds/gruppen/GruppenBlock'
-import { halfParam } from '@/features/ds/gruppen/regeln'
 import { formatDate, formatDateTime, formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -79,147 +65,34 @@ export function prevDateOf(head: Head | null): string | undefined {
   return `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y - 1}`
 }
 
-// US-DS-07, -08, -10, -11, -12, -16, -17, -19: Sichtwahl, Jahr, Block ① Zu tun, ② Budget meines Referats,
-// ③ Auswertung der Gruppen (US-DS-23, -24), ④ Budget des Vereins (zugeklappt, eigenes Referat hervorgehoben).
-export function DashboardPage() {
-  const data = useLoaderData() as DashboardData
-  const { years, year, view, head, items, todo, groups, failed } = data
-  const access = useDsAccess()
-  const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const [printing, print] = usePrintExpand()
-  const [noteFor, setNoteFor] = useState<OverviewItem | null>(null)
-  const [realloc, setRealloc] = useState(false)
-
-  // mit Reichweite „alle“ jedes Referat: Die Auswertung der Gruppen gibt es auch ohne Budgetposten
-  const viewReferate = access.scopeAll ? access.referate : access.myReferate
-  const referat = view.kind === 'referat' ? access.referate.find((r) => r.id === view.referatId) : undefined
-  const mine = view.kind === 'referat' ? items.filter((i) => i.referat_id === view.referatId && i.visibility === 'referat') : []
-  const canRealloc = mine.some((i) => i.can_edit && i.kind === 'expense')
-  const prevDate = prevDateOf(head)
-
-  function go(nextYear: number, nextView: View) {
-    navigate(dashboardHref(nextYear, nextView, params.get('halbjahr')))
-  }
-
+/** Jahr und „Drucken“ in der Kopfzeile eines Bereichs. */
+export function YearAndPrint({ years, year, onYear, onPrint }: { years: number[]; year: number; onYear: (year: number) => void; onPrint: () => void }) {
   return (
-    <div className="flex flex-col gap-8">
-      <PrintLandscape />
-      <PrintHeader title={`Dashboard · ${referat ? `Referat ${referat.name}` : 'Verein'} · ${year}`} head={head} />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between print:hidden">
-        <h1 className="text-xl font-semibold">Dashboard</h1>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="ds-view">Sicht</Label>
-            <Select
-              id="ds-view"
-              compact
-              className="sm:max-w-80"
-              value={view.kind === 'verein' ? 'verein' : view.referatId}
-              onChange={(e) => go(year, e.target.value === 'verein' ? { kind: 'verein' } : { kind: 'referat', referatId: e.target.value })}
-            >
-              {viewReferate.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {access.myReferate.some((m) => m.id === r.id) ? `Mein Referat: ${r.name}` : `Referat ${r.name}`}
-                </option>
-              ))}
-              <option value="verein">Verein</option>
-            </Select>
-          </div>
-          {years.length > 1 && (
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="ds-year">Jahr</Label>
-              <Select id="ds-year" compact value={year} onChange={(e) => go(Number(e.target.value), view)}>
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          )}
-          <Button variant="outline" onClick={print}>
-            <PrinterIcon data-icon="inline-start" aria-hidden="true" />
-            Drucken
-          </Button>
+    <>
+      {years.length > 1 && (
+        <div className="flex items-center gap-2">
+          <Label htmlFor="ds-year">Jahr</Label>
+          <Select id="ds-year" compact value={year} onChange={(e) => onYear(Number(e.target.value))}>
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </Select>
         </div>
-      </div>
-
-      {failed && <LoadFailed />}
-
-      <section aria-labelledby="todo-heading" className="flex flex-col gap-3 print:hidden">
-        <BlockHeading id="todo-heading">① Zu tun</BlockHeading>
-        <TodoList entries={todo} year={year} />
-      </section>
-
-      {view.kind === 'referat' ? (
-        <section aria-labelledby="mine-heading" className="flex flex-col gap-4">
-          <BlockHeading id="mine-heading" sub={<DataStand head={head} year={year} />}>
-            ② Budget {access.myReferate.some((m) => m.id === view.referatId) ? 'meines Referats' : 'des Referats'} · {referat?.name ?? '–'}
-          </BlockHeading>
-          {head?.has_plan && mine.length === 0 && <p className="text-sm text-muted-foreground">{DS_MESSAGES.noReferatBudget}</p>}
-          {mine.length > 0 && (
-            <>
-              <Tiles items={mine} prevDate={prevDate} />
-              <ItemTable items={mine} progress={head?.progress ?? null} prevDate={prevDate} showGroup={new Set(mine.map((i) => i.group_id)).size > 1} onNote={setNoteFor} />
-              {canRealloc && (
-                <div className="print:hidden">
-                  <Button variant="outline" onClick={() => setRealloc(true)}>
-                    <ArrowLeftRightIcon data-icon="inline-start" aria-hidden="true" />
-                    Umschichtung beantragen
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      ) : (
-        <section aria-labelledby="head-heading" className="flex flex-col gap-4">
-          <BlockHeading id="head-heading" sub={<DataStand head={head} year={year} />}>
-            ② Budget des Vereins · {year}
-          </BlockHeading>
-          {head?.has_plan && <VereinTiles head={head} />}
-        </section>
       )}
-
-      <GruppenBlock
-        data={groups}
-        title={`Gruppen · ${referat?.name ?? '–'}`}
-        onHalf={(half) => navigate(dashboardHref(year, view, halfParam(half)), { preventScrollReset: true })}
-      />
-
-      {items.length > 0 && (
-        <section aria-labelledby="verein-heading" className="flex flex-col gap-3">
-          <BlockHeading id="verein-heading" sub="Summen aller Gesamtbudgets. Einzelbuchungen siehst du nur für dein Referat.">
-            ④ Budget des Vereins
-          </BlockHeading>
-          <GroupList
-            groups={expenseFirst(groupItems(items))}
-            progress={head?.progress ?? null}
-            prevDate={prevDate}
-            highlight={view.kind === 'referat' ? view.referatId : null}
-            expandAll={printing}
-            onNote={setNoteFor}
-          />
-        </section>
-      )}
-
-      {noteFor && <NoteDialog item={noteFor} onClose={() => setNoteFor(null)} />}
-      {realloc && <ReallocDialog items={mine} onClose={() => setRealloc(false)} />}
-    </div>
+      <Button variant="outline" onClick={onPrint}>
+        <PrinterIcon data-icon="inline-start" aria-hidden="true" />
+        Drucken
+      </Button>
+    </>
   )
-}
-
-/** Gesamtbudgets mit Ausgaben zuerst, reine Einnahmen danach (Reihenfolge sonst wie im Finanzplan). */
-function expenseFirst(groups: Group[]): Group[] {
-  const income = (g: Group) => g.items.every((i) => i.kind === 'income')
-  return [...groups.filter((g) => !income(g)), ...groups.filter(income)]
 }
 
 export function Tiles({ items, prevDate }: { items: OverviewItem[]; prevDate?: string }) {
   const t = expenseTotals(items)
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 in-data-bereich:grid-cols-2 in-data-bereich:gap-y-5 sm:grid-cols-2 lg:grid-cols-4 in-data-bereich:lg:grid-cols-4">
       <Tile label="Plan (aktuell)" value={formatWholeEuro(t.plan)}>
         beschlossen {formatWholeEuro(t.planDecided)}
       </Tile>
@@ -239,7 +112,7 @@ export function Tiles({ items, prevDate }: { items: OverviewItem[]; prevDate?: s
 export function VereinTiles({ head }: { head: Head }) {
   const p = head.expense_plan > 0 ? (head.expense_actual / head.expense_plan) * 100 : null
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 in-data-bereich:grid-cols-2 in-data-bereich:gap-y-5 sm:grid-cols-2 lg:grid-cols-4 in-data-bereich:lg:grid-cols-4">
       <Tile label="Ausgaben Plan" value={formatWholeEuro(head.expense_plan)} />
       <Tile label="verbraucht" value={formatWholeEuro(head.expense_actual)}>
         {pct(p)} des Plans
@@ -256,7 +129,8 @@ type GroupListProps = {
   groups: Group[]
   progress: number | null
   prevDate?: string
-  highlight: string | null
+  /** Eigene Referate, hervorgehoben (US-DS-08). */
+  highlight: string[]
   expandAll: boolean
   onNote?: (item: OverviewItem) => void
 }
@@ -269,11 +143,11 @@ export function GroupList({ groups, progress, prevDate, highlight, expandAll, on
       {groups.map((g) => {
         const t = expenseTotals(g.items)
         const isOpen = expandAll || open.has(g.id)
-        const own = highlight !== null && g.referat_id === highlight
+        const own = g.referat_id !== null && highlight.includes(g.referat_id)
         const incomeOnly = g.items.every((i) => i.kind === 'income')
         const income = g.items.filter((i) => i.kind === 'income').reduce((s, i) => s + Number(i.actual), 0)
         return (
-          <li key={g.id} className={cn('rounded-xl border bg-card', own && 'border-primary ring-1 ring-primary/30')}>
+          <li key={g.id} className={cn('rounded-xl border bg-card', own && 'border-primary')}>
             <button
               type="button"
               aria-expanded={isOpen}
@@ -381,11 +255,11 @@ function todoText(t: TodoEntry): { tag: string; text: string; link?: { to: strin
 
 export function TodoList({ entries, year }: { entries: TodoEntry[]; year: number }) {
   const rows = entries.map(todoText).filter((t) => t !== null)
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">Gerade steht nichts an.</p>
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">Nichts zu tun.</p>
   return (
-    <ul className="flex flex-col divide-y rounded-xl border" data-year={year}>
+    <ul className="flex flex-col divide-y rounded-xl border in-data-bereich:-my-2.5 in-data-bereich:rounded-none in-data-bereich:border-0" data-year={year}>
       {rows.map((t, i) => (
-        <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
+        <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm in-data-bereich:px-0">
           <span className="inline-flex h-5 items-center rounded-full bg-status-invited-bg px-2 text-xs font-medium text-status-invited">{t.tag}</span>
           <span className="min-w-0 flex-1">{t.text}</span>
           {t.link && (

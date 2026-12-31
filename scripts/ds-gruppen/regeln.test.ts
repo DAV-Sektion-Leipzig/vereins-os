@@ -4,12 +4,14 @@ import {
   attendanceDelta,
   byStatus,
   delta,
+  flaggedGroups,
   halfLabel,
   halfParam,
   hints,
   parseHalf,
   participantsDelta,
   ratioText,
+  reasonText,
   selectableHalves,
   totalAttendance,
   type RatedFigures,
@@ -45,6 +47,18 @@ test('Betreuungsschlüssel als Text', () => {
   assert.equal(ratioText({ ...base, under_ratio: 3 }), '3× darunter')
   assert.equal(ratioText({ ...base, unchecked: 10 }), 'nicht prüfbar')
   assert.equal(ratioText(old), '≈ 4,5 Kinder je Betreuer:in')
+})
+
+test('Grund für den Status in Kurzform', () => {
+  assert.equal(reasonText(base), '')
+  assert.equal(reasonText({ ...base, status: 'bad', under_ratio: 3, rating_ratio: 'bad', rating_licensed: 'bad' }), 'Betreuungsschlüssel 3× darunter, keine Trainer:in mit Lizenz')
+  assert.equal(reasonText({ ...old, status: 'warn', attendance: 40, rating_attendance: 'warn' }), 'Anwesenheit ≈ 40 %')
+  assert.equal(reasonText({ ...base, status: 'high', trials: 4 }), '4 Probetrainings')
+})
+
+test('Mit Hinweis: ohne „ok“ und „keine Daten“', () => {
+  const all = (['bad', 'warn', 'high', 'ok', 'none'] as const).map((status) => ({ status }))
+  assert.deepEqual(flaggedGroups(all).map((g) => g.status), ['bad', 'warn', 'high'])
 })
 
 test('Sortierung nach Status, dann Name', () => {

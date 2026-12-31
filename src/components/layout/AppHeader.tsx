@@ -6,12 +6,13 @@ import { personName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Me, ModuleCode } from '@/lib/rights'
 import { supabase } from '@/lib/supabase'
-import { modulversion } from '@/lib/modulversionen'
-import { BUILD, umgebung } from '@/lib/version'
+import { BUILD, modulversion, umgebung } from '@/lib/version'
 
 export type RouteHandle = {
   moduleName?: string
   moduleCode?: ModuleCode
+  /** Grauer Grund für Seiten aus abgesetzten Kästen (DESIGN.md); Text darauf in Felsgrau dunkel. */
+  ground?: 'muted'
 }
 
 function useModule(): RouteHandle {

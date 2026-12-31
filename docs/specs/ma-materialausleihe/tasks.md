@@ -368,7 +368,7 @@ Grundlage: spec.md v0.9 Teil D (Ready). Drei Pull Requests (A74).
 ## Abweichungen und Ergänzungen bei der Umsetzung (Teil D, Pull Request 3)
 
 - Die Seite ruft `ma-public` mit `fetch` auf statt mit `callFunction`, wie in spec.md D2 vorgesehen. `npm test` prüft, dass sie weder Anmelde-Client noch Router lädt (Regel „oeffentlich“).
-- `FormError` und die Modulversionen haben eigene Dateien, damit die Seite den Router und die Liste der Änderungen nicht mitlädt.
+- `FormError` und die Umgebung (`src/lib/umgebung.ts`) haben eigene Dateien, damit die Seite den Router und die Liste der Änderungen nicht mitlädt.
 - Der Code zum Einbetten enthält zusätzlich `style="border:0"`, sonst zeichnet der Browser einen grauen Rand (Probe in Pimcore 31.12.2026).
 - Das Logo erscheint nur im eigenen Fenster (Link aus der E-Mail), nicht eingebettet.
 - „Zurück“ im Browser geht einen Schritt zurück, statt die Homepage zu verlassen; Auswahl und Angaben bleiben erhalten.

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { loadDsAccess } from '@/features/ds/access'
-import { dashboardHref, loadOverview, loadYears, type Head, type OverviewItem, type TodoEntry, type View } from '@/features/ds/budget/data'
-import { DataStand, prevDateOf, Tiles, TodoList, VereinTiles } from '@/features/ds/budget/DashboardPage'
+import { loadDsAccess, type View } from '@/features/ds/access'
+import { dashboardHref, loadOverview, loadYears, type Head, type OverviewItem, type TodoEntry } from '@/features/ds/budget/data'
+import { DataStand, prevDateOf, Tiles, TodoList, VereinTiles } from '@/features/ds/budget/teile'
 import { dsRpc } from '@/features/ds/errors'
 import { currentYear } from '@/lib/format'
 
@@ -51,7 +51,7 @@ export function StartDashboard() {
           Dashboard{data ? ` · ${data.title}` : ''}
         </h2>
         {data && (
-          <Link to={dashboardHref(data.year, data.view)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-hover">
+          <Link to={dashboardHref(data.view)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-hover">
             Ganzes Dashboard
             <ChevronRightIcon aria-hidden="true" className="size-4" />
           </Link>

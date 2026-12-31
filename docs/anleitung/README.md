@@ -1,7 +1,8 @@
 # Anleitung Vereins OS
 
-Stand: 31.12.2026 · Version 6.15
-Änderungen v6.15: Materialausleihe: Mitglieder reservieren über die Homepage (Seite für Mitglieder, Bestätigung per E-Mail); die Ausleihe auf die Homepage bringen (Geschäftsstelle).
+Stand: 31.12.2026 · Version 6.16
+Änderungen v6.16: Materialausleihe: Mitglieder reservieren über die Homepage (Seite für Mitglieder, Bestätigung per E-Mail); die Ausleihe auf die Homepage bringen (Geschäftsstelle).
+Änderungen v6.15: Dashboard: eigene Seiten Überblick, Budget, Gruppen und Verein statt einer langen Seite; Bilder des Dashboards erneuert.
 Änderungen v6.14: Materialausleihe: Reservierungen von der Homepage erkennen und absagen, Material für die Homepage auswählen, Einstellungen der Homepage (die Seite für Mitglieder folgt).
 Änderungen v6.13: Schnittstellen: Listen für den Notbetrieb (Excel) in jedem wöchentlichen Abzug, was darin steht und wie du damit arbeitest (Geschäftsstelle, Admin).
 Änderungen v6.12: Dashboard: Auswertung der Gruppen mit Anwesenheit, Betreuungsschlüssel und Vergleich zum Vorjahr; Seite je Gruppe; neues Wort „Betreuungsschlüssel“.

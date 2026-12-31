@@ -1,5 +1,5 @@
-import { Link, Outlet, useLoaderData, useNavigation } from 'react-router-dom'
-import { AppHeader } from '@/components/layout/AppHeader'
+import { Link, Outlet, useLoaderData, useMatches, useNavigation } from 'react-router-dom'
+import { AppHeader, type RouteHandle } from '@/components/layout/AppHeader'
 import type { Me } from '@/lib/rights'
 import { cn } from '@/lib/utils'
 import { BUILD, UMGEBUNG_NAME, umgebung } from '@/lib/version'
@@ -9,9 +9,10 @@ export function ProtectedLayout() {
   const { me } = useLoaderData() as { me: Me | null }
   const navigation = useNavigation()
   const loading = navigation.state === 'loading'
+  const muted = useMatches().some((m) => (m.handle as RouteHandle | undefined)?.ground === 'muted')
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className={cn('flex flex-1 flex-col overflow-x-clip', muted && 'bg-muted')}>
       <AppHeader me={me} />
       {/* Beim Seitenwechsel bleibt der alte Inhalt gedämpft stehen, bis die neuen Daten da sind */}
       <main
@@ -25,7 +26,7 @@ export function ProtectedLayout() {
         )}
         <Outlet />
       </main>
-      <footer className="page-frame pb-6 text-xs text-muted-foreground">
+      <footer className={cn('page-frame pb-6 text-xs', !muted && 'text-muted-foreground')}>
         <Link
           to="/ueber"
           className="rounded-sm tabular-nums underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"

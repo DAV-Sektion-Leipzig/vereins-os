@@ -26,10 +26,12 @@ type Props<T> = {
   caption?: string
   /** Links über der Tabelle, z. B. die Anzahl der Einträge. */
   summary?: ReactNode
+  /** In einem Kasten: ohne eigenen Rahmen und ohne „Breiter anzeigen“, damit die Tabelle nicht über den Kasten wächst. */
+  inset?: boolean
 }
 
-export function ResponsiveTable<T>({ rows, rowKey, columns, card, empty, caption, summary }: Props<T>) {
-  const wide = columns.length >= WIDE_TABLE_COLUMNS
+export function ResponsiveTable<T>({ rows, rowKey, columns, card, empty, caption, summary, inset = false }: Props<T>) {
+  const wide = !inset && columns.length >= WIDE_TABLE_COLUMNS
   const bar = wide ? <WideTableBar>{summary}</WideTableBar> : summary && <p className="text-sm text-muted-foreground tabular-nums">{summary}</p>
 
   if (rows.length === 0) {
@@ -47,7 +49,7 @@ export function ResponsiveTable<T>({ rows, rowKey, columns, card, empty, caption
   return (
     <div className="flex flex-col gap-3">
       {bar}
-      <div className="hidden overflow-hidden rounded-xl border sm:block">
+      <div className={cn('hidden overflow-hidden sm:block', inset ? 'rounded-lg' : 'rounded-xl border')}>
         <Table>
           {caption && <caption className="sr-only">{caption}</caption>}
           <TableHeader>

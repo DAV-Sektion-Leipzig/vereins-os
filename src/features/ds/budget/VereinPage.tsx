@@ -1,15 +1,14 @@
-import { PrinterIcon, TriangleAlertIcon } from 'lucide-react'
-import { useLoaderData, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { CircleHelpIcon, ClipboardCheckIcon, LandmarkIcon, TriangleAlertIcon } from 'lucide-react'
+import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 import { LoadFailed } from '@/components/Meldungen'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useDsAccess } from '@/features/ds/access'
-import { groupItems, type Checks, type VereinData } from '@/features/ds/budget/data'
-import { DataStand, GroupList, PrintHeader, prevDateOf, usePrintExpand } from '@/features/ds/budget/DashboardPage'
-import { BlockHeading, PrintLandscape, Tile } from '@/features/ds/budget/ui'
-import { currentYear, formatDate, formatDateTime, formatEuro, formatWholeEuro } from '@/lib/format'
+import { groupItems, vereinHref, type Checks, type OverviewItem, type VereinData } from '@/features/ds/budget/data'
+import { NoteDialog } from '@/features/ds/budget/dialogs'
+import { DataStand, GroupList, PrintHeader, prevDateOf, usePrintExpand, VereinTiles, YearAndPrint } from '@/features/ds/budget/teile'
+import { Bereich, PrintLandscape } from '@/features/ds/budget/ui'
+import { formatDate, formatDateTime, formatEuro } from '@/lib/format'
 
 const AMPEL_ORDER = { no_plan: 0, over: 1, warn: 2, ok: 3 } as const
 
@@ -17,8 +16,10 @@ const AMPEL_ORDER = { no_plan: 0, over: 1, warn: 2, ok: 3 } as const
 // (die beiden letzten nur mit Reichweite „alle“ oder Budgetpflege, R14).
 export function VereinPage() {
   const { years, year, head, items, unassigned, checks, failed } = useLoaderData() as VereinData
-  const { scopeAll } = useDsAccess()
+  const { scopeAll, myReferate } = useDsAccess()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [noteFor, setNoteFor] = useState<OverviewItem | null>(null)
   const [printing, print] = usePrintExpand()
 
   // Gesamtbudgets nach Ampel: ■ vor ▲ vor ●, dann wie im Finanzplan
@@ -34,67 +35,45 @@ export function VereinPage() {
     .map((x) => x.g)
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PrintLandscape />
       <PrintHeader title={`Budget des Vereins · ${year}`} head={head} />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between print:hidden">
-        <h1 className="text-xl font-semibold">Budget des Vereins</h1>
-        <div className="flex flex-wrap items-end gap-3">
-          {years.length > 1 && (
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="verein-year">Jahr</Label>
-              <Select
-                id="verein-year"
-                compact
-                value={year}
-                onChange={(e) => navigate(Number(e.target.value) === currentYear() ? '/dashboard/verein' : `/dashboard/verein?jahr=${e.target.value}`)}
-              >
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          )}
-          <Button variant="outline" onClick={print}>
-            <PrinterIcon data-icon="inline-start" aria-hidden="true" />
-            Drucken
-          </Button>
-        </div>
-      </div>
+      <h1 className="text-xl font-semibold print:hidden">Verein</h1>
       {failed && <LoadFailed />}
-      <DataStand head={head} year={year} />
-
-      {head?.has_plan && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Tile label="Ausgaben Plan" value={formatWholeEuro(head.expense_plan)} />
-          <Tile label="verbraucht" value={formatWholeEuro(head.expense_actual)} />
-          <Tile label="frei" value={formatWholeEuro(head.expense_free)} />
-          <Tile label="Einnahmen erreicht" value={formatWholeEuro(head.income_actual)}>
-            Plan {formatWholeEuro(head.income_plan)} · fehlt noch {formatWholeEuro(head.income_missing)}
-          </Tile>
-        </div>
-      )}
-
-      {groups.length > 0 && (
-        <section aria-labelledby="groups-heading" className="flex flex-col gap-3">
-          <BlockHeading id="groups-heading" sub="Sortiert nach Ampel: ■ über Plan oder ohne Budget, ▲ knapp, ● im Plan.">
-            Gesamtbudgets
-          </BlockHeading>
-          <GroupList groups={groups} progress={head?.progress ?? null} prevDate={prevDateOf(head)} highlight={null} expandAll={printing} />
-        </section>
-      )}
+      <Bereich
+        id="verein"
+        icon={LandmarkIcon}
+        title="Budget des Vereins"
+        sub={<DataStand head={head} year={year} />}
+        actions={<YearAndPrint years={years} year={year} onYear={(y) => navigate(vereinHref(y, params.get('sicht')))} onPrint={print} />}
+      >
+        {head?.has_plan && <VereinTiles head={head} />}
+        {groups.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0.5">
+              <h3 className="font-medium">Gesamtbudgets</h3>
+              <p className="text-sm text-muted-foreground">
+                Sortiert nach Ampel: ■ über Plan oder ohne Budget, ▲ knapp, ● im Plan.{!scopeAll && ' Einzelbuchungen siehst du nur für dein Referat.'}
+              </p>
+            </div>
+            <GroupList
+              groups={groups}
+              progress={head?.progress ?? null}
+              prevDate={prevDateOf(head)}
+              highlight={myReferate.map((r) => r.id)}
+              expandAll={printing}
+              onNote={setNoteFor}
+            />
+          </div>
+        )}
+      </Bereich>
 
       {scopeAll && unassigned && (
-        <section aria-labelledby="unassigned-heading" className="flex flex-col gap-3">
-          <BlockHeading id="unassigned-heading" sub="Erfolgskonten mit Regel, aber ohne Budgetposten. Betrag Soll − Haben.">
-            Nicht zugeordnete Buchungen
-          </BlockHeading>
+        <Bereich id="unassigned" icon={CircleHelpIcon} title="Nicht zugeordnete Buchungen" sub="Erfolgskonten mit Regel, aber ohne Budgetposten. Betrag Soll − Haben.">
           {unassigned.length === 0 ? (
             <p className="text-sm text-muted-foreground">Alle Buchungen sind einem Budgetposten zugeordnet.</p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border">
+            <div className="overflow-x-auto rounded-lg">
               <Table className="min-w-[40rem]">
                 <TableHeader>
                   <TableRow className="bg-muted hover:bg-muted">
@@ -119,10 +98,11 @@ export function VereinPage() {
               </Table>
             </div>
           )}
-        </section>
+        </Bereich>
       )}
 
       {scopeAll && checks && <CheckSection checks={checks} />}
+      {noteFor && <NoteDialog item={noteFor} onClose={() => setNoteFor(null)} />}
     </div>
   )
 }
@@ -135,8 +115,7 @@ const WARNINGS: Record<string, string> = {
 export function CheckSection({ checks }: { checks: Checks }) {
   const im = checks.import
   return (
-    <section aria-labelledby="check-heading" className="flex flex-col gap-3">
-      <BlockHeading id="check-heading">Prüfung</BlockHeading>
+    <Bereich id="check" icon={ClipboardCheckIcon} title="Prüfung">
       {!im ? (
         <p className="text-sm text-muted-foreground">Noch kein DATEV-Export eingespielt.</p>
       ) : (
@@ -189,6 +168,6 @@ export function CheckSection({ checks }: { checks: Checks }) {
           </ul>
         </div>
       )}
-    </section>
+    </Bereich>
   )
 }

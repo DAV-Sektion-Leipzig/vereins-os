@@ -3,8 +3,9 @@
   "module": {
     "AD": {
       "name": "Administration",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "aenderungen": [
+        { "version": "1.0.11", "datum": "2026-12-31", "text": "Startseite: „Ganzes Dashboard“ öffnet jetzt den neuen Überblick des Dashboards." },
         { "version": "1.0.10", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft zum Beispiel den Beginn und das Ende von Rechtevorlagen." },
         { "version": "1.0.9", "datum": "2026-12-24", "text": "Seiten und Filter reagieren schneller: Eigene Rechte werden 30 Sekunden gemerkt. Die Datenbank prüft weiterhin jeden Zugriff." },
         { "version": "1.0.8", "datum": "2026-12-24", "text": "Vereins OS startet schneller: Jedes Modul wird erst beim Öffnen geladen. Nach einer neuen Version lädt sich die Seite bei Bedarf selbst neu." },
@@ -134,8 +135,10 @@
     },
     "DS": {
       "name": "Dashboard",
-      "version": "2.0.0",
+      "version": "2.1.1",
       "aenderungen": [
+        { "version": "2.1.1", "datum": "2026-12-31", "text": "Steht nichts an, heißt es unter „Zu tun“ jetzt „Nichts zu tun.“" },
+        { "version": "2.1.0", "datum": "2026-12-31", "text": "Das Dashboard ist übersichtlicher: Der Überblick zeigt, was gerade wichtig ist. Budget, Gruppen und Verein haben eigene Seiten im Menü." },
         { "version": "2.0.0", "datum": "2026-12-31", "text": "Neu: Auswertung der Gruppen. Das Dashboard zeigt je Gruppe Teilnehmer:innen, Anwesenheit, Trainings, Betreuungsschlüssel und Betreuung im Vergleich zum Vorjahr, mit Hinweisen, wo etwas zu tun ist." },
         { "version": "1.1.8", "datum": "2026-12-24", "text": "Nachts zwischen 0 und 1 Uhr (Sommer 2 Uhr) gilt jetzt überall schon der neue Tag. Betrifft das Budgetjahr zum Jahreswechsel." },
         { "version": "1.1.7", "datum": "2026-12-24", "text": "Budgetpflege: Der Wechsel zwischen den Reitern lädt die Daten nicht mehr neu." },

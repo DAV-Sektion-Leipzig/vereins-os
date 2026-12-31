@@ -80,7 +80,7 @@ Zeitlimit je Tabelle (Nachtrag A28): Mit den heutigen Daten lief der Abzug in be
 |---|---|---|---|---|
 | 28 | Testsystem | „Abzug jetzt erstellen“ | „erfolgreich“, im Ordner `listen/` liegen fünf Excel-Dateien | erledigt (PO, 31.12.2026) |
 | 29 | Testsystem | Dateien in Microsoft Excel öffnen | alle fünf öffnen sich ohne Fehlermeldung | erledigt (PO, 31.12.2026) |
-| 30 | Testsystem | Auswahllisten in Excel, z. B. „Referat“ und „Vergütung“ | Liste klappt auf, andere Werte werden abgewiesen | offen (PO), nicht zurückgemeldet |
+| 30 | Testsystem | Auswahllisten in Excel, z. B. „Referat“ und „Vergütung“ | Liste klappt auf, andere Werte werden abgewiesen | erledigt (PO, 31.12.2026): Liste „Referat“ klappt auf und zeigt alle neun Referate; Abweisen anderer Werte nicht gesondert geprüft |
 | 31 | Produktiv | Abzug nach dem Ausrollen | wie im Testsystem; Stichprobe: Namen, führende Nullen, Verträge | offen (PO) |
 
 Zeitlimit je Datei: Mit den Testdaten lief jede Liste bei Supabase ohne Überschreitung durch. Mit den Daten in Produktiv zeigt es der erste Abzug dort; lokal brauchten 30.000 Zeilen 0,3 Sekunden (Grenze 2 Sekunden).

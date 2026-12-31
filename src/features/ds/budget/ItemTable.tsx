@@ -33,7 +33,7 @@ export function ItemTable({ items, progress, prevDate, showGroup = false, onNote
 function Rows({ title, items, progress, prevDate, showGroup, onNote }: Props & { title: string }) {
   const isIncome = items[0]?.kind === 'income'
   return (
-    <div className="overflow-hidden rounded-xl border" role="table" aria-label={title}>
+    <div className="overflow-hidden rounded-xl border in-data-bereich:rounded-lg in-data-bereich:border-0" role="table" aria-label={title}>
       <div role="row" className={cn('hidden gap-3 border-b bg-muted px-3 py-2 text-sm font-medium sm:grid', COLS)}>
         <span role="columnheader">{title}</span>
         <span role="columnheader" className="text-right">
