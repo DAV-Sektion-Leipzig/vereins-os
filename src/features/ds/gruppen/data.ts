@@ -1,6 +1,6 @@
 // Daten zur Auswertung der Gruppen aus ds_group_overview und ds_group_detail (spec.md DS v0.3 Abschnitt 12.7).
-import type { LoaderFunctionArgs } from 'react-router-dom'
-import { loadDsAccess } from '@/features/ds/access'
+import { redirect, type LoaderFunctionArgs } from 'react-router-dom'
+import { loadDsAccess, referatFor } from '@/features/ds/access'
 import { dsRpc, type DsError } from '@/features/ds/errors'
 import { halfParam, parseHalf, type Figures, type RatedFigures, type Supervisor, type Training, type TrainingTime } from '@/features/ds/gruppen/regeln'
 import { hrefWith } from '@/lib/url'
@@ -21,12 +21,26 @@ export type GroupOverview = {
   previous_total: Extras
 }
 
-/** Auswertung im Dashboard: null = Sicht „Verein“ ohne Gruppen. */
+/** Auswertung im Überblick: null = Sicht „Verein“ ohne Gruppen. */
 export type GroupsData = { overview: GroupOverview; error: null } | { overview: null; error: DsError } | null
 
 export async function loadGroups(referatId: string, half: string | null): Promise<GroupsData> {
   const res = await dsRpc<GroupOverview>('ds_group_overview', { p_referat: referatId, p_half: parseHalf(half) })
   return res.error ? { overview: null, error: res.error } : { overview: res.data, error: null }
+}
+
+export type GruppenData = { referatId: string; groups: GroupsData }
+
+export async function loadGruppen({ request }: LoaderFunctionArgs): Promise<GruppenData> {
+  const access = await loadDsAccess()
+  const params = new URL(request.url).searchParams
+  const referatId = referatFor(params.get('sicht'), access)
+  if (!referatId) throw redirect('/dashboard/verein')
+  return { referatId, groups: await loadGroups(referatId, params.get('halbjahr')) }
+}
+
+export function gruppenHref(referatId: string, half: string | null = null): string {
+  return hrefWith('/dashboard/gruppen', { sicht: referatId, halbjahr: half && halfParam(half) })
 }
 
 export type Participant = {

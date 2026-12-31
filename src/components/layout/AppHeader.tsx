@@ -11,6 +11,8 @@ import { BUILD, modulversion, umgebung } from '@/lib/version'
 export type RouteHandle = {
   moduleName?: string
   moduleCode?: ModuleCode
+  /** Grauer Grund für Seiten aus abgesetzten Kästen (DESIGN.md); Text darauf in Felsgrau dunkel. */
+  ground?: 'muted'
 }
 
 function useModule(): RouteHandle {

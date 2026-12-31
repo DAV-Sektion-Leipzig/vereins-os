@@ -6,7 +6,7 @@ zusammengesetzten, `src/lib/` die Helfer ohne Oberfläche. Was mehrere Module fa
 
 | Baustein | Wofür |
 |---|---|
-| `ModuleLayout` | Rahmen eines Moduls mit Navigation |
+| `ModuleLayout` | Rahmen eines Moduls mit Navigation; `band` für Module mit grauem Grund |
 | `BackLink` | Zurück-Link über der Überschrift |
 | `Section` | Abschnitt einer Seite mit Überschrift |
 | `FormError`, `LoadFailed`, `HintBadge` (`Meldungen`) | Fehlermeldung, Ladefehler mit „Erneut laden“, Hinweis ohne Sperre |

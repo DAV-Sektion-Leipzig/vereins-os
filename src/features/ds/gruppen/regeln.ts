@@ -142,6 +142,23 @@ export function ratioText(f: Figures): string {
   return f.unchecked === f.trainings ? 'nicht prüfbar' : 'eingehalten'
 }
 
+/** Grund für den Status in Kurzform, für den Überblick. */
+export function reasonText(f: RatedFigures): string {
+  const reasons = [
+    f.rating_ratio === 'bad' || f.rating_ratio === 'warn' ? `Betreuungsschlüssel ${ratioText(f)}` : '',
+    f.rating_licensed === 'bad' ? 'keine Trainer:in mit Lizenz' : '',
+    f.rating_attendance === 'bad' || f.rating_attendance === 'warn' ? `Anwesenheit ${approx(percent(f.attendance), f.estimated)}` : '',
+    f.rating_cancelled === 'warn' ? `${count(f.cancelled ?? 0, 'Training', 'Trainings')} abgesagt` : '',
+    f.status === 'high' ? count(f.trials ?? 0, 'Probetraining', 'Probetrainings') : '',
+  ]
+  return reasons.filter(Boolean).join(', ')
+}
+
+/** Gruppen mit Hinweis; ohne Daten zählt nicht dazu. */
+export function flaggedGroups<T extends { status: GroupStatus }>(groups: T[]): T[] {
+  return groups.filter((g) => g.status !== 'ok' && g.status !== 'none')
+}
+
 const STATUS_RANK: Record<GroupStatus, number> = { bad: 0, warn: 1, high: 2, ok: 3, none: 4 }
 
 export function byStatus<T extends { status: GroupStatus; name: string }>(groups: T[]): T[] {

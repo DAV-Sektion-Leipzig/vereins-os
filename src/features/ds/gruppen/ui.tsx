@@ -47,6 +47,20 @@ export function RatedValue({ rating, children }: { rating: Rating; children: Rea
   )
 }
 
+/** Zählleiste: Anzahl der Gruppen je Status. */
+export function StatusCounts({ groups, estimated }: { groups: { status: GroupStatus }[]; estimated: boolean }) {
+  const n = (status: GroupStatus) => groups.filter((g) => g.status === status).length
+  return (
+    <div className="flex flex-wrap gap-2">
+      <ToneBadge tone="bad">{n('bad')} handeln</ToneBadge>
+      <ToneBadge tone="warn">{n('warn')} beobachten</ToneBadge>
+      {!estimated && <ToneBadge tone="high">{n('high')} Nachfrage hoch</ToneBadge>}
+      <ToneBadge tone="ok">{n('ok')} ok</ToneBadge>
+      {n('none') > 0 && <ToneBadge tone="none">{n('none')} keine Daten</ToneBadge>}
+    </div>
+  )
+}
+
 export function DeltaText({ value }: { value: Delta | null }) {
   if (!value) return null
   return (
@@ -59,9 +73,11 @@ export function DeltaText({ value }: { value: Delta | null }) {
   )
 }
 
-export function HalfSelect({ id, half, current, onChange }: { id: string; half: string; current: string; onChange: (half: string) => void }) {
+type HalfSelectProps = { id: string; half: string; current: string; onChange: (half: string) => void; /** Beschriftung links statt darüber. */ inline?: boolean }
+
+export function HalfSelect({ id, half, current, onChange, inline = false }: HalfSelectProps) {
   return (
-    <div className="flex flex-col gap-1 print:hidden">
+    <div className={cn('flex print:hidden', inline ? 'items-center gap-2' : 'flex-col gap-1')}>
       <Label htmlFor={id}>Halbjahr</Label>
       <Select id={id} compact value={half} onChange={(e) => onChange(e.target.value)}>
         {selectableHalves(current).map((h) => (

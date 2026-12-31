@@ -192,6 +192,8 @@ Ein fester Rahmen für alle Seiten: maximal 80rem (1280 px) breit, mittig, 24 px
 
 Tabellen, Listen und Karten füllen den Rahmen. Fließtext und Eingabefelder werden höchstens 48rem breit, Formulare begrenzen sich selbst (28 bis 48rem); beides linksbündig, nicht mittig.
 
+**Seiten aus Kästen.** Seiten, die mehrere eigenständige Bereiche zeigen (Dashboard), stehen auf der Felsgrau-Fläche (`RouteHandle.ground: 'muted'`), jeder Bereich als weißer Kasten mit Kopfzeile: Symbol auf grünem Hauch, Titel, Stand, rechts die Auswahl, die nur für diesen Bereich gilt (`Bereich`). Kennzahlen und Tabellen darin haben keinen eigenen Rahmen. Direkt auf der Fläche steht Text nur in Felsgrau dunkel (Weißgrund-Regel). Die Navigation des Moduls ist dann ein weißes Band mit 2-px-Unterstrich unter der aktiven Seite (`ModuleLayout band`). Freigabe Product Owner 31.12.2026.
+
 **Die Ruhe-Regel.** Beim Seitenwechsel, beim Laden, beim Öffnen von Dialogen und bei „Breiter anzeigen“ bewegt sich der Rahmen waagerecht nicht. Keine Seite ändert die Breite des Rahmens; der Platz für den Rollbalken bleibt immer frei (`scrollbar-gutter: stable`).
 
 Mobil ab 375 px: Die Kopfzeile zeigt Logo und Modulname; Name der angemeldeten Person und „Abmelden“ stehen rechts übereinander. Ohne Modul steht „Vereins OS“. Die Willkommensgrafik der Startseite ist mobil (unter 640 px) ein Streifen von 72 px, ab 640 px 176 px hoch. Tabellen werden mobil zu Karten (PRODUCT.md).
@@ -207,7 +209,7 @@ Flach. Tiefe entsteht über Linien (Felsgrau-Linie) und die gedämpfte Fläche, 
 
 ## Shapes
 
-Sanft gerundete Ecken: 10 px für Bedienelemente, 14 px für Karten, Pillenform für Status-Kennzeichen. Linien immer 1 px; das Markenband ist mit 3 px die einzige Ausnahme.
+Sanft gerundete Ecken: 10 px für Bedienelemente, 14 px für Karten, Pillenform für Status-Kennzeichen. Linien immer 1 px; Ausnahmen sind das Markenband (3 px) und der Unterstrich der Navigation (2 px).
 
 ### Named Rules
 **Die Schutzzonen-Regel.** Um das Sektionslogo bleibt rundum frei, was das Edelweiß hoch ist (docs/marke.md). Das Edelweiß misst rund 63 % der Höhe der Logodatei, die Zone ist also rund 0,63 × Logohöhe, gemessen ab der Kante der Datei. Kopfzeile: Logo 38 px, Zone 24 px zu Markenband, Unterkante der Kopfzeile, Bildschirmrand und Trennlinie. Anmeldung: Logo 80 px, Zone mindestens 50 px (56 px Abstand zur Karte). Wer das Logo größer setzt, vergrößert die Zone mit.

@@ -29,9 +29,9 @@ Vieles funktioniert genauso wie bei den Referent:innen. Dort ist es Schritt für
 
 Du siehst das Budget **aller Referate** mit Einzelbuchungen. Unter **„Verein“** stehen zusätzlich die Summen des Vereins, die Gesamtbudgets nach Ampel, die **nicht zugeordneten Buchungen** und die **Prüfung** des letzten DATEV-Exports.
 
-![Sicht „Verein“ mit Summen, Gesamtbudgets, nicht zugeordneten Buchungen und Prüfung](bilder/ds-verein.png)
+![Seite „Verein“ mit Summen, Gesamtbudgets, nicht zugeordneten Buchungen und Prüfung](bilder/ds-verein.png)
 
-Wie du das Dashboard liest, steht im Abschnitt [Dashboard](02-referentinnen.md#dashboard-budget-meines-referats). Wählst du oben ein Referat mit Gruppen als Sicht, siehst du auch die [Auswertung der Gruppen](02-referentinnen.md#auswertung-der-gruppen). Namen von Teilnehmer:innen siehst du dort mit Rechten auf Gruppen; der Vorstand sieht nur Zahlen. Finanzplan, Zuordnung und DATEV-Import pflegt die Budgetpflege: [Anleitung für die Budgetpflege](05-budgetpflege.md).
+Wie du das Dashboard liest, steht im Abschnitt [Dashboard](02-referentinnen.md#dashboard-budget-meines-referats). Auf den Seiten **„Budget“** und **„Gruppen“** wählst du oben rechts das Referat. Unter „Gruppen“ steht die [Auswertung der Gruppen](02-referentinnen.md#auswertung-der-gruppen). Namen von Teilnehmer:innen siehst du dort mit Rechten auf Gruppen; der Vorstand sieht nur Zahlen. Finanzplan, Zuordnung und DATEV-Import pflegt die Budgetpflege: [Anleitung für die Budgetpflege](05-budgetpflege.md).
 
 ---
 

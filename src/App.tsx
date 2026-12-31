@@ -26,6 +26,8 @@ const tk = lazyPages(() => import('@/features/tk/routes'))
 const ma = lazyPages(() => import('@/features/ma/routes'))
 const fi = lazyPages(() => import('@/features/fi/routes'))
 
+const GRAUER_GRUND: RouteHandle = { ground: 'muted' }
+
 /** Fehlerseite für alle Routen darunter, ohne eigenen Pfad; der umgebende Rahmen (Kopfzeile) bleibt stehen. */
 function withErrorPage(children: RouteObject[]): RouteObject[] {
   return [{ errorElement: <FehlerPage />, children }]
@@ -68,8 +70,10 @@ export const router = createBrowserRouter(withErrorPage([
         lazy: ds('layout'),
         handle: { moduleName: 'Dashboard', moduleCode: 'DS' } satisfies RouteHandle,
         children: [
-          { index: true, lazy: ds('uebersicht') },
-          { path: 'verein', lazy: ds('verein') },
+          { index: true, lazy: ds('ueberblick'), handle: GRAUER_GRUND },
+          { path: 'budget', lazy: ds('budget'), handle: GRAUER_GRUND },
+          { path: 'gruppen', lazy: ds('gruppen'), handle: GRAUER_GRUND },
+          { path: 'verein', lazy: ds('verein'), handle: GRAUER_GRUND },
           { path: 'budget/posten/:id', lazy: ds('posten') },
           { path: 'gruppen/:id', lazy: ds('gruppe') },
           { path: 'budget/pflege', lazy: ds('pflege') },

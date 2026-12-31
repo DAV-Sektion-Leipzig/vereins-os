@@ -5,13 +5,12 @@ import { ResponsiveTable, type Column } from '@/components/ResponsiveTable'
 import { Section } from '@/components/Section'
 import { DS_MESSAGES } from '@/features/ds/errors'
 import { Tile } from '@/features/ds/budget/ui'
-import { groupHref, type GroupDetail, type GroupDetailData, type Participant } from '@/features/ds/gruppen/data'
+import { groupHref, gruppenHref, type GroupDetail, type GroupDetailData, type Participant } from '@/features/ds/gruppen/data'
 import {
   approx,
   attendanceDelta,
   count,
   halfLabel,
-  halfParam,
   hints,
   noParticipants,
   oneDecimal,
@@ -24,7 +23,6 @@ import {
 } from '@/features/ds/gruppen/regeln'
 import { DeltaText, EstimatedNote, HalfSelect, StatusBadge, ToneBadge } from '@/features/ds/gruppen/ui'
 import { formatDate, personName } from '@/lib/format'
-import { hrefWith } from '@/lib/url'
 import { cn } from '@/lib/utils'
 
 const ROLE_LABELS: Record<Supervisor['role'], string> = { group_lead: 'Gruppenleitung', trainer: 'Trainer:in', helper: 'Helfer:in' }
@@ -36,7 +34,7 @@ export function GruppePage() {
     const known = error.code.startsWith('DS_')
     return (
       <div className="flex flex-col gap-4">
-        <BackLink to="/dashboard">Dashboard</BackLink>
+        <BackLink to="/dashboard/gruppen">Gruppen</BackLink>
         <h1 className="text-xl font-semibold">Gruppe</h1>
         {known ? <p className="text-sm text-muted-foreground">{error.text}</p> : <LoadFailed />}
       </div>
@@ -48,12 +46,12 @@ export function GruppePage() {
 function Detail({ d }: { d: GroupDetail }) {
   const navigate = useNavigate()
   const f = d.figures
-  const back = hrefWith('/dashboard', { sicht: d.referat_id, halbjahr: halfParam(d.half) })
+  const back = gruppenHref(d.referat_id, d.half)
   const list = hints(f, d.supervisors, d.trainings)
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <BackLink to={back}>Dashboard · {d.referat_name}</BackLink>
+        <BackLink to={back}>Gruppen · {d.referat_name}</BackLink>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-3">

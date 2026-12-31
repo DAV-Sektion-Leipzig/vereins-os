@@ -1,6 +1,6 @@
 // Bausteine der Budget-Sicht (sichten.md, Skizze „Dashboard Kinder und Jugend“): Ampel mit Form und Wort (R6),
 // Balken mit Strich für den Jahresfortschritt (R7) und schraffierter Vorschau (R18), Vorjahr mit Pfeil (R20).
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { formatWholeEuro } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Ampel } from '@/features/ds/budget/data'
@@ -124,7 +124,7 @@ export function PrevYear({ value, current, found, date }: { value: number | null
 
 export function Tile({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border bg-card px-4 py-3">
+    <div className="flex flex-col gap-1 rounded-xl border bg-card px-4 py-3 in-data-bereich:rounded-none in-data-bereich:border-0 in-data-bereich:p-0">
       <span className="text-sm text-muted-foreground">{label}</span>
       <span className="text-2xl font-semibold tabular-nums">{value}</span>
       {children && <span className="text-xs text-muted-foreground">{children}</span>}
@@ -132,7 +132,44 @@ export function Tile({ label, value, children }: { label: string; value: ReactNo
   )
 }
 
-/** Abschnittsüberschrift mit Nummer wie in der Skizze (① Zu tun, ② Budget …). */
+type BereichProps = {
+  id: string
+  icon: ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>
+  title: ReactNode
+  sub?: ReactNode
+  /** Rechts in der Kopfzeile, z. B. Auswahl des Jahres und „Drucken“. */
+  actions?: ReactNode
+  /** Verweis am unteren Rand. */
+  footer?: ReactNode
+  className?: string
+  children: ReactNode
+}
+
+/** Abgesetzter Bereich mit Kopfzeile auf grauem Grund (DESIGN.md). Bausteine darin verlieren über `in-data-bereich` ihren eigenen Rahmen. */
+export function Bereich({ id, icon: Icon, title, sub, actions, footer, className, children }: BereichProps) {
+  return (
+    <section data-bereich="" aria-labelledby={`${id}-heading`} className={cn('flex min-w-0 flex-col rounded-xl border bg-card', className)}>
+      <div className="flex flex-col gap-3 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary print:hidden">
+            <Icon className="size-4.5" aria-hidden="true" />
+          </span>
+          <div className="flex min-w-0 flex-col">
+            <h2 id={`${id}-heading`} className="font-semibold">
+              {title}
+            </h2>
+            {sub && <div className="text-sm text-muted-foreground">{sub}</div>}
+          </div>
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-3 print:hidden">{actions}</div>}
+      </div>
+      <div className="flex flex-1 flex-col gap-6 px-4 py-5 sm:px-6">{children}</div>
+      {footer && <div className="border-t px-4 py-3 text-sm sm:px-6 print:hidden">{footer}</div>}
+    </section>
+  )
+}
+
+/** Abschnittsüberschrift ohne eigene Fläche. */
 export function BlockHeading({ id, children, sub }: { id: string; children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
