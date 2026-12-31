@@ -9,9 +9,14 @@ export type Mapping = {
   children: Record<string, string>
   /** Schlüssel Vor- und Nachname, klein geschrieben, Leerzeichen zusammengefasst */
   persons: Record<string, string>
+  /** Gruppen ohne eigene Teilnehmer:innen: Kinder werden in allen Gruppen gesucht */
+  open_groups: string[]
 }
 
-export const emptyMapping = (): Mapping => ({ groups: {}, locations: {}, children: {}, persons: {} })
+/** Werte der Spalte „Gruppe“, klein geschrieben (Product Owner 31.12.2026) */
+export const OPEN_GROUPS = ['kader', 'ohne feste gruppe']
+
+export const emptyMapping = (): Mapping => ({ groups: {}, locations: {}, children: {}, persons: {}, open_groups: [...OPEN_GROUPS] })
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
