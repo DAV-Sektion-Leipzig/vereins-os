@@ -105,7 +105,7 @@ test('Bericht: Zahlen je Blatt, Meldungen auf Deutsch, Spalte auch bei Meldungen
     ...nothing, errors: [{ sheet: 'Verträge', row: 7, code: 'GR_IBAN_INVALID' }], skipped: [{ sheet: 'Aktive', row: 3, column: 'Ort', code: 'SC_IMPORT_CONFLICT' }] } })
   assert.match(report, /\| Aktive \| 0 \| 1 \| 0 \|/)
   assert.match(report, /Blatt „Verträge“, Zeile 7, Spalte „IBAN“: .*IBAN/)
-  assert.match(report, /Zeile 3, Spalte „Ort“: Der Wert wurde seit dem Abzug auch im Vereins OS geändert/)
+  assert.match(report, /Zeile 3, Spalte „Ort“: Konflikt: Dieser Wert wurde in der Liste geändert und seit dem Abzug auch im Vereins OS/)
   assert.match(messageFor({ sheet: 'x', row: 1, code: 'SC_IMPORT_DB', detail: '22P02' }), /22P02/)
 })
 

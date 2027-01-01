@@ -271,7 +271,7 @@ Hat die Geschäftsstelle bei einem Ausfall in den **Listen für den Notbetrieb**
 
 3. Lies den Bericht `listen.pruefbericht.md` im Ordner mit den Kopien:
    - **Fehler:** Damit wird nichts geschrieben. Korrigiere die genannte Stelle in der Kopie und starte den Probelauf neu.
-   - **Nicht übernommen:** Der Wert wurde inzwischen auch im Vereins OS geändert, oder der Einsatz ist schon abgerechnet. Das Vereins OS behält seinen Wert. Die Geschäftsstelle entscheidet, ob sie ihn von Hand ändert.
+   - **Nicht übernommen:** Der Wert wurde inzwischen auch im Vereins OS geändert, der Eintrag wurde dort gelöscht, oder der Einsatz ist schon abgerechnet. Der Grund steht bei jeder Stelle. Liegt es an einer einzelnen Angabe, bleibt nur sie liegen, der Rest der Zeile wird übernommen. Das Vereins OS behält seinen Wert. Die Geschäftsstelle entscheidet, ob sie ihn von Hand ändert.
    - **Hinweise:** zum Beispiel fehlende Zeilen. Es wird nie etwas gelöscht. Steht dort, dass es eine Person mit diesem Namen schon gibt, kläre das **vor** dem Einspielen.
 4. Starte den **Lauf** mit `--run` statt `--dry-run`. Das Skript prüft noch einmal und fragt dann nach der **Projekt-Ref** als Bestätigung.
 5. Gib der Geschäftsstelle den Bericht `listen.abschlussbericht.md`. Lösche danach die Kopien: Sie enthalten Bankverbindungen und Angaben zur Gesundheit.
