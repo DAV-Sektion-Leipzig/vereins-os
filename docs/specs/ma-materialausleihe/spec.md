@@ -2,9 +2,10 @@
 
 Teil A: MVP Bestand (umgesetzt) · Teil B: Iteration 1a – Belegungsplan und Ausleihen (umgesetzt) · Teil C: Iteration 1b – Ausgabe, Rücknahme, Gebühr und Kaution (umgesetzt) · Teil D: Iteration 2 – Homepage
 
-Version: 0.9 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Ready (freigegeben 25.12.2026), Teil D Ready (freigegeben 31.12.2026) · Stand: 31.12.2026 · Product Owner: Toni Werner
+Version: 0.10 · Status: Teil A Ready (freigegeben 22.12.2026), Teil B Ready (freigegeben 22.12.2026), Teil C Ready (freigegeben 25.12.2026), Teil D Ready (freigegeben 31.12.2026) · Stand: 02.01.2027 · Product Owner: Toni Werner
 Stories: docs/specs/ma-materialausleihe/02-stories.md (US-MA-01 bis US-MA-13, v0.2)
 Grundlage: 00-steckbrief.md v1.0, 01-erhebung.md v0.5 (Regeln R1–R7), 02-stories.md v0.2 (R8–R18, Annahmen A1–A7 bestätigt am 22.12.2026), rollen.md v1.5, glossar.md v1.13 (Abschnitt „Materialausleihe“), tech-stack.md, spec.md AD (Module, Rechtevorlagen, `ad_has_level`, Muster der Modul-Migrationen wie `ad_tk_module`), spec.md SC (Muster „Schreiben nur über Funktionen“).
+Änderungen v0.10: Teil D: Versand der E-Mails jede Minute, Hinweis auf der Seite angepasst (Product Owner 02.01.2027).
 Änderungen v0.9: Teil D – Iteration 2 (US-MA-37 bis US-MA-44) mit Annahmen A67 bis A75, bestätigt vom Product Owner 31.12.2026.
 Änderungen v0.8: Teil C – Iteration 1b (US-MA-24 bis US-MA-36) mit Annahmen A48 bis A57, bestätigt vom Product Owner 25.12.2026; Teil A: eine Ausleihgebühr für 3 Wochen (`loan_fee`) statt `fee_day` und `fee_week` (Auftrag Product Owner 25.12.2026; umgesetzt mit Migration `20270103000800`).
 Änderungen v0.7: Belegungsplan (B6, B6.1, US-MA-14 AK2/AK8): fortlaufender Zeitraum „1 Woche“, „4 Wochen“ (Standard) oder „8 Wochen“, Beginn 3 Tage vor heute bzw. dem gewählten Tag, „‹“/„›“ je eine Woche; Monatsband über den Tagen, Strich am Monatswechsel, vergangene Tage schraffiert; angeschnittene Balken mit Pfeil und „seit …“/„bis …“; breite Ansicht mit „Breiter anzeigen“ und Zeilen im Wechsel wie die Tabellen. Ersetzt Woche ab Montag und Kalendermonat (Product Owner 23.12.2026). Nur Oberfläche, `ma_occupancy` (höchstens 93 Tage) bleibt.
@@ -1038,7 +1039,7 @@ Alle übrigen Funktionen aus Teil C behandeln `requested` als gesperrt (`MA_LOAN
 - Neue Platzhalter: `frist`, `gebuehr`, `kaution`, `summe`, `empfaenger`, `iban`, `verwendungszweck`, `grund`, `ausleihordnung`; `link` nur bei `ma_loan_confirm_request`. Material ohne Nummern der Stücke. Kein Name.
 - Pfad des Links: `/ausleihe#bestaetigen={schluessel}`. Der Teil nach `#` wird beim Aufruf nicht an den Server gesendet und steht deshalb in keinem Zugriffsprotokoll.
 - Der Link öffnet die Seite des Vereins OS in einem eigenen Fenster, nicht auf dav-leipzig.de (A71).
-- Der Postausgang wird alle 5 Minuten verschickt. Die Seite sagt deshalb: „Die E-Mail kommt in den nächsten 10 Minuten. Schau auch im Spam-Ordner nach.“
+- Der Postausgang wird jede Minute verschickt. Die Seite sagt deshalb: „Die E-Mail kommt in den nächsten Minuten. Schau auch im Spam-Ordner nach.“
 
 ## D6. Zustände und Übergänge (Ergänzung C4)
 

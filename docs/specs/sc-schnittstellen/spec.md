@@ -1,8 +1,9 @@
 # Spec: Schnittstellen-Connector (SC) – MVP E-Mail über Brevo
 
-Version: 0.8 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf, Abschnitt 14 Ready (freigegeben 25.12.2026), Abschnitt 15 Ready (freigegeben 31.12.2026) · Stand: 31.12.2026 · Product Owner: Toni Werner
+Version: 0.9 · Status: Ready (freigegeben 27.10.2026), Abschnitt 12 Entwurf, Abschnitt 14 Ready (freigegeben 25.12.2026), Abschnitt 15 Ready (freigegeben 31.12.2026) · Stand: 02.01.2027 · Product Owner: Toni Werner
 Stories: docs/specs/sc-schnittstellen/02-stories.md (US-SC-01 bis US-SC-16, v0.2)
 Grundlage: 00-steckbrief.md v0.6, 01-erhebung.md v0.4 (Regeln R1–R16), 02-stories.md v0.2 (R17, R18), rollen.md v1.4, glossar.md v1.11, tech-stack.md v0.10, spec.md AD (Zugänge, `ad_audit_log`, Notfall-Admin, Muster der Edge Functions `ad-invite`), querschnitt-administration.md (P9, P10, P16).
+Änderungen v0.9: Versand jede Minute statt alle 5 Minuten; Läufe des Versand-Jobs werden nach 7 Tagen gelöscht (Product Owner 02.01.2027).
 Änderungen v0.8: Abschnitt 15: Link zum Bestätigen und `sc_mail_forget` für die Materialausleihe Iteration 2 (freigegeben Product Owner 31.12.2026).
 Änderungen v0.7: Abschnitt 14: E-Mails an Adressen ohne Person für die Materialausleihe (Abhängigkeit bestätigt, Product Owner 25.12.2026).
 Änderungen v0.6: Abschnitt 12: zum Start nur Überweisung über Stripe, Stufe 2 vor Iteration 3 der Materialausleihe (Product Owner 25.12.2026, Q-MA49, Q-MA50).
@@ -30,7 +31,7 @@ Regelverweise: „R…“ = 01-erhebung.md SC (R1–R16) bzw. 02-stories.md SC (
 
 **Architektur (Entscheidung dieser Spec, bestätigt als A1 durch den Product Owner 27.10.2026):**
 - **Einstellen** in den Postausgang nur über die Datenbankfunktion `sc_mail_enqueue` (security definer, nicht für `authenticated` ausführbar), aufgerufen aus Datenbankfunktionen und Triggern der Module.
-- **Versenden** nur über die Edge Function `sc-send` (R1). pg_cron ruft alle 5 Minuten `sc_dispatch()` auf; diese ruft über **pg_net** die Edge Function mit einem Dispatch-Geheimnis auf, aber nur, wenn E-Mails fällig sind. Die Edge Function holt die fälligen E-Mails über Funktionen, die nur `service_role` ausführen darf (Muster `ad_apply_invite`), liest den Key aus Vault und ruft `POST https://api.brevo.com/v3/smtp/email` auf.
+- **Versenden** nur über die Edge Function `sc-send` (R1). pg_cron ruft jede Minute `sc_dispatch()` auf; diese ruft über **pg_net** die Edge Function mit einem Dispatch-Geheimnis auf, aber nur, wenn E-Mails fällig sind. Die Edge Function holt die fälligen E-Mails über Funktionen, die nur `service_role` ausführen darf (Muster `ad_apply_invite`), liest den Key aus Vault und ruft `POST https://api.brevo.com/v3/smtp/email` auf.
 - **Key** liegt in Vault unter dem Namen `sc_connection_<id>`; `sc_connections` speichert nur die letzten 4 Zeichen. Schreiben über `sc_set_key` (Admin), Lesen nur über `sc_connection_key` (nur `service_role`).
 - **Test-E-Mail** sendet `sc-send` synchron im Auftrag des Admins (JWT, Prüfung SC ≥ edit), damit die Oberfläche das Ergebnis sofort zeigt.
 
@@ -148,7 +149,8 @@ Alle `security definer`, `set search_path = ''`, `revoke all … from public, an
 - `sc_test_prepare(p_connection uuid, p_user uuid) returns table(recipient_email, subject, body, sender_email, sender_name)` und `sc_test_report(p_connection uuid, p_user uuid, p_ok boolean, p_message text)` – Test-E-Mail an die Login-Adresse des Admins; Erfolg setzt `last_test_ok_at`, bei `disturbed`/`expired` mit gültigem Datum zurück auf `active`; Protokoll `test`.
 
 **Jobs (pg_cron, Eigentümer postgres):**
-- `sc_dispatch()` alle 5 Minuten (`*/5 * * * *`): gibt es fällige E-Mails (`waiting`, `next_attempt_at <= now()`, nicht gesperrt) und eine aktive Anbindung, dann `net.http_post` an Vault `sc_dispatch_url` mit Header `x-sc-dispatch-secret`; fehlt einer der Vault-Einträge, nichts tun (lokaler Stack, CI).
+- Job `sc-dispatch-log` täglich um 03:05 UTC: löscht Läufe von `sc-dispatch` aus `cron.job_run_details`, die älter als 7 Tage sind; die Läufe der anderen Jobs bleiben.
+- `sc_dispatch()` jede Minute (`* * * * *`): gibt es fällige E-Mails (`waiting`, `next_attempt_at <= now()`, nicht gesperrt) und eine aktive Anbindung, dann `net.http_post` an Vault `sc_dispatch_url` mit Header `x-sc-dispatch-secret`; fehlt einer der Vault-Einträge, nichts tun (lokaler Stack, CI).
 - `sc_daily()` täglich 02:40: (1) Erinnerung Ablauf: für Anbindungen mit `key_expires_on = heute + 30` bzw. `+ 7` je Nutzer mit SC manage `sc_mail_enqueue('sc_key_expiry', …)`, Dedupe `sc_key_expiry:<id>:<datum>:<30|7>`; (2) `key_expires_on <= heute` → `expired`; (3) `waiting` älter als 7 Tage → `failed` „zu alt“; (4) Löschlauf R12: `sc_outbox` und `sc_log` mit `state_changed_at` bzw. `created_at` älter als 90 Tage.
 
 **Trigger (Anlass AD, US-SC-14):** `after insert on ad_audit_log for each row when (new.action = 'emergency_login')` → für jede Person mit aktivem Zugang, AD manage und `is_emergency = false`: `sc_mail_enqueue('ad_emergency_login', person, {"zeitpunkt": …}, 'ad_emergency_login:<log-id>:<person>')`. Jeder Fehler wird abgefangen und als `enqueue_rejected` protokolliert; die Anmeldung scheitert nie.
@@ -244,7 +246,7 @@ Texte deutsch, Ansprache mit „du“, Begriffe nach glossar.md (Schnittstellen,
 
 ## 8. Nicht-funktionale Anforderungen
 
-- Versand innerhalb von 10 Minuten nach dem Einstellen bei aktiver Anbindung.
+- Versand innerhalb von 2 Minuten nach dem Einstellen bei aktiver Anbindung [ANNAHME].
 - Grenzen: 100 E-Mails je Stunde, 300 je Tag (kostenloser Brevo-Tarif, TEST und PROD im selben Konto; TEST 50).
 - Sicherheit: Key nur in Vault und im Speicher der Edge Function während eines Aufrufs; nie in Logs, Fehlermeldungen, Protokoll oder Antworten; Fehlermeldungen von Brevo werden vor dem Speichern gekürzt und auf den Key geprüft (Key-Text wird ersetzt).
 - Datenschutz: keine Personendaten im Inhalt außer Empfängeradresse und Link; Löschung nach 90 Tagen; Brevo als Auftragsverarbeiter.
@@ -276,7 +278,7 @@ Testzugänge: bestehende Admin- und Geschäftsstelle-Zugänge; Referent:in als F
 - [ ] T5: `sc_mail_enqueue` mit R2, R5, R8–R10; `sc_persons_with_level` (US-SC-08)
 - [ ] T6: Funktionen für `service_role`: `sc_check_dispatch_secret`, `sc_claim` (Grenzen R13), `sc_connection_key`, `sc_report` (R7), `sc_test_prepare`, `sc_test_report` (US-SC-03, 09)
 - [ ] T7: `sc_outbox_retry`, `sc_outbox_discard`, `sc_outbox_content`, `sc_status` (US-SC-10, 13)
-- [ ] T8: Jobs: pg_net aktivieren, `sc_dispatch()` (5 Minuten), `sc_daily()` (Erinnerung, abgelaufen, „zu alt“, Löschlauf) (US-SC-09, 12, 15)
+- [ ] T8: Jobs: pg_net aktivieren, `sc_dispatch()` (seit 02.01.2027 jede Minute, vorher 5 Minuten), `sc_daily()` (Erinnerung, abgelaufen, „zu alt“, Löschlauf) (US-SC-09, 12, 15)
 - [ ] T9: Anlass `ad_emergency_login` und Trigger auf `ad_audit_log`, fehlertolerant (US-SC-14)
 - [ ] T10: pgTAP-Tests je Funktion und Policy: Rechte-Fälle (Admin, Geschäftsstelle, Referent:in, anon), R2–R13, Dedupe, Spaltenrechte, Key nie lesbar, Trigger bricht Anmeldung nie ab (alle)
 - [ ] T11: Edge Function `sc-send` (Job- und Testmodus) mit `_shared`-Mustern, Brevo-Client, Kürzen und Bereinigen von Fehlermeldungen; Deno-Tests mit Fake-`fetch` (201, 400, 401, 429, Zeitüberschreitung) (US-SC-03, 09)
