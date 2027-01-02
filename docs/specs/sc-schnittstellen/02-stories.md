@@ -1,8 +1,9 @@
 # Stories: Schnittstellen-Connector
 
-Stand: 25.12.2026 · Version 0.4 · Kürzel: SC · Status: Entwurf
+Stand: 02.01.2027 · Version 0.5 · Kürzel: SC · Status: Entwurf
 Quellen: 00-steckbrief.md (v0.5), 01-erhebung.md (v0.3, Regeln R1–R16), rollen.md (v1.4), glossar.md (v1.11), tech-stack.md (v0.9).
 Umfang: MVP – Rahmen für Anbindungen, API-Key-Verwaltung, E-Mail-Versand über Brevo mit Postausgang und Vorlagen, Protokoll, Erinnerung vor Ablauf eines Keys, Anlass „Anmeldung des Notfall-Admins“ (AD). Nicht: DATEV (Iteration 1), Instagram (Iteration 2), Anlässe der Fachmodule EA und FI (eigene Stories dort).
+Änderungen v0.5: US-SC-09: Job jede Minute statt alle 5 Minuten (Product Owner 02.01.2027).
 Änderungen v0.4: Neuer Absender nach Erhebung v0.6 (E8): US-SC-02 AK1 (Product Owner 25.12.2026).
 Änderungen v0.3: US-SC-17 bis US-SC-20 Bezahldienst Stripe (Auftrag Product Owner 22.12.2026), Entwurf.
 Änderungen v0.2: Absender und Tageslimit nach Erhebung v0.4 (E8, E10): US-SC-02 AK1, US-SC-09 AK4.
@@ -157,7 +158,7 @@ Beispiele sind fiktiv (Personen, Adressen, Keys). Name in der Oberfläche: „Sc
 **Nicht Teil dieser Story:** Fachliche Entscheidung, wann eine E-Mail fällig ist (Fachmodul); Abbestellen (R16).
 
 ### US-SC-09: E-Mails versenden und wiederholen
-**Als** System (Job alle 5 Minuten)
+**Als** System (Job jede Minute)
 **möchte ich** wartende E-Mails über die aktive Anbindung an Brevo übergeben und bei Fehlern wiederholen,
 **damit** E-Mails zuverlässig ankommen und Störungen sichtbar werden.
 **Priorität:** Must · **Regeln:** R1, R7, R13 · **Abhängig von:** US-SC-08

@@ -1,6 +1,7 @@
 # Betriebskonzept: Vereins OS
 
-Stand: 31.12.2026 · Version 0.12 · Status: Entwurf · Product Owner: Toni Werner
+Stand: 02.01.2027 · Version 0.13 · Status: Entwurf · Product Owner: Toni Werner
+Änderungen v0.13: Versand des Postausgangs jede Minute, Laufprotokoll dazu wird nach 7 Tagen gelöscht (Product Owner 02.01.2027).
 Änderungen v0.12: BK-R9 ergänzt: vorläufige Kennung für neue Einträge, auf die andere Zeilen verweisen (Product Owner 31.12.2026).
 Änderungen v0.11: Listen für den Notbetrieb neu gefasst (Abschnitt 5.3a): Aktive, Gruppen, Teilnehmer:innen und Anwesenheiten als bearbeitbare Excel-Dateien, die sich wieder einspielen lassen; der Rückimport ist damit vorgesehen (bisher ausgeschlossen); Aufträge B13 und B14; Q-BK15 bis Q-BK18 entschieden: Verträge mit IBAN in den Listen, Anwesenheiten des laufenden und vorigen Halbjahres, Rückimport durch den Admin per Skript, Materialausleihe nur zum Lesen; B7 umgesetzt (Product Owner 31.12.2026).
 Änderungen v0.10: Q-BK12 ergänzt: Ein Cronjob im Webhosting der Sektion bei Hetzner stößt die Prüfung der Erreichbarkeit an, GitHub prüft und meldet weiter; Hetzner in Bausteinen, Zugängen und Betriebs-Check ergänzt; Stand der wöchentlichen Abzüge berichtigt (Speicher eingerichtet, Tabellen umgesetzt, Listen offen) (Product Owner 31.12.2026).
@@ -74,8 +75,8 @@ Administration (AD), Ehrenamtsmanagement (EA), Gruppen (GR), Anwesenheitserfassu
 | Edge Function | `ad-invite`, `ad-access` | Einladung und Zugänge |
 | Edge Function | `sc-send` | E-Mail-Versand über Brevo |
 | Edge Function | `sc-pay`, `sc-stripe-webhook` | Zahlung über Stripe |
-| Zeitgesteuert (pg_cron) | `sc-dispatch` (alle 5 Minuten) | Postausgang abarbeiten |
-| Zeitgesteuert (pg_cron), nachts | `sc-daily`, `sc-payments-cleanup`, `ma_daily`, `fi-budget-purge`, `tk_purge_contacts`, Hinweis zum Notfall-Admin (AD) | Tagesläufe, Erinnerungen, automatische Löschungen |
+| Zeitgesteuert (pg_cron) | `sc-dispatch` (jede Minute) | Postausgang abarbeiten |
+| Zeitgesteuert (pg_cron), nachts | `sc-daily`, `sc-dispatch-log`, `sc-payments-cleanup`, `ma_daily`, `fi-budget-purge`, `tk_purge_contacts`, Hinweis zum Notfall-Admin (AD) | Tagesläufe, Erinnerungen, automatische Löschungen |
 
 Fällt ein nächtlicher Lauf aus, bleiben Löschfristen unerfüllt (Datenschutz). Deshalb prüft der monatliche Betriebs-Check die Läufe (Abschnitt 6.2, Punkt 6).
 

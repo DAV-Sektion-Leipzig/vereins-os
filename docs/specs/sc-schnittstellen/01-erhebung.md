@@ -1,7 +1,8 @@
 # Erhebung: Schnittstellen-Connector
 
-Datum: 25.12.2026 · Version 0.6 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner)
+Datum: 02.01.2027 · Version 0.7 · Status: Entwurf · Beteiligte: Toni Werner (Product Owner)
 Grundlage: 00-steckbrief.md v0.3, tech-stack.md v0.8 (Abschnitte 1 und 4), querschnitt-administration.md (P8, P9, P10, P16), spec.md AD (Zugänge, Protokoll, Notfall-Admin), spec.md EA (Kontakt-E-Mail, Ablaufwarnung).
+Änderungen v0.7: E7 geändert: Takt des Versands jede Minute statt alle 5 Minuten (Product Owner 02.01.2027).
 Änderungen v0.6: E8 geändert: Absender `noreply@vereins-os-leipzig.de` statt `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo verifiziert (Product Owner 25.12.2026).
 Änderungen v0.5: Bezahldienst Stripe in Abschnitt E, Frage E12 (Auftrag Product Owner 22.12.2026); Regeln R19 bis R27 in spec.md Abschnitt 12.
 Änderungen v0.4: E8 bis E11 entschieden (Product Owner 27.10.2026): Absender `noreply@vereinsos.dav-leipzig.de`, Domain in Brevo eingerichtet; Brevo-Konto angelegt; kostenloser Tarif mit **höchstens 300 E-Mails am Tag** (neue Grenze in R13); Login-Mails nicht im Scope (bleiben bei Supabase Auth, erledigt sich mit SSO).
@@ -65,7 +66,7 @@ Je Anbindung Häkchen je Modul (AD, EA, GR, EZ, TK, FI, DS, …). Entfernen der 
 **B5 – E-Mail versenden** (Fachmodul → Postausgang → Versand)
 1. Ein Fachmodul ruft die Funktion des SC auf: Anlass, Empfänger (Person), Werte der Platzhalter, Bezug (z. B. Kennung der Eigenschaft), Schlüssel gegen Doppelversand.
 2. SC prüft Freigabe (R2) und Schlüssel (R10), ermittelt die Adresse (R5), setzt den Text aus der Vorlage zusammen und legt die E-Mail mit „wartet“ in den Postausgang.
-3. Ein Job versendet wartende E-Mails alle 5 Minuten (E7) über die aktive Anbindung.
+3. Ein Job versendet wartende E-Mails jede Minute (E7) über die aktive Anbindung.
 
 **Zustände einer E-Mail im Postausgang**
 
@@ -168,7 +169,7 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 |---|---|---|---|
 | Brevo (transaktionale E-Mails, HTTP-API mit API-Key) [ANNAHME: API statt SMTP-Relay] | SC → Dienst | E-Mails aus dem Postausgang | MVP |
 | Supabase Vault | SC intern | Ablage der Keys | MVP |
-| pg_cron | intern | Versand-Job (5 Minuten), Ablauf-Prüfung (täglich), Löschlauf (täglich) | MVP |
+| pg_cron | intern | Versand-Job (jede Minute), Ablauf-Prüfung (täglich), Löschlauf (täglich) | MVP |
 | AD | AD → SC | Zugänge (Login-Adresse), Module, Rechte; Anlass „Anmeldung des Notfall-Admins“ | MVP |
 | EA | EA → SC | Kontakt-E-Mail (Eigenschaft); später Anlass „Ablauf einer Qualifikation“ | Adresse MVP, Anlass danach |
 | FI | FI → SC | Anlässe Fristen und „nicht abgerechnet“ | nach dem MVP |
@@ -186,7 +187,7 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 
 ## G. Nicht-funktional
 
-- Versand innerhalb von 10 Minuten nach dem Einstellen, wenn die Anbindung aktiv ist [ANNAHME].
+- Versand innerhalb von 2 Minuten nach dem Einstellen, wenn die Anbindung aktiv ist [ANNAHME].
 - Seite „Schnittstellen“ mobil nutzbar ab 375 px.
 - Grenzen: 300 E-Mails am Tag (kostenloser Brevo-Tarif, R13), Supabase Free-Plan für Edge Functions; für erwartete Mengen (einige Dutzend E-Mails im Monat) ausreichend.
 - Zustellung an DAV-Adressen (Microsoft-Tenant) vor dem Go-live in TEST prüfen (Spam-Filter); die Absenderdomain `vereins-os-leipzig.de` ist in Brevo verifiziert (E8).
@@ -202,7 +203,7 @@ Liste mit Filter (Anbindung, Modul, Anlass, Ergebnis, Zeitraum); E-Mails ohne Te
 | E4 | **Entschieden 27.10.2026:** Login-Adresse, sonst Kontakt-E-Mail (R5). | Product Owner | erledigt |
 | E5 | **Entschieden 27.10.2026:** Kein Google-Konto; die transaktionalen E-Mails aus dem Vereins OS laufen über **Brevo**. | Product Owner | erledigt |
 | E6 | **Entschieden 27.10.2026:** Kein Abbestellen im MVP (R16). | Product Owner | erledigt |
-| E7 | **Entschieden 27.10.2026:** Zahlen bestätigt (3 Versuche: sofort, 15 Minuten, 1 Stunde; Takt 5 Minuten; „zu alt“ nach 7 Tagen; zweite Erinnerung 7 Tage vor Ablauf; höchstens 100 E-Mails je Stunde). | Product Owner | erledigt |
+| E7 | **Entschieden 27.10.2026:** Zahlen bestätigt (3 Versuche: sofort, 15 Minuten, 1 Stunde; Takt 5 Minuten; „zu alt“ nach 7 Tagen; zweite Erinnerung 7 Tage vor Ablauf; höchstens 100 E-Mails je Stunde). **Geändert 02.01.2027:** Takt jede Minute, weil Mitglieder nach dem Reservieren auf der Homepage auf den Link warten. | Product Owner | erledigt |
 | E8 | **Entschieden 27.10.2026, geändert 25.12.2026:** Absender `noreply@vereins-os-leipzig.de` (vorher `noreply@vereinsos.dav-leipzig.de`); Domain in Brevo verifiziert. Absendername „Vereins OS“ [ANNAHME]. | Product Owner | erledigt |
 | E9 | **Entschieden 27.10.2026:** Das Brevo-Konto ist angelegt. Je ein eigener API-Key für TEST und PROD im selben Konto [ANNAHME]. | Product Owner | erledigt |
 | E10 | **Entschieden 27.10.2026:** Kostenloser Tarif; Grenze 300 E-Mails am Tag beachten (R13). | Product Owner | erledigt |
