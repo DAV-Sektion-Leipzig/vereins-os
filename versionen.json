@@ -21,8 +21,9 @@
     },
     "SC": {
       "name": "Schnittstellen",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "aenderungen": [
+        { "version": "1.7.1", "datum": "2027-01-02", "text": "Wartende E-Mails gehen jetzt jede Minute hinaus statt alle 5 Minuten." },
         { "version": "1.7.0", "datum": "2026-12-31", "text": "Änderungen aus den Listen für den Notbetrieb lassen sich zurückspielen: Der Admin prüft sie mit einem Skript, sieht im Bericht, was sich ändert, und spielt sie dann ein. Was inzwischen im Vereins OS geändert wurde, bleibt erhalten." },
         { "version": "1.6.0", "datum": "2026-12-31", "text": "Listen für den Notbetrieb: Mit jedem Abzug liegen jetzt auch fünf Excel-Dateien im Speicher (Aktive, Gruppen, Teilnehmer:innen, Anwesenheiten, Materialausleihe). Damit kannst du bei einem Ausfall weiterarbeiten. Fehlt eine Liste, bekommt der Admin eine E-Mail." },
         { "version": "1.5.0", "datum": "2026-12-31", "text": "Drei neue Vorlagen für Reservierungen auf der Homepage: Reservierung bestätigen, bestätigt und abgesagt. E-Mails gehen dafür erst raus, wenn das Reservieren auf der Homepage eingeschaltet ist." },
@@ -155,8 +156,9 @@
     },
     "MA": {
       "name": "Materialausleihe",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "aenderungen": [
+        { "version": "3.0.1", "datum": "2027-01-02", "text": "Die Seite zum Reservieren kündigt die E-Mail passend zum schnelleren Versand „in den nächsten Minuten“ an." },
         { "version": "3.0.0", "datum": "2026-12-31", "text": "Mitglieder können Material auf der Homepage ansehen und reservieren, ohne Zugang zum Vereins OS. Sie bestätigen per Link in einer E-Mail und bekommen dann Betrag und Bankverbindung. Den Code für die Homepage findest du unter „Ausleihen“ in den Einstellungen." },
         { "version": "2.9.0", "datum": "2026-12-31", "text": "Reservierungen von der Homepage erkennst du am Kennzeichen „Homepage“, mit Mitgliedsnummer und Verwendungszweck; noch nicht bestätigte stehen als „angefragt“ in der Liste und im Belegungsplan. Beim Absagen kannst du dem Mitglied per E-Mail den Grund schreiben. Beim Material wählst du aus, was auf der Homepage steht; die Geschäftsstelle pflegt dafür die Einstellungen. Die Seite für Mitglieder folgt mit der nächsten Version." },
         { "version": "2.8.0", "datum": "2026-12-31", "text": "Vorbereitung für das Reservieren auf der Homepage: Die Datenbank kann jetzt freie Zeiträume berechnen, Reservierungen annehmen und per E-Mail bestätigen lassen. Es ist noch ausgeschaltet, die Seiten dazu folgen mit den nächsten Versionen." },

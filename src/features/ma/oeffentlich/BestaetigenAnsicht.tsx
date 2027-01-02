@@ -41,7 +41,7 @@ export function BestaetigenAnsicht({ token }: { token: string }) {
       <div className="flex max-w-prose flex-col gap-4">
         <Titel key={request.state}>{RESULTS[request.state]}</Titel>
         <Auswahl request={request} />
-        {request.state === 'confirmed' && <p className="text-sm">Die E-Mail kommt in den nächsten 10 Minuten. Schau auch im Spam-Ordner nach.</p>}
+        {request.state === 'confirmed' && <p className="text-sm">Die E-Mail kommt in den nächsten Minuten. Schau auch im Spam-Ordner nach.</p>}
         {request.state === 'expired' && (
           <Button asChild className="h-11 self-start px-4">
             <a href="/ausleihe">Noch einmal reservieren</a>

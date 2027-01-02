@@ -308,8 +308,19 @@ select ok(public.sc_check_dispatch_secret('dispatch-geheim'), 'Geheimnis passt')
 select ok(not public.sc_check_dispatch_secret('falsch'), 'falsches Geheimnis');
 select ok(not public.sc_check_dispatch_secret(''), 'leeres Geheimnis');
 
-select results_eq($$ select jobname, schedule from cron.job where jobname in ('sc-dispatch', 'sc-daily') order by jobname $$,
-  $$ values ('sc-daily'::text, '40 2 * * *'::text), ('sc-dispatch', '*/5 * * * *') $$, 'Jobs geplant (T8)');
+select results_eq($$ select jobname, schedule from cron.job where jobname in ('sc-dispatch', 'sc-dispatch-log', 'sc-daily') order by jobname $$,
+  $$ values ('sc-daily'::text, '40 2 * * *'::text), ('sc-dispatch', '* * * * *'), ('sc-dispatch-log', '5 3 * * *') $$,
+  'Jobs geplant (T8), Versand jede Minute');
+
+-- Laufprotokoll: nur alte Läufe des Versands werden gelöscht
+insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
+select j.jobid, r.runid, 'succeeded', r.at, r.at
+  from (values ('sc-dispatch', -1, now() - interval '8 days'), ('sc-dispatch', -2, now() - interval '6 days'),
+               ('sc-daily', -3, now() - interval '8 days')) r (jobname, runid, at)
+  join cron.job j on j.jobname = r.jobname;
+do $$ begin execute (select command from cron.job where jobname = 'sc-dispatch-log'); end $$;
+select results_eq($$ select runid::int from cron.job_run_details where runid < 0 order by runid $$,
+  $$ values (-3), (-2) $$, 'nur Läufe des Versands nach 7 Tagen gelöscht');
 
 -- Täglicher Job (R6, R12)
 update public.sc_connections set key_expires_on = (now() at time zone 'Europe/Berlin')::date + 30 where id = (select id from conn);
