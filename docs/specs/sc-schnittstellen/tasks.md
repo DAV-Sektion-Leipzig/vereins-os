@@ -77,3 +77,9 @@ Die Tasks folgen spec.md Abschnitt 10 (T1–T19); Entscheidungen in [plan.md](pl
 - [ANNAHME] Ein Konflikt gilt je Angabe: Die übrigen Angaben der Zeile werden übernommen. Ein gesperrter Einsatz bleibt als Ganzes unverändert.
 - [ANNAHME] Mit vorhandenen Zeilen von „Trainingszeiten“ und „Trainer und Helfer“ lässt sich nur das Ende ändern, wie in der Oberfläche. Pflichtangaben und Enddaten lassen sich nicht leeren.
 - [OFFEN] `nachtrag-listen.md` Abschnitt 4 nennt im Blatt „Trainer und Helfer“ die Spalte „Trainingseinheiten pro Woche“ als bearbeitbar. Das Vereins OS kennt diese Angabe bei Funktionen in einer Gruppe nicht. Der Rückimport übernimmt sie nicht und nennt sie als Hinweis. Vorschlag: Spalte in diesem Blatt entfernen.
+
+### Versand jede Minute (Auftrag Product Owner 02.01.2027)
+
+- [x] Job `sc-dispatch` läuft jede Minute statt alle 5 Minuten (Migration `20270108000100`); ersetzt den Takt aus ST08.
+- [x] Job `sc-dispatch-log` löscht täglich um 03:05 UTC die Läufe von `sc-dispatch` aus `cron.job_run_details`, die älter als 7 Tage sind; pg_cron räumt das Protokoll nicht selbst auf.
+- [x] Hinweis auf der Seite zum Reservieren: „in den nächsten Minuten“ statt „in den nächsten 10 Minuten“.

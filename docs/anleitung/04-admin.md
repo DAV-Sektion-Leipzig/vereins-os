@@ -186,7 +186,7 @@ Das Protokoll zeigt, wer wann jemanden eingeladen, gesperrt oder Rechte vergeben
 
 Über die **Schnittstellen** verschickt das Vereins OS E-Mails aus Abläufen, zum Beispiel wenn sich der Notfall-Admin anmeldet oder wenn ein API-Key bald abläuft. Die E-Mails gehen über den Dienst **Brevo** von der Adresse `noreply@vereins-os-leipzig.de`. Die Einladung und „Passwort vergessen“ laufen **nicht** hierüber.
 
-![So kommt eine E-Mail an: Ein Modul legt sie in den Postausgang, alle 5 Minuten verschickt das Vereins OS wartende E-Mails über Brevo; bei Fehlern bis zu 3 Versuche](diagramme/postausgang.png)
+![So kommt eine E-Mail an: Ein Modul legt sie in den Postausgang, jede Minute verschickt das Vereins OS wartende E-Mails über Brevo; bei Fehlern bis zu 3 Versuche](diagramme/postausgang.png)
 
 Außerdem nimmt es darüber Zahlungen an, mit dem Dienst **Stripe**.
 

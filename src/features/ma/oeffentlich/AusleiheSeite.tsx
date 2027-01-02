@@ -174,7 +174,7 @@ function Fertig({ email, confirmBy }: { email: string; confirmBy: string }) {
       <p>
         Wir schicken eine E-Mail an <strong className="font-medium break-words">{email}</strong>. Klicke dort auf den Link und dann auf „Reservierung bestätigen“.
       </p>
-      <p>Die E-Mail kommt in den nächsten 10 Minuten. Schau auch im Spam-Ordner nach.</p>
+      <p>Die E-Mail kommt in den nächsten Minuten. Schau auch im Spam-Ordner nach.</p>
       <p>
         Bis {formatDateTime(confirmBy)} Uhr halten wir das Material für dich frei. Ohne Bestätigung verfällt die Anfrage, und deine Angaben werden gelöscht.
       </p>
